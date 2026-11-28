@@ -21,4 +21,13 @@ export const CREATORS = [
     email: 'mahmodelsayed882@gmail.com',
     accent: 'accent3',
   },
+  {
+    id: 'kareem-ahmed',
+    name: 'Kareem Ahmed',
+    initials: 'KA',
+    roleKey: 'contact.roleTeam',
+    linkedin: 'https://www.linkedin.com/in/kareem-ahmed-cs/',
+    email: 'kareemahmed4795@gmail.com',
+    accent: 'accent4',
+  },
 ];

@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TopicCard from './TopicCard';
+import CourseHeroVisual from './CourseHeroVisual';
 import { useT } from '../../hooks/useT';
 import '../../styles/CourseCatalog.css';
 
@@ -26,11 +27,14 @@ export default function CourseOverview({ course, backTo = '/', backLabelKey = 'c
           </div>
         </div>
         <div className="course-overview-art" aria-hidden="true">
-          <div className="course-art-ring course-art-ring--outer" />
-          <div className="course-art-ring course-art-ring--inner" />
-          <div className="course-art-core"><Icon size={56} strokeWidth={1.4} /></div>
-          <span className="course-art-dot course-art-dot--one" />
-          <span className="course-art-dot course-art-dot--two" />
+          <div className="course-art-static">
+            <div className="course-art-ring course-art-ring--outer" />
+            <div className="course-art-ring course-art-ring--inner" />
+            <div className="course-art-core"><Icon size={56} strokeWidth={1.4} /></div>
+            <span className="course-art-dot course-art-dot--one" />
+            <span className="course-art-dot course-art-dot--two" />
+          </div>
+          <CourseHeroVisual art={course.heroArt} />
         </div>
       </section>
 

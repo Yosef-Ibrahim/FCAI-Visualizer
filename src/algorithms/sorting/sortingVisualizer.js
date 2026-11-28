@@ -1,3 +1,5 @@
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
+
 export function createSortingVisualizer() {
 let canvas, ctx;
 let state = { speed: 5, steps: [], array: [], algo: 'bubble' };
@@ -40,11 +42,11 @@ function _getElementX(idx, arr) {
 
 function getStepColor(i, step) {
   if (!step) return null;
-  if (step.found && step.found.includes(i)) return '#ffd166';
-  if (step.swap && step.swap.includes(i)) return '#22c55e';
-  if (step.compare && step.compare.includes(i)) return '#ff6584';
-  if (step.current && step.current.includes(i)) return '#f7c59f';
-  if (step.sorted && step.sorted.includes(i)) return '#6c63ff';
+  if (step.found && step.found.includes(i)) return getThemeColor('--accent4', '#ffd166', '#f2c078');
+  if (step.swap && step.swap.includes(i)) return getThemeColor('--accent3', '#22c55e', '#6fcf97');
+  if (step.compare && step.compare.includes(i)) return getThemeColor('--accent2', '#ff6584', '#ef8585');
+  if (step.current && step.current.includes(i)) return getThemeColor('--accent4', '#f7c59f', '#f2c078');
+  if (step.sorted && step.sorted.includes(i)) return getThemeColor('--accent', '#6c63ff', '#a78bfa');
   return null;
 }
 
@@ -74,7 +76,7 @@ function _animateCompare(stepIdx, callback) {
 
     _anim.offsets = {};
     _anim.indices.forEach(i => {
-      _anim.offsets[i] = { dx: 0, dy, scale, glow, glowColor: '#ff6584' };
+      _anim.offsets[i] = { dx: 0, dy, scale, glow, glowColor: getThemeColor('--accent2', '#ff6584', '#ef8585') };
     });
     drawStep(stepIdx);
 
@@ -162,8 +164,8 @@ function _animateSwap(stepIdx, prevStepIdx, callback) {
     }
 
     _anim.offsets = {};
-    _anim.offsets[si] = { dx: dxI, dy: dyI, scale: scI, glow: glI, glowColor: '#22c55e' };
-    _anim.offsets[sj] = { dx: dxJ, dy: dyJ, scale: scJ, glow: glJ, glowColor: '#22c55e' };
+    _anim.offsets[si] = { dx: dxI, dy: dyI, scale: scI, glow: glI, glowColor: getThemeColor('--accent3', '#22c55e', '#6fcf97') };
+    _anim.offsets[sj] = { dx: dxJ, dy: dyJ, scale: scJ, glow: glJ, glowColor: getThemeColor('--accent3', '#22c55e', '#6fcf97') };
     drawStep(stepIdx);
 
     if (t < 1) {
@@ -211,7 +213,7 @@ function _animateSorted(stepIdx, callback) {
 
     _anim.offsets = {};
     newlySorted.forEach(i => {
-      _anim.offsets[i] = { dx: 0, dy: -4 * Math.sin(t * Math.PI), scale: bounce, glow, glowColor: '#6c63ff' };
+      _anim.offsets[i] = { dx: 0, dy: -4 * Math.sin(t * Math.PI), scale: bounce, glow, glowColor: getThemeColor('--accent', '#6c63ff', '#a78bfa') };
     });
     drawStep(stepIdx);
 
@@ -251,7 +253,7 @@ function _animateFound(stepIdx, callback) {
 
     _anim.offsets = {};
     _anim.indices.forEach(i => {
-      _anim.offsets[i] = { dx: 0, dy: -6 * Math.sin(t * Math.PI), scale: pulse, glow, glowColor: '#ffd166' };
+      _anim.offsets[i] = { dx: 0, dy: -6 * Math.sin(t * Math.PI), scale: pulse, glow, glowColor: getThemeColor('--accent4', '#ffd166', '#f2c078') };
     });
     drawStep(stepIdx);
 
@@ -294,7 +296,7 @@ function _animateCurrent(stepIdx, callback) {
 
     _anim.offsets = {};
     _anim.indices.forEach(i => {
-      _anim.offsets[i] = { dx: 0, dy: -3 * Math.sin(t * Math.PI), scale, glow, glowColor: '#f7c59f' };
+      _anim.offsets[i] = { dx: 0, dy: -3 * Math.sin(t * Math.PI), scale, glow, glowColor: getThemeColor('--accent4', '#d4b56a', '#b8965a') };
     });
     drawStep(stepIdx);
 
@@ -413,7 +415,7 @@ function drawStep(idx) {
   }
 
   const n      = arr.length;
-  const isLight = document.body.classList.contains('light');
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
   const offsets = (typeof _anim !== 'undefined' && _anim.active) ? _anim.offsets : {};
 
   if (typeof sortViewMode !== 'undefined' && sortViewMode === 'cells') {
@@ -428,27 +430,27 @@ function drawStep(idx) {
 
     ctx.clearRect(0, 0, W, H);
 
-    ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.03)';
+    ctx.strokeStyle = isLight ? 'rgba(181,137,56,0.055)' : 'rgba(255,255,255,0.03)';
     ctx.lineWidth = 1;
     for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
     for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
 
     const startX = 16;
     const startY = Math.max(30, H/2 - cellH/2 - 12);
-    const defaultBg     = isLight ? '#e8eaf6' : '#22223a';
-    const defaultBorder = isLight ? '#8080c0' : '#4444aa';
-    const idxColor      = isLight ? '#6666aa' : '#8888aa';
+    const defaultBg     = getThemeColor('--surface2', '#f4f1e9', '#1c1c1c');
+    const defaultBorder = getThemeColor('--border', '#e5d7b8', '#292929');
+    const idxColor      = getThemeColor('--text-subtle', '#6b7280', '#77746e');
 
     if (typeof _anim !== 'undefined' && !_anim.active && step && step.swap && step.swap.length === 2) {
       const [si, sj] = step.swap;
       const ax1 = startX + si * (cellW + gap) + cellW/2;
       const ax2 = startX + sj * (cellW + gap) + cellW/2;
       const ay  = startY - 16;
-      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+      ctx.strokeStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97'); ctx.lineWidth = 2;
       ctx.setLineDash([4, 3]);
       ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#22c55e';
+      ctx.fillStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97');
       const drawHead = (x, dir) => {
         ctx.beginPath();
         ctx.moveTo(x + dir*8, ay);
@@ -479,7 +481,7 @@ function drawStep(idx) {
         ctx.shadowBlur = 0;
       }
 
-      ctx.fillStyle = accent ? '#ffffff' : (isLight ? '#1a1a2e' : '#ffffff');
+      ctx.fillStyle = accent ? getThemeColor('--accent-ink', '#1e1d1a', '#090909') : getThemeColor('--text', '#000000', '#f5f3ef');
       ctx.font = `bold 14px JetBrains Mono`;
       ctx.textAlign = 'center';
       ctx.fillText(String(val), x + cellW/2, y + cellH/2 + 5);
@@ -498,7 +500,7 @@ function drawStep(idx) {
       const dy = o.dy || 0;
       const sc = o.scale || 1;
       const glow = o.glow || 0;
-      const glowCol = o.glowColor || '#ff6584';
+      const glowCol = o.glowColor || getThemeColor('--accent2', '#ff6584', '#ef8585');
       const accent = typeof getStepColor === 'function' ? getStepColor(i, step) : null;
       const bg     = accent || defaultBg;
       const border = accent || defaultBorder;
@@ -521,7 +523,7 @@ function drawStep(idx) {
       ctx.beginPath(); ctx.roundRect(0, 0, cellW, cellH, 6); ctx.stroke();
       ctx.shadowBlur = 0;
 
-      ctx.fillStyle = accent ? '#ffffff' : (isLight ? '#1a1a2e' : '#ffffff');
+      ctx.fillStyle = accent ? getThemeColor('--accent-ink', '#1e1d1a', '#090909') : getThemeColor('--text', '#000000', '#f5f3ef');
       ctx.font = `bold 14px JetBrains Mono`;
       ctx.textAlign = 'center';
       ctx.fillText(String(val), cellW/2, cellH/2 + 5);
@@ -535,7 +537,7 @@ function drawStep(idx) {
     });
 
     if (n > 30) {
-      ctx.fillStyle = isLight ? 'rgba(0,0,0,0.25)' : 'rgba(136,136,170,0.4)';
+      ctx.fillStyle = isLight ? 'rgba(30,29,26,0.25)' : 'rgba(184,181,174,0.4)';
       ctx.font = '10px JetBrains Mono'; ctx.textAlign = 'right';
       ctx.fillText(`${n} elements`, Math.min(W, panelW) - 8, 14);
     }
@@ -548,7 +550,7 @@ function drawStep(idx) {
     const W = canvas.width, H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.03)';
+    ctx.strokeStyle = isLight ? 'rgba(181,137,56,0.045)' : 'rgba(255,255,255,0.03)';
     ctx.lineWidth = 1;
     for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
     for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
@@ -564,17 +566,18 @@ function drawStep(idx) {
     const botPad = barW >= 5 ? 18 : 6;
     const maxH = H - topPad - botPad;
 
-    const defaultBarColor = isLight ? '#6c63ff' : '#3d3d6b';
+    const defaultBarColor = getThemeColor('--surface3', '#d1d5db', '#1c1c1c');
+    const successColor = getThemeColor('--accent3', '#22c55e', '#6fcf97');
 
     if (typeof _anim !== 'undefined' && !_anim.active && step && step.swap && step.swap.length === 2) {
       const [si, sj] = step.swap;
       const ax1 = startX + si * (barW + gap) + barW/2;
       const ax2 = startX + sj * (barW + gap) + barW/2;
       const ay  = topPad - 8;
-      ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2; ctx.setLineDash([3,2]);
+      ctx.strokeStyle = successColor; ctx.lineWidth = 2; ctx.setLineDash([3,2]);
       ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#22c55e';
+      ctx.fillStyle = successColor;
       [[ax1, -1],[ax2, 1]].forEach(([x, d]) => {
         ctx.beginPath();
         ctx.moveTo(x + d*7, ay); ctx.lineTo(x + d*2, ay-4); ctx.lineTo(x + d*2, ay+4);
@@ -600,7 +603,7 @@ function drawStep(idx) {
       }
 
       if (showValLabel) {
-        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.85)' : 'rgba(255,255,255,0.9)';
+        ctx.fillStyle = isLight ? 'rgba(30,29,26,0.85)' : 'rgba(245,243,239,0.9)';
         ctx.font = `bold ${Math.min(10,barW+1)}px JetBrains Mono`;
         ctx.textAlign = 'center';
         ctx.fillText(val, x+barW/2, Math.max(topPad-2, y-4));
@@ -617,7 +620,7 @@ function drawStep(idx) {
       const dy = o.dy || 0;
       const sc = o.scale || 1;
       const glow = o.glow || 0;
-      const glowCol = o.glowColor || '#ff6584';
+      const glowCol = o.glowColor || getThemeColor('--accent2', '#ff6584', '#ef8585');
       const accent = typeof getStepColor === 'function' ? getStepColor(i, step) : null;
       const color  = accent || defaultBarColor;
 
@@ -649,7 +652,7 @@ function drawStep(idx) {
       ctx.shadowBlur = 0;
 
       if (showValLabel) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = getThemeColor('--accent-ink', '#1e1d1a', '#090909');
         ctx.font = `bold ${Math.min(11,barW+2)}px JetBrains Mono`;
         ctx.textAlign = 'center';
         ctx.fillText(val, barW/2, -6);
@@ -663,13 +666,13 @@ function drawStep(idx) {
       ctx.font = '8px JetBrains Mono'; ctx.textAlign = 'center';
       arr.forEach((_, i) => {
         if (i % stride !== 0 && i !== n-1) return;
-        ctx.fillStyle = isLight ? '#111111' : '#666';
+        ctx.fillStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
         ctx.fillText(i, startX + i*(barW+gap)+barW/2, H-4);
       });
     }
 
     if (n > 40) {
-      ctx.fillStyle = isLight ? 'rgba(0,0,0,0.25)' : 'rgba(136,136,170,0.5)';
+      ctx.fillStyle = isLight ? 'rgba(30,29,26,0.25)' : 'rgba(184,181,174,0.62)';
       ctx.font='10px JetBrains Mono'; ctx.textAlign='right';
       ctx.fillText(`${n} elements`, W-8, 14);
     }
@@ -681,7 +684,7 @@ function drawMergeTree(step, animOverride) {
   const panel   = canvas.parentElement;
   const panelW  = panel ? panel.clientWidth : 700;
   const panelH  = panel ? panel.clientHeight : 400;
-  const isLight = document.body.classList.contains('light');
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
   const rows = step.rows || step.visibleNodes || [];
   if (!rows.length) return;
@@ -743,19 +746,20 @@ function drawMergeTree(step, animOverride) {
   canvas.height = H;
   setDsScroll(W > panelW || H > panelH);
 
-  ctx.fillStyle = isLight ? '#f8f8fc' : '#0a0a12';
+  ctx.fillStyle = getThemeColor('--bg', '#faf8f3', '#090909');
   ctx.fillRect(0, 0, W, H);
 
   // ── Subtle grid for depth ──
-  ctx.strokeStyle = isLight ? 'rgba(0,0,0,0.02)' : 'rgba(255,255,255,0.015)';
+  ctx.strokeStyle = isLight ? 'rgba(181,137,56,0.04)' : 'rgba(255,255,255,0.015)';
   ctx.lineWidth = 1;
   for (let d = 0; d <= maxDepth; d++) {
     const gy = PAD_T + d * ROW_H + CH + 20;
     ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
   }
 
-  const PHASE_COL = step.phase === 'split' ? '#f59e0b'
-                  : step.phase === 'done'  ? '#6c63ff' : '#10b981';
+  const PHASE_COL = step.phase === 'split' ? getThemeColor('--accent4', '#f59e0b', '#f2c078')
+                  : step.phase === 'done'  ? getThemeColor('--accent', '#6c63ff', '#a78bfa')
+                  : getThemeColor('--accent3', '#10b981', '#6fcf97');
   const PHASE_LBL = step.phase === 'split' ? '▼ SPLITTING'
                   : step.phase === 'done'  ? '✅ SORTED'  : '▲ MERGING';
   ctx.fillStyle = PHASE_COL;
@@ -795,7 +799,7 @@ function drawMergeTree(step, animOverride) {
       lineAlpha = 0.15 * _easeOutCubic(t);
     }
 
-    ctx.strokeStyle = isLight ? `rgba(0,0,0,${lineAlpha})` : `rgba(255,255,255,${lineAlpha})`;
+    ctx.strokeStyle = isLight ? `rgba(75,85,99,${lineAlpha})` : `rgba(255,255,255,${lineAlpha})`;
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
     ctx.beginPath();
@@ -818,7 +822,7 @@ function drawMergeTree(step, animOverride) {
         const leftEdge  = colX(pos + 1, d) - GROUP_GAP * 0.15;
         const midGapX = (rightEdge + leftEdge) / 2;
         const y = rowY(d);
-        ctx.fillStyle = isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.06)';
+        ctx.fillStyle = isLight ? 'rgba(75,85,99,0.08)' : 'rgba(255,255,255,0.06)';
         for (let dy = 10; dy < CH - 5; dy += 8) {
           ctx.beginPath();
           ctx.arc(midGapX, y + dy, 1.5, 0, Math.PI * 2);
@@ -870,34 +874,34 @@ function drawMergeTree(step, animOverride) {
       let fill, stroke, textCol;
 
       if (isEmpty) {
-        fill    = isLight ? '#e8e8f0' : '#1a1a28';
-        stroke  = isLight ? '#ccccdd' : '#333355';
+        fill    = getThemeColor('--surface2', '#f4f1e9', '#1c1c1c');
+        stroke  = getThemeColor('--border', '#e5d7b8', '#292929');
         textCol = 'transparent';
       } else if (nd.state === 'sorted' || nd.state === 'merging') {
-        fill    = '#22c55e';
-        stroke  = isPlaced ? '#f59e0b' : '#16a34a';
-        textCol = '#ffffff';
+        fill    = getThemeColor('--accent3', '#22c55e', '#6fcf97');
+        stroke  = isPlaced ? getThemeColor('--accent4', '#f59e0b', '#f2c078') : getThemeColor('--accent3', '#16a34a', '#6fcf97');
+        textCol = getThemeColor('--accent-ink', '#ffffff', '#18181f');
       } else {
-        fill    = '#ffffff';
-        stroke  = isLight ? '#aaaacc' : '#555577';
-        textCol = isLight ? '#1a1a2e' : '#1a1a2e';
+        fill    = getThemeColor('--surface', '#ffffff', '#151515');
+        stroke  = getThemeColor('--border', '#e5d7b8', '#292929');
+        textCol = getThemeColor('--text', '#000000', '#f5f3ef');
       }
 
-      if (isPlaced) stroke = '#f59e0b';
+      if (isPlaced) stroke = getThemeColor('--accent4', '#f59e0b', '#f2c078');
 
       ctx.save();
       ctx.globalAlpha = rowOpacity;
 
       let cellScale = rowScale;
       let cellGlow = 0;
-      let cellGlowColor = '#22c55e';
+      let cellGlowColor = getThemeColor('--accent3', '#22c55e', '#6fcf97');
 
       // Animate comparison pulse on CHILDREN
       if (isCompared && animPhase === 'compare-pulse') {
         const pulse = Math.sin(t * Math.PI);
         cellScale *= 1 + 0.12 * pulse;
         cellGlow = 20 * pulse;
-        cellGlowColor = '#2563eb';
+        cellGlowColor = getThemeColor('--accent', '#b58938', '#d4af72');
       }
 
       // Animate placed cell landing on PARENT
@@ -905,14 +909,14 @@ function drawMergeTree(step, animOverride) {
         const bounce = _easeOutBack(t);
         cellScale *= 0.7 + 0.3 * bounce;
         cellGlow = 25 * (1 - t);
-        cellGlowColor = '#f59e0b';
+        cellGlowColor = getThemeColor('--accent4', '#f59e0b', '#f2c078');
       }
 
       // Sorted flash
       if (nd.state === 'sorted' && animPhase === 'sorted-flash' && !isEmpty) {
         const flash = Math.sin(t * Math.PI);
         cellGlow = 15 * flash;
-        cellGlowColor = '#22c55e';
+        cellGlowColor = getThemeColor('--accent3', '#22c55e', '#6fcf97');
         cellScale *= 1 + 0.06 * flash;
       }
 
@@ -947,7 +951,7 @@ function drawMergeTree(step, animOverride) {
       if ((nd.depth === 0 || maxDepth <= 3) && rowOpacity > 0.5) {
         ctx.save();
         ctx.globalAlpha = rowOpacity;
-        ctx.fillStyle = isLight ? '#888' : '#666';
+        ctx.fillStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
         ctx.font = '9px JetBrains Mono';
         ctx.textAlign = 'center';
         ctx.fillText(globalIdx, x + CW / 2, y + CH + 13);
@@ -966,10 +970,10 @@ function drawMergeTree(step, animOverride) {
           circleGlow = 14 * pulse;
         }
         if (circleGlow > 0) {
-          ctx.shadowColor = '#2563eb';
+          ctx.shadowColor = getThemeColor('--accent', '#b58938', '#d4af72');
           ctx.shadowBlur = circleGlow;
         }
-        ctx.strokeStyle = '#2563eb';
+        ctx.strokeStyle = getThemeColor('--accent', '#b58938', '#d4af72');
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(x + CW/2, y + CH/2, (CW/2 + 6) * circleScale, 0, Math.PI * 2);
@@ -1013,7 +1017,7 @@ function drawMergeTree(step, animOverride) {
           const alpha = 0.35 * (1 - i / trailCount) * (1 - t);
           ctx.save();
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = '#f59e0b';
+          ctx.fillStyle = getThemeColor('--accent4', '#f59e0b', '#f2c078');
           ctx.beginPath();
           ctx.arc(tx, ty + CH / 2, 4 - i * 0.6, 0, Math.PI * 2);
           ctx.fill();
@@ -1029,11 +1033,11 @@ function drawMergeTree(step, animOverride) {
       ctx.globalAlpha = floatAlpha;
       ctx.translate(currentX, currentY + CH / 2);
       ctx.scale(floatScale, floatScale);
-      ctx.fillStyle   = '#f59e0b';
+      ctx.fillStyle   = getThemeColor('--accent4', '#f59e0b', '#f2c078');
       ctx.font        = 'bold 22px JetBrains Mono';
       ctx.textAlign   = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor  = 'rgba(245,158,11,0.6)';
+      ctx.shadowColor  = getThemeColor('--gold-glow', 'rgba(181,137,56,0.3)', 'rgba(212,175,114,0.3)');
       ctx.shadowBlur   = 14;
       ctx.fillText(String(placedVal), 0, 0);
       ctx.restore();
@@ -1042,7 +1046,7 @@ function drawMergeTree(step, animOverride) {
       if (floatT < 0.85) {
         ctx.save();
         const guideAlpha = 0.3 * (1 - floatT);
-        ctx.strokeStyle = `rgba(245,158,11,${guideAlpha})`;
+        ctx.strokeStyle = isLight ? `rgba(181,137,56,${guideAlpha})` : `rgba(212,175,114,${guideAlpha})`;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([3, 4]);
         ctx.beginPath();
@@ -1061,7 +1065,7 @@ function drawQuickPartition(step) {
   const panel  = canvas.parentElement;
   const panelW = panel ? panel.clientWidth  : 800;
   const panelH = panel ? panel.clientHeight : 460;
-  const isLight = document.body.classList.contains('light');
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
 
   const arr  = step.arr  || [];
   const rows = step.rows || [];
@@ -1083,18 +1087,18 @@ function drawQuickPartition(step) {
   canvas.height = H;
   setDsScroll(W > panelW || H > panelH);
 
-  const bg = isLight ? '#f4f4f8' : '#0a0a12';
+  const bg = getThemeColor('--bg', '#faf8f3', '#090909');
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
   // ── Phase colors ──
   const phaseColors = {
-    'select': ['#f59e0b', '▶ PIVOT SELECTED'],
-    'scan':   ['#43d9ad', '● SCANNING'],
-    'swap':   ['#22c55e', '⇄ SWAPPING'],
-    'place':  ['#6c63ff', '✓ PIVOT PLACED'],
-    'done':   ['#22c55e', '✅ SORTED'],
+    'select': [getThemeColor('--accent4', '#f59e0b', '#f2c078'), '▶ PIVOT SELECTED'],
+    'scan':   [getThemeColor('--accent', '#43d9ad', '#a78bfa'), '● SCANNING'],
+    'swap':   [getThemeColor('--accent3', '#22c55e', '#6fcf97'), '⇄ SWAPPING'],
+    'place':  [getThemeColor('--info', '#6c63ff', '#82a9e8'), '✓ PIVOT PLACED'],
+    'done':   [getThemeColor('--accent3', '#22c55e', '#6fcf97'), '✅ SORTED'],
   };
-  const [phaseCol, phaseLbl] = phaseColors[step.phase] || ['#8888aa', ''];
+  const [phaseCol, phaseLbl] = phaseColors[step.phase] || [getThemeColor('--text-subtle', '#6b7280', '#77746e'), ''];
 
   // ── Phase badge ──
   ctx.font = 'bold 12px JetBrains Mono';
@@ -1150,29 +1154,40 @@ function drawQuickPartition(step) {
 
       let fill, stroke, textCol;
       if (isSortedCell || isSortedRow) {
-        fill='#6c63ff'; stroke='#8a83ff'; textCol='#fff';
+        fill=getThemeColor('--accent', '#6c63ff', '#a78bfa');
+        stroke=getThemeColor('--link-color', '#8a83ff', '#b9a0ff');
+        textCol=isLight?'#ffffff':getThemeColor('--accent-ink', '#1e1d1a', '#090909');
       } else if (isPivotCell) {
-        fill='#f59e0b'; stroke='#fbbf24'; textCol='#1a1a2e';
+        fill=getThemeColor('--accent4', '#f59e0b', '#f2c078');
+        stroke=getThemeColor('--accent4', '#fbbf24', '#f2c078');
+        textCol=getThemeColor('--accent-ink', '#1a1a2e', '#18181f');
       } else if (inLeft) {
-        fill=isLight?'#bbf7d0':'#14532d'; stroke='#22c55e';
-        textCol=isLight?'#14532d':'#4ade80';
+        fill=getThemeColor('--accent3', '#bbf7d0', '#6fcf97');
+        stroke=getThemeColor('--accent3', '#22c55e', '#6fcf97');
+        textCol=isLight?'#ffffff':getThemeColor('--accent-ink', '#1e1d1a', '#090909');
       } else if (inRight) {
-        fill=isLight?'#fecaca':'#7f1d1d'; stroke='#ef4444';
-        textCol=isLight?'#7f1d1d':'#f87171';
+        fill=getThemeColor('--accent2', '#fecaca', '#ef8585');
+        stroke=getThemeColor('--accent2', '#ef4444', '#ef8585');
+        textCol=isLight?'#ffffff':getThemeColor('--accent-ink', '#1e1d1a', '#090909');
       } else if (isPartRow) {
-        fill=isLight?'#e0e7ff':'#1e1b4b'; stroke='#6366f1';
-        textCol=isLight?'#312e81':'#a5b4fc';
+        fill=getThemeColor('--gold-glow', 'rgba(181,137,56,0.12)', 'rgba(212,175,114,0.12)');
+        stroke=getThemeColor('--accent', '#b58938', '#d4af72');
+        textCol=getThemeColor('--link-color', '#80601f', '#e6cfa5');
       } else if (isActive) {
-        fill=isLight?'#e8eaf6':'#22223a'; stroke=isLight?'#8080c0':'#4444aa';
-        textCol=isLight?'#1a1a2e':'#fff';
+        fill=getThemeColor('--surface3', '#d1d5db', '#1c1c1c');
+        stroke=getThemeColor('--gold-border', '#e5d7b8', 'rgba(212,175,114,0.22)');
+        textCol=getThemeColor('--text', '#000000', '#f5f3ef');
       } else {
-        fill=isLight?'#e8eaf6':'#1a1a28'; stroke=isLight?'#c0c0d8':'#2a2a42';
-        textCol=isLight?'#6666aa':'#666688';
+        fill=getThemeColor('--surface2', '#f4f1e9', '#101010');
+        stroke=getThemeColor('--border', '#e5d7b8', '#292929');
+        textCol=getThemeColor('--text-subtle', '#6b7280', '#77746e');
       }
 
       // Pointer glow
       if ((isLeftPtr || isRightPtr || isPivotCell) && isActive) {
-        ctx.shadowColor = isPivotCell ? '#f59e0b' : (isLeftPtr ? '#22c55e' : '#43d9ad');
+        ctx.shadowColor = isPivotCell
+          ? getThemeColor('--accent4', '#f59e0b', '#f2c078')
+          : getThemeColor('--accent3', '#22c55e', '#6fcf97');
         ctx.shadowBlur  = 12;
       }
       ctx.fillStyle   = fill;
@@ -1190,7 +1205,7 @@ function drawQuickPartition(step) {
       ctx.textBaseline = 'alphabetic';
 
       // Global index below cell
-      ctx.fillStyle = isLight ? '#6666aa' : '#444466';
+      ctx.fillStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
       ctx.font = '8px JetBrains Mono'; ctx.textAlign = 'center';
       ctx.fillText(gi, x + CW/2, ry + CH + 11);
 
@@ -1198,15 +1213,15 @@ function drawQuickPartition(step) {
       if (isActive) {
         ctx.font = 'bold 10px JetBrains Mono';
         if (isPivotCell) {
-          ctx.fillStyle = '#f59e0b'; ctx.textAlign = 'center';
+          ctx.fillStyle = getThemeColor('--accent4', '#f59e0b', '#f2c078'); ctx.textAlign = 'center';
           ctx.fillText('pivot', x + CW/2, ry - 6);
         }
         if (isLeftPtr && !isSortedCell) {
-          ctx.fillStyle = '#22c55e'; ctx.textAlign = 'center';
+          ctx.fillStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97'); ctx.textAlign = 'center';
           ctx.fillText('i', x + CW/2, ry + CH + 24);
         }
         if (isRightPtr && !isSortedCell) {
-          ctx.fillStyle = '#43d9ad'; ctx.textAlign = 'center';
+          ctx.fillStyle = getThemeColor('--accent', '#43d9ad', '#a78bfa'); ctx.textAlign = 'center';
           ctx.fillText('j', x + CW/2, ry + CH + (isLeftPtr ? 36 : 24));
         }
       }
@@ -1259,7 +1274,7 @@ function drawQuickPartition(step) {
       const lx1 = globalColX(step.lo + 1);
       const lx2 = globalColX(step.leftPtr - 1) + CW;
       if (lx2 > lx1) {
-        ctx.fillStyle = '#22c55e'; ctx.globalAlpha = 0.7;
+        ctx.fillStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97'); ctx.globalAlpha = 0.7;
         ctx.font = 'bold 10px JetBrains Mono'; ctx.textAlign = 'center';
         ctx.fillText('≤ pivot', (lx1+lx2)/2, ry0 + CH + 42);
         ctx.globalAlpha = 1;
@@ -1269,7 +1284,7 @@ function drawQuickPartition(step) {
       const rx1 = globalColX(step.rightPtr + 1);
       const rx2 = globalColX(step.hi) + CW;
       if (rx2 > rx1) {
-        ctx.fillStyle = '#ef4444'; ctx.globalAlpha = 0.7;
+        ctx.fillStyle = getThemeColor('--accent2', '#ef4444', '#ef8585'); ctx.globalAlpha = 0.7;
         ctx.font = 'bold 10px JetBrains Mono'; ctx.textAlign = 'center';
         ctx.fillText('> pivot', (rx1+rx2)/2, ry0 + CH + 42);
         ctx.globalAlpha = 1;
@@ -1279,12 +1294,12 @@ function drawQuickPartition(step) {
 
   // ── Legend ──
   const leg = [
-    ['#f59e0b','Pivot'],
-    ['#22c55e','i (boundary)'],
-    ['#43d9ad','j (scanner)'],
-    ['#22c55e','< pivot'],
-    ['#ef4444','> pivot'],
-    ['#6c63ff','Sorted'],
+    [getThemeColor('--accent4', '#f59e0b', '#f2c078'),'Pivot'],
+    [getThemeColor('--accent3', '#22c55e', '#6fcf97'),'i (boundary)'],
+    [getThemeColor('--accent', '#43d9ad', '#a78bfa'),'j (scanner)'],
+    [getThemeColor('--accent3', '#22c55e', '#6fcf97'),'< pivot'],
+    [getThemeColor('--accent2', '#ef4444', '#ef8585'),'> pivot'],
+    [getThemeColor('--accent', '#6c63ff', '#a78bfa'),'Sorted'],
   ];
   const legDot = 11, legGap = 22;
   ctx.font = `600 12px Inter`;
@@ -1292,7 +1307,7 @@ function drawQuickPartition(step) {
   leg.forEach(([col, lbl]) => {
     ctx.fillStyle = col;
     ctx.beginPath(); ctx.roundRect(lx2, ly2 - legDot + 1, legDot, legDot, 3); ctx.fill();
-    ctx.fillStyle = isLight ? '#222244' : '#ccccee';
+    ctx.fillStyle = getThemeColor('--text', '#000000', '#f5f3ef');
     ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(lbl, lx2 + legDot + 5, ly2 - legDot/2 + 1);
     lx2 += legDot + 5 + ctx.measureText(lbl).width + legGap;
@@ -1307,8 +1322,7 @@ function drawRadixStep(step) {
   const W = canvas.width;
   const H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  const isLight = document.body.classList.contains('light');
-  ctx.fillStyle = isLight ? '#f0f0f8' : '#0a0a14';
+  ctx.fillStyle = getThemeColor('--bg', '#faf8f3', '#090909');
   ctx.fillRect(0, 0, W, H);
 
   const items = step.arr || [];
@@ -1326,20 +1340,20 @@ function drawRadixStep(step) {
     const val = items[i];
     const x = startX + i * (boxSize + gap);
     const y = mainY;
-    ctx.fillStyle = isLight ? '#e0e0e8' : '#1a1a26';
+    ctx.fillStyle = getThemeColor('--surface3', '#d1d5db', '#1c1c1c');
     ctx.fillRect(x, y, boxSize, boxSize);
     if (val !== null && val !== undefined) {
-      let bg = '#22223a';
-      if (step.comp && step.comp.includes(i)) bg = '#ff6584';
-      else if (step.swap && step.swap.includes(i)) bg = '#43d9ad';
-      else if (step.sorted && step.sorted.includes(i)) bg = '#6c63ff';
+      let bg = getThemeColor('--surface', '#ffffff', '#1c1c1c');
+      if (step.comp && step.comp.includes(i)) bg = getThemeColor('--accent2', '#ff6584', '#ef8585');
+      else if (step.swap && step.swap.includes(i)) bg = getThemeColor('--accent3', '#43d9ad', '#6fcf97');
+      else if (step.sorted && step.sorted.includes(i)) bg = getThemeColor('--accent', '#6c63ff', '#a78bfa');
       ctx.fillStyle = bg;
       ctx.fillRect(x, y, boxSize, boxSize);
-      ctx.strokeStyle = '#4444aa';
+      ctx.strokeStyle = getThemeColor('--border', '#e5d7b8', '#292929');
       ctx.lineWidth = 1.5;
       ctx.strokeRect(x, y, boxSize, boxSize);
       if (boxSize > 15) {
-        ctx.fillStyle = '#ffffff';
+        ctx.fillStyle = getThemeColor('--text', '#ffffff', '#f4f0fa');
         ctx.font = `bold ${Math.max(9, boxSize * 0.4)}px JetBrains Mono`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
@@ -1358,7 +1372,7 @@ function drawRadixStep(step) {
   for (let b = 0; b < 10; b++) {
     const x = bucketStartX + b * (bucketW + 10);
     const bucketItems = buckets[b] || [];
-    ctx.fillStyle = '#ffd166';
+    ctx.fillStyle = getThemeColor('--accent4', '#ffd166', '#f2c078');
     ctx.font = 'bold 15px JetBrains Mono';
     ctx.textAlign = 'center';
     ctx.fillText(`[${b}]`, x + bucketW / 2, bucketBottomY + 20);
@@ -1367,7 +1381,7 @@ function drawRadixStep(step) {
     ctx.lineTo(x, bucketBottomY);
     ctx.lineTo(x + bucketW, bucketBottomY);
     ctx.lineTo(x + bucketW, bucketBottomY - safeBucketH);
-    ctx.strokeStyle = isLight ? '#8888aa' : '#6c63ff';
+    ctx.strokeStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
     ctx.lineWidth = 2;
     ctx.stroke();
     // Draw elements inside the bucket (stacked from bottom)
@@ -1377,10 +1391,10 @@ function drawRadixStep(step) {
       const ix = x + 4;
       const iw = bucketW - 8;
       const iy = bucketBottomY - (j + 1) * itemH - 2;
-      ctx.fillStyle = '#43d9ad';
+      ctx.fillStyle = getThemeColor('--accent3', '#43d9ad', '#6fcf97');
       ctx.fillRect(ix, iy, iw, itemH);
       if (itemH >= 10) {
-        ctx.fillStyle = '#0a0a14';
+        ctx.fillStyle = getThemeColor('--accent-ink', '#111827', '#18181f');
         ctx.font = `bold ${Math.max(9, itemH * 0.55)}px JetBrains Mono`;
         ctx.fillText(val, ix + iw / 2, iy + itemH / 2);
       }
@@ -1389,7 +1403,7 @@ function drawRadixStep(step) {
 
   // Draw label if present
   if (step.label) {
-    ctx.fillStyle = '#ffd166';
+    ctx.fillStyle = getThemeColor('--accent4', '#ffd166', '#f2c078');
     ctx.font = 'bold 16px JetBrains Mono';
     ctx.fillText(step.label, W / 2, 30);
   }
@@ -1400,8 +1414,6 @@ function drawMultiArray(step) {
   const panel = canvas.parentElement;
   const panelW = panel ? panel.clientWidth : 700;
   const panelH = panel ? panel.clientHeight : 340;
-  const isLight = document.body.classList.contains('light');
-
   const { origArr = [], countArr = [], outputArr = [] } = step;
   const origN = origArr.length;
   const countN = countArr.length;
@@ -1424,13 +1436,13 @@ function drawMultiArray(step) {
   setDsScroll(W > panelW || H > panelH);
 
   ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = isLight ? '#f8f8fc' : '#0a0a0f';
+  ctx.fillStyle = getThemeColor('--bg', '#faf8f3', '#090909');
   ctx.fillRect(0, 0, W, H);
 
   // ── Helper: draw one row of cells ──
   function drawRow(label, values, rowY, activeIdx) {
     // Row label
-    ctx.fillStyle = isLight ? '#6666aa' : '#8888aa';
+    ctx.fillStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
     ctx.font = 'bold 10px JetBrains Mono';
     ctx.textAlign = 'right';
     ctx.fillText(label, LABEL_W - 8, rowY + CH / 2 + 4);
@@ -1444,23 +1456,23 @@ function drawMultiArray(step) {
       // Cell colours – light/dark aware
       let bg, border, textCol;
       if (isEmpty) {
-        bg = isLight ? '#e0e0f0' : '#1a1a28';
-        border = isLight ? '#c0c0e0' : '#333355';
-        textCol = isLight ? '#888' : '#666';
+        bg = getThemeColor('--surface2', '#f4f1e9', '#1c1c1c');
+        border = getThemeColor('--border', '#e5d7b8', '#292929');
+        textCol = getThemeColor('--text-subtle', '#6b7280', '#77746e');
       } else {
-        bg = isLight ? '#eef2ff' : '#22223a';
-        border = isLight ? '#6c63ff' : '#4444aa';
-        textCol = isLight ? '#1a1a2e' : '#fff';
+        bg = getThemeColor('--surface', '#ffffff', '#1c1c1c');
+        border = getThemeColor('--border', '#e5d7b8', '#292929');
+        textCol = getThemeColor('--text', '#000000', '#f5f3ef');
       }
       if (isActive && !isEmpty) {
-        bg = '#f5b042';           // active highlight (orange)
-        border = '#ffb347';
-        textCol = '#1a1a2e';
+        bg = getThemeColor('--accent4', '#f5b042', '#f2c078');
+        border = getThemeColor('--accent4', '#ffb347', '#f2c078');
+        textCol = getThemeColor('--accent-ink', '#1e1d1a', '#090909');
       }
 
       // Glow for active
       if (isActive) {
-        ctx.shadowColor = '#f5b042';
+        ctx.shadowColor = getThemeColor('--accent4', '#f5b042', '#f2c078');
         ctx.shadowBlur = 10;
       }
 
@@ -1482,7 +1494,7 @@ function drawMultiArray(step) {
       ctx.fillText(isEmpty ? '' : String(val), x + CW / 2, y + CH / 2 + 4);
 
       // Index label below cell
-      ctx.fillStyle = isLight ? '#888' : '#666';
+      ctx.fillStyle = getThemeColor('--text-subtle', '#6b7280', '#77746e');
       ctx.font = '8px JetBrains Mono';
       ctx.fillText(i, x + CW / 2, y + CH + 12);
     });
@@ -1494,7 +1506,7 @@ function drawMultiArray(step) {
     const countCellX = LABEL_W + step.activeCount * (CW + HGAP) + CW / 2;
     const y1 = PAD_TOP + CH;
     const y2 = PAD_TOP + CH + ROW_GAP;
-    ctx.strokeStyle = '#22c55e';
+    ctx.strokeStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97');
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 3]);
     ctx.beginPath();
@@ -1502,7 +1514,7 @@ function drawMultiArray(step) {
     ctx.bezierCurveTo(origCellX, y1 + 20, countCellX, y2 - 20, countCellX, y2 - 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#22c55e';
+    ctx.fillStyle = getThemeColor('--accent3', '#22c55e', '#6fcf97');
     ctx.beginPath();
     ctx.moveTo(countCellX, y2 - 2);
     ctx.lineTo(countCellX - 5, y2 - 10);
@@ -1516,7 +1528,7 @@ function drawMultiArray(step) {
     const outputCellX = LABEL_W + step.activeOutput * (CW + HGAP) + CW / 2;
     const y1 = PAD_TOP + CH + ROW_GAP + CH;
     const y2 = PAD_TOP + CH + ROW_GAP + CH + ROW_GAP;
-    ctx.strokeStyle = '#43d9ad';
+    ctx.strokeStyle = getThemeColor('--accent', '#43d9ad', '#a78bfa');
     ctx.lineWidth = 2;
     ctx.setLineDash([5, 3]);
     ctx.beginPath();
@@ -1524,7 +1536,7 @@ function drawMultiArray(step) {
     ctx.bezierCurveTo(countCellX, y1 + 20, outputCellX, y2 - 20, outputCellX, y2 - 2);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = '#43d9ad';
+    ctx.fillStyle = getThemeColor('--accent', '#43d9ad', '#a78bfa');
     ctx.beginPath();
     ctx.moveTo(outputCellX, y2 - 2);
     ctx.lineTo(outputCellX - 5, y2 - 10);
@@ -1543,7 +1555,7 @@ function drawMultiArray(step) {
   drawRow('OUTPUT[ ]', outputArr, row2Y, step.activeOutput);
 
   // Phase label top‑right
-  ctx.fillStyle = '#43d9ad';
+  ctx.fillStyle = getThemeColor('--accent', '#43d9ad', '#a78bfa');
   ctx.font = 'bold 10px JetBrains Mono';
   ctx.textAlign = 'right';
   const phaseLabel =

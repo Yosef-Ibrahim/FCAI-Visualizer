@@ -279,8 +279,33 @@ export default function PracticeMode() {
               </div>
             </div>
           </div>
-          <div className="practice-hero-mark" aria-hidden="true">
-            <Trophy size={40} strokeWidth={1.6} />
+          <div className="practice-exam-visual" aria-hidden="true">
+            <div className="practice-exam-paper">
+              <div className="practice-exam-paper-head">
+                <span>QUIZ 03</span>
+                <span>00:45</span>
+              </div>
+              <div className="practice-exam-question-line practice-exam-question-line--long" />
+              <div className="practice-exam-question-line" />
+              <div className="practice-exam-answer practice-exam-answer--one practice-exam-answer--correct">
+                <i>A</i><span /><Check size={12} />
+              </div>
+              <div className="practice-exam-answer practice-exam-answer--two">
+                <i>B</i><span />
+              </div>
+              <div className="practice-exam-answer practice-exam-answer--three">
+                <i>C</i><span />
+              </div>
+              <div className="practice-exam-progress"><span /></div>
+            </div>
+            <div className="practice-exam-timer">
+              <svg viewBox="0 0 42 42" aria-hidden="true">
+                <circle className="practice-exam-timer-track" cx="21" cy="21" r="17" />
+                <circle className="practice-exam-timer-sweep" cx="21" cy="21" r="17" />
+              </svg>
+              <span />
+            </div>
+            <div className="practice-exam-check"><Check size={17} /></div>
           </div>
         </section>
 

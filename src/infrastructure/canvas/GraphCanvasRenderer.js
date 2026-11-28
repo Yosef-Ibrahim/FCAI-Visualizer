@@ -1,9 +1,11 @@
+import { getThemeColor } from './themeColors.js';
+
 const THEMES = {
   dark: {
-    bg: '#1e1e2e', node: '#313244', nodeBorder: '#585b70',
-    visited: '#a6e3a1', current: '#f9e2af', edge: '#585b70',
-    mstEdge: '#a6e3a1', text: '#cdd6f4', activeText: '#1e1e2e',
-    queue: '#89b4fa', weight: '#cdd6f4', weightBg: '#1e1e2e',
+    bg: '#18181f', node: '#30303d', nodeBorder: '#393744',
+    visited: '#6fcf97', current: '#f2c078', edge: '#393744',
+    mstEdge: '#a78bfa', text: '#f4f0fa', activeText: '#18181f',
+    queue: '#82a9e8', weight: '#f4f0fa', weightBg: '#18181f',
   },
   light: {
     bg: '#f7f8fc', node: '#e3e8f2', nodeBorder: '#aab4c8',
@@ -14,8 +16,21 @@ const THEMES = {
 };
 
 function getTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light'
-    ? THEMES.light : THEMES.dark;
+  return {
+    ...THEMES.dark,
+    bg: getThemeColor('--bg', THEMES.light.bg, THEMES.dark.bg),
+    node: getThemeColor('--surface3', THEMES.light.node, THEMES.dark.node),
+    nodeBorder: getThemeColor('--border', THEMES.light.nodeBorder, THEMES.dark.nodeBorder),
+    visited: getThemeColor('--accent3', THEMES.light.visited, THEMES.dark.visited),
+    current: getThemeColor('--accent4', THEMES.light.current, THEMES.dark.current),
+    edge: getThemeColor('--border', THEMES.light.edge, THEMES.dark.edge),
+    mstEdge: getThemeColor('--accent', THEMES.light.mstEdge, THEMES.dark.mstEdge),
+    text: getThemeColor('--text', THEMES.light.text, THEMES.dark.text),
+    activeText: getThemeColor('--accent-ink', THEMES.light.activeText, THEMES.dark.activeText),
+    queue: getThemeColor('--info', THEMES.light.queue, THEMES.dark.queue),
+    weight: getThemeColor('--text', THEMES.light.weight, THEMES.dark.weight),
+    weightBg: getThemeColor('--bg', THEMES.light.weightBg, THEMES.dark.weightBg),
+  };
 }
 
 export class GraphCanvasRenderer {

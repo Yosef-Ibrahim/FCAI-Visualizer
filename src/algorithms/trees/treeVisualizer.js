@@ -11,6 +11,7 @@ import { getTreeCode, getTreeCodeLine, getTreeStep, TREE_CODE_LANGUAGES } from '
 import { layoutTreeSnapshot, TREE_CAMERA_ORIGIN } from './treeLayout.js';
 import { getTreeImplementation, getTreeImplementationLine } from '../../data/treeImplementations.js';
 import { attachTouchGestures, cameraHints } from '../../infrastructure/canvas/touchGestures.js';
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
 
 const hintIcon = (paths) => `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
@@ -183,14 +184,14 @@ export function initTreeVisualizer(container, type = 'avl') {
     </div>
     <div class="tree-depth-legend">
       <span class="tree-legend-label">Depth:</span>
-      <span class="tree-legend-dot" style="background:#5aa0ff"></span>
-      <span class="tree-legend-dot" style="background:#37be73"></span>
-      <span class="tree-legend-dot" style="background:#ff913c"></span>
-      <span class="tree-legend-dot" style="background:#b450f0"></span>
-      <span class="tree-legend-dot" style="background:#f54b82"></span>
-      <span class="tree-legend-dot" style="background:#2dc3c8"></span>
-      <span class="tree-legend-dot" style="background:#e1c828"></span>
-      <span class="tree-legend-dot" style="background:#8cd23c"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-1)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-2)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-3)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-4)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-5)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-6)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-7)"></span>
+      <span class="tree-legend-dot" style="background:var(--chart-8)"></span>
     </div>
     <div class="tree-hints" aria-label="Canvas instructions">
       <span class="tree-hint"><span class="tree-hint-icon">${hintIcon('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/>')}</span><span>${hints.zoom}</span></span>
@@ -425,7 +426,7 @@ export function initTreeVisualizer(container, type = 'avl') {
     popupProg.style.width = '100%';
     popupProg.style.background = color;
     popupTimer = dur; popupMaxT = dur;
-    updateLiveStats();
+    updateLiveStats(true);
     drawTreeFrame();
   }
 
@@ -559,6 +560,7 @@ export function initTreeVisualizer(container, type = 'avl') {
     const detail = `${history.length} real algorithm steps recorded`;
     setStatus(`${action === 'insert' ? 'Insert' : 'Delete'} ${value}`, detail);
     setTraversal('', '');
+    updateLiveStats(true);
   }
 
   function advanceRbtStep() {
@@ -593,7 +595,22 @@ export function initTreeVisualizer(container, type = 'avl') {
     }
   }
 
-  function updateLiveStats() {
+  const liveNodeCount = canvasWrap.querySelector('#tv-ls-nodes');
+  const liveTreeHeight = canvasWrap.querySelector('#tv-ls-height');
+  const liveBalanceStatus = canvasWrap.querySelector('#tv-ls-balance');
+  let lastLiveStatsHistoryIndex = null;
+  let lastLiveStatsTheme = null;
+
+  function updateLiveStats(force = false) {
+    const theme = document.documentElement.getAttribute('data-theme');
+    if (
+      !force
+      && rbtHistoryIndex === lastLiveStatsHistoryIndex
+      && theme === lastLiveStatsTheme
+    ) return;
+    lastLiveStatsHistoryIndex = rbtHistoryIndex;
+    lastLiveStatsTheme = theme;
+
     let nc = tree.getNodeCount(), ht = tree.getTreeHeight();
     if (rbtHistoryIndex >= 0 && rbtHistory[rbtHistoryIndex]) {
       const measure = (node) => {
@@ -607,16 +624,18 @@ export function initTreeVisualizer(container, type = 'avl') {
       ht = visible.height;
     }
     const bal = nc <= 1 || ht <= Math.ceil(1.45 * Math.log2(nc + 1) + 1.6);
-    canvasWrap.querySelector('#tv-ls-nodes').textContent = `Nodes: ${nc}`;
-    canvasWrap.querySelector('#tv-ls-height').textContent = `Height: ${ht}`;
-    const balEl = canvasWrap.querySelector('#tv-ls-balance');
+    const nodeText = `Nodes: ${nc}`;
+    const heightText = `Height: ${ht}`;
+    if (liveNodeCount.textContent !== nodeText) liveNodeCount.textContent = nodeText;
+    if (liveTreeHeight.textContent !== heightText) liveTreeHeight.textContent = heightText;
+    const balEl = liveBalanceStatus;
     if (tree.isRedBlack) {
       balEl.textContent = 'Red-Black rules';
       balEl.className = 'tree-ls-balance tree-ls-balanced';
     } else if (!tree.isAVL) {
       balEl.textContent = 'Unbalanced Mode';
       balEl.className = 'tree-ls-balance';
-      balEl.style.color = '#78829b';
+      balEl.style.color = getThemeColor('--text-subtle', '#78829b', '#858093');
     } else if (bal) { 
       balEl.textContent = 'Balanced ✓'; 
       balEl.className = 'tree-ls-balance tree-ls-balanced'; 
@@ -1009,15 +1028,15 @@ export function initTreeVisualizer(container, type = 'avl') {
     drawEdges(after, eased);
 
     const roleColors = {
-      current: '#ffd166',
-      target: '#ff6b6b',
-      parent: '#62b6ff',
-      grandparent: '#b794f4',
-      uncle: '#ff9f43',
-      sibling: '#45d6c5',
-      successor: '#f472b6',
-      nearChild: '#fb7185',
-      farChild: '#4ade80',
+      current: getThemeColor('--accent4', '#ffd166', '#f2c078'),
+      target: getThemeColor('--accent2', '#ff6b6b', '#ef8585'),
+      parent: getThemeColor('--info', '#62b6ff', '#82a9e8'),
+      grandparent: getThemeColor('--accent', '#b794f4', '#a78bfa'),
+      uncle: getThemeColor('--accent4', '#ff9f43', '#f2c078'),
+      sibling: getThemeColor('--accent', '#45d6c5', '#a78bfa'),
+      successor: getThemeColor('--link-color', '#f472b6', '#b9a0ff'),
+      nearChild: getThemeColor('--accent2', '#fb7185', '#ef8585'),
+      farChild: getThemeColor('--accent3', '#4ade80', '#6fcf97'),
     };
     const roles = event ? event.roles : {};
     const roleByValue = new Map();
@@ -1036,8 +1055,8 @@ export function initTreeVisualizer(container, type = 'avl') {
       if (alpha <= 0) return;
       const getNodeFill = (node) => {
         if (!node) return null;
-        if (node.color === 'red') return '#d94f59';
-        if (node.color === 'black') return '#202532';
+        if (node.color === 'red') return getThemeColor('--accent2', '#d94f59', '#ef8585');
+        if (node.color === 'black') return getThemeColor('--surface3', '#202532', '#30303d');
         return theme.nodeFill || '#1769aa';
       };
       const oldFill = getNodeFill(oldNode);
@@ -1056,7 +1075,12 @@ export function initTreeVisualizer(container, type = 'avl') {
 
       const isColoredNode = (newNode && (newNode.color === 'red' || newNode.color === 'black')) ||
                             (oldNode && (oldNode.color === 'red' || oldNode.color === 'black'));
-      ctx.fillStyle = isColoredNode ? '#ffffff' : (theme.nodeText || '#ffffff');
+      const coloredNode = newNode?.color || oldNode?.color;
+      ctx.fillStyle = coloredNode === 'red'
+        ? getThemeColor('--accent-ink', '#ffffff', '#18181f')
+        : isColoredNode
+          ? getThemeColor('--text', '#ffffff', '#f4f0fa')
+          : (theme.nodeText || '#ffffff');
       ctx.font = '700 12px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1097,7 +1121,7 @@ export function initTreeVisualizer(container, type = 'avl') {
     tree.tickAnimations(dt, SPEED_TABLE[speedIdx]);
     tickRbtPlayback(dt);
     tickPopup(dt);
-    updateLiveStats();
+    updateLiveStats(true);
     drawTreeFrame();
 
     rafId = requestAnimationFrame(loop);

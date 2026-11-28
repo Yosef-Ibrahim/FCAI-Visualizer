@@ -11,19 +11,21 @@
 //   SearchingVisualizer.stopAnimation()
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
+
 const COLORS = {
-  default:  '#2a2a42',
-  scanned:  '#44445a',
-  current:  '#f7c59f',  // accent4 — yellow-orange (being inspected)
-  found:    '#43d9ad',  // accent3 — green
-  notFound: '#ff6584',  // accent2 — red
-  lo:       '#6c63ff',  // accent  — purple
-  hi:       '#ff6584',  // accent2 — red
-  mid:      '#f7c59f',  // accent4 — yellow
-  block:    'rgba(108,99,255,0.18)',
-  scanPtr:  '#ffd166',  // yellow
-  barText:  '#e8e8f0',
-  pointer:  '#8888aa',
+  default:  '#d1d5db',
+  scanned:  '#e5d7b8',
+  current:  '#d4b56a',
+  found:    '#54745c',
+  notFound: '#a45b54',
+  lo:       '#4b5563',
+  hi:       '#a45b54',
+  mid:      '#b58938',
+  block:    'rgba(181,137,56,0.12)',
+  scanPtr:  '#d4b56a',
+  barText:  '#1e1d1a',
+  pointer:  '#4b5563',
 };
 
 const FONTS = {
@@ -112,16 +114,31 @@ class _SearchingVisualizer {
 
   // ── Draw helpers ────────────────────────────────────────────────────────────
   _drawEmpty(ctx, W, H) {
-    ctx.fillStyle = '#2a2a42';
+    ctx.fillStyle = getThemeColor('--bg', '#faf8f3', '#090909');
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#8888aa';
+    ctx.fillStyle = getThemeColor('--text-muted', '#4b5563', '#b8b5ae');
     ctx.font = '16px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Generate an array to begin', W / 2, H / 2);
   }
 
   _drawBars(ctx, W, H, step, drawArr) {
-    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const colors = {
+      default: getThemeColor('--surface3', COLORS.default, '#30303d'),
+      scanned: getThemeColor('--surface2', COLORS.scanned, '#20202a'),
+      current: getThemeColor('--accent4', COLORS.current, '#f2c078'),
+      found: getThemeColor('--accent3', COLORS.found, '#6fcf97'),
+      notFound: getThemeColor('--accent2', COLORS.notFound, '#ef8585'),
+      lo: getThemeColor('--info', COLORS.lo, '#82a9e8'),
+      hi: getThemeColor('--accent2', COLORS.hi, '#ef8585'),
+      mid: getThemeColor('--accent', COLORS.mid, '#a78bfa'),
+      block: getThemeColor('--gold-glow', COLORS.block, 'rgba(212,175,114,0.12)'),
+      scanPtr: getThemeColor('--accent4', COLORS.scanPtr, '#f2c078'),
+      barText: getThemeColor('--text', COLORS.barText, '#f4f0fa'),
+      pointer: getThemeColor('--text-subtle', COLORS.pointer, '#858093'),
+    };
+    const defaultColor = colors.default;
+    const scannedColor = colors.scanned;
     const n = drawArr.length;
     const PADDING_TOP    = 24;
     const PADDING_BOTTOM = 44;  // extra room for pointer labels
@@ -145,7 +162,7 @@ class _SearchingVisualizer {
     if (step?.blockStart != null && step?.blockEnd != null) {
       const bx  = PADDING_SIDE + step.blockStart * barW;
       const bx2 = PADDING_SIDE + (step.blockEnd + 1) * barW;
-      ctx.fillStyle = COLORS.block;
+      ctx.fillStyle = colors.block;
       ctx.fillRect(bx, PADDING_TOP, bx2 - bx, barAreaH);
     }
 
@@ -157,11 +174,11 @@ class _SearchingVisualizer {
       const y      = PADDING_TOP + barAreaH - barH;
 
       // Determine colour
-      let color = COLORS.default;
-      if (found === false)            color = COLORS.scanned;
-      else if (i === foundIdx)        color = COLORS.found;
-      else if (currentSet.has(i))     color = COLORS.current;
-      else if (scannedSet.has(i))     color = COLORS.scanned;
+      let color = defaultColor;
+      if (found === false)            color = scannedColor;
+      else if (i === foundIdx)        color = colors.found;
+      else if (currentSet.has(i))     color = colors.current;
+      else if (scannedSet.has(i))     color = scannedColor;
 
       // Bar body
       ctx.fillStyle = color;
@@ -181,7 +198,7 @@ class _SearchingVisualizer {
 
       // Value label (only when bars are wide enough)
       if (innerW >= 16) {
-        ctx.fillStyle = isLight ? '#25344a' : COLORS.barText;
+        ctx.fillStyle = getThemeColor('--text', COLORS.barText, '#f5f3ef');
         ctx.font = FONTS.value;
         ctx.textAlign = 'center';
         ctx.fillText(val, x + innerW / 2, y - 3);
@@ -189,10 +206,10 @@ class _SearchingVisualizer {
     }
 
     // Draw pointer labels below bars
-    if (step) this._drawPointers(ctx, step, n, barW, PADDING_SIDE, H, PADDING_BOTTOM);
+    if (step) this._drawPointers(ctx, step, n, barW, PADDING_SIDE, H, PADDING_BOTTOM, colors);
   }
 
-  _drawPointers(ctx, step, n, barW, padSide, H, padBottom) {
+  _drawPointers(ctx, step, n, barW, padSide, H, padBottom, colors = COLORS) {
     const baseY  = H - padBottom + 8;
     const algo   = this._state.algo;
 
@@ -218,14 +235,14 @@ class _SearchingVisualizer {
     };
 
     if (algo === 'binary-search') {
-      drawPtr(step.lo,  'lo',  COLORS.lo,  0);
-      drawPtr(step.hi,  'hi',  COLORS.hi,  0);
-      drawPtr(step.mid, 'mid', COLORS.mid, step.lo === step.mid || step.hi === step.mid ? 1 : 0);
+      drawPtr(step.lo,  'lo',  colors.lo,  0);
+      drawPtr(step.hi,  'hi',  colors.hi,  0);
+      drawPtr(step.mid, 'mid', colors.mid, step.lo === step.mid || step.hi === step.mid ? 1 : 0);
     } else if (algo === 'jump-search') {
       // Block boundary markers
-      if (step.blockStart != null) drawPtr(step.blockStart, 'blk', COLORS.lo,  0);
-      if (step.blockEnd   != null) drawPtr(step.blockEnd,   'end', COLORS.hi,  0);
-      if (step.scanIdx >= 0)       drawPtr(step.scanIdx,    'scan',COLORS.scanPtr, 1);
+      if (step.blockStart != null) drawPtr(step.blockStart, 'blk', colors.lo,  0);
+      if (step.blockEnd   != null) drawPtr(step.blockEnd,   'end', colors.hi,  0);
+      if (step.scanIdx >= 0)       drawPtr(step.scanIdx,    'scan',colors.scanPtr, 1);
     }
     // Linear: no extra pointers needed
   }

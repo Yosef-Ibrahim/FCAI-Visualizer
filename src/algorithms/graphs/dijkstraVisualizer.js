@@ -6,10 +6,18 @@
 import { THEMES, colA } from '../trees/AVLTree.js';
 import { codeSnippets } from '../../data/algorithmData.js';
 import { attachTouchGestures, cameraHints } from '../../infrastructure/canvas/touchGestures.js';
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
 
 const SPEED_MULTIPLIERS = [0.6, 1.2, 2.5];
 const NODE_R = 22;
-const NODE_COLORS = ['#5aa0ff', '#37be73', '#ff913c', '#b450f0', '#f54b82', '#2dc3c8'];
+const NODE_COLOR_TOKENS = [
+  ['--chart-1', '#5aa0ff', '#82a9e8'],
+  ['--chart-2', '#37be73', '#6fcf97'],
+  ['--chart-3', '#ff913c', '#f2c078'],
+  ['--chart-4', '#b450f0', '#a78bfa'],
+  ['--chart-5', '#f54b82', '#ef8585'],
+  ['--chart-6', '#2dc3c8', '#b9a0ff'],
+];
 
 export function initDijkstraVisualizer(container) {
   container.innerHTML = '';
@@ -182,12 +190,19 @@ export function initDijkstraVisualizer(container) {
     panel.querySelector('#dj-stat2').textContent = l2;
   }
 
+  const liveNodeCount = canvasWrap.querySelector('#dj-ls-nodes');
+  const liveEdgeCount = canvasWrap.querySelector('#dj-ls-edges');
+  const liveAlgorithmStatus = canvasWrap.querySelector('#dj-ls-algo');
+
   function updateLiveStats() {
-    canvasWrap.querySelector('#dj-ls-nodes').textContent = `Nodes: ${graph.nodes.length}`;
-    canvasWrap.querySelector('#dj-ls-edges').textContent = `Edges: ${graph.edges.length}`;
-    canvasWrap.querySelector('#dj-ls-algo').textContent = graph.running 
+    const nodes = `Nodes: ${graph.nodes.length}`;
+    const edges = `Edges: ${graph.edges.length}`;
+    const algorithm = graph.running
       ? `Dijkstra: ${graph.current !== null ? 'Running...' : 'Starting...'}`
       : 'Dijkstra: Not Started';
+    if (liveNodeCount.textContent !== nodes) liveNodeCount.textContent = nodes;
+    if (liveEdgeCount.textContent !== edges) liveEdgeCount.textContent = edges;
+    if (liveAlgorithmStatus.textContent !== algorithm) liveAlgorithmStatus.textContent = algorithm;
   }
 
   function getT() {
@@ -295,7 +310,7 @@ export function initDijkstraVisualizer(container) {
   function createGraph() {
     const count = parseInt(panel.querySelector('#dj-node-count').value, 10);
     if (isNaN(count) || count < 3 || count > 20) {
-      showPopup('Please enter 3-20 nodes', '#ff4b4b', 2);
+      showPopup('Please enter 3-20 nodes', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     graph.nodes = [];
@@ -320,14 +335,14 @@ export function initDijkstraVisualizer(container) {
         y: cy + radius * Math.sin(angle),
         curX: cx + radius * Math.cos(angle),
         curY: cy + radius * Math.sin(angle),
-        color: NODE_COLORS[i % NODE_COLORS.length],
+        color: getThemeColor(...NODE_COLOR_TOKENS[i % NODE_COLOR_TOKENS.length]),
         state: 'default',
         pulseTimer: 0,
         alpha: 1, // Start fully visible
       });
     }
 
-    showPopup(`Created graph with ${count} nodes`, '#48d782', 2);
+    showPopup(`Created graph with ${count} nodes`, getThemeColor('--accent3', '#48d782', '#6fcf97'), 2);
     setStatus('Graph Created', 'Add weighted edges, then click ▶ Run Dijkstra');
     const startInput = panel.querySelector('#dj-start-node');
     if (startInput) startInput.max = count - 1;
@@ -344,7 +359,7 @@ export function initDijkstraVisualizer(container) {
     if (exists) return;
 
     graph.edges.push({ from: fromId, to: toId, weight });
-    showPopup(`Added edge: ${fromId}–${toId} (w=${weight})`, '#5aa0ff', 2);
+    showPopup(`Added edge: ${fromId}–${toId} (w=${weight})`, getThemeColor('--info', '#5aa0ff', '#82a9e8'), 2);
   }
 
   function resetGraph() {
@@ -359,7 +374,7 @@ export function initDijkstraVisualizer(container) {
     graph.nodes.forEach(n => { n.state = 'default'; n.pulseTimer = 0; });
     panel.querySelector('#dj-dist-display').textContent = '';
     panel.querySelector('#dj-path-display').textContent = '';
-    showPopup('Graph reset', '#ff913c', 2);
+    showPopup('Graph reset', getThemeColor('--accent4', '#ff913c', '#f2c078'), 2);
   }
 
   function clearGraph() {
@@ -375,17 +390,17 @@ export function initDijkstraVisualizer(container) {
     graph.pendingEdgeStart = null;
     panel.querySelector('#dj-dist-display').textContent = '';
     panel.querySelector('#dj-path-display').textContent = '';
-    showPopup('Graph cleared', '#ff4b4b', 2);
+    showPopup('Graph cleared', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
     setStatus('Graph Cleared', 'Create nodes to start');
   }
 
   function startDijkstra() {
     if (graph.nodes.length === 0) {
-      showPopup('Create graph first!', '#ff4b4b', 2);
+      showPopup('Create graph first!', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     if (algoActive) {
-      showPopup('Dijkstra is already running!', '#ff4b4b', 2);
+      showPopup('Dijkstra is already running!', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     let startId = parseInt(panel.querySelector('#dj-start-node').value, 10);
@@ -472,7 +487,7 @@ export function initDijkstraVisualizer(container) {
             if (traceEnabled) renderCodeLines(13, `Update shortest distance for ${nb.id}`, 80);
             graph.dist[nb.id] = newDist;
             graph.prev[nb.id] = u;
-            showPopup(`Updating Node ${nb.id} dist: ${newDist}`, '#48d782', 1);
+            showPopup(`Updating Node ${nb.id} dist: ${newDist}`, getThemeColor('--accent3', '#48d782', '#6fcf97'), 1);
             updateDistUI();
             await sleep(600 / SPEED_MULTIPLIERS[speedIdx]);
           }
@@ -552,7 +567,7 @@ export function initDijkstraVisualizer(container) {
           graph.pendingEdgeStart = node.id;
           node.state = 'queued';
           node.pulseTimer = 2;
-          showPopup(`Source: Node ${node.id}`, '#ff913c', 2);
+          showPopup(`Source: Node ${node.id}`, getThemeColor('--accent4', '#ff913c', '#f2c078'), 2);
         }
         draggedNode = node;
       } else {
@@ -649,27 +664,27 @@ export function initDijkstraVisualizer(container) {
       if ((node.state === 'queued' || node.state === 'visiting') && node.pulseTimer > 0) {
         const p = Math.sin(node.pulseTimer * 8) * 0.5 + 0.5;
         ctx.beginPath(); ctx.arc(cx, cy, NODE_R + 10 * p, 0, Math.PI * 2);
-        ctx.fillStyle = colA('#ffe628', p * 0.4 * a); ctx.fill();
+        ctx.fillStyle = colA(getThemeColor('--accent4', '#ffe628', '#f2c078'), p * 0.4 * a); ctx.fill();
       }
 
       ctx.beginPath(); ctx.arc(cx + 2, cy + 3, NODE_R, 0, Math.PI * 2);
       ctx.fillStyle = colA(T.nodeShadow, a * 0.4); ctx.fill();
 
       let nodeColor = node.color;
-      if (node.state === 'visited') nodeColor = '#48d782';
-      else if (node.state === 'visiting') nodeColor = '#ff913c';
-      else if (node.state === 'queued') nodeColor = '#ffc832';
+      if (node.state === 'visited') nodeColor = getThemeColor('--accent3', '#48d782', '#6fcf97');
+      else if (node.state === 'visiting') nodeColor = getThemeColor('--accent', '#ff913c', '#a78bfa');
+      else if (node.state === 'queued') nodeColor = getThemeColor('--accent4', '#ffc832', '#f2c078');
       
       ctx.beginPath(); ctx.arc(cx, cy, NODE_R, 0, Math.PI * 2);
       ctx.fillStyle = colA(nodeColor, a); ctx.fill();
       
       if (node.id === graph.pendingEdgeStart) {
         ctx.beginPath(); ctx.arc(cx, cy, NODE_R + 5, 0, Math.PI * 2);
-        ctx.strokeStyle = colA('#ff913c', a); ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = colA(getThemeColor('--accent', '#ff913c', '#a78bfa'), a); ctx.lineWidth = 2; ctx.stroke();
       }
 
       ctx.font = '700 14px JetBrains Mono'; ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle'; ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle'; ctx.fillStyle = getThemeColor('--accent-ink', '#ffffff', '#18181f');
       ctx.fillText(node.label, cx, cy + 1);
 
       // Dist label

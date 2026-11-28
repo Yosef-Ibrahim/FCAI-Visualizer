@@ -8,16 +8,16 @@ import { AVLNode } from "./AVLNode.js";
 // --- Visualizer configuration (added) ---
 export const THEMES = {
   light: {
-    background: "#f4f8fc", bg: "#f4f8fc", nodeFill: "#1769aa",
-    nodeStroke: "#ffffff", nodeText: "#ffffff", accent: "#1769aa",
-    accent2: "#d8a52b", success: "#16876b", danger: "#d85b68",
-    edgeCol: "#8291af", nodeShadow: "rgba(0,0,0,0.18)", textDim: "#78829b",
+    background: "#faf8f3", bg: "#faf8f3", nodeFill: "#b58938",
+    nodeStroke: "#ffffff", nodeText: "#1e1d1a", accent: "#b58938",
+    accent2: "#d4b56a", success: "#54745c", danger: "#a45b54",
+    edgeCol: "#d1d5db", nodeShadow: "rgba(30,29,26,0.14)", textDim: "#4b5563",
   },
   night: {
-    background: "#0e1825", bg: "#0e1825", nodeFill: "#70b7f0",
-    nodeStroke: "#152437", nodeText: "#0e1825", accent: "#70b7f0",
-    accent2: "#ecc365", success: "#5bd0aa", danger: "#ff8490",
-    edgeCol: "#485478", nodeShadow: "rgba(0,0,0,0.45)", textDim: "#697698",
+    background: "#090909", bg: "#090909", nodeFill: "#1c1c1c",
+    nodeStroke: "#292929", nodeText: "#f5f3ef", accent: "#d4af72",
+    accent2: "#b8965a", success: "#7eaa8c", danger: "#bd7774",
+    edgeCol: "#292929", nodeShadow: "rgba(0,0,0,0.4)", textDim: "#77746e",
   },
 };
 THEMES.dark = THEMES.night;

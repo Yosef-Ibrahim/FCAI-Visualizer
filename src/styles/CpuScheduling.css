@@ -26,10 +26,12 @@
 .sched-proc-c7 { --proc-col: #c46a2c; }
 .sched-proc-c8 { --proc-col: #4f6bd6; }
 
-[data-theme="dark"] .sched-proc-c5 { --proc-col: #a98ef0; }
-[data-theme="dark"] .sched-proc-c6 { --proc-col: #4ecbe0; }
-[data-theme="dark"] .sched-proc-c7 { --proc-col: #f09e65; }
-[data-theme="dark"] .sched-proc-c8 { --proc-col: #8ea6ff; }
+[data-theme="dark"] .sched-proc-c5 { --proc-col: var(--chart-4); }
+[data-theme="dark"] .sched-proc-c6 { --proc-col: var(--chart-6); }
+[data-theme="dark"] .sched-proc-c7 { --proc-col: var(--chart-3); }
+[data-theme="dark"] .sched-proc-c8 { --proc-col: var(--chart-1); }
+[data-theme="dark"] .sched-btn--primary { color: var(--accent-ink); }
+[data-theme="dark"] .sched-btn--primary:hover { color: var(--accent-ink); }
 
 /* ── Header ─────────────────────────────────────────────────────────────── */
 .sched-header {

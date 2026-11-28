@@ -179,6 +179,11 @@
   color: var(--accent3);
 }
 
+.contact-creator-avatar--accent4 {
+  background: color-mix(in srgb, var(--accent4) 16%, var(--surface));
+  color: var(--accent4);
+}
+
 .contact-creator-info {
   display: flex;
   flex: 1;

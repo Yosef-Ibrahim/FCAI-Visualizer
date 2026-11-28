@@ -308,6 +308,37 @@ function ComparisonPanel({ run, tick, side }) {
   );
 }
 
+function CompareHeroVisual() {
+  const firstBars = [28, 44, 35, 58, 48, 73];
+  const secondBars = [38, 31, 56, 42, 68, 51];
+
+  return (
+    <div className="cmp-hero-visual" aria-hidden="true">
+      <div className="cmp-demo-chart cmp-demo-chart--first">
+        <div className="cmp-demo-chart-head"><span>A</span><i /><i /><i /></div>
+        <div className="cmp-demo-bars">
+          {firstBars.map((height, index) => (
+            <span key={height} style={{ '--bar-height': `${height}%`, animationDelay: `${index * 90}ms` }} />
+          ))}
+        </div>
+        <div className="cmp-demo-meter"><span /></div>
+        <div className="cmp-demo-metric"><i /> <span /></div>
+      </div>
+      <span className="cmp-demo-vs">VS</span>
+      <div className="cmp-demo-chart cmp-demo-chart--second">
+        <div className="cmp-demo-chart-head"><span>B</span><i /><i /><i /></div>
+        <div className="cmp-demo-bars">
+          {secondBars.map((height, index) => (
+            <span key={height} style={{ '--bar-height': `${height}%`, animationDelay: `${index * 90}ms` }} />
+          ))}
+        </div>
+        <div className="cmp-demo-meter"><span /></div>
+        <div className="cmp-demo-metric"><i /> <span /></div>
+      </div>
+    </div>
+  );
+}
+
 export default function Compare() {
   const t = useT('compare');
   const { locale } = useLocale();
@@ -482,10 +513,13 @@ export default function Compare() {
 
   return (
     <div className="page cmp-page">
-      <header className="page__header">
-        <span className="cmp-eyebrow">{t('page.eyebrow')}</span>
-        <h1>{t('page.title')}</h1>
-        <p className="page__subtitle">{t('page.subtitle')}</p>
+      <header className="page__header cmp-page-header">
+        <div className="cmp-header-copy">
+          <span className="cmp-eyebrow">{t('page.eyebrow')}</span>
+          <h1>{t('page.title')}</h1>
+          <p className="page__subtitle">{t('page.subtitle')}</p>
+        </div>
+        <CompareHeroVisual />
       </header>
 
       <form className="cmp-setup" onSubmit={prepare}>

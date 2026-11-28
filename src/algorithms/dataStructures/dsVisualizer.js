@@ -3,25 +3,26 @@ import { StackDS } from './StackDS.js';
 import { QueueDS } from './QueueDS.js';
 import { LinkedListDS } from './LinkedListDS.js';
 import { attachTouchGestures, cameraHints } from '../../infrastructure/canvas/touchGestures.js';
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
 
 const THEMES = {
   night: {
-    bg: '#1e1e2e',
-    nodeBg: '#2a2a3f',
-    nodeBorder: '#6c63ff',
-    nodeText: '#ffffff',
-    highlight: '#ff6584',
-    accent: '#22c55e',
-    pointer: '#8888aa',
+    bg: '#18181f',
+    nodeBg: '#30303d',
+    nodeBorder: '#82a9e8',
+    nodeText: '#f4f0fa',
+    highlight: '#f2c078',
+    accent: '#a78bfa',
+    pointer: '#858093',
   },
   light: {
-    bg: '#f8f8fc',
+    bg: '#faf8f3',
     nodeBg: '#ffffff',
-    nodeBorder: '#8080c0',
-    nodeText: '#1a1a2e',
-    highlight: '#ff6584',
-    accent: '#10b981',
-    pointer: '#6666aa',
+    nodeBorder: '#e5d7b8',
+    nodeText: '#1e1d1a',
+    highlight: '#b58938',
+    accent: '#d4b56a',
+    pointer: '#4b5563',
   }
 };
 
@@ -181,9 +182,12 @@ export function initDSVisualizer(container, type) {
     if (popupTimer <= 0) popupEl.classList.add('hidden');
   }
 
+  const liveSize = canvasWrap.querySelector('#ds-ls-size');
+
   function updateLiveStats() {
     const size = dsEngine.getSize();
-    canvasWrap.querySelector('#ds-ls-size').textContent = `Size: ${size}`;
+    const text = `Size: ${size}`;
+    if (liveSize.textContent !== text) liveSize.textContent = text;
   }
 
   // ── Code Panel Logic ────────────────────────────────────────────────────
@@ -350,7 +354,7 @@ export function initDSVisualizer(container, type) {
   panel.querySelector('#ds-btn-clear').addEventListener('click', () => {
     if (stepRunnerTimer) clearTimeout(stepRunnerTimer);
     dsEngine.clear();
-    showPopup('Cleared all elements', '#f59e0b');
+    showPopup('Cleared all elements', getThemeColor('--accent', '#b58938', '#d4af72'));
   });
 
   // Bind Engine Events (pass runSteps as 4th argument)
@@ -420,7 +424,16 @@ export function initDSVisualizer(container, type) {
     ctx.translate(-cam.x, -cam.y);
     
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const T = isLight ? THEMES.light : THEMES.night;
+    const T = isLight ? THEMES.light : {
+      ...THEMES.night,
+      bg: getThemeColor('--bg', THEMES.light.bg, THEMES.night.bg),
+      nodeBg: getThemeColor('--surface3', THEMES.light.nodeBg, THEMES.night.nodeBg),
+      nodeBorder: getThemeColor('--info', THEMES.light.nodeBorder, THEMES.night.nodeBorder),
+      nodeText: getThemeColor('--text', THEMES.light.nodeText, THEMES.night.nodeText),
+      highlight: getThemeColor('--accent4', THEMES.light.highlight, THEMES.night.highlight),
+      accent: getThemeColor('--accent', THEMES.light.accent, THEMES.night.accent),
+      pointer: getThemeColor('--text-subtle', THEMES.light.pointer, THEMES.night.pointer),
+    };
     
     dsEngine.draw(ctx, T);
     
