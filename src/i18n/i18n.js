@@ -9,7 +9,10 @@ import {
   SUPPORTED_LOCALES,
 } from './config';
 
-const messageModules = import.meta.glob('./locales/*/*.json');
+const messageModules = import.meta.glob([
+  './locales/*/*.json',
+  '!./locales/*/meta.json',
+]);
 
 const i18n = i18next.createInstance();
 

@@ -27,7 +27,10 @@ const metaModules = import.meta.glob('./locales/*/meta.json', {
 });
 
 // Canonical namespace list (what "en" carries). Every locale provides the same set.
-const messageModules = import.meta.glob('./locales/*/*.json');
+const messageModules = import.meta.glob([
+  './locales/*/*.json',
+  '!./locales/*/meta.json',
+]);
 
 const codeFromPath = (path) => path.split('/')[2];
 const nsFromPath = (path) => path.replace(/\.json$/, '').split('/')[3];

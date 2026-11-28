@@ -6,10 +6,18 @@
 import { THEMES, colA } from '../trees/AVLTree.js';
 import { codeSnippets } from '../../data/algorithmData.js';
 import { attachTouchGestures, cameraHints } from '../../infrastructure/canvas/touchGestures.js';
+import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
 
 const SPEED_MULTIPLIERS = [0.6, 1.2, 2.5];
 const NODE_R = 22;
-const NODE_COLORS = ['#5aa0ff', '#37be73', '#ff913c', '#b450f0', '#f54b82', '#2dc3c8'];
+const NODE_COLOR_TOKENS = [
+  ['--chart-1', '#5aa0ff', '#82a9e8'],
+  ['--chart-2', '#37be73', '#6fcf97'],
+  ['--chart-3', '#ff913c', '#f2c078'],
+  ['--chart-4', '#b450f0', '#a78bfa'],
+  ['--chart-5', '#f54b82', '#ef8585'],
+  ['--chart-6', '#2dc3c8', '#b9a0ff'],
+];
 
 export function initDFSVisualizer(container) {
   container.innerHTML = '';
@@ -213,12 +221,19 @@ export function initDFSVisualizer(container) {
     panel.querySelector('#dfs-stat2').textContent = l2;
   }
 
+  const liveNodeCount = canvasWrap.querySelector('#dfs-ls-nodes');
+  const liveEdgeCount = canvasWrap.querySelector('#dfs-ls-edges');
+  const liveDfsStatus = canvasWrap.querySelector('#dfs-ls-dfs');
+
   function updateLiveStats() {
-    canvasWrap.querySelector('#dfs-ls-nodes').textContent = `Nodes: ${graph.nodes.length}`;
-    canvasWrap.querySelector('#dfs-ls-edges').textContent = `Edges: ${graph.edges.length}`;
-    canvasWrap.querySelector('#dfs-ls-dfs').textContent = graph.dfsRunning
+    const nodes = `Nodes: ${graph.nodes.length}`;
+    const edges = `Edges: ${graph.edges.length}`;
+    const dfs = graph.dfsRunning
       ? `DFS: ${graph.dfsCurrent !== null ? 'Running...' : 'Starting...'}`
       : 'DFS: Not Started';
+    if (liveNodeCount.textContent !== nodes) liveNodeCount.textContent = nodes;
+    if (liveEdgeCount.textContent !== edges) liveEdgeCount.textContent = edges;
+    if (liveDfsStatus.textContent !== dfs) liveDfsStatus.textContent = dfs;
   }
 
   function getT() {
@@ -327,7 +342,7 @@ export function initDFSVisualizer(container) {
   function createGraph() {
     const count = parseInt(panel.querySelector('#dfs-node-count').value, 10);
     if (isNaN(count) || count < 3 || count > 20) {
-      showPopup('Please enter 3-20 nodes', '#ff4b4b', 2);
+      showPopup('Please enter 3-20 nodes', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     graph.nodes = [];
@@ -355,7 +370,7 @@ export function initDFSVisualizer(container) {
         y: cy + radius * Math.sin(angle),
         curX: cx + radius * Math.cos(angle),
         curY: cy + radius * Math.sin(angle),
-        color: NODE_COLORS[i % NODE_COLORS.length],
+        color: getThemeColor(...NODE_COLOR_TOKENS[i % NODE_COLOR_TOKENS.length]),
         state: 'default',
         pulseTimer: 0,
         alpha: 1, // Start fully visible
@@ -364,7 +379,7 @@ export function initDFSVisualizer(container) {
       });
     }
 
-    showPopup(`Created graph with ${count} nodes`, '#48d782', 2);
+    showPopup(`Created graph with ${count} nodes`, getThemeColor('--accent3', '#48d782', '#6fcf97'), 2);
     setStatus('Graph Created', 'Add edges, then click ▶ Run DFS');
     const startInput = panel.querySelector('#dfs-start-node');
     if (startInput) startInput.max = count - 1;
@@ -382,7 +397,7 @@ export function initDFSVisualizer(container) {
 
     graph.edges.push({ from: fromId, to: toId });
     const label = graph.directed ? `${fromId}→${toId}` : `${fromId}–${toId}`;
-    showPopup(`Added edge: ${label}`, '#5aa0ff', 2);
+    showPopup(`Added edge: ${label}`, getThemeColor('--info', '#5aa0ff', '#82a9e8'), 2);
     setStatus('Edge Added', label);
   }
 
@@ -407,7 +422,7 @@ export function initDFSVisualizer(container) {
     });
     panel.querySelector('#dfs-stack-display').textContent = '';
     panel.querySelector('#dfs-path-display').textContent = '';
-    showPopup('Graph reset', '#ff913c', 2);
+    showPopup('Graph reset', getThemeColor('--accent4', '#ff913c', '#f2c078'), 2);
     setStatus('Graph Reset', 'Ready for new edges');
   }
 
@@ -429,17 +444,17 @@ export function initDFSVisualizer(container) {
     panel.querySelector('#dfs-stack-display').textContent = '';
     panel.querySelector('#dfs-path-display').textContent = '';
     canvasWrap.querySelector('#dfs-export-popup').style.display = 'none';
-    showPopup('Graph cleared', '#ff4b4b', 2);
+    showPopup('Graph cleared', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
     setStatus('Graph Cleared', 'Create nodes to start');
   }
 
   function startDFS() {
     if (graph.nodes.length === 0) {
-      showPopup('Create graph first!', '#ff4b4b', 2);
+      showPopup('Create graph first!', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     if (dfsActive) {
-      showPopup('DFS is already running!', '#ff4b4b', 2);
+      showPopup('DFS is already running!', getThemeColor('--accent2', '#ff4b4b', '#ef8585'), 2);
       return;
     }
     let startId = parseInt(panel.querySelector('#dfs-start-node').value, 10);
@@ -462,9 +477,9 @@ export function initDFSVisualizer(container) {
 
   function getEdgeColor(type) {
     const T = getT();
-    if (type === 'tree') return T.accent || '#5aa0ff';
-    if (type === 'back') return '#ff4b4b';
-    return '#48d782';
+    if (type === 'tree') return T.accent || getThemeColor('--accent', '#5aa0ff', '#a78bfa');
+    if (type === 'back') return getThemeColor('--accent2', '#ff4b4b', '#ef8585');
+    return getThemeColor('--accent3', '#48d782', '#6fcf97');
   }
 
   async function runDFS(startId) {
@@ -649,7 +664,7 @@ export function initDFSVisualizer(container) {
       graph.directed = btn.dataset.dir === 'directed';
       panel.querySelectorAll('.tree-speed-btn[data-dir]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      showPopup(graph.directed ? 'Directed edges' : 'Undirected edges', '#5aa0ff', 2);
+      showPopup(graph.directed ? 'Directed edges' : 'Undirected edges', getThemeColor('--info', '#5aa0ff', '#82a9e8'), 2);
     });
   });
 
@@ -658,7 +673,7 @@ export function initDFSVisualizer(container) {
       graph.dragMode = btn.dataset.drag;
       panel.querySelectorAll('.tree-speed-btn[data-drag]').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
-      showPopup(graph.dragMode === 'edges' ? 'Drag moves connected edges' : 'Drag moves node only', '#5aa0ff', 2);
+      showPopup(graph.dragMode === 'edges' ? 'Drag moves connected edges' : 'Drag moves node only', getThemeColor('--info', '#5aa0ff', '#82a9e8'), 2);
     });
   });
 
@@ -693,7 +708,7 @@ export function initDFSVisualizer(container) {
           graph.pendingEdgeStart = node.id;
           node.state = 'queued';
           node.pulseTimer = 2;
-          showPopup(`Selected node ${node.id} as source`, '#ff913c', 2);
+          showPopup(`Selected node ${node.id} as source`, getThemeColor('--accent4', '#ff913c', '#f2c078'), 2);
           setStatus('Edge Mode', 'Click target node to add edge');
         }
         draggedNode = node;
@@ -824,7 +839,7 @@ export function initDFSVisualizer(container) {
       if ((node.state === 'queued' || node.state === 'visiting') && node.pulseTimer > 0) {
         const p = Math.sin(node.pulseTimer * 8) * 0.5 + 0.5;
         ctx.beginPath(); ctx.arc(cx, cy, NODE_R + 10 * p, 0, Math.PI * 2);
-        ctx.fillStyle = colA('#ffe628', p * 0.4 * a);
+        ctx.fillStyle = colA(getThemeColor('--accent4', '#ffe628', '#f2c078'), p * 0.4 * a);
         ctx.fill();
       }
 
@@ -833,9 +848,9 @@ export function initDFSVisualizer(container) {
       ctx.fill();
 
       let nodeColor = node.color;
-      if (node.state === 'visited') nodeColor = '#48d782';
-      else if (node.state === 'visiting') nodeColor = '#ff913c';
-      else if (node.state === 'queued') nodeColor = '#ffc832';
+      if (node.state === 'visited') nodeColor = getThemeColor('--accent3', '#48d782', '#6fcf97');
+      else if (node.state === 'visiting') nodeColor = getThemeColor('--accent', '#ff913c', '#a78bfa');
+      else if (node.state === 'queued') nodeColor = getThemeColor('--accent4', '#ffc832', '#f2c078');
 
       ctx.beginPath(); ctx.arc(cx, cy, NODE_R, 0, Math.PI * 2);
       ctx.fillStyle = colA(nodeColor, a);
@@ -843,7 +858,7 @@ export function initDFSVisualizer(container) {
 
       if (node.id === graph.pendingEdgeStart) {
         ctx.beginPath(); ctx.arc(cx, cy, NODE_R + 5, 0, Math.PI * 2);
-        ctx.strokeStyle = colA('#ff913c', a);
+        ctx.strokeStyle = colA(getThemeColor('--accent', '#ff913c', '#a78bfa'), a);
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -851,13 +866,13 @@ export function initDFSVisualizer(container) {
       ctx.font = '700 14px JetBrains Mono';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillStyle = colA('#ffffff', a);
+      ctx.fillStyle = colA(getThemeColor('--accent-ink', '#ffffff', '#18181f'), a);
       ctx.fillText(node.label, cx, cy + 1);
 
       // Show discovery/finish times if DFS completed
       if (node.discTime !== null && node.finTime !== null) {
         ctx.font = '600 9px JetBrains Mono';
-        ctx.fillStyle = colA(T.textDim || '#697698', a * 0.8);
+        ctx.fillStyle = colA(T.textDim || '#9ca3af', a * 0.8);
         ctx.fillText(`d:${node.discTime},f:${node.finTime}`, cx, cy + NODE_R + 12);
       }
     });

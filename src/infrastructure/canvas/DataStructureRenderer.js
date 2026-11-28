@@ -1,7 +1,9 @@
+import { getThemeColor } from './themeColors.js';
+
 const THEMES = {
   dark: {
-    bg: '#1e1e2e', cell: '#313244', border: '#585b70',
-    highlight: '#f9e2af', text: '#cdd6f4', accent: '#cba6f7', arrow: '#585b70',
+    bg: '#18181f', cell: '#30303d', border: '#393744',
+    highlight: '#f2c078', text: '#f4f0fa', accent: '#a78bfa', arrow: '#858093',
   },
   light: {
     bg: '#f7f8fc', cell: '#e3e8f2', border: '#aab4c8',
@@ -10,8 +12,16 @@ const THEMES = {
 };
 
 function getTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light'
-    ? THEMES.light : THEMES.dark;
+  return {
+    ...THEMES.dark,
+    bg: getThemeColor('--bg', THEMES.light.bg, THEMES.dark.bg),
+    cell: getThemeColor('--surface3', THEMES.light.cell, THEMES.dark.cell),
+    border: getThemeColor('--border', THEMES.light.border, THEMES.dark.border),
+    highlight: getThemeColor('--accent4', THEMES.light.highlight, THEMES.dark.highlight),
+    text: getThemeColor('--text', THEMES.light.text, THEMES.dark.text),
+    accent: getThemeColor('--accent', THEMES.light.accent, THEMES.dark.accent),
+    arrow: getThemeColor('--text-subtle', THEMES.light.arrow, THEMES.dark.arrow),
+  };
 }
 
 export class DataStructureRenderer {

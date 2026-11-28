@@ -13,7 +13,10 @@
       "advanced-data-structure": "Advanced",
       "algorithms": "Algorithms",
       "operating-systems": "OS",
-      "information-theory-compression": "Compression"
+      "information-theory-compression": "Compression",
+      "graph-algorithms": "Graph algorithms",
+      "searching-algorithms": "Searching",
+      "algorithm-execution": "Algorithm trace"
     }
   },
   "courses": {

@@ -1,6 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import {
-  BriefcaseBusiness,
   Code2,
   ExternalLink,
   Mail,
@@ -104,7 +103,15 @@ export default function ContactSection() {
                     rel="noopener noreferrer"
                     aria-label={t('contact.linkedinCreator', { name: creator.name })}
                   >
-                    <BriefcaseBusiness size={13} aria-hidden="true" />
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2ZM8.34 18.52H5.67v-8.5h2.67v8.5ZM7 8.86a1.55 1.55 0 1 1 0-3.1 1.55 1.55 0 0 1 0 3.1Zm11.33 9.66h-2.66v-4.14c0-.99-.02-2.26-1.38-2.26-1.38 0-1.59 1.08-1.59 2.19v4.21h-2.67v-8.5h2.56v1.16h.04c.36-.67 1.23-1.38 2.53-1.38 2.7 0 3.2 1.78 3.2 4.09v4.63Z" />
+                    </svg>
                     <span>{t('contact.linkedin')}</span>
                     <ExternalLink size={11} aria-hidden="true" />
                   </a>

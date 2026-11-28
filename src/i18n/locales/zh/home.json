@@ -13,7 +13,10 @@
       "advanced-data-structure": "高级结构",
       "algorithms": "算法",
       "operating-systems": "操作系统",
-      "information-theory-compression": "压缩"
+      "information-theory-compression": "压缩",
+      "graph-algorithms": "图算法",
+      "searching-algorithms": "搜索",
+      "algorithm-execution": "算法执行"
     }
   },
   "courses": {

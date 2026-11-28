@@ -209,24 +209,23 @@ export default function Searching() {
   );
 
   // ── Colour legend entries ─────────────────────────────────────────────────
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
   const LEGEND = [
-    { color: '#2a2a42', labelKey: 'searching:legend.unseen' },
-    { color: '#44445a', labelKey: 'searching:legend.scanned' },
     { color: '#f7c59f', labelKey: 'searching:legend.current' },
-    { color: '#43d9ad', labelKey: 'searching:legend.found' },
-    { color: '#ff6584', labelKey: 'searching:legend.notFound' },
+    { color: isDark ? '#6fcf97' : '#43d9ad', labelKey: 'searching:legend.found' },
+    { color: isDark ? '#ef8585' : '#ff6584', labelKey: 'searching:legend.notFound' },
   ];
   const POINTER_LEGEND =
     algo === 'binary-search'
       ? [
-          { color: '#6c63ff', label: 'lo'  },
-          { color: '#ff6584', label: 'hi'  },
+          { color: isDark ? '#82a9e8' : '#6c63ff', label: 'lo'  },
+          { color: isDark ? '#ef8585' : '#ff6584', label: 'hi'  },
           { color: '#f7c59f', label: 'mid' },
         ]
       : algo === 'jump-search'
       ? [
-          { color: '#6c63ff', label: 'block start' },
-          { color: '#ff6584', label: 'block end'   },
+          { color: isDark ? '#82a9e8' : '#6c63ff', label: 'block start' },
+          { color: isDark ? '#ef8585' : '#ff6584', label: 'block end'   },
           { color: '#ffd166', label: 'scan ptr'    },
         ]
       : [];

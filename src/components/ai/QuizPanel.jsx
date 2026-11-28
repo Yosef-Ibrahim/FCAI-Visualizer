@@ -11,12 +11,26 @@ const CODE_LANGUAGES = [
   { value: 'java', label: 'Java' },
 ];
 
-const TOPIC_COLORS = {
+const TOPIC_COLORS_LIGHT = {
   sorting: { bg: 'rgba(59, 130, 246, 0.12)', text: '#60a5fa', border: '#3b82f6' },
   searching: { bg: 'rgba(16, 185, 129, 0.12)', text: '#34d399', border: '#10b981' },
   trees: { bg: 'rgba(168, 85, 247, 0.12)', text: '#c084fc', border: '#a855f7' },
   graphs: { bg: 'rgba(245, 158, 11, 0.12)', text: '#fbbf24', border: '#f59e0b' },
 };
+
+const TOPIC_COLORS_DARK = {
+  sorting: { bg: 'color-mix(in srgb, var(--info) 14%, var(--surface))', text: 'var(--info)', border: 'var(--info)' },
+  searching: { bg: 'color-mix(in srgb, var(--accent3) 14%, var(--surface))', text: 'var(--accent3)', border: 'var(--accent3)' },
+  trees: { bg: 'color-mix(in srgb, var(--accent) 14%, var(--surface))', text: 'var(--link-color)', border: 'var(--accent)' },
+  graphs: { bg: 'color-mix(in srgb, var(--accent4) 14%, var(--surface))', text: 'var(--accent4)', border: 'var(--accent4)' },
+};
+
+function getTopicColor(topic) {
+  const colors = document.documentElement.getAttribute('data-theme') === 'dark'
+    ? TOPIC_COLORS_DARK
+    : TOPIC_COLORS_LIGHT;
+  return colors[topic] || colors.sorting;
+}
 
 function inferAlgorithm(question, algos) {
   const text = `${question.q} ${question.exp || ''}`.toLowerCase();
@@ -485,10 +499,16 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
     return classes;
   };
 
-  const topicColor = TOPIC_COLORS[topic] || TOPIC_COLORS.sorting;
+  const topicColor = getTopicColor(topic);
+  const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
+  const codeBadgeStyle = isDarkTheme
+    ? { background: 'var(--info)', color: 'var(--accent-ink)' }
+    : { background: '#3b82f6', color: '#fff' };
+  const complexityBadgeStyle = isDarkTheme
+    ? { background: 'var(--accent4)', color: 'var(--accent-ink)' }
+    : { background: '#f7c59f', color: '#000' };
 
   if (!started) {
-    const topicColor = TOPIC_COLORS[topic] || TOPIC_COLORS.sorting;
     return (
       <div className="quiz-container" style={{ 
         borderLeftColor: topicColor.border, 
@@ -645,8 +665,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
             fontWeight: '600'
           }}>{t(`algorithms:${question.algorithm}.name`, { defaultValue: algoNames[question.algorithm] || question.algorithm })}</span>}
           {question.questionType === 'code' && <span style={{
-            background: '#3b82f6',
-            color: '#fff',
+            ...codeBadgeStyle,
             padding: '0.25rem 0.6rem',
             borderRadius: '4px',
             fontSize: '0.7rem',
@@ -659,8 +678,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
             <span style={{ textTransform: 'uppercase' }}>{(question.language || lang).replace('js', 'JS').replace('python', 'PY').replace('cpp', 'C++').replace('java', 'Java')}</span>
           </span>}
           {question.questionType === 'complexity' && <span style={{ 
-            background: '#f7c59f', 
-            color: '#000', 
+            ...complexityBadgeStyle,
             padding: '0.2rem 0.5rem', 
             borderRadius: '4px',
             fontSize: '0.7rem',

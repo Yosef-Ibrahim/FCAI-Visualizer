@@ -13,7 +13,10 @@
       "advanced-data-structure": "المتقدمة",
       "algorithms": "الخوارزميات",
       "operating-systems": "أنظمة التشغيل",
-      "information-theory-compression": "الضغط"
+      "information-theory-compression": "الضغط",
+      "graph-algorithms": "خوارزميات الرسوم البيانية",
+      "searching-algorithms": "البحث",
+      "algorithm-execution": "تتبّع الخوارزميات"
     }
   },
   "courses": {

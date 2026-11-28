@@ -26,7 +26,7 @@ const NODE_HEIGHT = 42;
 const KEY_WIDTH = 42;
 const STEP_DELAYS = [1050, 760, 500];
 const MOTION_DURATIONS = [700, 470, 280];
-const DEPTH_COLORS = ['#5aa0ff', '#37be73', '#ff913c', '#b450f0', '#f54b82', '#2dc3c8', '#e1c828', '#8cd23c'];
+const DEPTH_COLORS = Array.from({ length: 8 }, (_, index) => `var(--chart-${index + 1})`);
 const EMPHASIZED_STEPS = new Set(['split', 'root-split', 'promote', 'borrow', 'merge', 'root-shrink']);
 
 function countLeaves(node) {

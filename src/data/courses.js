@@ -18,6 +18,7 @@ import {
 
 export const dataStructureCourse = {
   id: 'data-structure',
+  heroArt: 'data-structures',
   title: 'Data Structure',
   eyebrow: 'Core course',
   description: 'Build a strong foundation in the structures and algorithms that power modern software. Explore each concept through an interactive visualizer.',
@@ -94,6 +95,7 @@ export const dataStructureCourse = {
 
 export const advancedDataStructureCourse = {
   id: 'advanced-data-structure',
+  heroArt: 'advanced-structures',
   title: 'Advanced Data Structure',
   eyebrow: 'Advanced course',
   description: 'Study hierarchical and prefix-based structures that keep data organized as collections grow.',
@@ -170,6 +172,7 @@ export const advancedDataStructureCourse = {
 
 export const algorithmDesignCourse = {
   id: 'algorithms',
+  heroArt: 'algorithms',
   title: 'Algorithm Analysis & Design',
   eyebrow: 'Algorithms course',
   description: 'Master core problem-solving paradigms by stepping through dynamic programming recurrences and greedy decision rules.',
@@ -198,6 +201,7 @@ export const algorithmDesignCourse = {
 
 export const operatingSystemsCourse = {
   id: 'operating-systems',
+  heroArt: 'operating-systems',
   title: 'Operating Systems',
   eyebrow: 'Systems course',
   description: 'Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing.',
@@ -218,6 +222,7 @@ export const operatingSystemsCourse = {
 
 export const informationTheoryCourse = {
   id: 'information-theory-compression',
+  heroArt: 'compression',
   title: 'Information Theory & Data Compression',
   eyebrow: 'Compression course',
   description: 'Explore lossless and lossy compression through interactive algorithm visualizations, from exact recovery to quantized signal and image reconstruction.',

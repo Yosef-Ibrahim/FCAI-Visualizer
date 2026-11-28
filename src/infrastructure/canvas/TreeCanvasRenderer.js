@@ -1,10 +1,11 @@
 import { stepText } from '../../i18n/stepText';
+import { getThemeColor } from './themeColors.js';
 
 const THEMES = {
   dark: {
-    bg: '#1e1e2e', node: '#313244', border: '#585b70', text: '#cdd6f4',
-    highlight: '#f9e2af', highlightText: '#1e1e2e', muted: '#9399b2',
-    edge: '#585b70', label: '#9399b2',
+    bg: '#18181f', node: '#30303d', border: '#393744', text: '#f4f0fa',
+    highlight: '#a78bfa', highlightText: '#18181f', muted: '#858093',
+    edge: '#393744', label: '#858093',
   },
   light: {
     bg: '#f7f8fc', node: '#e3e8f2', border: '#aab4c8', text: '#1c2740',
@@ -14,8 +15,18 @@ const THEMES = {
 };
 
 function getTheme() {
-  return document.documentElement.getAttribute('data-theme') === 'light'
-    ? THEMES.light : THEMES.dark;
+  return {
+    ...THEMES.dark,
+    bg: getThemeColor('--bg', THEMES.light.bg, THEMES.dark.bg),
+    node: getThemeColor('--surface3', THEMES.light.node, THEMES.dark.node),
+    border: getThemeColor('--border', THEMES.light.border, THEMES.dark.border),
+    text: getThemeColor('--text', THEMES.light.text, THEMES.dark.text),
+    highlight: getThemeColor('--accent', THEMES.light.highlight, THEMES.dark.highlight),
+    highlightText: getThemeColor('--accent-ink', THEMES.light.highlightText, THEMES.dark.highlightText),
+    muted: getThemeColor('--text-subtle', THEMES.light.muted, THEMES.dark.muted),
+    edge: getThemeColor('--border', THEMES.light.edge, THEMES.dark.edge),
+    label: getThemeColor('--text-subtle', THEMES.light.label, THEMES.dark.label),
+  };
 }
 
 // Adapter matching CanvasRenderer's API. Draws the plain-object snapshots

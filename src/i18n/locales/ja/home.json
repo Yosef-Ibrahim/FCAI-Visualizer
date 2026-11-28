@@ -13,7 +13,10 @@
       "advanced-data-structure": "高度構造",
       "algorithms": "アルゴリズム",
       "operating-systems": "OS",
-      "information-theory-compression": "圧縮"
+      "information-theory-compression": "圧縮",
+      "graph-algorithms": "グラフアルゴリズム",
+      "searching-algorithms": "探索",
+      "algorithm-execution": "アルゴリズムの実行"
     }
   },
   "courses": {
