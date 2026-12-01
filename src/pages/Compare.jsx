@@ -6,6 +6,7 @@ import { GraphRenderer } from '../infrastructure/canvas/GraphRenderer';
 import { DataStructureCanvasRenderer } from '../infrastructure/canvas/DataStructureCanvasRenderer';
 import { TreeCanvasRenderer } from '../infrastructure/canvas/TreeCanvasRenderer';
 import CodePanel from '../components/shared/CodePanel';
+import SortingCompareChart from '../components/sorting/SortingCompareChart';
 import { useT } from '../hooks/useT';
 import { useLocale } from '../hooks/useLocale';
 import { stepText } from '../i18n/stepText';
@@ -174,12 +175,14 @@ function ComparisonPanel({ run, tick, side }) {
   const message = step ? (step.msgKey ? stepText(step) : (step.msg || step.label)) : undefined;
   const done = tick >= run.steps.length;
   const category = run.algorithm.category;
+  const isSorting = category === 'sorting';
   const isGraph = category === 'graphs';
   const isDataStructure = category === 'data-structures';
   const isTrees = category === 'trees';
   const algorithmName = t(`algorithms:${run.algorithm.id}.name`, { defaultValue: run.algorithm.name });
 
   useEffect(() => {
+    if (isSorting || !canvasRef.current) return undefined;
     const renderer = isGraph
       ? new GraphRenderer(canvasRef.current)
       : isDataStructure
@@ -192,9 +195,10 @@ function ComparisonPanel({ run, tick, side }) {
       renderer.destroy();
       rendererRef.current = null;
     };
-  }, [category, isGraph, isDataStructure, isTrees]);
+  }, [category, isSorting, isGraph, isDataStructure, isTrees]);
 
   useEffect(() => {
+    if (isSorting || !canvasRef.current || !rendererRef.current) return undefined;
     const canvas = canvasRef.current;
     const renderer = rendererRef.current;
     const draw = () => {
@@ -214,7 +218,7 @@ function ComparisonPanel({ run, tick, side }) {
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => { resize.disconnect(); theme.disconnect(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- preserve legacy redraw triggers
-  }, [run, index, isDataStructure, isTrees]);
+  }, [run, index, isSorting, isDataStructure, isTrees]);
 
   const complexity = run.algorithm.complexity;
   const snippet = run.algorithm.codeSnippets?.js;
@@ -278,11 +282,21 @@ function ComparisonPanel({ run, tick, side }) {
         </span>
       </header>
       <div className="cmp-canvas-wrap">
-        <canvas
-          ref={canvasRef}
-          role="img"
-          aria-label={t('panel.aria.canvas', { name: algorithmName, message: message || t('panel.aria.original') })}
-        />
+        {isSorting ? (
+          <SortingCompareChart
+            steps={run.steps}
+            stepIndex={index}
+            initialArray={run.input}
+            strategyName={run.algorithm.id}
+            ariaLabel={t('panel.aria.canvas', { name: algorithmName, message: message || t('panel.aria.original') })}
+          />
+        ) : (
+          <canvas
+            ref={canvasRef}
+            role="img"
+            aria-label={t('panel.aria.canvas', { name: algorithmName, message: message || t('panel.aria.original') })}
+          />
+        )}
       </div>
       <div className="cmp-panel-body">
         <div className="cmp-progress-label">

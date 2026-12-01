@@ -22,7 +22,8 @@ Your feedback is welcome. You do not need to be a developer to contribute.
 Students and instructors: mention the course/topic and what would make the explanation clearer. Screenshots and reproducible examples are especially helpful.
 
 ## Run locally
-Requires Node.js 24.x.
+Requires Node.js 24.x or 26.x. The portable Windows setup defaults to Node 24;
+pass `-Version 26.14.0` to `scripts/setup-node.ps1` to install Node 26 locally.
 
 ```bash
 npm install

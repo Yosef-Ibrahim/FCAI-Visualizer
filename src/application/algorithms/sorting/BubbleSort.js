@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genBubbleSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { bubbleSortStrategy } from './strategies/bubbleSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class BubbleSort extends SortingAlgorithm {
@@ -8,6 +8,6 @@ export class BubbleSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genBubbleSteps([...input]).map(s => new Step(s));
+    return bubbleSortStrategy([...input]).map(s => new Step(s));
   }
 }

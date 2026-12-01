@@ -1,10 +1,131 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-@theme {
-  --color-fcai-ink: #16324f;
-  --color-fcai-blue: #1769aa;
-  --color-fcai-gold: #d8a52b;
-  --color-fcai-mist: #f4f8fc;
-  --font-sans: "Inter", "Segoe UI", sans-serif;
-  --font-display: "Manrope", "Segoe UI", sans-serif;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Adapt shadcn's semantic tokens to the app's data-theme design variables. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-head);
+  --font-heading: var(--font-head);
+  --font-reading: var(--font-body);
+  --font-code: var(--font-mono);
+
+  --color-fcai-ink: var(--text);
+  --color-fcai-blue: var(--link-color);
+  --color-fcai-gold: var(--accent);
+  --color-fcai-mist: var(--surface2);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface2);
+  --color-surface-3: var(--surface3);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--accent-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--button-secondary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-2: var(--accent2);
+  --color-accent-3: var(--accent3);
+  --color-accent-4: var(--accent4);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--accent3);
+  --color-warning: var(--accent4);
+  --color-info: var(--info);
+  --color-focus-ring: var(--focus-ring);
+  --color-link: var(--link-color);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-bg);
+  --color-ring: var(--ring);
+  --color-yellow: var(--yellow);
+  --color-gold-glow: var(--gold-glow);
+  --color-gold-border: var(--gold-border);
+  --color-sidebar-muted: var(--sidebar-text-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  --shadow-soft: var(--shadow-sm);
+  --shadow-panel: var(--shadow);
+
+  --radius-sm: var(--app-radius-sm);
+  --radius-md: var(--app-radius-md);
+  --radius-lg: var(--app-radius-lg);
+  --radius-xl: var(--app-radius-lg);
+  --radius-2xl: var(--app-radius-lg);
+  --radius-3xl: var(--app-radius-lg);
+  --radius-4xl: var(--app-radius-lg);
+}
+
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--button-secondary);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface2);
+  --muted-foreground: var(--text-muted);
+  --accent-foreground: var(--accent-ink);
+  --destructive: var(--accent2);
+  --destructive-foreground: var(--accent-ink);
+  --input: var(--border);
+  --ring: var(--focus-ring);
+  --sidebar: var(--sidebar-bg);
+  --sidebar-foreground: var(--sidebar-text);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-ink);
+  --sidebar-accent: var(--surface2);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--focus-ring);
+
+  /* Match the app's 10px, 14px, and 20px control/surface radii. */
+  --app-radius-sm: var(--radius-sm);
+  --app-radius-md: var(--radius);
+  --app-radius-lg: var(--radius-lg);
+  --radius-md: var(--radius);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }

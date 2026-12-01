@@ -7,11 +7,12 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
 $version = (Get-Content "$root/.node-version" -Raw).Trim()
+if ($env:FCAI_NODE_VERSION) { $version = $env:FCAI_NODE_VERSION }
 $arch = 'x64'
 if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -or $env:PROCESSOR_ARCHITEW6432 -eq 'ARM64') { $arch = 'arm64' }
 $nodeHome = "$root/.tools/node-v$version-win-$arch"
 $node = "$nodeHome/node.exe"
-if (!(Test-Path $node)) { throw 'Run scripts/setup-node.ps1 to install the project Node runtime first.' }
+if (!(Test-Path $node)) { throw "Run scripts/setup-node.ps1 -Version $version to install the project Node runtime first." }
 $env:PATH = "$nodeHome;$env:PATH"
 
 # Process-local settings: downloads and browser scratch files stay in this repo.

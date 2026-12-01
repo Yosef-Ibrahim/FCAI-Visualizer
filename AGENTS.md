@@ -6,28 +6,32 @@ deployed to Vercel. Algorithm logic is deliberately decoupled from React.
 
 ## Commands
 
-Node 24.x is pinned (`.node-version`, `engines: 24.x`).
+Node 24.x and 26.x are supported (`engines: ^24 || ^26`); `.node-version`
+keeps 24.x as the portable tooling default.
 
 ### Choosing a Node setup (developers and AI agents)
 
-- If Node 24.x is already available, use ordinary `npm` commands. The portable
-  setup is optional.
+- If Node 24.x or 26.x is already available, use ordinary `npm` commands. The
+  portable setup is optional.
 - If a developer prefers not to install or upgrade Node globally, Windows
   x64/ARM64 users can use the shared **portable, project-local Node** tooling:
   run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-node.ps1` once,
   then use `.\npm.cmd <args>` (for example, `.\npm.cmd install`). The launcher
   selects the local runtime for npm and child scripts without changing the
-  system installation or persistent PATH.
+  system installation or persistent PATH. To install Node 26 and select it,
+  run `powershell -ExecutionPolicy Bypass -File .\scripts\setup-node.ps1 -Version 26.14.0`,
+  then set `$env:FCAI_NODE_VERSION='26.14.0'` before using `.\npm.cmd`.
 - AI agents: respect the developer's chosen setup. When they request a local
   runtime on Windows, use this tooling rather than installing Node globally.
   If `.tools/` already contains the pinned runtime, use `.\npm.cmd` directly.
 - `.node-version`, `scripts/setup-node.ps1`, and `npm.cmd` are shared tooling;
   keep them in Git. Downloaded `.tools/` contents and `node_modules/` stay ignored.
-  Rerun setup when the pinned version changes. This installer is Windows-only;
-  on macOS/Linux use an existing Node 24.x or a user-local version manager.
+  `.node-version` selects the default Node 24 release; CI tests both 24.x and
+  26.x. This installer is Windows-only; on macOS/Linux use an existing
+  supported Node release or a user-local version manager.
 
 The commands below use the optional Windows launcher; replace `.\npm.cmd` with
-`npm` when using your own Node 24.x installation.
+`npm` when using your own Node 24.x or 26.x installation.
 
 ```powershell
 .\npm.cmd run dev        # Vite dev server
@@ -56,8 +60,8 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
   under the contact dock. It covers layout only (no clicking). Add new screens to
   `ROUTES` in `scripts/smoke-layout.mjs`; run `npm run build` first locally.
 - CI runs on every push to `main` and every pull request: install → lint →
-  typecheck → i18n:check → test → build → layout smoke, on the Node version from
-  `.node-version`. Deployment stays with Vercel's Git integration — the
+  typecheck → i18n:check → test → build → layout smoke on both Node 24.x and
+  26.x. Deployment stays with Vercel's Git integration — the
   workflow only checks the code, it never deploys.
 - Do not hand-edit `dist/` (build output) or `package-lock.json`.
 
