@@ -102,9 +102,12 @@ src/
                              (all extend domain Algorithm)
   algorithms/      Pure-JS engines + imperative canvas visualizers (older layer,
                    still in use): TreeBase + BST/AVLTree/RedBlackTree nodes,
-                   DS engines (ArrayDS/QueueDS/StackS/LinkedListDS),
-                   treeVisualizer.js, dsVisualizer.js, sorting/searching/graph
-                   visualizers, sortingGenerators.js
+                   treeVisualizer.js, sorting/searching/graph visualizers,
+                   sortingGenerators.js, HashTable.js
+  features/        Feature modules. `data-structures/` owns the functional
+                   array/stack/queue/linked-list engines, its Zustand store,
+                   playback hook, React page/components/scenes and tests.
+  shared/          Cross-feature React pieces (SvgCameraViewport)
   infrastructure/  Adapters only: storage (localStorage), canvas renderers
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
   pages/           React "playback controllers" (state: steps + stepIdx)
@@ -122,6 +125,26 @@ Red_Black_Tree/    C++ course reference implementation (do not modify)
 (`domain` / `application` / `algorithms` engines). Pages only orchestrate
 playback (generate steps → step forward/back → draw). Never put algorithm
 logic inside components.
+
+### Data-structure visualizer (`src/features/data-structures/`)
+
+- One plain functional engine per structure in `engine/{array,stack,queue,linkedList}.js`.
+  A command is `(state, command) => { state, steps }`; each trace step carries
+  an immutable `state` snapshot, `line`, `msg`/`msgKey`, and highlight fields.
+  The four linked-list variants share `linkedList.js` via `variant`.
+- `dataStructuresStore.js` owns structure contents, trace, playback, speed,
+  code language, drafts and drawer state. `useDataStructures.js` owns the
+  playback timer, mount/unmount reset and route sync; components are props-only.
+- `registryAdapter.js` exposes the seven `*-ds` / `*-ll` registry entries as
+  plain objects so `Compare` and the Step-contract test keep working without
+  classes. `src/application/courses/dataStructure/itemFactories.js` returns
+  the same functional engines through `createStructureEngine()`.
+- Routes live in `features/data-structures/routes.js` (`DS_ROUTES`) and are
+  mapped by `App.jsx`; keep `/courses/data-structure/*` and the
+  `/data-structures/:type` aliases in sync there.
+- Rendering is SVG in React (`scenes/`), never canvas or `innerHTML`. Styling
+  is scoped `dsx-*` in `dataStructures.css`; all copy goes through `useT`
+  under the `dataStructures:visualizer.*` keys.
 
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.
@@ -291,6 +314,9 @@ headers.
 - `Red_Black_Tree/` (C++) is course reference material — the JS
   `src/algorithms/trees/RedBlackTree.js` mirrors it; keep semantics in sync
   if you change either.
+- `src/algorithms/dataStructures/HashTable.js` is the only class left in the
+  data-structure engines; the array/stack/queue/linked-list classes and
+  `dsVisualizer.js` were removed.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 
