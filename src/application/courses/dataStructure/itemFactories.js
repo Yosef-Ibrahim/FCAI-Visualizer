@@ -1,9 +1,6 @@
 // @ts-check
 
-import { ArrayDS } from '../../../algorithms/dataStructures/ArrayDS.js';
-import { StackDS } from '../../../algorithms/dataStructures/StackDS.js';
-import { QueueDS } from '../../../algorithms/dataStructures/QueueDS.js';
-import { LinkedListDS } from '../../../algorithms/dataStructures/LinkedListDS.js';
+import { createStructureEngine } from '../../../features/data-structures/engine/index.js';
 import { createCommandBus } from './commandBus.js';
 
 /**
@@ -13,7 +10,7 @@ import { createCommandBus } from './commandBus.js';
 /**
  * Builds a linked-list factory for one visual variant.
  *
- * @param {string} variant Engine `type` value.
+ * @param {string} variant Engine variant.
  * @param {string} [title]
  * @returns {CourseItemFactory}
  */
@@ -21,20 +18,14 @@ function createLinkedListFactory(variant, title = 'Linked List') {
   return {
     family: 'linked-list',
     title,
-    createEngine: () => {
-      const engine = new LinkedListDS();
-      engine.type = variant;
-      return engine;
-    },
+    createEngine: () => createStructureEngine('linked-list', variant),
     createCommandBus,
   };
 }
 
 /**
- * Engine-backed item factories for the Data Structure course.
- * Only arrays, stacks, queues, and linked lists have canvas engines today;
- * the remaining course topics are represented by the factory as information
- * items so every topic resolves through the same interface.
+ * Engine-backed item factories for the Data Structure course. Engines are plain
+ * functional objects shared with the visualizer feature; no class instances.
  *
  * @type {Record<string, CourseItemFactory>}
  */
@@ -42,19 +33,19 @@ export const DS_ITEM_FACTORIES = Object.freeze({
   array: {
     family: 'array',
     title: 'Array',
-    createEngine: () => new ArrayDS(),
+    createEngine: () => createStructureEngine('array'),
     createCommandBus,
   },
   stack: {
     family: 'stack',
     title: 'Stack',
-    createEngine: () => new StackDS(),
+    createEngine: () => createStructureEngine('stack'),
     createCommandBus,
   },
   queue: {
     family: 'queue',
     title: 'Queue',
-    createEngine: () => new QueueDS(),
+    createEngine: () => createStructureEngine('queue'),
     createCommandBus,
   },
   'singly-ll': createLinkedListFactory('singly'),

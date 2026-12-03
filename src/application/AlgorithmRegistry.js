@@ -2,7 +2,7 @@ import { BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, HeapSor
 import { LinearSearch, BinarySearch, JumpSearch } from './algorithms/searching';
 import { BSTree, AVLTree, HeapTree } from './algorithms/trees';
 import { BFS, DFS, Dijkstra, Prim, Kruskal } from './algorithms/graphs';
-import { ArrayDS, StackDS, QueueDS, SinglyLinkedList, DoublyLinkedList, CircularLinkedList, OrderedLinkedList } from './algorithms/dataStructures';
+import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter.js';
 import { FibonacciDP, Knapsack01, LCS, CoinChangeDP } from './algorithms/dp';
 import { ActivitySelection, FractionalKnapsack, GreedyCoinChange } from './algorithms/greedy';
 import {
@@ -25,11 +25,13 @@ function register(algorithm) {
  LinearSearch, BinarySearch, JumpSearch,
  BSTree, AVLTree, HeapTree,
  BFS, DFS, Dijkstra, Prim, Kruskal,
- ArrayDS, StackDS, QueueDS, SinglyLinkedList, DoublyLinkedList, CircularLinkedList, OrderedLinkedList,
  FibonacciDP, Knapsack01, LCS, CoinChangeDP,
  ActivitySelection, FractionalKnapsack, GreedyCoinChange,
  FCFS, SJF, SRTF, PriorityScheduling, RoundRobin, MultilevelQueue, MultilevelFeedbackQueue,
 ].forEach(Algo => register(new Algo()));
+
+// Data structures are plain functional engines now (no class hierarchy).
+dataStructureAlgorithms.forEach(register);
 
 export function getAlgorithm(id) {
   const algo = _registry.get(id);

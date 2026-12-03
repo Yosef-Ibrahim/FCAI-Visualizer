@@ -24,24 +24,35 @@ describe('Data Structure Abstract Factory', () => {
 
   it('creates engine-backed items for arrays, stacks, queues, and linked lists', () => {
     const expectations = [
-      ['array', 'Array'],
-      ['stack', 'Stack'],
-      ['queue', 'Queue'],
-      ['linked-list', 'Linked List'],
+      ['array', 'array'],
+      ['stack', 'stack'],
+      ['queue', 'queue'],
+      ['linked-list', 'linked-list'],
     ];
 
-    for (const [type, name] of expectations) {
+    for (const [type, kind] of expectations) {
       const item = dataStructureCourseFactory.createItem(type);
+      const engine = item.createEngine();
       expect(item.hasEngine).toBe(true);
-      expect(item.createEngine().constructor.name).toContain(name.replace(' ', ''));
+      expect(engine.kind).toBe(kind);
+      expect(Object.keys(engine.commands).length).toBeGreaterThan(0);
+      expect(engine.constructor).toBe(Object);
     }
   });
 
   it('maps linked-list aliases to the right engine variant', () => {
-    expect(dataStructureCourseFactory.createItem('doubly-ll').createEngine().type).toBe('doubly');
-    expect(dataStructureCourseFactory.createItem('circular-ll').createEngine().type).toBe('circular');
-    expect(dataStructureCourseFactory.createItem('ordered-ll').createEngine().type).toBe('ordered');
-    expect(dataStructureCourseFactory.createItem('linkedlist').createEngine().type).toBe('singly');
+    expect(dataStructureCourseFactory.createItem('doubly-ll').createEngine().variant).toBe('doubly');
+    expect(dataStructureCourseFactory.createItem('circular-ll').createEngine().variant).toBe('circular');
+    expect(dataStructureCourseFactory.createItem('ordered-ll').createEngine().variant).toBe('ordered');
+    expect(dataStructureCourseFactory.createItem('linkedlist').createEngine().variant).toBe('singly');
+  });
+
+  it('shares one functional engine family across the four list variants', () => {
+    const engines = ['singly-ll', 'doubly-ll', 'circular-ll', 'ordered-ll']
+      .map((id) => dataStructureCourseFactory.createItem(id).createEngine());
+
+    expect(engines.every((engine) => engine.kind === 'linked-list')).toBe(true);
+    expect(new Set(engines.map((engine) => engine.variant))).toEqual(new Set(['singly', 'doubly', 'circular', 'ordered']));
   });
 
   it('returns informational items for topics without engines', () => {

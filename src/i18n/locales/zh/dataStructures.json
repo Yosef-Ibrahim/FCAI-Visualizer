@@ -1,12 +1,26 @@
 {
   "types": {
-    "array": { "label": "数组" },
-    "stack": { "label": "栈" },
-    "queue": { "label": "队列" },
-    "singly": { "label": "单向链表" },
-    "doubly": { "label": "双向链表" },
-    "circular": { "label": "循环链表" },
-    "ordered": { "label": "有序链表" }
+    "array": {
+      "label": "数组"
+    },
+    "stack": {
+      "label": "栈"
+    },
+    "queue": {
+      "label": "队列"
+    },
+    "singly": {
+      "label": "单向链表"
+    },
+    "doubly": {
+      "label": "双向链表"
+    },
+    "circular": {
+      "label": "循环链表"
+    },
+    "ordered": {
+      "label": "有序链表"
+    }
   },
   "tabs": {
     "aria": "图算法选项卡"
@@ -80,6 +94,186 @@
       "unmark": "取消“{{word}}”的完整单词标记，并保留共享前缀节点。",
       "prune": "删除未使用的“{{character}}”节点；没有已存单词需要此分支。",
       "deleted": "已从字典树中删除“{{word}}”。"
+    }
+  },
+  "visualizer": {
+    "eyebrow": "交互式可视化",
+    "variant": "变体",
+    "variants": {
+      "singly": "单链表",
+      "doubly": "双向",
+      "circular": "循环",
+      "ordered": "有序"
+    },
+    "types": {
+      "array": {
+        "label": "数组",
+        "description": "按下标存储，随机访问 O(1)，插入时需要 O(n) 位移。"
+      },
+      "stack": {
+        "label": "栈",
+        "description": "后进先出结构：入栈和出栈始终在栈顶进行。"
+      },
+      "queue": {
+        "label": "队列",
+        "description": "先进先出结构：从队尾入队，从队首出队。"
+      },
+      "singly": {
+        "label": "单链表",
+        "description": "每个节点保存一个值和指向下一个节点的指针。"
+      },
+      "doubly": {
+        "label": "双向链表",
+        "description": "每个节点同时指向前后，可双向遍历。"
+      },
+      "circular": {
+        "label": "循环链表",
+        "description": "尾节点指回头节点，形成闭环。"
+      },
+      "ordered": {
+        "label": "有序链表",
+        "description": "值始终保持有序，插入时扫描正确位置。"
+      }
+    },
+    "operationsLabel": "操作",
+    "operations": {
+      "insert": "插入",
+      "remove": "删除",
+      "update": "更新",
+      "search": "查找",
+      "push": "入栈",
+      "pop": "出栈",
+      "peek": "查看栈顶",
+      "enqueue": "入队",
+      "dequeue": "出队",
+      "insertHead": "头部插入",
+      "insertTail": "尾部插入",
+      "insertAt": "按下标插入",
+      "insertOrdered": "插入",
+      "deleteAt": "按下标删除",
+      "deleteByValue": "按值删除",
+      "reverse": "反转"
+    },
+    "form": {
+      "value": "值",
+      "valuePlaceholder": "例如 42",
+      "index": "下标（可选）",
+      "indexPlaceholder": "留空 = 末尾",
+      "run": "运行",
+      "random": "随机填充",
+      "clear": "清空",
+      "confirmClear": "确认清空结构",
+      "confirm": "确认",
+      "cancel": "取消"
+    },
+    "stats": "实时统计",
+    "statsLabels": {
+      "size": "大小",
+      "capacity": "容量",
+      "top": "栈顶",
+      "front": "队首",
+      "rear": "队尾",
+      "head": "头",
+      "tail": "尾"
+    },
+    "complexity": {
+      "title": "复杂度",
+      "access": "访问",
+      "search": "查找",
+      "insert": "插入",
+      "delete": "删除"
+    },
+    "code": {
+      "open": "代码",
+      "title": "代码讲解",
+      "description": "当前操作的源代码"
+    },
+    "speed": {
+      "label": "播放速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    },
+    "playback": "步骤播放",
+    "scrubber": "播放位置",
+    "stage": "可视化舞台",
+    "visualization": "当前结构",
+    "idleNarration": "选择一个操作并运行，以跟踪每一步。",
+    "labels": {
+      "empty": "空",
+      "top": "TOP",
+      "front": "FRONT",
+      "rear": "REAR",
+      "head": "HEAD",
+      "tail": "TAIL"
+    },
+    "aria": {
+      "array": "包含 {{count}} 个值的数组",
+      "stack": "包含 {{count}} 个值的栈",
+      "queue": "包含 {{count}} 个值的队列",
+      "list": "包含 {{count}} 个节点的链表"
+    },
+    "steps": {
+      "arrayInsert": "在下标 {{index}} 插入 {{value}}",
+      "arrayLength": "当前长度为 {{count}}",
+      "arrayShift": "从下标 {{index}} 向右移动元素",
+      "arrayShiftLeft": "从下标 {{index}} 向左移动元素",
+      "arrayPlaced": "将 {{value}} 放到下标 {{index}}",
+      "arrayDone": "操作完成",
+      "arrayDelete": "删除下标 {{index}} 的值",
+      "arrayDeleted": "已从下标 {{index}} 删除 {{value}}",
+      "arrayUpdate": "将下标 {{index}} 设为 {{value}}",
+      "arrayDirectAccess": "以 O(1) 直接访问下标 {{index}}",
+      "arrayCompare": "比较下标 {{index}}：{{value}}",
+      "arrayFound": "在下标 {{index}} 找到 {{value}}",
+      "arrayNotFound": "不存在 {{value}}",
+      "stackPush": "将 {{value}} 压入栈",
+      "stackPlaced": "将 {{value}} 放到下标 {{index}}",
+      "stackTop": "栈顶现在位于下标 {{index}}",
+      "stackDone": "操作完成",
+      "stackPop": "弹出栈顶值",
+      "stackNotEmpty": "栈中有 {{count}} 个值",
+      "stackPopped": "从栈顶返回 {{value}}",
+      "stackLifted": "将 {{value}} 移出栈",
+      "stackPeek": "查看栈顶值",
+      "stackPeeked": "栈顶在下标 {{index}} 处为 {{value}}",
+      "queueEnqueue": "入队 {{value}}",
+      "queuePlaced": "将 {{value}} 放到队尾位置 {{index}}",
+      "queueRear": "队尾移动到 {{index}}",
+      "queueDone": "操作完成",
+      "queueDequeue": "从队首出队",
+      "queueNotEmpty": "队列中有 {{count}} 个值",
+      "queueFront": "队首为 {{value}}",
+      "queueRemoved": "移除 {{value}} 并推进队首",
+      "queuePeek": "查看队首值",
+      "queuePeeked": "队首为 {{value}}",
+      "listInsertHead": "在头部插入 {{value}}",
+      "listInsertTail": "在尾部插入 {{value}}",
+      "listInsertAt": "在位置 {{index}} 插入 {{value}}",
+      "listInserted": "在位置 {{index}} 插入 {{value}}",
+      "listLink": "将新节点链接到当前头节点",
+      "listDeleteAt": "删除位置 {{index}} 的节点",
+      "listDeleted": "从位置 {{index}} 断开 {{value}}",
+      "listDeleteByValue": "删除包含 {{value}} 的节点",
+      "listScan": "访问位置 {{index}} 的节点（{{value}}）",
+      "listOrderedInsert": "按顺序插入 {{value}}",
+      "listOrderedScan": "扫描节点 {{index}}：{{value}}",
+      "listCompare": "在节点 {{index}} 比较 {{value}}",
+      "listFound": "在位置 {{index}} 找到 {{value}}",
+      "listNotFound": "链表中的 {{value}} 不存在",
+      "listReverse": "反转 next 指针",
+      "listReversePointers": "遍历链表并翻转每个指针",
+      "listReversed": "头节点现在指向原尾节点",
+      "listDone": "操作完成",
+      "randomFill": "已用 {{count}} 个随机值填充",
+      "cleared": "已清空结构"
+    },
+    "errors": {
+      "invalidValue": "请先输入值",
+      "invalidIndex": "请使用 0 到 {{max}} 的下标",
+      "empty": "结构为空",
+      "full": "已达到容量（{{capacity}}）",
+      "underflow": "结构为空"
     }
   }
 }

@@ -18,7 +18,7 @@ import {
 import { SUFFIX_PRESETS } from '../../../algorithms/suffix/suffixUtils';
 import AdvancedCodeWorkbench from '../../../components/shared/AdvancedCodeWorkbench';
 import IndexedTextStrip from '../../../components/shared/IndexedTextStrip';
-import SvgCameraViewport from '../../../components/shared/SvgCameraViewport';
+import SvgCameraViewport from '../../../shared/components/SvgCameraViewport';
 import { useT } from '../../../hooks/useT';
 import { stepText } from '../../../i18n/stepText';
 import '../../../styles/SuffixVisualizer.css';

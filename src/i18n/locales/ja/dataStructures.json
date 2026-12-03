@@ -1,12 +1,26 @@
 {
   "types": {
-    "array": { "label": "配列" },
-    "stack": { "label": "スタック" },
-    "queue": { "label": "キュー" },
-    "singly": { "label": "単方向連結リスト" },
-    "doubly": { "label": "双方向連結リスト" },
-    "circular": { "label": "循環連結リスト" },
-    "ordered": { "label": "順序付き連結リスト" }
+    "array": {
+      "label": "配列"
+    },
+    "stack": {
+      "label": "スタック"
+    },
+    "queue": {
+      "label": "キュー"
+    },
+    "singly": {
+      "label": "単方向連結リスト"
+    },
+    "doubly": {
+      "label": "双方向連結リスト"
+    },
+    "circular": {
+      "label": "循環連結リスト"
+    },
+    "ordered": {
+      "label": "順序付き連結リスト"
+    }
   },
   "tabs": {
     "aria": "グラフアルゴリズムのタブ"
@@ -80,6 +94,186 @@
       "unmark": "「{{word}}」の終端マークを外し、共有プレフィックスのノードは残します。",
       "prune": "使われていない「{{character}}」ノードを削除します。この枝を使う単語はありません。",
       "deleted": "「{{word}}」をトライ木から削除しました。"
+    }
+  },
+  "visualizer": {
+    "eyebrow": "インタラクティブ可視化",
+    "variant": "バリエーション",
+    "variants": {
+      "singly": "単方向",
+      "doubly": "双方向",
+      "circular": "循環",
+      "ordered": "整列"
+    },
+    "types": {
+      "array": {
+        "label": "配列",
+        "description": "O(1) のランダムアクセスと、挿入時の O(n) シフトを備えた添字付き記憶域。"
+      },
+      "stack": {
+        "label": "スタック",
+        "description": "後入れ先出し構造。push と pop は常に先頭を操作します。"
+      },
+      "queue": {
+        "label": "キュー",
+        "description": "先入れ先出し構造。後方に enqueue、前方から dequeue します。"
+      },
+      "singly": {
+        "label": "単方向連結リスト",
+        "description": "各ノードは値と次のノードへのポインタを 1 つ持ちます。"
+      },
+      "doubly": {
+        "label": "双方向連結リスト",
+        "description": "各ノードが前後を指し、双方向にたどれます。"
+      },
+      "circular": {
+        "label": "循環連結リスト",
+        "description": "末尾が先頭を指し、閉じたリングになります。"
+      },
+      "ordered": {
+        "label": "整列連結リスト",
+        "description": "値は常に整列され、挿入時に正しい位置を探します。"
+      }
+    },
+    "operationsLabel": "操作",
+    "operations": {
+      "insert": "挿入",
+      "remove": "削除",
+      "update": "更新",
+      "search": "検索",
+      "push": "プッシュ",
+      "pop": "ポップ",
+      "peek": "ピーク",
+      "enqueue": "エンキュー",
+      "dequeue": "デキュー",
+      "insertHead": "先頭に挿入",
+      "insertTail": "末尾に挿入",
+      "insertAt": "位置に挿入",
+      "insertOrdered": "挿入",
+      "deleteAt": "位置を削除",
+      "deleteByValue": "値を削除",
+      "reverse": "反転"
+    },
+    "form": {
+      "value": "値",
+      "valuePlaceholder": "例: 42",
+      "index": "位置（任意）",
+      "indexPlaceholder": "空欄 = 末尾",
+      "run": "実行",
+      "random": "ランダム生成",
+      "clear": "クリア",
+      "confirmClear": "構造のクリアを確認",
+      "confirm": "確認",
+      "cancel": "キャンセル"
+    },
+    "stats": "ライブ統計",
+    "statsLabels": {
+      "size": "サイズ",
+      "capacity": "容量",
+      "top": "先頭",
+      "front": "前",
+      "rear": "後",
+      "head": "ヘッド",
+      "tail": "テール"
+    },
+    "complexity": {
+      "title": "計算量",
+      "access": "アクセス",
+      "search": "検索",
+      "insert": "挿入",
+      "delete": "削除"
+    },
+    "code": {
+      "open": "コード",
+      "title": "コード解説",
+      "description": "実行中の操作のソース"
+    },
+    "speed": {
+      "label": "再生速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    },
+    "playback": "ステップ再生",
+    "scrubber": "再生位置",
+    "stage": "可視化ステージ",
+    "visualization": "現在の構造",
+    "idleNarration": "操作を選んで実行すると、手順を追跡できます。",
+    "labels": {
+      "empty": "空",
+      "top": "TOP",
+      "front": "FRONT",
+      "rear": "REAR",
+      "head": "HEAD",
+      "tail": "TAIL"
+    },
+    "aria": {
+      "array": "{{count}} 個の値を持つ配列",
+      "stack": "{{count}} 個の値を持つスタック",
+      "queue": "{{count}} 個の値を持つキュー",
+      "list": "{{count}} 個のノードを持つ連結リスト"
+    },
+    "steps": {
+      "arrayInsert": "値 {{value}} を位置 {{index}} に挿入",
+      "arrayLength": "現在の長さは {{count}}",
+      "arrayShift": "位置 {{index}} から右へ要素をシフト",
+      "arrayShiftLeft": "位置 {{index}} から左へ要素をシフト",
+      "arrayPlaced": "値 {{value}} を位置 {{index}} に配置",
+      "arrayDone": "操作が完了しました",
+      "arrayDelete": "位置 {{index}} の値を削除",
+      "arrayDeleted": "値 {{value}} を位置 {{index}} から削除しました",
+      "arrayUpdate": "位置 {{index}} を {{value}} に設定",
+      "arrayDirectAccess": "位置 {{index}} へ O(1) で直接アクセス",
+      "arrayCompare": "位置 {{index}} を比較: {{value}}",
+      "arrayFound": "値 {{value}} を位置 {{index}} で発見",
+      "arrayNotFound": "{{value}} は存在しません",
+      "stackPush": "値 {{value}} をスタックにプッシュ",
+      "stackPlaced": "値 {{value}} を位置 {{index}} に配置",
+      "stackTop": "TOP は位置 {{index}} になりました",
+      "stackDone": "操作が完了しました",
+      "stackPop": "先頭の値をポップ",
+      "stackNotEmpty": "スタックには {{count}} 個の値があります",
+      "stackPopped": "先頭から {{value}} を返します",
+      "stackLifted": "値 {{value}} をスタックから取り出します",
+      "stackPeek": "先頭の値を確認",
+      "stackPeeked": "TOP は位置 {{index}} の {{value}} です",
+      "queueEnqueue": "値 {{value}} をエンキュー",
+      "queuePlaced": "値 {{value}} を後方位置 {{index}} に配置",
+      "queueRear": "REAR は {{index}} に移動します",
+      "queueDone": "操作が完了しました",
+      "queueDequeue": "前方の値をデキュー",
+      "queueNotEmpty": "キューには {{count}} 個の値があります",
+      "queueFront": "FRONT は {{value}} です",
+      "queueRemoved": "{{value}} を削除して FRONT を進めます",
+      "queuePeek": "前方の値を確認",
+      "queuePeeked": "FRONT は {{value}} です",
+      "listInsertHead": "値 {{value}} を先頭に挿入",
+      "listInsertTail": "値 {{value}} を末尾に挿入",
+      "listInsertAt": "値 {{value}} を位置 {{index}} に挿入",
+      "listInserted": "値 {{value}} を位置 {{index}} に挿入",
+      "listLink": "新しいノードを現在の先頭にリンク",
+      "listDeleteAt": "位置 {{index}} のノードを削除",
+      "listDeleted": "位置 {{index}} から {{value}} を切り離します",
+      "listDeleteByValue": "値 {{value}} を持つノードを削除",
+      "listScan": "位置 {{index}} のノード（{{value}}）を訪問",
+      "listOrderedInsert": "値 {{value}} を整列順に挿入",
+      "listOrderedScan": "ノード {{index}} を走査: {{value}}",
+      "listCompare": "ノード {{index}} で {{value}} を比較",
+      "listFound": "値 {{value}} を位置 {{index}} で発見",
+      "listNotFound": "{{value}} はリストにありません",
+      "listReverse": "next ポインタを反転",
+      "listReversePointers": "リストをたどり各ポインタを反転",
+      "listReversed": "HEAD は元の末尾を指します",
+      "listDone": "操作が完了しました",
+      "randomFill": "{{count}} 個のランダム値で埋めました",
+      "cleared": "構造をクリアしました"
+    },
+    "errors": {
+      "invalidValue": "先に値を入力してください",
+      "invalidIndex": "0 から {{max}} の位置を指定してください",
+      "empty": "構造は空です",
+      "full": "容量に達しました（{{capacity}}）",
+      "underflow": "構造は空です"
     }
   }
 }
