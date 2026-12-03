@@ -1,7 +1,4 @@
-import { ArrayDS } from './ArrayDS.js';
-import { StackDS } from './StackDS.js';
-import { QueueDS } from './QueueDS.js';
-import { LinkedListDS } from './LinkedListDS.js';
+import { dataStructureCourseFactory } from '../../application/courses/dataStructure/index.js';
 import { attachTouchGestures, cameraHints } from '../../infrastructure/canvas/touchGestures.js';
 import { getThemeColor } from '../../infrastructure/canvas/themeColors.js';
 
@@ -33,39 +30,15 @@ export function initDSVisualizer(container, type) {
   container.style.display = 'flex';
   container.style.height = '100%';
 
-  // 1. Create Data Structure Engine
-  let dsEngine = null;
-  let titleMain;
-  let titleSub = 'Visualizer';
-
-  switch (type) {
-    case 'stack':
-      titleMain = 'Stack';
-      dsEngine = new StackDS();
-      break;
-    case 'queue':
-      titleMain = 'Queue';
-      dsEngine = new QueueDS();
-      break;
-    case 'singly-ll':
-    case 'doubly-ll':
-    case 'circular-ll':
-    case 'ordered-ll':
-    case 'linkedlist':
-    case 'linked-list':
-      titleMain = 'Linked List';
-      dsEngine = new LinkedListDS();
-      if (type.includes('doubly')) dsEngine.type = 'doubly';
-      else if (type.includes('circular')) dsEngine.type = 'circular';
-      else if (type.includes('ordered')) dsEngine.type = 'ordered';
-      else dsEngine.type = 'singly';
-      break;
-    case 'array':
-    default:
-      titleMain = 'Array';
-      dsEngine = new ArrayDS();
-      break;
-  }
+  // 1. Create Data Structure Engine through the course Abstract Factory
+  const requestedItem = dataStructureCourseFactory.createItem(type);
+  const item = requestedItem.hasEngine
+    ? requestedItem
+    : dataStructureCourseFactory.createItem('array');
+  const dsEngine = item.createEngine();
+  const titleMain = item.title;
+  const titleSub = 'Visualizer';
+  const commandBus = item.createCommandBus();
 
   // 2. Build Control Panel
   const panel = document.createElement('aside');
@@ -357,8 +330,9 @@ export function initDSVisualizer(container, type) {
     showPopup('Cleared all elements', getThemeColor('--accent', '#b58938', '#d4af72'));
   });
 
-  // Bind Engine Events (pass runSteps as 4th argument)
-  dsEngine.bindEvents(panel, showPopup, THEMES.night, runSteps);
+  // Bind Engine Events (route traced operations through the Command bus)
+  const runTracedSteps = commandBus ? commandBus.wrap(runSteps) : runSteps;
+  dsEngine.bindEvents(panel, showPopup, THEMES.night, runTracedSteps);
 
   // 7. Camera Interactions
   canvas.addEventListener('wheel', (e) => {

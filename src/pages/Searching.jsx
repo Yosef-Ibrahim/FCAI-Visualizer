@@ -1,328 +1,204 @@
-import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { getAlgorithm, getAlgorithmsByCategory } from '../application/AlgorithmRegistry';
-import { SearchingVisualizer } from '../algorithms/searching/searchingVisualizer';
-import { useLang } from '../hooks/useLang';
-import { useT } from '../hooks/useT';
-import { useLocale } from '../hooks/useLocale';
-import { stepText } from '../i18n/stepText';
-import { hasTranslation } from '../i18n/exists';
-import { formatNumber } from '../i18n/format';
+// @ts-check
 
-import ControlPanel   from '../components/sorting/ControlPanel';
-import CodePanel      from '../components/sorting/CodePanel';
-import ComplexityPanel from '../components/sorting/ComplexityPanel';
-
+import { useEffect, useRef } from 'react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { getAlgorithmsByCategory } from '@/application/AlgorithmRegistry';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import SearchingControls from '@/components/searching/SearchingControls';
+import SearchingVisualizerChart from '@/components/searching/SearchingVisualizerChart';
+import SearchingCodeBlock from '@/components/searching/SearchingCodeBlock';
+import { useT } from '@/hooks/useT';
+import { useVisualizerSearchingStore } from '@/store/useVisualizerSearchingStore';
+import { stepText } from '@/i18n/stepText';
+import { hasTranslation } from '@/i18n/exists';
 import '../styles/Searching.css';
 
-// ── Only the searching subset ──────────────────────────────────────────────
 const SEARCH_KEYS = ['linear-search', 'binary-search', 'jump-search'];
+
 const searchAlgorithms = Object.fromEntries(
   getAlgorithmsByCategory('searching')
-    .filter(a => SEARCH_KEYS.includes(a.id))
-    .map(a => [a.id, a])
+    .filter((a) => SEARCH_KEYS.includes(a.id))
+    .map((a) => [a.id, a]),
 );
 
-// Searching requires a sorted array for binary/jump
-const NEEDS_SORTED = ['binary-search', 'jump-search'];
-
-// ── Helpers ────────────────────────────────────────────────────────────────
-function randomArray(size) {
-  return Array.from({ length: size }, () => Math.floor(Math.random() * 90) + 10);
-}
-
-function sortedCopy(arr) {
-  return [...arr].sort((a, b) => a - b);
-}
-
-// ── Component ──────────────────────────────────────────────────────────────
+/**
+ * Searching Visualizer page — aligned with Sorting.jsx layout and Zustand playback orchestration.
+ *
+ * @returns {import('react').ReactElement}
+ */
 export default function Searching() {
   const { algo: urlAlgo } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
-  const canvasRef = useRef(null);
+  const t = useT();
 
   const initialAlgo = urlAlgo && searchAlgorithms[urlAlgo] ? urlAlgo : 'linear-search';
+  const initialAlgoRef = useRef(initialAlgo);
+  const hasMountedRef = useRef(false);
 
-  const [algo,      setAlgo]      = useState(initialAlgo);
-  const [arraySize, setArraySize] = useState(16);
-  const [speed,     setSpeed]     = useState(5);
-  const [array,     setArray]     = useState([]);
-  const [steps,     setSteps]     = useState([]);
-  const [stepIdx,   setStepIdx]   = useState(-1);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const setStrategy = useVisualizerSearchingStore((s) => s.setStrategy);
+  const reset = useVisualizerSearchingStore((s) => s.reset);
+  const nextStep = useVisualizerSearchingStore((s) => s.nextStep);
 
-  // Target value to search for
-  const [target, setTarget] = useState('');
-
-  // Custom input
-  const [customInput, setCustomInput] = useState('');
-
-  // Language persistence
-  const [lang, setLang] = useLang('js');
-  const t = useT();
-  const { locale } = useLocale();
-
-  // ── Canvas init ───────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (canvasRef.current) {
-      SearchingVisualizer.init(canvasRef.current);
-    }
-    return () => SearchingVisualizer.stopAnimation();
-  }, []);
-
-  // ── Array generation ──────────────────────────────────────────────────────
-  const generateArray = (size, currentAlgo) => {
-    const raw = randomArray(size);
-    const arr = NEEDS_SORTED.includes(currentAlgo) ? sortedCopy(raw) : raw;
-    setArray(arr);
-    setCustomInput('');
-    // Pick a random target that EXISTS in the array (50% chance)
-    const pickExisting = Math.random() > 0.5;
-    const newTarget = pickExisting
-      ? arr[Math.floor(Math.random() * arr.length)]
-      : Math.floor(Math.random() * 90) + 10;
-    setTarget(String(newTarget));
-    return { arr, newTarget };
-  };
-
-  const applyCustomInput = (nums) => {
-    const arr = NEEDS_SORTED.includes(algo) ? sortedCopy(nums) : nums;
-    setArray(arr);
-    resetPlayback();
-  };
-
-  /* eslint-disable react-hooks/set-state-in-effect -- playback engine pushes derived state into React by design */
-  // When algo changes, re-sort or unsort the current array
-  useEffect(() => {
-    if (array.length === 0) return;
-    const arr = NEEDS_SORTED.includes(algo) ? sortedCopy(array) : array;
-    setArray(arr);
-  }, [algo]);
-
-  // Initial generate
-  useEffect(() => { generateArray(arraySize, algo); }, [arraySize]);
-
-  // ── Step generation ───────────────────────────────────────────────────────
-  useEffect(() => {
-    if (array.length === 0) return;
-    const t = parseInt(target, 10);
-    const instance = getAlgorithm(algo);
-
-    const newSteps = isNaN(t)
-      ? instance.generateSteps({ arr: array, target: array[0] })
-      : instance.generateSteps({ arr: array, target: t });
-
-    setSteps(newSteps);
-    setStepIdx(-1);
-    SearchingVisualizer.setState({ arr: array, steps: newSteps, algo, speed, target: isNaN(t) ? array[0] : t });
-    SearchingVisualizer.drawStep(-1);
-  }, [array, algo, target, speed]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  // ── Controls ──────────────────────────────────────────────────────────────
-  const resetPlayback = () => {
-    setIsPlaying(false);
-    SearchingVisualizer.stopAnimation();
-    setStepIdx(-1);
-    SearchingVisualizer.drawStep(-1);
-  };
-
-  /* eslint-disable react-hooks/set-state-in-effect -- URL-driven playback state sync */
-  // ── Deep-link sync (after the helpers above are declared) ─────────────
-  useEffect(() => {
-    if (urlAlgo && searchAlgorithms[urlAlgo] && urlAlgo !== algo) {
-      setAlgo(urlAlgo);
-      resetPlayback();
-    }
-  }, [urlAlgo]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  const stepForward = () => {
-    if (stepIdx < steps.length - 1) {
-      const next = stepIdx + 1;
-      setStepIdx(next);
-      SearchingVisualizer.animateStep(next, null);
-    }
-  };
-
-  const stepBack = () => {
-    if (stepIdx >= 0) {
-      const prev = stepIdx - 1;
-      setStepIdx(prev);
-      SearchingVisualizer.drawStep(prev);
-    }
-  };
-
-  // ── Play loop ─────────────────────────────────────────────────────────────
-  /* eslint-disable react-hooks/set-state-in-effect -- player loop ends itself when the trace is exhausted */
-  useEffect(() => {
-    if (isPlaying) {
-      if (stepIdx < steps.length - 1) {
-        SearchingVisualizer.animateStep(stepIdx + 1, () => {
-          setStepIdx(prev => prev + 1);
-        });
-      } else {
-        setIsPlaying(false);
-      }
-    }
-    return () => SearchingVisualizer.stopAnimation();
-  }, [isPlaying, stepIdx]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-
-  // ── Derived state ─────────────────────────────────────────────────────────
-  const activeStep      = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
-  const activeLine      = activeStep
-    ? (activeStep.codeLines?.[lang] ?? activeStep.codeLine ?? -1)
-    : -1;
-  const currentAlgoData = searchAlgorithms[algo] ?? {};
-  const Smetadata = currentAlgoData;
-  const ScodeByLang = Smetadata?.codeSnippets
-    ? Object.fromEntries(Object.entries(Smetadata.codeSnippets).map(([lang, lines]) => [lang, lines.join('\n')]))
-    : null;
-
-  // Result badge derived from the last reached step
-  const resultFound    = activeStep?.found;
-  const resultIdx      = activeStep?.foundIdx ?? -1;
-
-  // ── Target-value control (injected into ControlPanel extraControls) ──────
-  const targetControl = (
-    <div className="search-target-group">
-      <span className="search-target-label">{t('searching:target')}</span>
-      <input
-        id="search-target"
-        type="number"
-        className="search-target-input"
-        value={target}
-        onChange={(e) => { setTarget(e.target.value); resetPlayback(); }}
-        placeholder="?"
-        min="1"
-        max="99"
-      />
-      {resultFound === true && (
-        <span className="search-result-badge found">✅ {formatNumber(resultIdx, locale)}</span>
-      )}
-      {resultFound === false && (
-        <span className="search-result-badge not-found">{t('searching:result.notFound')}</span>
-      )}
-    </div>
+  const algo = useVisualizerSearchingStore((s) => s.strategyName);
+  const stepIndex = useVisualizerSearchingStore((s) => s.stepIndex);
+  const isPlaying = useVisualizerSearchingStore((s) => s.isPlaying);
+  const speedMs = useVisualizerSearchingStore((s) => s.speedMs);
+  const activeStep = useVisualizerSearchingStore((s) =>
+    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
   );
 
-  // ── Colour legend entries ─────────────────────────────────────────────────
-  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-  const LEGEND = [
-    { color: '#f7c59f', labelKey: 'searching:legend.current' },
-    { color: isDark ? '#6fcf97' : '#43d9ad', labelKey: 'searching:legend.found' },
-    { color: isDark ? '#ef8585' : '#ff6584', labelKey: 'searching:legend.notFound' },
-  ];
-  const POINTER_LEGEND =
-    algo === 'binary-search'
-      ? [
-          { color: isDark ? '#82a9e8' : '#6c63ff', label: 'lo'  },
-          { color: isDark ? '#ef8585' : '#ff6584', label: 'hi'  },
-          { color: '#f7c59f', label: 'mid' },
-        ]
-      : algo === 'jump-search'
-      ? [
-          { color: isDark ? '#82a9e8' : '#6c63ff', label: 'block start' },
-          { color: isDark ? '#ef8585' : '#ff6584', label: 'block end'   },
-          { color: '#ffd166', label: 'scan ptr'    },
-        ]
-      : [];
+  // Fresh state for every mount; clear it again when the route unmounts.
+  useEffect(() => {
+    hasMountedRef.current = true;
+    useVisualizerSearchingStore.getState().initialize(initialAlgoRef.current);
+    return () => {
+      hasMountedRef.current = false;
+      useVisualizerSearchingStore.getState().resetAll();
+    };
+  }, []);
+
+  // URL-driven strategy sync (deep links and browser navigation).
+  useEffect(() => {
+    if (!hasMountedRef.current) return;
+    if (urlAlgo && searchAlgorithms[urlAlgo] && urlAlgo !== algo) {
+      setStrategy(urlAlgo);
+    }
+  }, [urlAlgo, algo, setStrategy]);
+
+  // Playback loop. `nextStep` pauses itself when the trace is exhausted.
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const timer = setTimeout(() => nextStep(), speedMs);
+    return () => clearTimeout(timer);
+  }, [isPlaying, stepIndex, speedMs, nextStep]);
+
+  /** @param {string} nextAlgo */
+  const handleStrategyChange = (nextAlgo) => {
+    if (!searchAlgorithms[nextAlgo]) return;
+    setStrategy(nextAlgo);
+    const base = location.pathname.startsWith('/courses/data-structure/searching')
+      ? '/courses/data-structure/searching'
+      : '/searching';
+    navigate(`${base}/${nextAlgo}`);
+    reset();
+  };
+
+  const metadata = searchAlgorithms[algo];
+  const algorithmName = t(`algorithms:${algo}.name`, {
+    defaultValue: metadata?.name || t('searching:title'),
+  });
+  const complexity = metadata?.complexity;
+  const complexityNote = algo
+    ? t(`algorithms:${algo}.complexityNote`, { defaultValue: complexity?.note || '' })
+    : (complexity?.note || '');
+
+  const rawBody = metadata?.explanation?.body ?? '';
+  const firstParagraphMatch = rawBody.match(/<p>(.*?)<\/p>/i);
+  const cleanBody = (firstParagraphMatch ? firstParagraphMatch[1] : rawBody)
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  const description =
+    (hasTranslation(`algorithms:${algo}.explanation.intro`)
+      ? t(`algorithms:${algo}.explanation.intro`)
+      : '')
+    || cleanBody
+    || t('searching:descriptionFallback', { name: algorithmName });
+
+  const codeByLang = metadata?.codeSnippets
+    ? Object.fromEntries(
+        Object.entries(metadata.codeSnippets).map(([codeLang, lines]) => [
+          codeLang,
+          lines.join('\n'),
+        ]),
+      )
+    : null;
 
   return (
-    <div className="searching-page">
-
-      {/* ── Header ─────────────────────────────────────────────────────── */}
+    <div className="searching-page overflow-x-hidden p-3 pb-20 sm:p-4 sm:pb-20 xl:pb-4">
       <div className="searching-header">
-        <h2>{t(`algorithms:${algo}.name`, { defaultValue: Smetadata?.name || t('searching:title') })}</h2>
-        {activeStep && (
-          <div className="step-msg">{stepText(activeStep)}</div>
-        )}
-        <div aria-live="polite" style={{ position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px', overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}>
+        <h2>{algorithmName}</h2>
+        <div aria-live="polite" className="sr-only">
           {activeStep ? stepText(activeStep) : ''}
         </div>
       </div>
 
-      {/* ── Control Panel ──────────────────────────────────────────────── */}
-      <ControlPanel
-        isPlaying={isPlaying}
-        onPlayPause={() => setIsPlaying(!isPlaying)}
-        onReset={resetPlayback}
-        onStepBack={stepBack}
-        onStepForward={stepForward}
-        onGenerateRandom={() => generateArray(arraySize, algo)}
-        algorithm={algo}
-        setAlgorithm={(a) => {
-          setAlgo(a);
-          // Keep the algorithm switch inside the current (course or legacy) route.
-          const base = location.pathname.startsWith('/courses/data-structure/searching')
-            ? '/courses/data-structure/searching'
-            : '/searching';
-          navigate(`${base}/${a}`);
-          resetPlayback();
-        }}
-        arraySize={arraySize}
-        setArraySize={setArraySize}
-        speed={speed}
-        setSpeed={setSpeed}
+      <SearchingControls
         algorithms={searchAlgorithms}
-        customInput={customInput}
-        setCustomInput={setCustomInput}
-        onApplyCustom={applyCustomInput}
-        extraControls={targetControl}
+        onStrategyChange={handleStrategyChange}
       />
 
-      {/* ── Main area ──────────────────────────────────────────────────── */}
-      <div className="searching-main">
-
-        {/* Canvas + legend */}
-        <div className="searching-viz-container">
-          <div className="searching-canvas-wrapper">
-            <canvas ref={canvasRef} role="img" aria-label={t('searching:canvasAria')} />
-          </div>
-
-          {/* Colour legend */}
-          <div className="pointer-legend">
-            {LEGEND.map(({ color, labelKey }) => (
-              <div key={color} className="pointer-legend-item">
-                <div className="legend-dot" style={{ background: color }} />
-                <span>{t(labelKey)}</span>
-              </div>
-            ))}
-            {POINTER_LEGEND.map(({ color, label }) => (
-              <div key={label} className="pointer-legend-item">
-                <div className="legend-dot" style={{ background: color, borderRadius: '50%' }} />
-                <span>▲ {label}</span>
-              </div>
-            ))}
-          </div>
+      <div className="flex flex-1 flex-col gap-4 min-h-0 xl:flex-row">
+        <div className="flex flex-1 flex-col min-w-0 min-h-0">
+          <SearchingVisualizerChart />
         </div>
 
-        {/* Side panel */}
-        <div className="searching-side-panel">
-          <ComplexityPanel complexity={Smetadata?.complexity} algoId={algo} />
-
-          <div className="panel-card">
-            <h3>{t('panel.description')}</h3>
-            <p style={{ fontSize: '14px', color: 'var(--text-muted)', lineHeight: '1.6' }}>
-              {((hasTranslation(`algorithms:${algo}.explanation.intro`)
-                ? t(`algorithms:${algo}.explanation.intro`)
-                : '')
-              )
-                || (Smetadata?.explanation?.body?.replace(/<[^>]*>/g, '').substring(0, 200) || '')
-                || t('searching:descriptionFallback', { name: t(`algorithms:${algo}.name`, { defaultValue: algo }) })}
-            </p>
+        <aside className="grid w-full shrink-0 grid-cols-1 gap-4 md:grid-cols-2 xl:flex xl:w-[380px] xl:flex-col">
+          <div className="md:col-span-2 xl:col-span-1">
+            <SearchingCodeBlock codeByLang={codeByLang} />
           </div>
 
-          <CodePanel
-            codeByLang={ScodeByLang}
-            codeSnippet={ScodeByLang?.[lang] || ''}
-            activeLine={activeLine}
-            lang={lang}
-            setLang={setLang}
-          />
-        </div>
+          {complexity && (
+            <Card size="sm" className="shrink-0">
+              <CardHeader className="border-b pb-2">
+                <CardTitle className="text-sm">{t('panel.complexity.title')}</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-2">
+                <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 text-xs">
+                  <span className="font-medium text-muted-foreground">
+                    {t('panel.complexity.best')}
+                  </span>
+                  <Badge variant="secondary" className="justify-self-end font-mono">
+                    {complexity.best}
+                  </Badge>
+
+                  <span className="font-medium text-muted-foreground">
+                    {t('panel.complexity.average')}
+                  </span>
+                  <Badge variant="secondary" className="justify-self-end font-mono">
+                    {complexity.avg ?? complexity.average ?? '—'}
+                  </Badge>
+
+                  <span className="font-medium text-muted-foreground">
+                    {t('panel.complexity.worst')}
+                  </span>
+                  <Badge variant="secondary" className="justify-self-end font-mono">
+                    {complexity.worst}
+                  </Badge>
+
+                  <span className="font-medium text-muted-foreground">
+                    {t('panel.complexity.space')}
+                  </span>
+                  <Badge variant="secondary" className="justify-self-end font-mono">
+                    {complexity.space}
+                  </Badge>
+                </div>
+                {complexityNote && (
+                  <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
+                    {complexityNote}
+                  </p>
+                )}
+              </CardContent>
+            </Card>
+          )}
+
+          <Card size="sm" className="shrink-0">
+            <CardHeader className="border-b pb-2">
+              <CardTitle className="text-sm">{t('panel.description')}</CardTitle>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {description}
+              </p>
+            </CardContent>
+          </Card>
+        </aside>
       </div>
     </div>
   );
