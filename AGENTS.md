@@ -184,6 +184,29 @@ logic inside components.
   - preserve registry-only algorithms separately from algorithms that expose
     routes and interactive scenes.
 
+### Refactoring an existing module
+
+- Before changing implementation code, inspect the target module, its callers,
+  tests, and related shared layers. Map the behavior and contracts that must
+  remain stable, then share a short refactoring plan describing scope,
+  dependencies, design choice, expected behavior changes (if any), and tests.
+  Do not start implementation until this plan is written.
+- Choose the refactoring pattern that best fits the module; preserve its
+  intended architecture unless the plan explains why a structural change is
+  needed. Do not force a fixed number of files, stores, or hooks. Put state
+  modules in `store/` and lifecycle hooks in `hooks/` when appropriate.
+- Keep algorithm logic in the pure layers or feature engines, not in React
+  components or rendering scenes. Preserve public contracts, routes, registry
+  adapters, persisted data, and i18n keys unless changing them is part of the
+  approved scope; update dependent callers and documentation together.
+- Keep feature styles in `src/styles/tailwind.css` with the established scoped
+  selector prefix. Do not introduce separate feature CSS files.
+- Add focused regression tests for behavior being fixed or changed. Run the
+  narrowest relevant tests first, then `npm run verify`; run
+  `npm run smoke:layout` when routes or responsive UI are affected.
+- Remove obsolete code only after checking for remaining imports and callers.
+  Keep unrelated cleanup out of the refactoring.
+
 ### Data-structure visualizer (`src/features/data-structures/`)
 
 - One plain functional engine per structure in `engine/{array,stack,queue,linkedList}.js`.
