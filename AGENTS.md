@@ -102,7 +102,7 @@ src/
                              (all extend domain Algorithm)
   algorithms/      Pure-JS engines + imperative canvas visualizers (older layer,
                    still in use): TreeBase + BST/AVLTree/RedBlackTree nodes,
-                   treeVisualizer.js, sorting/searching/graph visualizers,
+                   treeVisualizer.js, sorting/searching visualizers,
                    sortingGenerators.js
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
@@ -163,6 +163,30 @@ logic inside components.
   `hashing.css`. Copy uses the new `hashing:visualizer.*` keys alongside the
   existing `hashing:*` keys, which must not be renamed.
 - `PlaybackDock` takes a `namespace` prop; hashing passes `hashing:visualizer`.
+
+### Graph visualizer (`src/features/graphs/`)
+
+- `engine/{bfs,dfs,dijkstra,prim,kruskal}.js` are pure step generators
+  `(input, options) => Step[]` behind `GRAPH_STRATEGIES` in `engine/index.js`;
+  no graph class remains. Input is
+  `{ nodes, edges: [from, to, weight][], start, directed }` and every step keeps
+  the legacy `graph` payload (`nodes`, `edges` tuples, `visited`, `current`,
+  `queue`/`stack`, `distances`, `mstEdges`, `edgeTypes`) so `GraphCanvasRenderer`
+  and `Compare` keep working. `registryAdapter.js` exposes the five ids as plain
+  registry objects.
+- `utils/graphModel.js` is the only graph editor: nodes carry deterministic
+  circle positions, edges are validated (no self loops, no duplicates, weight
+  1–99), `setDirected` collapses mirrored pairs and `toEngineInput()` projects
+  the model for the engines. The SVG scene (`components/GraphScene.jsx`) never
+  measures the DOM; it derives geometry from those positions and colours nodes
+  and edges from CSS variables only — nothing imports the tree engines or
+  `TreeVisualizer.css`.
+- DFS additionally classifies edges as tree/back/forward/cross and Dijkstra
+  reports unreachable destinations instead of inventing a path. Prim and
+  Kruskal are registry-only (no route, no scene); BFS/DFS/Dijkstra share one
+  page, one rail, one playback path and the `graphs` i18n namespace.
+- Routes live in `features/graphs/routes.js` (`GRAPH_ROUTES`) and are mapped by
+  `App.jsx`; switching the algorithm keeps the current route family.
 
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.

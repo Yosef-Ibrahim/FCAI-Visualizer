@@ -1,5 +1,101 @@
 {
+  "title": "グラフ",
   "tabs": {
     "aria": "グラフアルゴリズムのタブ"
+  },
+  "algos": {
+    "bfs": {
+      "description": "キューを使ってグラフをレベルごとに探索し、訪問順を記録します。"
+    },
+    "dfs": {
+      "description": "可能な限り深く進んでから戻り、各辺を木辺・後退辺・前進辺・横断辺に分類します。"
+    },
+    "dijkstra": {
+      "description": "1 つの始点から最短経路木を育て、各ノードの最終距離を読み取ります。"
+    }
+  },
+  "stats": {
+    "nodes": "ノード",
+    "edges": "辺",
+    "start": "始点"
+  },
+  "complexity": {
+    "aria": "計算量",
+    "access": "アクセス",
+    "search": "探索",
+    "insert": "挿入",
+    "delete": "削除",
+    "space": "空間"
+  },
+  "setup": {
+    "aria": "グラフの設定",
+    "graph": "グラフ",
+    "nodeCount": "ノード数",
+    "create": "新規",
+    "random": "ランダム",
+    "hint": "ノードを 2 つ順にクリックすると辺を追加できます。",
+    "pending": "始点ノード {{id}} を選択中 — 目標ノードをクリックしてください。",
+    "edgeMode": "辺の種類",
+    "undirected": "無向",
+    "directed": "有向",
+    "weight": "新しい辺の重み",
+    "traversal": "探索",
+    "start": "始点ノード",
+    "run": "実行",
+    "resetEdges": "辺を消去",
+    "clear": "グラフを初期化"
+  },
+  "stage": {
+    "aria": "グラフのステージ",
+    "visualization": "可視化"
+  },
+  "scene": {
+    "aria": "グラフの可視化",
+    "nodeAria": "ノード {{id}}"
+  },
+  "frontier": {
+    "queue": "キュー",
+    "stack": "スタック",
+    "empty": "空"
+  },
+  "distances": {
+    "title": "距離",
+    "path": "最短経路",
+    "cost": "コスト {{cost}}"
+  },
+  "legend": {
+    "aria": "凡例",
+    "visited": "訪問済み",
+    "current": "現在",
+    "tree": "木辺",
+    "back": "後退辺",
+    "forward": "前進辺",
+    "cross": "横断辺",
+    "path": "最短経路"
+  },
+  "narration": {
+    "idle": "始点ノードを選び、アルゴリズムを実行してグラフを一歩ずつたどります。"
+  },
+  "code": {
+    "open": "コード",
+    "title": "グラフアルゴリズムの解説",
+    "description": "選択中のグラフアルゴリズムのソースコード。"
+  },
+  "visualizer": {
+    "playback": "再生",
+    "scrubber": "再生位置",
+    "speed": {
+      "label": "アニメーション速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    }
+  },
+  "errors": {
+    "selfLoop": "自己ループは追加できません。",
+    "duplicateEdge": "その辺は既に存在します。",
+    "invalidEdge": "異なる 2 つのノードを選んでください。",
+    "emptyGraph": "先にグラフを作成してください。",
+    "noSteps": "このグラフで再生できる手順がありません。"
   }
 }
