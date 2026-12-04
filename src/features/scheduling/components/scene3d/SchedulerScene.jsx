@@ -1,13 +1,34 @@
 // @ts-check
 
-import { useMemo, useState } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { useEffect, useMemo, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
 import CameraRig from './CameraRig.jsx';
 import CpuPad from './CpuPad.jsx';
 import FinishedShelf from './FinishedShelf.jsx';
 import ReadyLane from './ReadyLane.jsx';
 import TimelineLane from './TimelineLane.jsx';
 import { scenePaletteFor } from './sceneTheme.js';
+
+// R3F drops the GL context on unmount, which also fires `webglcontextlost`.
+// The listener lives in this effect so its cleanup runs before that teardown,
+// keeping a deliberate switch to 2D from reporting a phantom GPU failure.
+function ContextLossGuard({ onLost, ariaLabel }) {
+  const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', ariaLabel);
+    const onContextLost = (event) => {
+      event.preventDefault();
+      onLost();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    return () => canvas.removeEventListener('webglcontextlost', onContextLost);
+  }, [gl, onLost, ariaLabel]);
+
+  return null;
+}
 
 /**
  * The scheduler bench: timeline lane, CPU pad, ready lane and finished shelf.
@@ -56,17 +77,10 @@ export default function SchedulerScene({
       camera={{ position: [18, 16, 24], fov: 42, near: 0.1, far: 600 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       aria-label={ariaLabel}
-      onCreated={({ gl }) => {
-        const canvas = gl.domElement;
-        canvas.setAttribute('role', 'img');
-        canvas.setAttribute('aria-label', ariaLabel);
-        canvas.addEventListener('webglcontextlost', (event) => {
-          event.preventDefault();
-          onContextLost();
-        }, { once: true });
-      }}
       onPointerMissed={() => setHoveredPid(null)}
     >
+      <ContextLossGuard onLost={onContextLost} ariaLabel={ariaLabel} />
+
       <ambientLight intensity={0.72} />
       <directionalLight position={[14, 22, 12]} intensity={1.15} />
       <directionalLight position={[-10, 8, -8]} intensity={0.35} />
