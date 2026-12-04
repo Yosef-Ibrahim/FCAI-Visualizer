@@ -1,0 +1,291 @@
+/* ── About page ─────────────────────────────────────────────────────────────
+   Hero, team cards, contribution guide and contact. All colours come from the
+   global design tokens; layout uses logical properties so RTL mirrors free. */
+
+.about-page {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(22px, 4vw, 38px);
+  width: min(100%, 1120px);
+  margin-inline: auto;
+}
+
+.about-eyebrow {
+  margin: 0 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.about-hero {
+  padding: clamp(26px, 4.5vw, 52px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--accent) 15%, transparent), transparent 55%),
+    var(--surface);
+}
+
+.about-title {
+  margin: 0;
+  color: var(--text);
+  font: 800 clamp(30px, 5vw, 50px)/1.05 var(--font-head);
+  letter-spacing: -0.02em;
+}
+
+.about-tagline {
+  max-width: 62ch;
+  margin: 14px 0 0;
+  color: var(--text-muted);
+  font-size: clamp(14px, 1.6vw, 16px);
+  line-height: 1.65;
+}
+
+.about-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+/* The global `a { color: inherit }` rule is unlayered and wins over Tailwind's
+   colour utilities, so accent buttons state their label colour here. */
+.about-btn-primary {
+  color: var(--accent-ink);
+}
+
+.about-btn-primary:hover {
+  color: var(--accent-ink);
+}
+
+.about-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.about-section-head h2 {
+  margin: 0;
+  color: var(--text);
+  font: 800 clamp(22px, 3vw, 30px)/1.2 var(--font-head);
+}
+
+.about-section-sub {
+  max-width: 64ch;
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.about-team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.about-person {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.about-person-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.about-avatar {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--about-person-accent) 16%, var(--surface));
+  color: var(--about-person-accent);
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.about-avatar--accent { --about-person-accent: var(--accent); }
+.about-avatar--accent3 { --about-person-accent: var(--accent3); }
+.about-avatar--accent4 { --about-person-accent: var(--accent4); }
+
+.about-person-copy {
+  min-width: 0;
+}
+
+.about-person-copy h3 {
+  margin: 0;
+  color: var(--text);
+  font: 750 16px/1.3 var(--font-head);
+}
+
+.about-role {
+  margin-top: 4px;
+}
+
+.about-person-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+}
+
+.about-person-link {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+}
+
+.about-person-link:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  color: var(--accent);
+}
+
+.about-contribute-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.about-contribute-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.about-contribute-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  color: var(--accent);
+}
+
+.about-contribute-card h3 {
+  margin: 0;
+  color: var(--text);
+  font: 750 15px/1.35 var(--font-head);
+}
+
+.about-contribute-card p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.about-contribute-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+
+.about-contribute-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.about-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.about-contact h2 {
+  margin: 0;
+  color: var(--text);
+  font: 800 clamp(20px, 2.6vw, 26px)/1.2 var(--font-head);
+}
+
+.about-contact p {
+  max-width: 60ch;
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.about-footer {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.about-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 650;
+  transition: color 150ms ease;
+}
+
+.about-back-link:hover {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .about-contribute-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .about-page {
+    gap: 22px;
+  }
+
+  .about-contact {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-person-link,
+  .about-back-link {
+    transition: none;
+  }
+}

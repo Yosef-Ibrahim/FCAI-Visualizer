@@ -21,6 +21,7 @@ import {
   Table2,
   TreePine,
   Trophy,
+  Users,
   Workflow,
   Zap,
 } from 'lucide-react';
@@ -150,6 +151,12 @@ export default function Sidebar({ collapsed, onToggle }) {
           icon={Home}
           onNavigate={handleNavigate}
           end
+        />
+        <SidebarLink
+          to="/about"
+          label={t('nav.about')}
+          icon={Users}
+          onNavigate={handleNavigate}
         />
 
         <p className="sidebar-section-title">{t('nav.courses')}</p>

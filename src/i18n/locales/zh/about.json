@@ -1,0 +1,43 @@
+{
+  "eyebrow": "关于项目",
+  "title": "FCAI-Visualizer",
+  "tagline": "一个免费的交互式平台，让 FCAI-CU 的学生一步步观察数据结构和算法的运行过程。",
+  "liveSite": "打开在线网站",
+  "repository": "查看代码仓库",
+  "team": {
+    "eyebrow": "项目成员",
+    "title": "团队",
+    "subtitle": "由学生为学生打造。",
+    "roleCreator": "创建者",
+    "roleTeam": "网站团队",
+    "linkedin": "LinkedIn",
+    "email": "电子邮件",
+    "github": "GitHub",
+    "linkedinLabel": "打开 {{name}} 的 LinkedIn 个人资料",
+    "emailLabel": "给 {{name}} 发送电子邮件",
+    "githubLabel": "打开 {{name}} 的 GitHub 个人资料"
+  },
+  "contribute": {
+    "eyebrow": "参与贡献",
+    "title": "如何贡献",
+    "subtitle": "你不需要是开发者也能帮忙；反馈和问题报告与代码同样重要。",
+    "issuesTitle": "报告问题",
+    "issuesBody": "发现了错误、难以理解的步骤，或需要更清晰说明的主题？请附上截图或可复现的示例提交 issue。",
+    "issuesAction": "打开问题追踪器",
+    "feedbackTitle": "分享反馈",
+    "feedbackBody": "学生和教师可以通过 issue 模板建议主题、功能或更清晰的措辞。",
+    "feedbackAction": "提交一般反馈",
+    "pullTitle": "提交拉取请求",
+    "pullBody": "复刻仓库，遵循 AGENTS.md，保持改动集中，运行 npm run verify，并在拉取请求中说明你的改动。",
+    "pullAction": "阅读贡献指南"
+  },
+  "contact": {
+    "eyebrow": "联系方式",
+    "title": "联系我们",
+    "body": "有疑问、更正或合作想法？给团队发邮件，我们会回复。",
+    "action": "发送邮件"
+  },
+  "footer": {
+    "backHome": "返回学习面板"
+  }
+}

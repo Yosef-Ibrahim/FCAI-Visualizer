@@ -40,6 +40,7 @@ const Searching = lazy(() => import('./pages/Searching'));
 const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
 const PracticeMode = lazy(() => import('./pages/PracticeMode'));
 const Compare = lazy(() => import('./pages/Compare'));
+const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function RouteFallback() {
@@ -115,6 +116,10 @@ export default function App() {
               {/* Learning tools */}
               <Route path="practice" element={<PracticeMode />} />
               <Route path="compare" element={<Compare />} />
+
+              {/* About & team */}
+              <Route path="about" element={<About />} />
+              <Route path="team" element={<About />} />
 
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />

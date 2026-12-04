@@ -458,6 +458,8 @@
 .learning-tool-action { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 5px; color: var(--tool-color); font-size: 9px; font-weight: 800; }
 .home-footer { display: flex; align-items: center; gap: 10px; margin-top: 30px; padding: 17px 0; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 9px; }
 .home-footer span:first-child { color: var(--accent); font-weight: 900; letter-spacing: .1em; }
+.home-footer-link { margin-inline-start: auto; color: var(--accent); font-weight: 800; text-underline-offset: 3px; }
+.home-footer-link:hover { text-decoration: underline; }
 
 .course-overview { padding-top: 23px; padding-bottom: 64px; }
 .back-link { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px; color: var(--text-muted); font-size: 11px; font-weight: 750; }

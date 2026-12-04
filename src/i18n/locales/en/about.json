@@ -1,0 +1,43 @@
+{
+  "eyebrow": "About the project",
+  "title": "FCAI-Visualizer",
+  "tagline": "A free, interactive platform where FCAI-CU students watch data structures and algorithms run step by step.",
+  "liveSite": "Open the live site",
+  "repository": "View the repository",
+  "team": {
+    "eyebrow": "The people behind it",
+    "title": "Team",
+    "subtitle": "Built by students, for students.",
+    "roleCreator": "Creator",
+    "roleTeam": "Website team",
+    "linkedin": "LinkedIn",
+    "email": "Email",
+    "github": "GitHub",
+    "linkedinLabel": "Open {{name}}'s LinkedIn profile",
+    "emailLabel": "Send email to {{name}}",
+    "githubLabel": "Open {{name}}'s GitHub profile"
+  },
+  "contribute": {
+    "eyebrow": "Get involved",
+    "title": "How to contribute",
+    "subtitle": "You do not need to be a developer to help; feedback and bug reports matter as much as code.",
+    "issuesTitle": "Report issues",
+    "issuesBody": "Found a bug, a confusing step, or a topic that needs a clearer explanation? Open an issue with a screenshot or a reproducible example.",
+    "issuesAction": "Open the issue tracker",
+    "feedbackTitle": "Share feedback",
+    "feedbackBody": "Students and instructors can suggest topics, features, or wording improvements through the issue templates.",
+    "feedbackAction": "Share general feedback",
+    "pullTitle": "Send a pull request",
+    "pullBody": "Fork the repository, follow AGENTS.md, keep changes focused, run npm run verify, and describe your change in the pull request.",
+    "pullAction": "Read the contributing guide"
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Say hello",
+    "body": "Questions, corrections, or collaboration ideas? Email the team and we will reply.",
+    "action": "Email us"
+  },
+  "footer": {
+    "backHome": "Back to the learning dashboard"
+  }
+}

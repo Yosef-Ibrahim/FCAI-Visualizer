@@ -1,0 +1,43 @@
+{
+  "eyebrow": "プロジェクトについて",
+  "title": "FCAI-Visualizer",
+  "tagline": "FCAI-CU の学生がデータ構造とアルゴリズムを一歩ずつ見て学べる、無料のインタラクティブな学習プラットフォームです。",
+  "liveSite": "公開サイトを開く",
+  "repository": "リポジトリを見る",
+  "team": {
+    "eyebrow": "制作メンバー",
+    "title": "チーム",
+    "subtitle": "学生が学生のために作りました。",
+    "roleCreator": "制作者",
+    "roleTeam": "ウェブサイトチーム",
+    "linkedin": "LinkedIn",
+    "email": "メール",
+    "github": "GitHub",
+    "linkedinLabel": "{{name}} の LinkedIn プロフィールを開く",
+    "emailLabel": "{{name}} にメールを送る",
+    "githubLabel": "{{name}} の GitHub プロフィールを開く"
+  },
+  "contribute": {
+    "eyebrow": "参加する",
+    "title": "貢献の方法",
+    "subtitle": "開発者でなくても協力できます。フィードバックや不具合の報告もコードと同じくらい大切です。",
+    "issuesTitle": "問題を報告する",
+    "issuesBody": "不具合、分かりにくいステップ、説明を改善したいトピックを見つけましたか？スクリーンショットや再現例を添えて issue を作成してください。",
+    "issuesAction": "イシュートラッカーを開く",
+    "feedbackTitle": "フィードバックを送る",
+    "feedbackBody": "学生や教員は、issue テンプレートからトピック、機能、表現の改善を提案できます。",
+    "feedbackAction": "一般フィードバックを送る",
+    "pullTitle": "プルリクエストを送る",
+    "pullBody": "リポジトリをフォークし、AGENTS.md に従い、変更を焦点を絞って、npm run verify を実行してからプルリクエストで変更を説明してください。",
+    "pullAction": "貢献ガイドを読む"
+  },
+  "contact": {
+    "eyebrow": "お問い合わせ",
+    "title": "ご連絡ください",
+    "body": "質問、訂正、共同作業のアイデアがあれば、メールでチームにご連絡ください。",
+    "action": "メールを送る"
+  },
+  "footer": {
+    "backHome": "学習ダッシュボードに戻る"
+  }
+}
