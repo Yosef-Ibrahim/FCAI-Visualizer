@@ -8,7 +8,6 @@ import GraphSetupRail from './components/GraphSetupRail.jsx';
 import GraphStage from './components/GraphStage.jsx';
 import GraphsHeader from './components/GraphsHeader.jsx';
 import { selectStep, useGraphsStore } from './graphsStore.js';
-import './graphs.css';
 import { useGraphs } from './useGraphs.js';
 
 /** Languages the graph snippets ship with; anything else falls back to JS. */

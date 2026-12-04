@@ -19,7 +19,6 @@ import {
   compressDCT,
   LOSSY_LIMITS,
 } from '../../../algorithms/compression/lossy.js';
-import '../../../styles/Compression.css';
 
 const METHODS = [
   { id: 'dpcm', titleKey: 'dpcmTitle', icon: Activity },

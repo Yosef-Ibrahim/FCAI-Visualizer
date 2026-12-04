@@ -11,7 +11,6 @@ import {
   getMetrics,
   snapshotBuckets,
 } from './engine/index.js';
-import './hashing.css';
 import { useHashingStore } from './hashingStore.js';
 import { useHashing } from './useHashing.js';
 

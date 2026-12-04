@@ -11,7 +11,6 @@ import { useT } from '../hooks/useT';
 import { useLocale } from '../hooks/useLocale';
 import { stepText } from '../i18n/stepText';
 import { formatNumber } from '../i18n/format';
-import '../styles/Compare.css';
 
 const groups = {
   sorting: { category: 'sorting', defaults: ['bubble', 'quick'] },

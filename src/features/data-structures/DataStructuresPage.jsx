@@ -6,7 +6,6 @@ import { useT } from '../../hooks/useT';
 import CodeDrawer from './components/CodeDrawer.jsx';
 import DsHeader from './components/DsHeader.jsx';
 import OperationsRail from './components/OperationsRail.jsx';
-import './dataStructures.css';
 import Stage from './components/Stage.jsx';
 import {
   OPERATION_FIELDS,

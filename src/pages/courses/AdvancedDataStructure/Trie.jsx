@@ -3,7 +3,6 @@ import { Pause, Play, RotateCcw, Search, SkipBack, SkipForward, Sparkles, Trash2
 import { Trie } from '../../../algorithms/trees/Trie';
 import AdvancedCodeWorkbench from '../../../components/shared/AdvancedCodeWorkbench';
 import { useT } from '../../../hooks/useT';
-import '../../../styles/TrieVisualizer.css';
 
 const STEP_DELAYS = [1800, 1000, 380];
 const MAX_WORDS = 12;
@@ -176,7 +175,7 @@ function TrieDrawing({ snapshot, activeStep, t }) {
           );
         })}
       </svg>
-      <ul className="trie-sr-only" aria-label={t('trie.accessibleTree')}>
+      <ul className="sr-only" aria-label={t('trie.accessibleTree')}>
         {snapshot.nodes[0] && (
           <AccessibleTrieNode
             node={snapshot.nodes[0]}

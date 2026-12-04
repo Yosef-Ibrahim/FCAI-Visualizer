@@ -23,7 +23,6 @@ import { stepText } from '../../../i18n/stepText';
 import DPMatrixView from '../../../components/dp/DPMatrixView';
 import CodePanel from '../../../components/shared/CodePanel';
 import ComplexityPanel from '../../../components/sorting/ComplexityPanel';
-import '../../../styles/DynamicProgramming.css';
 
 const DP_ALGORITHMS = [
   new FibonacciDP(),

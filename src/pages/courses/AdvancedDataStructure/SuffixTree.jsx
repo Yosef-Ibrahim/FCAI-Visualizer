@@ -21,7 +21,6 @@ import IndexedTextStrip from '../../../components/shared/IndexedTextStrip';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport';
 import { useT } from '../../../hooks/useT';
 import { stepText } from '../../../i18n/stepText';
-import '../../../styles/SuffixVisualizer.css';
 
 const STEP_DELAYS = [1400, 750, 280];
 const DEFAULT_TEXT = 'banana';
@@ -652,7 +651,7 @@ export default function SuffixTreePage() {
             </g>
           </SvgCameraViewport>
 
-          <ul className="suffix-sr-only" aria-label={t('common.accessibleTree')}>
+          <ul className="sr-only" aria-label={t('common.accessibleTree')}>
             {activeStep?.root && <AccessibleSuffixTreeOutline node={activeStep.root} t={t} />}
           </ul>
         </div>

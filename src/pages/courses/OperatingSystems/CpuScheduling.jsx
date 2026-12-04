@@ -34,7 +34,6 @@ import ProcessTraceTable from '../../../components/scheduling/ProcessTraceTable'
 import DeterministicEvalPanel from '../../../components/scheduling/DeterministicEvalPanel';
 import CodePanel from '../../../components/shared/CodePanel';
 import ComplexityPanel from '../../../components/sorting/ComplexityPanel';
-import '../../../styles/CpuScheduling.css';
 
 const SCHEDULER_INSTANCES = [
   new FCFS(),

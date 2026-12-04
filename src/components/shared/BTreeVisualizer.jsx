@@ -17,8 +17,6 @@ import { BTree, BTREE_MAX_ORDER, BTREE_MIN_ORDER, BTREE_ORDER } from '../../algo
 import { stepText } from '../../i18n/stepText';
 import { useT } from '../../hooks/useT';
 import AdvancedCodeWorkbench from './AdvancedCodeWorkbench';
-import '../../styles/BTreeVisualizer.css';
-import '../../styles/TreeVisualizer.css';
 
 const LEVEL_GAP = 118;
 const HORIZONTAL_PADDING = 84;

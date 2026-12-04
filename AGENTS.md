@@ -40,11 +40,18 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
 .\npm.cmd run i18n:check # locale bundles stay in sync with `en`
 .\npm.cmd run test       # Vitest — the pure logic layers
 .\npm.cmd run test:watch # Vitest in watch mode while you work
+.\npm.cmd run test:whitebox # ESLint + Vitest coverage + Playwright
 .\npm.cmd run build      # production build (Vercel deploys with this)
 .\npm.cmd run preview    # serve the dist/ build
 .\npm.cmd run smoke:layout # responsive layout smoke (Playwright, needs dist/)
 ```
 
+- The white-box validation script in the `package.json` `scripts` object is:
+  ```json
+  "scripts": {
+    "test:whitebox": "npx eslint . && npx vitest run --coverage && npx playwright test"
+  }
+  ```
 - **Tests live next to the code they cover** (`<name>.test.js`) and run under
   Vitest (`vitest.config.js`, Node environment, no globals — import
   `{ describe, it, expect }` from `'vitest'`). They cover the pure layers
@@ -107,6 +114,8 @@ src/
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
+                   `hashing/` and `graphs/` follow the same feature-module
+                   structure for their own engines, state, UI and routes.
   shared/          Cross-feature React pieces (SvgCameraViewport)
   infrastructure/  Adapters only: storage (localStorage), canvas renderers
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
@@ -116,7 +125,8 @@ src/
   audio/           audioEngine singleton — Web Audio stub, NOT wired to UI yet
   data/            algorithmData.js (complexity, names, explanations, code
                    snippets), courses.js
-  styles/          CSS-variable design system; one CSS file per page area
+  styles/          CSS-variable design system; all app CSS is centralized in
+                   `tailwind.css` while feature and page selectors stay scoped
   *.test.js        Vitest suites, colocated with the code they cover
 Red_Black_Tree/    C++ course reference implementation (do not modify)
 ```
@@ -125,6 +135,54 @@ Red_Black_Tree/    C++ course reference implementation (do not modify)
 (`domain` / `application` / `algorithms` engines). Pages only orchestrate
 playback (generate steps → step forward/back → draw). Never put algorithm
 logic inside components.
+
+### Adding a new feature module
+
+- Before changing implementation code, survey the entire codebase and read the
+  relevant existing feature modules and shared layers. Create and share a short
+  implementation plan first: describe the feature boundaries, chosen design
+  pattern and why it fits, state/data flow, routes and integrations,
+  styling/i18n approach, and tests. Do not start implementation until this plan
+  is written.
+- Model new visualizers under `src/features/<feature>/`, using
+  `data-structures/`, `hashing/`, and `graphs/` as references rather than
+  mandatory templates. Choose the design pattern that best fits the feature;
+  do not force every module into an identical file layout.
+- Organize feature-owned code, state, routes, styles, i18n keys and tests
+  within the feature boundary where practical. Create `engine/` for
+  framework-free algorithm or command logic when the feature needs it.
+- Put state-management modules in `store/` and lifecycle/playback hooks in
+  `hooks/` when needed. The number of store and hook files depends on the
+  feature plan; neither a store nor a hook is mandatory when the chosen design
+  does not need one.
+- Use `components/` for props-only React UI and `scenes/` for separate visual
+  rendering when the feature needs them. Use SVG through `SvgCameraViewport`
+  for shared pan/zoom features; never put algorithm logic in rendering
+  components.
+- Keep all feature CSS in `src/styles/tailwind.css` with a dedicated selector
+  prefix (for example `dsx-*`, `hx-*`, or `gx-*`); do not add feature-specific
+  CSS files or leak feature styles into global components.
+- When the feature has routes, keep their definitions in `routes.js` and
+  synchronize every alias and course/list-route mapping in `App.jsx`.
+- `<feature>.test.js` or colocated `<name>.test.js` files test pure engines
+  and stores. Add the feature routes to `ROUTES` in
+  `scripts/smoke-layout.mjs`.
+- Expose registry integration only through a `registryAdapter.js` or the
+  existing application registry when the feature must participate in
+  `Compare`, practice, catalog or course pages. Do not instantiate visualizer
+  classes inside React components.
+- Use `useT` and feature i18n namespaces for UI copy. Algorithm steps emit
+  `msgKey`/`msgParams` plus legacy `msg` where compatibility is required.
+- Keep playback controls on `PlaybackDock` with a feature-specific namespace
+  when provided. Pass playback state and callbacks from the feature page/store;
+  components must remain props-only.
+- For graph-style features, follow `src/features/graphs/`:
+  - keep graph models and validation in `utils/`;
+  - keep graph algorithms as pure step generators;
+  - keep deterministic node/edge geometry out of React state;
+  - keep SVG rendering and CSS-variable colors in `components/`;
+  - preserve registry-only algorithms separately from algorithms that expose
+    routes and interactive scenes.
 
 ### Data-structure visualizer (`src/features/data-structures/`)
 
@@ -143,7 +201,7 @@ logic inside components.
   mapped by `App.jsx`; keep `/courses/data-structure/*` and the
   `/data-structures/:type` aliases in sync there.
 - Rendering is SVG in React (`scenes/`), never canvas or `innerHTML`. Styling
-  is scoped `dsx-*` in `dataStructures.css`; all copy goes through `useT`
+  is scoped `dsx-*` in `src/styles/tailwind.css`; all copy goes through `useT`
   under the `dataStructures:visualizer.*` keys.
 
 ### Hashing visualizer (`src/features/hashing/`)
@@ -160,7 +218,7 @@ logic inside components.
 - `hashingStore.js` owns every piece of state and `useHashing.js` only drives the
   timer and the unmount reset; `components/` are props-only. Rendering is SVG
   (`SlotTable`, `ChainView`) inside `SvgCameraViewport`, styled `hx-*` in
-  `hashing.css`. Copy uses the new `hashing:visualizer.*` keys alongside the
+  `src/styles/tailwind.css`. Copy uses the new `hashing:visualizer.*` keys alongside the
   existing `hashing:*` keys, which must not be renamed.
 - `PlaybackDock` takes a `namespace` prop; hashing passes `hashing:visualizer`.
 
@@ -179,8 +237,8 @@ logic inside components.
   1–99), `setDirected` collapses mirrored pairs and `toEngineInput()` projects
   the model for the engines. The SVG scene (`components/GraphScene.jsx`) never
   measures the DOM; it derives geometry from those positions and colours nodes
-  and edges from CSS variables only — nothing imports the tree engines or
-  `TreeVisualizer.css`.
+  and edges from CSS variables only. Graph styles use scoped `gx-*` selectors
+  in `src/styles/tailwind.css` and do not depend on tree visualizer code.
 - DFS additionally classifies edges as tree/back/forward/cross and Dijkstra
   reports unreachable destinations instead of inventing a path. Prim and
   Kruskal are registry-only (no route, no scene); BFS/DFS/Dijkstra share one
@@ -253,8 +311,8 @@ Visualizers (`treeVisualizer.js`, `dsVisualizer.js`, graph/sorting/searching
 visualizers) build their DOM **imperatively** inside container. Follow the
 existing pattern exactly:
 
-- Scoped CSS class prefix per visualizer (`tree-*`, `ds-*`, …) with its CSS
-  file in `src/styles/` imported by the page wrapper.
+- Scoped CSS class prefix per visualizer (`tree-*`, `ds-*`, …); keep all
+  visualizer styles in `src/styles/tailwind.css`.
 - Unique element ids per page (`tv-*`, `ds-*`, …) — they must not collide
   with other visualizers.
 - Multiply by `devicePixelRatio` in `resizeCanvas()`; observe with
@@ -341,9 +399,12 @@ headers.
 - ESLint flat config (`eslint.config.js`) extends `react-hooks` +
   `react-refresh/vite`; run `npm run lint`.
 - UI icons come from `lucide-react`. Styling is primarily the custom
-  CSS-variable system in `src/styles/` (one CSS file per page, imported by
-  the page) — Tailwind v4 is configured via the Vite plugin but existing
-  pages don't rely on it.
+  CSS-variable system and scoped selectors centralized in
+  `src/styles/tailwind.css` — Tailwind v4 is configured via the Vite plugin
+  with app styles in a final `app` layer to preserve their precedence over
+  Tailwind utilities. Use `@apply` for repeated, token-aligned patterns; keep
+  feature/page selectors scoped and avoid utility classes that duplicate
+  existing semantic component classes.
 - React 19 + React Router v7 (imported from `react-router-dom`).
 - Clickable cards and list items must be real `<button>` elements (or carry
   `role` + `tabIndex` and handle Enter/Space) — never `<div onClick>`. A

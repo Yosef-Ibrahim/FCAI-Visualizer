@@ -4,7 +4,6 @@ import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '@/hooks/useT';
-import '../../styles/PlaybackDock.css';
 
 const SPEEDS = [
   { value: '0.5', labelKey: 'slow' },

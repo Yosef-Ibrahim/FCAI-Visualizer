@@ -39,7 +39,6 @@ import { useProgress } from '../hooks/useProgress';
 import { useT } from '../hooks/useT';
 import { useLocale } from '../hooks/useLocale';
 import { formatNumber, formatPercent } from '../i18n/format';
-import '../styles/Practice.css';
 
 const ICONS = {
   array: Binary,

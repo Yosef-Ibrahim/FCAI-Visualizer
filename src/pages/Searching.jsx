@@ -12,7 +12,6 @@ import { useT } from '@/hooks/useT';
 import { useVisualizerSearchingStore } from '@/store/useVisualizerSearchingStore';
 import { stepText } from '@/i18n/stepText';
 import { hasTranslation } from '@/i18n/exists';
-import '../styles/Searching.css';
 
 const SEARCH_KEYS = ['linear-search', 'binary-search', 'jump-search'];
 

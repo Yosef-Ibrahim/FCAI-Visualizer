@@ -15,7 +15,6 @@ import {
   operatingSystemsCourse,
 } from '../data/courses';
 import { useT } from '../hooks/useT';
-import '../styles/CourseCatalog.css';
 
 const TOOLS = [
   { id: 'practice', route: '/practice', icon: Brain, color: 'violet' },

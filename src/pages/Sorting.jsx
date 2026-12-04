@@ -12,7 +12,6 @@ import { useT } from '@/hooks/useT';
 import { useSortingEngine } from '@/hooks/useSortingEngine';
 import { useVisualizerSortingStore } from '@/store/useVisualizerSortingStore';
 import { hasTranslation } from '@/i18n/exists';
-import '../styles/Sorting.css';
 
 /** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
 

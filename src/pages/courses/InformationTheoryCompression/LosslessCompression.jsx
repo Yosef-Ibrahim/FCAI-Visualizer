@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useT } from '../../../hooks/useT';
 import LZ77Visualizer from './LZ77Visualizer';
 import LosslessAlgorithmVisualizer from './LosslessAlgorithmVisualizer';
-import '../../../styles/Compression.css';
 
 const LOSSLESS_PARTS = [
   { id: 'dictionary', titleKey: 'dictionaryTitle', descriptionKey: 'dictionaryDescription', icon: FileArchive },

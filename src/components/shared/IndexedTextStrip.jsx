@@ -1,4 +1,3 @@
-import '../../styles/IndexedTextStrip.css';
 
 /**
  * Reusable LTR-isolated indexed character strip for string structures (Suffix Trie,

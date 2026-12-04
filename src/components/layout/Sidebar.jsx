@@ -26,7 +26,6 @@ import {
 } from 'lucide-react';
 import { useT } from '../../hooks/useT';
 import Logo from '../shared/Logo';
-import './Sidebar.css';
 
 // Labels resolve through the catalog namespace at render time so switching
 // language re-renders without remounting the sidebar.

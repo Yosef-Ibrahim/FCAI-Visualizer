@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { CONTACT_EMAIL, CREATORS, SOURCE_URL } from '../../data/creators';
 import { useT } from '../../hooks/useT';
-import './ContactSection.css';
 
 export default function ContactSection() {
   const t = useT();

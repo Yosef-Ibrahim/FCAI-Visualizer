@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 import { initTreeVisualizer } from '../../algorithms/trees/treeVisualizer';
-import '../../styles/TreeVisualizer.css';
 
 export default function TreeVisualizerPage({ fixedType }) {
   const containerRef = useRef(null);

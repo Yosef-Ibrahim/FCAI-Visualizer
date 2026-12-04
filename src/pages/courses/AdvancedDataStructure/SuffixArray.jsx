@@ -19,7 +19,6 @@ import AdvancedCodeWorkbench from '../../../components/shared/AdvancedCodeWorkbe
 import IndexedTextStrip from '../../../components/shared/IndexedTextStrip';
 import { useT } from '../../../hooks/useT';
 import { stepText } from '../../../i18n/stepText';
-import '../../../styles/SuffixVisualizer.css';
 
 const STEP_DELAYS = [1400, 750, 280];
 const DEFAULT_TEXT = 'banana';

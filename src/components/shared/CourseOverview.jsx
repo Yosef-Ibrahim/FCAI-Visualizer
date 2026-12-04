@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import TopicCard from './TopicCard';
 import CourseHeroVisual from './CourseHeroVisual';
 import { useT } from '../../hooks/useT';
-import '../../styles/CourseCatalog.css';
 
 export default function CourseOverview({ course, backTo = '/', backLabelKey = 'catalog:back' }) {
   const t = useT();

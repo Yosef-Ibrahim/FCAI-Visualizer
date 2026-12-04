@@ -25,7 +25,6 @@ import KnapsackFillView from '../../../components/greedy/KnapsackFillView';
 import CoinChangeView from '../../../components/greedy/CoinChangeView';
 import CodePanel from '../../../components/shared/CodePanel';
 import ComplexityPanel from '../../../components/sorting/ComplexityPanel';
-import '../../../styles/GreedyAlgorithms.css';
 
 const GREEDY_ALGORITHMS = [
   new ActivitySelection(),

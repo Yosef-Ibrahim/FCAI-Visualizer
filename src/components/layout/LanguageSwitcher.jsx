@@ -1,7 +1,6 @@
 import { Languages } from 'lucide-react';
 import { useT } from '../../hooks/useT';
 import { useLocale } from '../../hooks/useLocale';
-import './LanguageSwitcher.css';
 
 // Locale switcher lives in the Header. Arabic locales also get a digit-style
 // toggle (Western 123 vs Arabic-Indic ١٢٣) stored in fcai_visualizer_digits.
