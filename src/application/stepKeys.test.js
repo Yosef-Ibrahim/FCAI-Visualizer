@@ -10,7 +10,13 @@ import { compressArithmetic } from '../algorithms/compression/arithmetic.js';
 import { compressLZ77 } from '../algorithms/compression/lz77.js';
 import { compressLZ78, compressLZW } from '../algorithms/compression/dictionary.js';
 import { compressDPCM, compressLinearPrediction, compressDCT } from '../algorithms/compression/lossy.js';
-import { HashTable } from '../algorithms/dataStructures/HashTable.js';
+import {
+  createTable,
+  insert as insertHashKey,
+  remove as removeHashKey,
+  resize as resizeHashTable,
+  search as searchHashKey,
+} from '../features/hashing/engine/index.js';
 import { buildSuffixTrie, searchSuffixTrie } from '../algorithms/suffix/SuffixTrie.js';
 import { buildSuffixArray, searchSuffixArray } from '../algorithms/suffix/SuffixArray.js';
 import { buildSuffixTree, searchSuffixTree } from '../algorithms/suffix/SuffixTree.js';
@@ -72,14 +78,20 @@ describe('translation keys used by the algorithms', () => {
   });
 
   it('resolves every key emitted by hashing and suffix engines', () => {
-    const hashTable = new HashTable(7, 'linear');
-    const hashSteps = [
-      ...hashTable.insert(10).steps,
-      ...hashTable.insert(17).steps,
-      ...hashTable.search(17).steps,
-      ...hashTable.delete(10).steps,
-      ...hashTable.rehash().steps,
-    ];
+    const hashSteps = [];
+    let hashTable = createTable(7, 'linear');
+    for (const key of [10, 17]) {
+      const result = insertHashKey(hashTable, key);
+      hashTable = result.table;
+      hashSteps.push(...result.steps);
+    }
+    for (const key of [17, 10]) {
+      hashSteps.push(...searchHashKey(hashTable, key).steps);
+    }
+    const removed = removeHashKey(hashTable, 10);
+    hashTable = removed.table;
+    hashSteps.push(...removed.steps);
+    hashSteps.push(...resizeHashTable(hashTable).steps);
     const trieBuilt = buildSuffixTrie('banana');
     const trieSearch = searchSuffixTrie(trieBuilt.root, trieBuilt.textWithSentinel, 'ana');
     const arrBuilt = buildSuffixArray('banana');

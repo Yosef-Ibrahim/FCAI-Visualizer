@@ -123,14 +123,19 @@
       "done": "✅ BFS complete: {{order}}"
     },
     "dfs": {
+      "start": "Start DFS from node {{start}}",
       "visit": "Visit {{node}}, visited: [{{visited}}]",
+      "discover": "Explore {{nb}} from {{node}} via a tree edge",
+      "edge": "{{nb}} already reached from {{node}} via a {{type}} edge",
+      "backtrack": "Backtrack from {{node}}; finish time {{time}}",
       "done": "✅ DFS complete: {{order}}"
     },
     "dijkstra": {
       "init": "Initialize distances: {{start}} = 0, all others = ∞",
       "select": "Select {{node}} (dist = {{dist}}), mark visited",
       "update": "Update {{node}}: dist = {{du}} + {{w}} = {{dv}}",
-      "path": "✅ Shortest path from {{start}} to {{dest}}: {{path}} (cost: {{cost}})"
+      "path": "✅ Shortest path from {{start}} to {{dest}}: {{path}} (cost: {{cost}})",
+      "unreachable": "{{dest}} is unreachable from {{start}}"
     },
     "kruskal": {
       "start": "Start Kruskal's MST — sorted {{count}} edges by weight",

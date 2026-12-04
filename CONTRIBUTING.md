@@ -5,7 +5,7 @@ Thanks for helping improve FCAI Visualizer! Contributions are welcome, including
 ## Getting started
 
 1. Fork and clone the repository.
-2. Use **Node.js 24.x**.
+2. Use **Node.js 24.x or 26.x**. CI verifies both supported major versions.
 3. Install dependencies: `npm install`.
 4. Start the development server: `npm run dev`.
 

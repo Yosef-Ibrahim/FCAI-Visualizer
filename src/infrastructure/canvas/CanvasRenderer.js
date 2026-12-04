@@ -1,10 +1,9 @@
-import { createSortingVisualizer } from '../../algorithms/sorting/sortingVisualizer';
 import { createSearchingVisualizer } from '../../algorithms/searching/searchingVisualizer';
 
 export class CanvasRenderer {
-  constructor(canvasEl, category = 'sorting') {
+  constructor(canvasEl) {
     this.canvas = canvasEl;
-    this.visualizer = category === 'searching' ? createSearchingVisualizer() : createSortingVisualizer();
+    this.visualizer = createSearchingVisualizer();
     this.visualizer.init(canvasEl);
   }
 

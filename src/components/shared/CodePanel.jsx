@@ -1,4 +1,5 @@
 import { Code2 } from 'lucide-react';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '../../hooks/useT';
 
 const LANG_LABELS = {
@@ -30,21 +31,27 @@ export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 
       <div className="shared-code-heading">
         <h3><Code2 size={17} /> {t('codePanel.title')}</h3>
         {codeByLang && setLang && (
-          <div className="lang-tab-bar" role="tablist" aria-label="Programming language">
+          <ToggleGroup
+            type="single"
+            value={effectiveLang}
+            onValueChange={(value) => {
+              if (value) setLang(value);
+            }}
+            variant="outline"
+            size="sm"
+            className="max-w-full flex-wrap justify-end"
+            aria-label="Programming language"
+          >
             {availableLangs.map((key) => (
-              <button
+              <ToggleGroupItem
                 key={key}
-                type="button"
-                role="tab"
-                aria-selected={effectiveLang === key}
-                className={`lang-tab${effectiveLang === key ? ' active' : ''}`}
-                onClick={() => setLang(key)}
+                value={key}
                 title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
               >
                 {LANG_LABELS[key]}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         )}
       </div>
       <pre><code>

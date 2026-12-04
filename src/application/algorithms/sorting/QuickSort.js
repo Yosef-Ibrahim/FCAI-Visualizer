@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genQuickSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { quickSortStrategy } from './strategies/quickSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class QuickSort extends SortingAlgorithm {
@@ -8,6 +8,6 @@ export class QuickSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genQuickSteps([...input]).map(s => new Step(s));
+    return quickSortStrategy([...input]).map(s => new Step(s));
   }
 }

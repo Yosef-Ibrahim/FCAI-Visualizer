@@ -95,5 +95,185 @@
       "prune": "أزل عقدة «{{character}}» غير المستخدمة؛ لا تحتاج أي كلمة مخزنة إلى هذا الفرع.",
       "deleted": "حُذفت «{{word}}» من الشجرة."
     }
+  },
+  "visualizer": {
+    "eyebrow": "محاكاة تفاعلية",
+    "variant": "النوع",
+    "variants": {
+      "singly": "أحادي",
+      "doubly": "ثنائي",
+      "circular": "دائري",
+      "ordered": "مرتّب"
+    },
+    "types": {
+      "array": {
+        "label": "المصفوفة",
+        "description": "تخزين بالفهارس مع وصول عشوائي O(1) وإزاحة عند الإدراج O(n)."
+      },
+      "stack": {
+        "label": "المكدّس",
+        "description": "بنية آخر ما يدخل أول ما يخرج: الإضافة والحذف من القمة دائمًا."
+      },
+      "queue": {
+        "label": "الطابور",
+        "description": "بنية أول ما يدخل أول ما يخرج: إضافة من الخلف وحذف من الأمام."
+      },
+      "singly": {
+        "label": "قائمة مترابطة أحادية",
+        "description": "كل عقدة تخزّن قيمة ومؤشرًا واحدًا إلى العقدة التالية."
+      },
+      "doubly": {
+        "label": "قائمة مترابطة ثنائية",
+        "description": "كل عقدة ترتبط بالأمام والخلف لتمكين المرور في الاتجاهين."
+      },
+      "circular": {
+        "label": "قائمة مترابطة دائرية",
+        "description": "العقدة الأخيرة تشير إلى الأولى لتكوين حلقة مغلقة."
+      },
+      "ordered": {
+        "label": "قائمة مترابطة مرتّبة",
+        "description": "تبقى القيم مرتّبة؛ يبحث الإدراج عن الموضع الصحيح."
+      }
+    },
+    "operationsLabel": "العمليات",
+    "operations": {
+      "insert": "إدراج",
+      "remove": "حذف",
+      "update": "تحديث",
+      "search": "بحث",
+      "push": "دفع",
+      "pop": "سحب",
+      "peek": "معاينة",
+      "enqueue": "إضافة",
+      "dequeue": "إخراج",
+      "insertHead": "إدراج في البداية",
+      "insertTail": "إدراج في النهاية",
+      "insertAt": "إدراج عند فهرس",
+      "insertOrdered": "إدراج",
+      "deleteAt": "حذف عند فهرس",
+      "deleteByValue": "حذف قيمة",
+      "reverse": "عكس"
+    },
+    "form": {
+      "value": "القيمة",
+      "valuePlaceholder": "مثال 42",
+      "index": "الفهرس (اختياري)",
+      "indexPlaceholder": "فارغ = النهاية",
+      "run": "تنفيذ",
+      "random": "تعبئة عشوائية",
+      "clear": "مسح",
+      "confirmClear": "تأكيد مسح البنية",
+      "confirm": "تأكيد",
+      "cancel": "إلغاء"
+    },
+    "stats": "إحصاءات مباشرة",
+    "statsLabels": {
+      "size": "الحجم",
+      "capacity": "السعة",
+      "top": "القمة",
+      "front": "الأمام",
+      "rear": "الخلف",
+      "head": "الرأس",
+      "tail": "الذيل"
+    },
+    "complexity": {
+      "title": "التعقيد",
+      "access": "الوصول",
+      "search": "البحث",
+      "insert": "الإدراج",
+      "delete": "الحذف"
+    },
+    "code": {
+      "open": "الشيفرة",
+      "title": "شرح الشيفرة",
+      "description": "شيفرة العملية النشطة"
+    },
+    "speed": {
+      "label": "سرعة العرض",
+      "slow": "بطيء",
+      "normal": "عادي",
+      "fast": "سريع"
+    },
+    "playback": "تشغيل الخطوات",
+    "scrubber": "موضع التشغيل",
+    "stage": "منصة العرض",
+    "visualization": "البنية الحالية",
+    "idleNarration": "اختر عملية ثم نفّذها لتتبّع الخطوات.",
+    "labels": {
+      "empty": "فارغ",
+      "top": "القمة",
+      "front": "الأمام",
+      "rear": "الخلف",
+      "head": "الرأس",
+      "tail": "الذيل"
+    },
+    "aria": {
+      "array": "مصفوفة تحتوي {{count}} قيمة",
+      "stack": "مكدّس يحتوي {{count}} قيمة",
+      "queue": "طابور يحتوي {{count}} قيمة",
+      "list": "قائمة مترابطة تحتوي {{count}} عقدة"
+    },
+    "steps": {
+      "arrayInsert": "إدراج {{value}} عند الفهرس {{index}}",
+      "arrayLength": "الطول الحالي {{count}}",
+      "arrayShift": "إزاحة العناصر يمينًا من الفهرس {{index}}",
+      "arrayShiftLeft": "إزاحة العناصر يسارًا من الفهرس {{index}}",
+      "arrayPlaced": "وضع {{value}} عند الفهرس {{index}}",
+      "arrayDone": "اكتملت العملية",
+      "arrayDelete": "حذف القيمة عند الفهرس {{index}}",
+      "arrayDeleted": "تم حذف {{value}} من الفهرس {{index}}",
+      "arrayUpdate": "تعيين الفهرس {{index}} إلى {{value}}",
+      "arrayDirectAccess": "وصول مباشر O(1) إلى الفهرس {{index}}",
+      "arrayCompare": "مقارنة الفهرس {{index}}: {{value}}",
+      "arrayFound": "تم العثور على {{value}} عند الفهرس {{index}}",
+      "arrayNotFound": "{{value}} غير موجود",
+      "stackPush": "دفع {{value}} إلى المكدّس",
+      "stackPlaced": "وضع {{value}} عند الفهرس {{index}}",
+      "stackTop": "القمة أصبحت الفهرس {{index}}",
+      "stackDone": "اكتملت العملية",
+      "stackPop": "سحب القيمة العليا",
+      "stackNotEmpty": "المكدّس يحتوي {{count}} قيمة",
+      "stackPopped": "إرجاع {{value}} من القمة",
+      "stackLifted": "رفع {{value}} من المكدّس",
+      "stackPeek": "معاينة القيمة العليا",
+      "stackPeeked": "القمة تحمل {{value}} عند الفهرس {{index}}",
+      "queueEnqueue": "إضافة {{value}}",
+      "queuePlaced": "وضع {{value}} في موضع الخلف {{index}}",
+      "queueRear": "الخلف ينتقل إلى {{index}}",
+      "queueDone": "اكتملت العملية",
+      "queueDequeue": "إخراج القيمة الأمامية",
+      "queueNotEmpty": "الطابور يحتوي {{count}} قيمة",
+      "queueFront": "الأمام يحمل {{value}}",
+      "queueRemoved": "إزالة {{value}} وتقديم الأمام",
+      "queuePeek": "معاينة القيمة الأمامية",
+      "queuePeeked": "الأمام يحمل {{value}}",
+      "listInsertHead": "إدراج {{value}} في الرأس",
+      "listInsertTail": "إدراج {{value}} في الذيل",
+      "listInsertAt": "إدراج {{value}} في الموضع {{index}}",
+      "listInserted": "إدراج {{value}} في الموضع {{index}}",
+      "listLink": "ربط العقدة الجديدة بالرأس الحالي",
+      "listDeleteAt": "حذف العقدة في الموضع {{index}}",
+      "listDeleted": "فصل {{value}} من الموضع {{index}}",
+      "listDeleteByValue": "حذف العقدة التي تحمل {{value}}",
+      "listScan": "زيارة العقدة {{index}} التي تحمل {{value}}",
+      "listOrderedInsert": "إدراج {{value}} بترتيب مرتّب",
+      "listOrderedScan": "فحص العقدة {{index}}: {{value}}",
+      "listCompare": "مقارنة {{value}} عند العقدة {{index}}",
+      "listFound": "تم العثور على {{value}} في الموضع {{index}}",
+      "listNotFound": "{{value}} غير موجود في القائمة",
+      "listReverse": "عكس مؤشرات التالي",
+      "listReversePointers": "المرور على القائمة وعكس كل مؤشر",
+      "listReversed": "الرأس يشير الآن إلى الذيل السابق",
+      "listDone": "اكتملت العملية",
+      "randomFill": "تمت التعبئة بـ {{count}} قيمة عشوائية",
+      "cleared": "تم مسح البنية"
+    },
+    "errors": {
+      "invalidValue": "أدخل قيمة أولًا",
+      "invalidIndex": "استخدم فهرسًا من 0 إلى {{max}}",
+      "empty": "البنية فارغة",
+      "full": "تم بلوغ السعة ({{capacity}})",
+      "underflow": "البنية فارغة"
+    }
   }
 }

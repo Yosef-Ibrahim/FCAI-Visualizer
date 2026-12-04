@@ -77,7 +77,21 @@
     "legendCollision": "冲突",
     "legendChain": "桶 → 链表 → NULL"
   },
+  "visualizer": {
+    "visualization": "可视化",
+    "playback": "播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "动画速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  },
   "code": {
+    "open": "代码",
+    "title": "哈希表演练",
+    "description": "当前冲突处理策略与操作的源代码。",
     "toggleOpen": "隐藏代码演练",
     "toggleClosed": "显示代码演练",
     "opLabel": "{{strategy}} · {{op}}",

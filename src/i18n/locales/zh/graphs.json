@@ -1,5 +1,101 @@
 {
+  "title": "图",
   "tabs": {
-    "aria": "图算法选项卡"
+    "aria": "图算法标签页"
+  },
+  "algos": {
+    "bfs": {
+      "description": "用队列逐层探索图，并记录访问顺序。"
+    },
+    "dfs": {
+      "description": "尽可能深入再回溯，并把每条边分类为树边、后向边、前向边或横叉边。"
+    },
+    "dijkstra": {
+      "description": "从一个源点生长最短路径树，读取每个节点的最终距离。"
+    }
+  },
+  "stats": {
+    "nodes": "节点",
+    "edges": "边",
+    "start": "起点"
+  },
+  "complexity": {
+    "aria": "复杂度",
+    "access": "访问",
+    "search": "查找",
+    "insert": "插入",
+    "delete": "删除",
+    "space": "空间"
+  },
+  "setup": {
+    "aria": "图设置",
+    "graph": "图",
+    "nodeCount": "节点数",
+    "create": "新建",
+    "random": "随机",
+    "hint": "先点击一个节点，再点击另一个节点即可添加一条边。",
+    "pending": "已选择源节点 {{id}} — 请点击目标节点。",
+    "edgeMode": "边模式",
+    "undirected": "无向",
+    "directed": "有向",
+    "weight": "新边权重",
+    "traversal": "遍历",
+    "start": "起始节点",
+    "run": "运行",
+    "resetEdges": "清除边",
+    "clear": "重置图"
+  },
+  "stage": {
+    "aria": "图舞台",
+    "visualization": "可视化"
+  },
+  "scene": {
+    "aria": "图可视化",
+    "nodeAria": "节点 {{id}}"
+  },
+  "frontier": {
+    "queue": "队列",
+    "stack": "栈",
+    "empty": "空"
+  },
+  "distances": {
+    "title": "距离",
+    "path": "最短路径",
+    "cost": "代价 {{cost}}"
+  },
+  "legend": {
+    "aria": "图例",
+    "visited": "已访问",
+    "current": "当前",
+    "tree": "树边",
+    "back": "后向边",
+    "forward": "前向边",
+    "cross": "横叉边",
+    "path": "最短路径"
+  },
+  "narration": {
+    "idle": "选择一个起始节点，然后运行算法逐步演示这张图。"
+  },
+  "code": {
+    "open": "代码",
+    "title": "图算法演练",
+    "description": "当前图算法的源代码。"
+  },
+  "visualizer": {
+    "playback": "播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "动画速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  },
+  "errors": {
+    "selfLoop": "不允许自环。",
+    "duplicateEdge": "该边已存在。",
+    "invalidEdge": "请选择两个不同的节点。",
+    "emptyGraph": "请先创建一张图。",
+    "noSteps": "这张图没有可播放的步骤。"
   }
 }

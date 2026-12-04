@@ -1,5 +1,101 @@
 {
+  "title": "Graphs",
   "tabs": {
     "aria": "Graph algorithm tabs"
+  },
+  "algos": {
+    "bfs": {
+      "description": "Explore the graph level by level with a queue and record the traversal order."
+    },
+    "dfs": {
+      "description": "Dive as deep as possible, backtrack, and classify every edge as tree, back, forward or cross."
+    },
+    "dijkstra": {
+      "description": "Grow the shortest-path tree from one source and read the final distance for every node."
+    }
+  },
+  "stats": {
+    "nodes": "Nodes",
+    "edges": "Edges",
+    "start": "Start"
+  },
+  "complexity": {
+    "aria": "Complexity",
+    "access": "Access",
+    "search": "Search",
+    "insert": "Insert",
+    "delete": "Delete",
+    "space": "Space"
+  },
+  "setup": {
+    "aria": "Graph setup",
+    "graph": "Graph",
+    "nodeCount": "Nodes",
+    "create": "New",
+    "random": "Random",
+    "hint": "Click one node, then another, to add an edge.",
+    "pending": "Source node {{id}} selected — click a target.",
+    "edgeMode": "Edge mode",
+    "undirected": "Undirected",
+    "directed": "Directed",
+    "weight": "New edge weight",
+    "traversal": "Traversal",
+    "start": "Start node",
+    "run": "Run",
+    "resetEdges": "Clear edges",
+    "clear": "Reset graph"
+  },
+  "stage": {
+    "aria": "Graph stage",
+    "visualization": "Visualization"
+  },
+  "scene": {
+    "aria": "Graph visualization",
+    "nodeAria": "Node {{id}}"
+  },
+  "frontier": {
+    "queue": "Queue",
+    "stack": "Stack",
+    "empty": "empty"
+  },
+  "distances": {
+    "title": "Distances",
+    "path": "Shortest path",
+    "cost": "cost {{cost}}"
+  },
+  "legend": {
+    "aria": "Legend",
+    "visited": "Visited",
+    "current": "Current",
+    "tree": "Tree edge",
+    "back": "Back edge",
+    "forward": "Forward edge",
+    "cross": "Cross edge",
+    "path": "Shortest path"
+  },
+  "narration": {
+    "idle": "Pick a start node, then run the algorithm to step through the graph."
+  },
+  "code": {
+    "open": "Code",
+    "title": "Graph walkthrough",
+    "description": "Source for the active graph algorithm."
+  },
+  "visualizer": {
+    "playback": "Playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Animation speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
+  "errors": {
+    "selfLoop": "Self loops are not allowed.",
+    "duplicateEdge": "That edge already exists.",
+    "invalidEdge": "Pick two different nodes.",
+    "emptyGraph": "Create a graph first.",
+    "noSteps": "Nothing to play back for this graph."
   }
 }

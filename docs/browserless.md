@@ -40,7 +40,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/playwright-local.ps1
 ```
 
 The launcher requires `scripts/setup-node.ps1` to have run once; the plain
-`npm run` command above works with any Node 24.x installation.
+`npm run` command above works with any supported Node 24.x or 26.x installation.
 
 ## Regions and endpoints
 

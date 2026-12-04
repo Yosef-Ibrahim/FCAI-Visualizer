@@ -77,7 +77,21 @@
     "legendCollision": "تصادم",
     "legendChain": "دلو ← سلسلة مرتبطة ← NULL"
   },
+  "visualizer": {
+    "visualization": "العرض المرئي",
+    "playback": "التشغيل",
+    "scrubber": "موضع التشغيل",
+    "speed": {
+      "label": "سرعة الحركة",
+      "slow": "بطيء",
+      "normal": "عادي",
+      "fast": "سريع"
+    }
+  },
   "code": {
+    "open": "الشيفرة",
+    "title": "شرح جدول التجزئة",
+    "description": "شيفرة استراتيجية معالجة التصادم والعملية الحالية.",
     "toggleOpen": "إخفاء الشرح البرمجي",
     "toggleClosed": "إظهار الشرح البرمجي",
     "opLabel": "{{strategy}} · {{op}}",

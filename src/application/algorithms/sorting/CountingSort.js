@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genCountingSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { countingSortStrategy } from './strategies/countingSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class CountingSort extends SortingAlgorithm {
@@ -12,6 +12,6 @@ export class CountingSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genCountingSteps([...input]).map(s => new Step(s));
+    return countingSortStrategy([...input]).map(s => new Step(s));
   }
 }

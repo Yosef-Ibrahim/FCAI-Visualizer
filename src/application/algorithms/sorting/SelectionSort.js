@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genSelectionSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { selectionSortStrategy } from './strategies/selectionSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class SelectionSort extends SortingAlgorithm {
@@ -8,6 +8,6 @@ export class SelectionSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genSelectionSteps([...input]).map(s => new Step(s));
+    return selectionSortStrategy([...input]).map(s => new Step(s));
   }
 }

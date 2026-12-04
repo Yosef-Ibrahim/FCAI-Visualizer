@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genHeapSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { heapSortStrategy } from './strategies/heapSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class HeapSort extends SortingAlgorithm {
@@ -8,6 +8,6 @@ export class HeapSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genHeapSteps([...input]).map(s => new Step(s));
+    return heapSortStrategy([...input]).map(s => new Step(s));
   }
 }

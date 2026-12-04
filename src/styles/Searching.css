@@ -2,7 +2,7 @@
    Searching.css — Searching module styles
    Reuses the same design tokens as Sorting.css.
    Extra classes: .search-target-group, .search-result-badge,
-                  .lang-tab-bar, .lang-tab, .code-line, etc.
+                  .code-line, .line-num, .line-text, etc.
    ═══════════════════════════════════════════════════════════════ */
 
 /* ── Page layout (mirrors .sorting-page) ─────────────────────── */
@@ -11,6 +11,7 @@
   flex-direction: column;
   height: 100%;
   width: 100%;
+  min-width: 0;
   padding: 16px;
   gap: 16px;
   background: var(--bg);
@@ -22,6 +23,11 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+  min-width: 0;
+}
+
+.searching-header > * {
+  min-width: 0;
 }
 
 .searching-header h2 {
@@ -49,19 +55,18 @@
   min-width: 0;
 }
 
-.searching-canvas-wrapper {
-  flex: 1;
+.searching-chart-card {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  position: relative;
-  box-shadow: var(--shadow);
 }
 
-.searching-canvas-wrapper canvas {
-  width: 100%;
-  height: 100%;
+.searching-empty-state {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  color: var(--text-muted);
+  font-size: 14px;
 }
 
 .searching-side-panel {
@@ -101,22 +106,36 @@
   white-space: nowrap;
 }
 
-.search-target-input {
-  width: 70px;
-  padding: 5px 10px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 13px;
-  text-align: center;
-  transition: border-color 0.15s;
+.searching-input-error {
+  font-size: 12px;
+  color: var(--accent2);
 }
 
-.search-target-input:focus {
-  border-color: var(--accent3);
-  outline: none;
+.searching-slider-group {
+  display: flex;
+  flex: 1 1 190px;
+  align-items: center;
+  gap: 8px;
+  min-width: 150px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.searching-slider-group [data-slot='slider'] {
+  flex: 1;
+  min-width: 70px;
+}
+
+.searching-description-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+}
+
+.searching-description-text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-muted);
 }
 
 /* ── Result badge ─────────────────────────────────────────────── */
@@ -175,37 +194,6 @@
   75%      { transform: translateX(4px); }
 }
 
-/* ── Language tab bar (CodePanel) ─────────────────────────────── */
-.lang-tab-bar {
-  display: flex;
-  gap: 2px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px;
-}
-
-.lang-tab {
-  padding: 3px 8px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-weight: 600;
-  font-family: var(--font-mono);
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-  letter-spacing: 0.3px;
-}
-
-.lang-tab:hover { color: var(--text); background: var(--surface3); }
-
-.lang-tab.active {
-  background: var(--accent);
-  color: #fff;
-}
-
 /* ── Code lines with line numbers ────────────────────────────── */
 .code-line {
   display: flex;
@@ -237,37 +225,11 @@
   flex: 1;
 }
 
-/* ── Pointer legend (below canvas) ────────────────────────────── */
-.pointer-legend {
-  display: flex;
-  gap: 14px;
-  padding: 8px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  flex-wrap: wrap;
-}
-
-.pointer-legend-item {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-  flex-shrink: 0;
-}
-
 /* ── Responsiveness ───────────────────────────────────────────── */
 @media (max-width: 1199px) {
   .searching-main { flex-direction: column; }
-  .searching-side-panel { width: 100%; flex-direction: row; overflow-y: visible; }
-  .searching-side-panel .panel-card { flex: 1; }
+  .searching-side-panel { width: 100%; flex-direction: column; overflow-y: visible; }
+  .searching-side-panel .panel-card { flex: none; width: 100%; min-width: 0; }
 }
 
 @media (max-width: 767px) {
@@ -283,7 +245,7 @@
   .slider-group input[type="range"] { flex: 1; min-width: 0; }
   .search-target-group { flex-wrap: wrap; }
   .step-msg          { max-width: 100%; white-space: normal; }
-  .searching-canvas-wrapper { min-height: 400px; }
+  .searching-chart-card { min-height: 420px; }
   .custom-input-field { min-height: 44px; }
-  .search-target-input { min-height: 44px; }
+  .searching-slider-group { flex: 1 1 100%; }
 }

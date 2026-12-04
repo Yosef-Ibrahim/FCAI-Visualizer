@@ -3,13 +3,11 @@
 .sorting-page {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  min-height: 100%;
   width: 100%;
-  padding: 16px;
   gap: 16px;
   background: var(--bg);
 }
-
 
 .sorting-header {
   display: flex;
@@ -28,183 +26,9 @@
   -webkit-text-fill-color: transparent;
 }
 
-.sorting-main {
-  display: flex;
-  flex: 1;
-  gap: 16px;
-  min-height: 0;
-}
-
-.sorting-viz-container {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-
-.sorting-canvas-wrapper {
-  flex: 1;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: auto;
-  position: relative;
-  box-shadow: var(--shadow);
-  min-width: 0;
-  min-height: 0;
-}
-
-.sorting-canvas-wrapper::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.sorting-canvas-wrapper::-webkit-scrollbar-track {
-  background: var(--surface2);
-  border-radius: 4px;
-}
-
-.sorting-canvas-wrapper::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 4px;
-}
-
-.sorting-canvas-wrapper::-webkit-scrollbar-thumb:hover {
-  background: var(--text-muted);
-}
-
-.sorting-canvas-wrapper canvas {
-  width: 100%;
-  height: 100%;
-}
-
-.sorting-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  padding: 16px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  align-items: center;
-}
-
-.sorting-side-panel {
-  width: 320px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  overflow-y: auto;
-}
-
-.panel-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  box-shadow: var(--shadow);
-}
-
-.panel-card h3 {
-  font-family: var(--font-head);
-  font-size: 16px;
-  margin-bottom: 12px;
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 8px;
-}
-
-/* Control Elements */
-.control-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.control-select {
-  padding: 6px 12px;
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  color: var(--text);
-  border-radius: 4px;
-  font-family: var(--font-body);
-}
-
-.slider-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: var(--text-muted);
-}
-
-input[type="range"] {
-  accent-color: var(--accent);
-}
-
-.code-container pre {
-  margin: 0;
-  padding: 12px;
-  background: var(--surface2);
-  border-radius: 4px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  overflow-x: auto;
-  color: #a5b4fc;
-  line-height: 1.5;
-}
-
-.complexity-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 8px 16px;
-  font-size: 14px;
-}
-
-.complexity-label {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.complexity-value {
-  color: var(--accent3);
-  font-family: var(--font-mono);
-}
-
-/* RESPONSIVENESS */
-@media (max-width: 1199px) {
-  .sorting-main {
-    flex-direction: column;
-  }
-  .sorting-side-panel {
-    width: 100%;
-    flex-direction: row;
-    overflow-y: visible;
-  }
-  .panel-card {
-    flex: 1;
-  }
-  .sorting-controls {
-    flex-direction: column;
-    align-items: stretch;
-  }
-}
-
 @media (max-width: 767px) {
-  /* Grow with the content so the page (not an overflowing 100%-tall box)
-     ends above the floating contact dock. */
   .sorting-page {
     height: auto;
     min-height: 100%;
-  }
-  .sorting-side-panel {
-    flex-direction: column;
-  }
-  .sorting-canvas-wrapper {
-    min-height: 400px;
-  }
-  .control-select {
-    min-height: 44px;
   }
 }

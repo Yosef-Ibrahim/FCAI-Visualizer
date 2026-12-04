@@ -4,16 +4,14 @@ import { Analytics } from '@vercel/analytics/react';
 import Layout from './components/layout/Layout';
 import Home from './pages/Home';
 import { LocaleProvider } from './i18n/LocaleProvider';
+import { DS_ROUTES } from './features/data-structures/routes.js';
+import { GRAPH_ROUTES } from './features/graphs/routes.js';
 
 const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
-const Arrays = lazy(() => import('./pages/courses/DataStructure/Arrays'));
-const Stacks = lazy(() => import('./pages/courses/DataStructure/Stacks'));
-const Queues = lazy(() => import('./pages/courses/DataStructure/Queues'));
-const LinkedLists = lazy(() => import('./pages/courses/DataStructure/LinkedLists'));
+const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
 const CourseSorting = lazy(() => import('./pages/courses/DataStructure/Sorting'));
 const CourseSearching = lazy(() => import('./pages/courses/DataStructure/Searching'));
-const CourseGraphs = lazy(() => import('./pages/courses/DataStructure/Graphs'));
-const Hashing = lazy(() => import('./pages/courses/DataStructure/Hashing'));
+const HashingPage = lazy(() => import('./features/hashing/HashingPage'));
 
 const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/AdvancedHome'));
 const TreesCourse = lazy(() => import('./pages/courses/AdvancedDataStructure/Trees'));
@@ -39,8 +37,7 @@ const LossyCompression = lazy(() => import('./pages/courses/InformationTheoryCom
 const Trees = lazy(() => import('./pages/Trees'));
 const Sorting = lazy(() => import('./pages/Sorting'));
 const Searching = lazy(() => import('./pages/Searching'));
-const DataStructures = lazy(() => import('./pages/DataStructures'));
-const Graphs = lazy(() => import('./pages/Graphs'));
+const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
 const PracticeMode = lazy(() => import('./pages/PracticeMode'));
 const Compare = lazy(() => import('./pages/Compare'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -60,17 +57,21 @@ export default function App() {
 
               {/* Data Structure course */}
               <Route path="courses/data-structure" element={<DataStructureHome />} />
-              <Route path="courses/data-structure/arrays" element={<Arrays />} />
-              <Route path="courses/data-structure/stacks" element={<Stacks />} />
-              <Route path="courses/data-structure/queues" element={<Queues />} />
-              <Route path="courses/data-structure/linked-lists" element={<LinkedLists />} />
+              {DS_ROUTES.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<DataStructuresPage fixedType={route.fixedType} />}
+                />
+              ))}
               <Route path="courses/data-structure/sorting" element={<CourseSorting />} />
               <Route path="courses/data-structure/sorting/:algo" element={<CourseSorting />} />
               <Route path="courses/data-structure/searching" element={<CourseSearching />} />
               <Route path="courses/data-structure/searching/:algo" element={<CourseSearching />} />
-              <Route path="courses/data-structure/graphs" element={<CourseGraphs />} />
-              <Route path="courses/data-structure/graphs/:algo" element={<CourseGraphs />} />
-              <Route path="courses/data-structure/hashing" element={<Hashing />} />
+              {GRAPH_ROUTES.filter((route) => route.path.startsWith('courses/')).map((route) => (
+                <Route key={route.path} path={route.path} element={<GraphsPage />} />
+              ))}
+              <Route path="courses/data-structure/hashing" element={<HashingPage />} />
 
               {/* Advanced Data Structure course */}
               <Route path="courses/advanced-data-structure" element={<AdvancedHome />} />
@@ -107,10 +108,9 @@ export default function App() {
               <Route path="sorting/:algo" element={<Sorting />} />
               <Route path="searching" element={<Searching />} />
               <Route path="searching/:algo" element={<Searching />} />
-              <Route path="data-structures" element={<DataStructures />} />
-              <Route path="data-structures/:type" element={<DataStructures />} />
-              <Route path="graphs" element={<Graphs />} />
-              <Route path="graphs/:algo" element={<Graphs />} />
+              {GRAPH_ROUTES.filter((route) => !route.path.startsWith('courses/')).map((route) => (
+                <Route key={route.path} path={route.path} element={<GraphsPage />} />
+              ))}
 
               {/* Learning tools */}
               <Route path="practice" element={<PracticeMode />} />

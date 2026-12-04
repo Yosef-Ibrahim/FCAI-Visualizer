@@ -40,3 +40,4 @@ opencode.json
 skills-lock
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+graphify-out/

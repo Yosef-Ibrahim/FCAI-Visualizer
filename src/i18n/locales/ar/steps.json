@@ -129,14 +129,19 @@
       "done": "✅ اكتمل BFS: {{order}}"
     },
     "dfs": {
+      "start": "بدء DFS من العقدة {{start}}",
       "visit": "زيارة {{node}}، المزارة: [{{visited}}]",
+      "discover": "استكشاف {{nb}} من {{node}} عبر حافة شجرية",
+      "edge": "{{nb}} تم الوصول إليه سابقاً من {{node}} عبر حافة {{type}}",
+      "backtrack": "الرجوع من {{node}}؛ زمن الإنهاء {{time}}",
       "done": "✅ اكتمل DFS: {{order}}"
     },
     "dijkstra": {
       "init": "تهيئة المسافات: {{start}} = 0، والباقي ∞",
       "select": "اختيار {{node}} (المسافة = {{dist}})، ووسمه كمزار",
       "update": "تحديث {{node}}: المسافة = {{du}} + {{w}} = {{dv}}",
-      "path": "✅ أقصر مسار من {{start}} إلى {{dest}}: {{path}} (التكلفة: {{cost}})"
+      "path": "✅ أقصر مسار من {{start}} إلى {{dest}}: {{path}} (التكلفة: {{cost}})",
+      "unreachable": "{{dest}} غير قابل للوصول من {{start}}"
     },
     "kruskal": {
       "start": "بدء شجرة Kruskal الدنيا — فرز {{count}} حافة حسب الوزن",

@@ -1,12 +1,26 @@
 {
   "types": {
-    "array": { "label": "Array" },
-    "stack": { "label": "Stack" },
-    "queue": { "label": "Queue" },
-    "singly": { "label": "Singly Linked List" },
-    "doubly": { "label": "Doubly Linked List" },
-    "circular": { "label": "Circular Linked List" },
-    "ordered": { "label": "Ordered Linked List" }
+    "array": {
+      "label": "Array"
+    },
+    "stack": {
+      "label": "Stack"
+    },
+    "queue": {
+      "label": "Queue"
+    },
+    "singly": {
+      "label": "Singly Linked List"
+    },
+    "doubly": {
+      "label": "Doubly Linked List"
+    },
+    "circular": {
+      "label": "Circular Linked List"
+    },
+    "ordered": {
+      "label": "Ordered Linked List"
+    }
   },
   "tabs": {
     "aria": "Graph algorithm tabs"
@@ -80,6 +94,186 @@
       "unmark": "Remove the complete-word marker from “{{word}}”; keep its shared prefix nodes.",
       "prune": "Remove the unused “{{character}}” node; no stored word needs this branch.",
       "deleted": "“{{word}}” has been deleted from the trie."
+    }
+  },
+  "visualizer": {
+    "eyebrow": "Interactive visualization",
+    "variant": "Variant",
+    "variants": {
+      "singly": "Singly",
+      "doubly": "Doubly",
+      "circular": "Circular",
+      "ordered": "Ordered"
+    },
+    "types": {
+      "array": {
+        "label": "Array",
+        "description": "Indexed storage with O(1) random access and O(n) insertion shifting."
+      },
+      "stack": {
+        "label": "Stack",
+        "description": "Last-in, first-out structure: push and pop always touch the top."
+      },
+      "queue": {
+        "label": "Queue",
+        "description": "First-in, first-out structure: enqueue at the rear, dequeue at the front."
+      },
+      "singly": {
+        "label": "Singly Linked List",
+        "description": "Each node stores a value and one pointer to the next node."
+      },
+      "doubly": {
+        "label": "Doubly Linked List",
+        "description": "Each node links forward and backward for two-way traversal."
+      },
+      "circular": {
+        "label": "Circular Linked List",
+        "description": "The tail points back to the head, forming a closed ring."
+      },
+      "ordered": {
+        "label": "Ordered Linked List",
+        "description": "Values stay sorted; insertion scans for the correct position."
+      }
+    },
+    "operationsLabel": "Operations",
+    "operations": {
+      "insert": "Insert",
+      "remove": "Delete",
+      "update": "Update",
+      "search": "Search",
+      "push": "Push",
+      "pop": "Pop",
+      "peek": "Peek",
+      "enqueue": "Enqueue",
+      "dequeue": "Dequeue",
+      "insertHead": "Insert head",
+      "insertTail": "Insert tail",
+      "insertAt": "Insert at index",
+      "insertOrdered": "Insert",
+      "deleteAt": "Delete at index",
+      "deleteByValue": "Delete value",
+      "reverse": "Reverse"
+    },
+    "form": {
+      "value": "Value",
+      "valuePlaceholder": "e.g. 42",
+      "index": "Index (optional)",
+      "indexPlaceholder": "blank = end",
+      "run": "Run",
+      "random": "Random fill",
+      "clear": "Clear",
+      "confirmClear": "Confirm clearing the structure",
+      "confirm": "Confirm",
+      "cancel": "Cancel"
+    },
+    "stats": "Live statistics",
+    "statsLabels": {
+      "size": "Size",
+      "capacity": "Capacity",
+      "top": "Top",
+      "front": "Front",
+      "rear": "Rear",
+      "head": "Head",
+      "tail": "Tail"
+    },
+    "complexity": {
+      "title": "Complexity",
+      "access": "Access",
+      "search": "Search",
+      "insert": "Insert",
+      "delete": "Delete"
+    },
+    "code": {
+      "open": "Code",
+      "title": "Code walkthrough",
+      "description": "Source for the active operation"
+    },
+    "speed": {
+      "label": "Playback speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "playback": "Step playback",
+    "scrubber": "Playback position",
+    "stage": "Visualization stage",
+    "visualization": "Live structure",
+    "idleNarration": "Choose an operation, then run it to trace the steps.",
+    "labels": {
+      "empty": "Empty",
+      "top": "TOP",
+      "front": "FRONT",
+      "rear": "REAR",
+      "head": "HEAD",
+      "tail": "TAIL"
+    },
+    "aria": {
+      "array": "Array with {{count}} values",
+      "stack": "Stack with {{count}} values",
+      "queue": "Queue with {{count}} values",
+      "list": "Linked list with {{count}} nodes"
+    },
+    "steps": {
+      "arrayInsert": "Insert {{value}} at index {{index}}",
+      "arrayLength": "Current length is {{count}}",
+      "arrayShift": "Shift elements right from index {{index}}",
+      "arrayShiftLeft": "Shift elements left from index {{index}}",
+      "arrayPlaced": "Place {{value}} at index {{index}}",
+      "arrayDone": "Operation complete",
+      "arrayDelete": "Remove the value at index {{index}}",
+      "arrayDeleted": "Removed {{value}} from index {{index}}",
+      "arrayUpdate": "Set index {{index}} to {{value}}",
+      "arrayDirectAccess": "Direct O(1) access to index {{index}}",
+      "arrayCompare": "Compare index {{index}}: {{value}}",
+      "arrayFound": "Found {{value}} at index {{index}}",
+      "arrayNotFound": "{{value}} is not present",
+      "stackPush": "Push {{value}} onto the stack",
+      "stackPlaced": "Place {{value}} at index {{index}}",
+      "stackTop": "TOP is now index {{index}}",
+      "stackDone": "Operation complete",
+      "stackPop": "Pop the top value",
+      "stackNotEmpty": "The stack holds {{count}} value(s)",
+      "stackPopped": "Return {{value}} from the top",
+      "stackLifted": "Lift {{value}} off the stack",
+      "stackPeek": "Peek at the top value",
+      "stackPeeked": "TOP holds {{value}} at index {{index}}",
+      "queueEnqueue": "Enqueue {{value}}",
+      "queuePlaced": "Place {{value}} at rear position {{index}}",
+      "queueRear": "REAR moves to {{index}}",
+      "queueDone": "Operation complete",
+      "queueDequeue": "Dequeue the front value",
+      "queueNotEmpty": "The queue holds {{count}} value(s)",
+      "queueFront": "FRONT holds {{value}}",
+      "queueRemoved": "Remove {{value}} and advance FRONT",
+      "queuePeek": "Peek at the front value",
+      "queuePeeked": "FRONT holds {{value}}",
+      "listInsertHead": "Insert {{value}} at the head",
+      "listInsertTail": "Insert {{value}} at the tail",
+      "listInsertAt": "Insert {{value}} at position {{index}}",
+      "listInserted": "Insert {{value}} at position {{index}}",
+      "listLink": "Point the new node at the current head",
+      "listDeleteAt": "Delete the node at position {{index}}",
+      "listDeleted": "Unlink {{value}} from position {{index}}",
+      "listDeleteByValue": "Delete the node holding {{value}}",
+      "listScan": "Visit node {{index}} holding {{value}}",
+      "listOrderedInsert": "Insert {{value}} in sorted order",
+      "listOrderedScan": "Scan node {{index}}: {{value}}",
+      "listCompare": "Compare {{value}} at node {{index}}",
+      "listFound": "Found {{value}} at position {{index}}",
+      "listNotFound": "{{value}} is not in the list",
+      "listReverse": "Reverse the next pointers",
+      "listReversePointers": "Walk the list flipping each pointer",
+      "listReversed": "HEAD now points at the former tail",
+      "listDone": "Operation complete",
+      "randomFill": "Filled with {{count}} random values",
+      "cleared": "Cleared the structure"
+    },
+    "errors": {
+      "invalidValue": "Enter a value first",
+      "invalidIndex": "Use an index from 0 to {{max}}",
+      "empty": "The structure is empty",
+      "full": "Capacity reached ({{capacity}})",
+      "underflow": "The structure is empty"
     }
   }
 }

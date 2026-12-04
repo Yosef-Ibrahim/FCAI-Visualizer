@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genRadixSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { radixSortStrategy } from './strategies/radixSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class RadixSort extends SortingAlgorithm {
@@ -12,6 +12,6 @@ export class RadixSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genRadixSteps([...input]).map(s => new Step(s));
+    return radixSortStrategy([...input]).map(s => new Step(s));
   }
 }

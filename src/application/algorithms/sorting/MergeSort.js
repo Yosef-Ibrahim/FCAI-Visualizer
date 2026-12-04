@@ -1,5 +1,5 @@
 import { SortingAlgorithm } from './SortingAlgorithm';
-import { genMergeSteps } from '../../../algorithms/sorting/sortingGenerators';
+import { mergeSortStrategy } from './strategies/mergeSort.js';
 import { Step } from '../../../domain/algorithms/Step';
 
 export class MergeSort extends SortingAlgorithm {
@@ -8,6 +8,6 @@ export class MergeSort extends SortingAlgorithm {
   }
 
   generateSteps(input) {
-    return genMergeSteps([...input]).map(s => new Step(s));
+    return mergeSortStrategy([...input]).map(s => new Step(s));
   }
 }

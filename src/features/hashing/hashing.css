@@ -1,0 +1,704 @@
+/* ── Hashing feature (hx-*) ────────────────────────────────────────────────
+   Every colour comes from the global design tokens; no literal hex values.
+   The scene is forced LTR so bucket indexes and probe arcs read naturally in
+   RTL locales, while the page chrome follows the document direction. */
+
+.hx-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* ── Header ──────────────────────────────────────────────────────────────── */
+
+.hx-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.hx-header__copy {
+  min-width: 220px;
+  flex: 1 1 320px;
+}
+
+.hx-header__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.hx-eyebrow {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hx-title {
+  margin: 0;
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.15;
+  color: var(--text);
+}
+
+.hx-description {
+  max-width: 62ch;
+  margin: 6px 0 0;
+  color: var(--text-subtle);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.hx-control-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hx-meta-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.hx-toggle-group {
+  flex-wrap: wrap;
+}
+
+.hx-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hx-stat {
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-subtle);
+}
+
+.hx-stat__value {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+}
+
+.hx-chip {
+  font-size: 11px;
+}
+
+.hx-hint {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* ── Body layout ─────────────────────────────────────────────────────────── */
+
+.hx-body {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.hx-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.hx-tabs__list {
+  width: 100%;
+  flex-wrap: wrap;
+  height: auto;
+}
+
+.hx-tabs__trigger {
+  flex: 1 1 auto;
+  min-width: 64px;
+}
+
+.hx-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hx-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.hx-run {
+  width: 100%;
+}
+
+.hx-utility-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hx-confirm {
+  display: flex;
+  gap: 6px;
+}
+
+.hx-notice {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.hx-notice--error {
+  border: 1px solid color-mix(in srgb, var(--accent2) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent2) 12%, var(--surface));
+  color: var(--text);
+}
+
+/* ── Stage ───────────────────────────────────────────────────────────────── */
+
+.hx-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.hx-stage__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hx-stage__label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.hx-telemetry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface2);
+}
+
+.hx-telemetry__formula {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.hx-telemetry__formula code {
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.hx-telemetry__metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hx-telemetry__metric strong {
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+}
+
+.hx-telemetry__key {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+/* ── Probe path ──────────────────────────────────────────────────────────── */
+
+.hx-probe {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hx-probe__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-subtle);
+}
+
+.hx-probe__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hx-probe__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface2);
+  color: var(--text-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.hx-probe__chip.is-current {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface2));
+  color: var(--text);
+}
+
+.hx-probe__step {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ── Scene ───────────────────────────────────────────────────────────────── */
+
+.hx-stage__scene {
+  height: clamp(320px, 50vh, 540px);
+  min-height: 300px;
+}
+
+.hx-stage__scene .svg-cam-controls {
+  top: 10px;
+  bottom: auto;
+  right: 10px;
+}
+
+.hx-arc__path {
+  fill: none;
+  stroke: var(--text-subtle);
+  stroke-width: 1.4;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.hx-arc.is-latest .hx-arc__path {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+
+.hx-arc-marker {
+  fill: var(--text-subtle);
+}
+
+.hx-arc.is-latest .hx-arc-marker {
+  fill: var(--accent);
+}
+
+.hx-arc__pill {
+  fill: var(--surface2);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.hx-arc.is-latest .hx-arc__pill {
+  stroke: var(--accent);
+}
+
+.hx-arc__label {
+  fill: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hx-slot__box {
+  fill: var(--surface2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.hx-slot.is-visited .hx-slot__box {
+  stroke: var(--info);
+  stroke-width: 2;
+}
+
+.hx-slot.is-active .hx-slot__box {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--surface2));
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.hx-slot.is-success .hx-slot__box {
+  fill: color-mix(in srgb, var(--accent3) 18%, var(--surface2));
+  stroke: var(--accent3);
+  stroke-width: 2.5;
+}
+
+.hx-slot.is-collision .hx-slot__box {
+  fill: color-mix(in srgb, var(--accent2) 18%, var(--surface2));
+  stroke: var(--accent2);
+  stroke-width: 2.5;
+}
+
+.hx-slot.is-remembered .hx-slot__box {
+  stroke: var(--chart-4);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+
+.hx-slot.is-deleted-action .hx-slot__box {
+  fill: color-mix(in srgb, var(--accent2) 10%, var(--surface2));
+  stroke: var(--accent2);
+  stroke-width: 2.5;
+}
+
+.hx-slot.is-deleted .hx-slot__box {
+  fill: transparent;
+  stroke: color-mix(in srgb, var(--text-subtle) 55%, var(--border));
+  stroke-dasharray: 4 5;
+}
+
+.hx-slot__index,
+.hx-slot__order {
+  fill: var(--text-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hx-slot__order {
+  fill: var(--accent);
+}
+
+.hx-slot__key {
+  fill: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.hx-slot__state {
+  fill: var(--text-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.hx-chain__bucket {
+  fill: var(--surface2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+
+.hx-chain__bucket.is-active {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--surface2));
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.hx-chain__bucket-index {
+  fill: var(--text-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.hx-chain__bucket-count {
+  fill: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.hx-chain__node {
+  fill: var(--surface2);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: fill 160ms ease, stroke 160ms ease;
+}
+
+.hx-chain__node.is-active {
+  fill: color-mix(in srgb, var(--accent) 16%, var(--surface2));
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.hx-chain__node.is-success {
+  fill: color-mix(in srgb, var(--accent3) 18%, var(--surface2));
+  stroke: var(--accent3);
+  stroke-width: 2.5;
+}
+
+.hx-chain__node.is-warning {
+  fill: color-mix(in srgb, var(--accent2) 18%, var(--surface2));
+  stroke: var(--accent2);
+  stroke-width: 2.5;
+}
+
+.hx-chain__value {
+  fill: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.hx-chain__arrow {
+  stroke: var(--text-subtle);
+  stroke-width: 1.4;
+}
+
+.hx-chain__arrow.is-active {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.hx-chain__arrow-head {
+  fill: none;
+  stroke: var(--text-subtle);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.hx-chain__arrow-head.is-active {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.hx-chain__null {
+  fill: var(--text-subtle);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────── */
+
+.hx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+
+.hx-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-subtle);
+  font-size: 11px;
+}
+
+.hx-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface2);
+  flex-shrink: 0;
+}
+
+.hx-swatch--occupied {
+  background: color-mix(in srgb, var(--info) 22%, var(--surface2));
+  border-color: var(--info);
+}
+
+.hx-swatch--deleted {
+  background: transparent;
+  border-style: dashed;
+}
+
+.hx-swatch--active,
+.hx-swatch--collision {
+  background: color-mix(in srgb, var(--accent) 20%, var(--surface2));
+  border-color: var(--accent);
+}
+
+.hx-swatch--collision {
+  background: color-mix(in srgb, var(--accent2) 20%, var(--surface2));
+  border-color: var(--accent2);
+}
+
+.hx-swatch--target {
+  background: color-mix(in srgb, var(--accent3) 22%, var(--surface2));
+  border-color: var(--accent3);
+}
+
+/* ── Narration ───────────────────────────────────────────────────────────── */
+
+.hx-narration {
+  min-height: 20px;
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ── Code drawer ─────────────────────────────────────────────────────────── */
+
+.hx-code-drawer {
+  width: min(480px, 92vw) !important;
+  max-width: 92vw;
+  overflow-y: auto;
+  /* The app shell sidebar sits at z-index 100; the review drawer must clear it. */
+  z-index: 110;
+}
+
+.hx-code-drawer.is-bottom {
+  max-height: 72vh;
+}
+
+.hx-code-drawer__body {
+  padding: 0 16px 16px;
+  min-width: 0;
+}
+
+.hx-code-drawer__body .shared-code-panel {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface2);
+  padding: 12px;
+}
+
+.hx-code-drawer__body .shared-code-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.hx-code-drawer__body h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.hx-code-drawer__body pre {
+  margin: 0;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.hx-code-drawer__body .code-line {
+  display: flex;
+  gap: 10px;
+  padding: 1px 6px;
+  border-inline-start: 2px solid transparent;
+  white-space: pre;
+}
+
+.hx-code-drawer__body .code-line.active {
+  border-inline-start-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.hx-code-drawer__body .line-num {
+  flex-shrink: 0;
+  width: 2ch;
+  color: var(--text-subtle);
+  text-align: end;
+  user-select: none;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────── */
+
+@media (max-width: 1023px) {
+  .hx-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hx-rail {
+    order: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .hx-page {
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .hx-header {
+    padding: 12px;
+  }
+
+  .hx-stage {
+    padding: 10px;
+  }
+
+  .hx-stage__scene {
+    height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hx-slot__box,
+  .hx-chain__node {
+    transition: none;
+  }
+}

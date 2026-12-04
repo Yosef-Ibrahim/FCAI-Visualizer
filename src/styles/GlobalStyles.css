@@ -278,14 +278,21 @@ html[data-theme="dark"] textarea:focus-visible {
 .page__header { margin-bottom: 26px; }
 .page__header h1 { margin: 0; font: 800 clamp(25px, 3vw, 36px)/1.15 var(--font-head); letter-spacing: -.035em; }
 .page__subtitle { max-width: 720px; margin: 10px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
-.shared-code-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
-.shared-code-heading h3 { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--text); font: 750 14px var(--font-head); }
+.shared-code-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; min-width: 0; }
+.shared-code-heading h3 { display: inline-flex; align-items: center; gap: 7px; margin: 0; color: var(--text); font: 750 14px var(--font-head); min-width: 0; overflow-wrap: anywhere; }
+.shared-code-panel { min-width: 0; }
 .shared-code-panel pre { max-height: 340px; overflow: auto; border-radius: 10px; background: var(--surface2); }
 .shared-code-panel pre code { display: block; min-width: max-content; padding: 8px 0; color: var(--text); font: 11px/1.75 var(--font-mono); }
 .shared-code-panel .code-line { display: flex; min-height: 19px; align-items: flex-start; white-space: pre; }
 .shared-code-panel .line-num { width: 34px; flex: 0 0 auto; padding-right: 9px; color: var(--text-muted); text-align: right; user-select: none; }
 .shared-code-panel .line-text { padding-right: 14px; }
 .shared-code-panel .code-line.active { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
+
+@media (max-width: 1199px) {
+  .shared-code-panel pre code { min-width: 0; }
+  .shared-code-panel .code-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .shared-code-panel .line-text { min-width: 0; padding-right: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+}
 .sorting-page, .searching-page { padding: clamp(14px, 2vw, 25px); gap: 14px; }
 .sorting-canvas-wrapper, .searching-canvas-wrapper, .panel-card,
 .compare-controls, .compare-metric-card, .compare-canvas-wrapper,
