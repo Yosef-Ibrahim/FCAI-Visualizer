@@ -1,6 +1,7 @@
 // @ts-check
 
 import { useMemo } from 'react';
+import PlaybackDock from '@/components/shared/PlaybackDock';
 import HashCodeDrawer from './components/HashCodeDrawer.jsx';
 import HashOperationsRail from './components/HashOperationsRail.jsx';
 import HashStage from './components/HashStage.jsx';
@@ -61,6 +62,20 @@ export default function HashingPage() {
         metrics={metrics}
       />
 
+      <PlaybackDock
+        namespace="hashing:visualizer"
+        stepIndex={stepIdx}
+        totalSteps={steps.length}
+        isPlaying={playing}
+        speed={speed}
+        onToggle={() => useHashingStore.getState().togglePlay()}
+        onPrev={() => useHashingStore.getState().prev()}
+        onNext={() => useHashingStore.getState().next()}
+        onSeek={(index) => useHashingStore.getState().seek(index)}
+        onReset={() => useHashingStore.getState().resetPlayback()}
+        onSpeedChange={(next) => useHashingStore.getState().setSpeed(next)}
+      />
+
       <div className="hx-body">
         <HashOperationsRail
           operation={operation}
@@ -81,16 +96,6 @@ export default function HashingPage() {
           metrics={metrics}
           formula={formula}
           step={step}
-          stepIndex={stepIdx}
-          totalSteps={steps.length}
-          isPlaying={playing}
-          speed={speed}
-          onToggle={() => useHashingStore.getState().togglePlay()}
-          onPrev={() => useHashingStore.getState().prev()}
-          onNext={() => useHashingStore.getState().next()}
-          onSeek={(index) => useHashingStore.getState().seek(index)}
-          onReset={() => useHashingStore.getState().resetPlayback()}
-          onSpeedChange={(next) => useHashingStore.getState().setSpeed(next)}
           onOpenCode={() => useHashingStore.getState().setCodeOpen(true)}
         />
       </div>

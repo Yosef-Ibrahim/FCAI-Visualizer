@@ -2,7 +2,6 @@
 
 import { Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 import ChainView from './ChainView.jsx';
@@ -16,16 +15,6 @@ import SlotTable from './SlotTable.jsx';
  *   metrics: import('../engine/table.js').HashMetrics,
  *   formula: string,
  *   step: import('../engine/table.js').HashStep | null,
- *   stepIndex: number,
- *   totalSteps: number,
- *   isPlaying: boolean,
- *   speed: number,
- *   onToggle: () => void,
- *   onPrev: () => void,
- *   onNext: () => void,
- *   onSeek: (index: number) => void,
- *   onReset: () => void,
- *   onSpeedChange: (speed: number) => void,
  *   onOpenCode: () => void,
  * }} props
  */
@@ -35,16 +24,6 @@ export default function HashStage({
   metrics,
   formula,
   step,
-  stepIndex,
-  totalSteps,
-  isPlaying,
-  speed,
-  onToggle,
-  onPrev,
-  onNext,
-  onSeek,
-  onReset,
-  onSpeedChange,
   onOpenCode,
 }) {
   const t = useT('hashing');
@@ -128,20 +107,6 @@ export default function HashStage({
       <p className="hx-narration" role="status" aria-live="polite">
         {narration}
       </p>
-
-      <PlaybackDock
-        namespace="hashing:visualizer"
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
     </section>
   );
 }

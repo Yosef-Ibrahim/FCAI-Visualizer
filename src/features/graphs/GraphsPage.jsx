@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useParams } from 'react-router-dom';
+import PlaybackDock from '@/components/shared/PlaybackDock';
 import { codeSnippets, complexity } from '../../data/algorithmData.js';
 import GraphCodeDrawer from './components/GraphCodeDrawer.jsx';
 import GraphSetupRail from './components/GraphSetupRail.jsx';
@@ -58,6 +59,20 @@ export default function GraphsPage() {
         start={start}
       />
 
+      <PlaybackDock
+        namespace="graphs:visualizer"
+        stepIndex={stepIdx}
+        totalSteps={steps.length}
+        isPlaying={playing}
+        speed={speed}
+        onToggle={() => useGraphsStore.getState().togglePlay()}
+        onPrev={() => useGraphsStore.getState().prev()}
+        onNext={() => useGraphsStore.getState().next()}
+        onSeek={(index) => useGraphsStore.getState().seek(index)}
+        onReset={() => useGraphsStore.getState().resetPlayback()}
+        onSpeedChange={(next) => useGraphsStore.getState().setSpeed(next)}
+      />
+
       <div className="gx-body">
         <GraphSetupRail
           nodeCount={nodeCount}
@@ -84,16 +99,6 @@ export default function GraphsPage() {
           step={step}
           pendingSource={pendingSource}
           onNodeClick={(id) => useGraphsStore.getState().selectNode(id)}
-          stepIndex={stepIdx}
-          totalSteps={steps.length}
-          isPlaying={playing}
-          speed={speed}
-          onToggle={() => useGraphsStore.getState().togglePlay()}
-          onPrev={() => useGraphsStore.getState().prev()}
-          onNext={() => useGraphsStore.getState().next()}
-          onSeek={(index) => useGraphsStore.getState().seek(index)}
-          onReset={() => useGraphsStore.getState().resetPlayback()}
-          onSpeedChange={(next) => useGraphsStore.getState().setSpeed(next)}
           onOpenCode={() => useGraphsStore.getState().setCodeOpen(true)}
         />
       </div>
