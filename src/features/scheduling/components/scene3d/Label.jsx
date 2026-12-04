@@ -65,7 +65,7 @@ export default function Label({
   }, [texture]);
 
   const image = /** @type {HTMLCanvasElement} */ (texture.image);
-  const height = size;
+  const height = size * 2;
   const width = height * (image.width / image.height);
   const [x, y, z] = position;
 

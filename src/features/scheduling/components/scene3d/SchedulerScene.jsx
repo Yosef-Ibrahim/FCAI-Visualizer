@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
-import CameraRig from './CameraRig.jsx';
+import CameraRig, { CAMERA_FOV } from './CameraRig.jsx';
 import CpuPad from './CpuPad.jsx';
 import FinishedShelf from './FinishedShelf.jsx';
 import ReadyLane from './ReadyLane.jsx';
@@ -74,7 +74,7 @@ export default function SchedulerScene({
     <Canvas
       frameloop={active ? 'demand' : 'never'}
       dpr={[1, 1.5]}
-      camera={{ position: [18, 16, 24], fov: 42, near: 0.1, far: 600 }}
+      camera={{ position: [18, 16, 24], fov: CAMERA_FOV, near: 0.1, far: 600 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       aria-label={ariaLabel}
       onPointerMissed={() => setHoveredPid(null)}

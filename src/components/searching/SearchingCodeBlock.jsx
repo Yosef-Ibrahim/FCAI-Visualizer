@@ -89,7 +89,10 @@ export default function SearchingCodeBlock({ codeByLang }) {
         </CodeBlockActions>
       </CodeBlockHeader>
 
-      <CodeBlockContent lineNumbers wrap className="max-h-72 text-[11px]">
+      <CodeBlockContent
+        lineNumbers
+        className="max-h-72 text-[11px] !border-0 !rounded-none !bg-transparent"
+      >
         {lines.map((line, idx) => (
           <CodeBlockLine
             key={`${effectiveLang}-${idx}`}

@@ -2,6 +2,7 @@
 
 import { Pause, Play, RotateCcw, SkipBack, SkipForward } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '@/hooks/useT';
 
@@ -43,8 +44,8 @@ export default function PlaybackDock({
 }) {
   const t = useT();
   const hasSteps = totalSteps > 0;
-  const sliderIndex = Math.max(0, stepIndex);
   const sliderMax = Math.max(0, totalSteps - 1);
+  const sliderIndex = Math.min(Math.max(0, stepIndex), sliderMax);
 
   return (
     <div className="playback-dock" role="group" aria-label={t(`${namespace}.playback`)}>
@@ -93,21 +94,24 @@ export default function PlaybackDock({
         </Button>
       </div>
 
-      <label className="playback-dock__scrubber">
-        <span className="sr-only">{t(`${namespace}.scrubber`)}</span>
-        <input
-          type="range"
-          min="0"
+      <div className="playback-dock__scrubber">
+        <Slider
+          className="min-w-0 flex-1"
+          min={0}
           max={sliderMax}
-          step="1"
-          value={sliderIndex}
+          step={1}
+          value={[sliderIndex]}
           disabled={!hasSteps}
-          onChange={(event) => onSeek(Number(event.target.value))}
+          onValueChange={(values) => {
+            const [value] = values;
+            if (typeof value === 'number') onSeek(value);
+          }}
+          aria-label={t(`${namespace}.scrubber`)}
         />
         <span className="playback-dock__count" aria-hidden="true">
           {hasSteps ? `${stepIndex + 1} / ${totalSteps}` : `0 / 0`}
         </span>
-      </label>
+      </div>
 
       <ToggleGroup
         type="single"
