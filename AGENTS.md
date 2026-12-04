@@ -108,14 +108,15 @@ src/
                              TreeAlgorithm, GraphAlgorithm, DataStructureAlgorithm
                              (all extend domain Algorithm)
   algorithms/      Pure-JS engines + imperative canvas visualizers (older layer,
-                   still in use): TreeBase + BST/AVLTree/RedBlackTree nodes,
-                   treeVisualizer.js, sorting/searching visualizers,
+                   still in use): sorting/searching visualizers,
                    sortingGenerators.js
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
-                   `hashing/` and `graphs/` follow the same feature-module
-                   structure for their own engines, state, UI and routes.
+                   `hashing/`, `graphs/` and `trees/` follow the same
+                   feature-module structure for their own engines, state, UI
+                   and routes. `trees/` also owns the shared tidy layout in
+                   `shared/layout/treeLayout.js` (used by data-structures too).
   shared/          Cross-feature React pieces (SvgCameraViewport)
   infrastructure/  Adapters only: storage (localStorage), canvas renderers
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
@@ -269,6 +270,35 @@ logic inside components.
 - Routes live in `features/graphs/routes.js` (`GRAPH_ROUTES`) and are mapped by
   `App.jsx`; switching the algorithm keeps the current route family.
 
+### Tree visualizer (`src/features/trees/`)
+
+- `engine/{bst,avl,redBlack,bTree,trie}.js` are pure immutable commands
+  `(tree, value) => { tree, steps, inserted|deleted|found }`; every step carries
+  a `tree` snapshot plus `kind`, `roles`, `msg`/`msgKey` and (for B-tree/trie)
+  `codeTrace`. Binary snapshots are `{ root }`, the B-tree snapshot is
+  `{ root, nextId, order }`, and trie steps carry a
+  `{ nodes, edges, words, alphabetSize }` snapshot. `common.js` owns the shared
+  binary node helpers and `binarySearchWithSteps`, which every binary engine
+  re-exports as `searchWithSteps`.
+- `utils/treeLayouts.js` is the only layout adapter: it projects each snapshot
+  into `shared/layout/treeLayout.js` (tidy binary layout with optional per-node
+  widths for B-tree key bars) and keeps geometry out of React state.
+  `utils/treeStats.js` derives display metrics and traversal chips.
+- `treesStore.js` owns type, tree, trace, playback, speed, language, B-tree
+  order, traversal, drawer and notice state; `useTrees.js` only drives the
+  timer (reduced motion = delay 0) and resets the store on unmount. Components
+  are props-only.
+- Scenes (`components/{Binary,BTree,Trie}Scene.jsx`) are SVG inside
+  `SvgCameraViewport`; motion springs come from `framer-motion` through
+  `utils/sceneMotion.js` and `useReducedMotion()`. Styles are scoped `tx-*`
+  in `src/styles/tailwind.css`, copy lives under `trees:visualizer.*` in all
+  four locales.
+- Routes live in `features/trees/routes.js` (`TREE_ROUTES`) and are mapped by
+  `App.jsx`: course routes pass `fixedType`, while `/trees` and `/trees/:type`
+  switch type in place. `registryAdapter.js` exposes `bst`, `avl` and
+  `heap-tree` as plain registry objects for `Compare` and the Step-contract
+  test.
+
 ### CPU scheduling visualizer (`src/features/scheduling/`)
 
 - Seven schedulers are plain objects in `engine/index.js` (`SCHEDULERS` map:
@@ -357,20 +387,19 @@ v26. See `docs/i18n.md`.
 
 ## Canvas visualizer conventions
 
-Visualizers (`treeVisualizer.js`, `dsVisualizer.js`, graph/sorting/searching
-visualizers) build their DOM **imperatively** inside container. Follow the
-existing pattern exactly:
+Visualizers (`dsVisualizer.js`, graph/sorting/searching visualizers) build
+their DOM **imperatively** inside container. Follow the existing pattern
+exactly:
 
-- Scoped CSS class prefix per visualizer (`tree-*`, `ds-*`, …); keep all
-  visualizer styles in `src/styles/tailwind.css`.
-- Unique element ids per page (`tv-*`, `ds-*`, …) — they must not collide
-  with other visualizers.
+- Scoped CSS class prefix per visualizer (`ds-*`, …); keep all visualizer
+  styles in `src/styles/tailwind.css`.
+- Unique element ids per page (`ds-*`, …) — they must not collide with other
+  visualizers.
 - Multiply by `devicePixelRatio` in `resizeCanvas()`; observe with
   `ResizeObserver`; support zoom/pan camera (`resetCamera()`).
 - Must return `{ ..., destroy, resetCamera }`: cancel `requestAnimationFrame`,
   disconnect observers, remove window listeners, clear container. Pages call
-  `destroy()` in their `useEffect` cleanup (see
-  `src/components/shared/TreeVisualizerPage.jsx`) — never skip this, or
+  `destroy()` in their `useEffect` cleanup — never skip this, or
   double-mounts leak rAF loops.
 - Theme: pages set `<html data-theme="light|dark">`
   (`Layout.jsx`, persisted as `fcai_visualizer_theme`). Canvas code cannot use
@@ -390,21 +419,27 @@ Python, C++, C#, and Java. Implementations must be complete, standalone
 versions of the selected structure; C++ examples include their standard
 headers.
 
-- BST, AVL, and Red-Black Tree share the imperative canvas visualizer in
-  `src/algorithms/trees/treeVisualizer.js`. Their standalone five-language
-  implementations live in `src/data/treeImplementations.js`; the separate
-  helper snippets and event-to-function/semantic-line mappings live in
-  `src/algorithms/trees/treeCode.js`. The Red-Black Tree source uses the
-  left-leaning red-black variant. Tree node layout and the initial camera origin
-  are fixed and independent of the visible canvas dimensions; use pan/zoom to
-  navigate larger trees rather than compressing or recentering them to fit side
-  panels. On wide layouts, the code walkthrough overlays the canvas so opening
-  it does not resize the tree; the canvas exposes a reopen control when the
-  panel is closed.
-- B-Tree, Trie, and suffix structures use React visualizer pages. Their pure
-  engines emit a `codeTrace` object on every playback step, containing a
-  semantic `stepId` and the active `functionKey`; the React code workbench
-  consumes those fields and does not own algorithm behavior.
+- BST, AVL, Red-Black Tree, B-Tree, and Trie are one feature module:
+  `src/features/trees/`. Pure functional engines live in
+  `engine/{bst,avl,redBlack,bTree,trie}.js` (no tree classes); the binary
+  snapshots are `{ root }`, the B-tree snapshot is
+  `{ root, nextId, order }`, and the trie snapshot is
+  `{ nodes, edges, words, alphabetSize }`. `treesStore.js` owns contents, trace,
+  playback, speed, language and UI state; `useTrees.js` only drives the timer,
+  honours reduced motion and resets on unmount. `utils/treeLayouts.js` projects
+  every snapshot into the shared tidy layout (`shared/layout/treeLayout.js`)
+  and the SVG scenes in `components/` render from those deterministic
+  positions — no DOM measurement, no canvas. The standalone five-language
+  implementations live in `src/data/treeImplementations.js`; the helper
+  snippets and event-to-function/semantic-line mappings live in
+  `src/algorithms/trees/treeCode.js`. Motion comes from `framer-motion`
+  through `utils/sceneMotion.js`, and `useReducedMotion()` turns it off.
+  On wide layouts the binary code walkthrough is a third grid column so opening
+  it does not resize the tree.
+- B-Tree, Trie, and suffix structures expose a `codeTrace` object on every
+  playback step, containing a semantic `stepId` and the active `functionKey`;
+  the React code workbench consumes those fields and does not own algorithm
+  behavior.
 - B-Tree examples take maximum-child order as their constructor argument and
   preserve the visualizer's `m - 1` maximum-key and
   `floor((m - 1) / 2)` minimum-key limits. Deletion replaces internal keys with
@@ -413,8 +448,9 @@ headers.
   extraction in `src/data/advancedStructureCode.js`. The shared React
   workbench is `src/components/shared/AdvancedCodeWorkbench.jsx`; it owns only
   code-view selection, not algorithm or playback state.
-- The React code panel is docked to the right on wide layouts and stacks below
-  the visualization on narrow screens. Language and helper selection must not
+- The tree feature places the code panel in its own grid column on wide layouts
+  (binary trees) or below the stage (B-tree and Trie); it stacks below the
+  visualization on narrow screens. Language and helper selection must not
   restart execution; a language change preserves the current step, and helper
   selection during playback immediately displays the selected function with
   its mapped line. Full Implementation mode displays the standalone source and
@@ -464,13 +500,14 @@ headers.
 
 ## One-off reference
 
-- `Red_Black_Tree/` (C++) is course reference material — the JS
-  `src/algorithms/trees/RedBlackTree.js` mirrors it; keep semantics in sync
-  if you change either.
-- No data-structure engine is class-based any more: the array/stack/queue/
-  linked-list classes, `dsVisualizer.js`, and the old `HashTable.js` were
-  replaced by the functional engines in `features/data-structures/` and
-  `features/hashing/`.
+- `Red_Black_Tree/` (C++) is course reference material; the functional
+  `src/features/trees/engine/redBlack.js` follows the left-leaning variant —
+  keep semantics in sync if you change either.
+- No data-structure or tree engine is class-based any more: the
+  array/stack/queue/linked-list classes, `dsVisualizer.js`, the old
+  `HashTable.js`, and the `TreeBase`/BST/AVL/Red-Black/B-Tree/Trie classes were
+  replaced by the functional engines in `features/data-structures/`,
+  `features/hashing/` and `features/trees/`.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 
