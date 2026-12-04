@@ -210,5 +210,33 @@
     "demote": "At t = {{time}}, {{pid}} exhausts its quantum in {{fromQueue}} and demotes to {{toQueue}} (remaining: {{remaining}}).",
     "complete": "{{pid}} finishes at t = {{finish}} (Turnaround = {{turnaround}}, Waiting = {{waiting}}, Response = {{response}}).",
     "done": "Schedule complete: Avg Wait = {{avgWaiting}}, Avg Turnaround = {{avgTurnaround}}, Avg Response = {{avgResponse}}, CPU Util = {{cpuUtilization}}%."
+  },
+  "visualizer": {
+    "playback": "Playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Playback speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "stageTitle": "Scheduler bench",
+    "stageAria": "CPU scheduling stage",
+    "threeDSubtitle": "3D view: timeline lane, CPU pad and ready queue",
+    "twoDSubtitle": "2D view: Gantt chart, CPU and ready queue",
+    "viewMode": "View mode",
+    "view2d": "2D",
+    "view3d": "3D",
+    "resetView": "Reset view",
+    "followTime": "Follow time",
+    "sceneAria": "3D scheduling scene at t = {{time}} with the CPU running {{running}}",
+    "legendAria": "Process colour legend",
+    "twoDPanels": "2D charts and trace",
+    "retry": "Retry",
+    "dismiss": "Dismiss",
+    "notice": {
+      "webgl": "3D view is unavailable in this browser, so the 2D view is shown.",
+      "contextLost": "The 3D graphics context was lost, so the 2D view is shown."
+    }
   }
 }

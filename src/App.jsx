@@ -28,7 +28,7 @@ const DynamicProgramming = lazy(() => import('./pages/courses/AlgorithmDesign/Dy
 const GreedyAlgorithms = lazy(() => import('./pages/courses/AlgorithmDesign/GreedyAlgorithms'));
 
 const OperatingSystemsHome = lazy(() => import('./pages/courses/OperatingSystems/OperatingSystemsHome'));
-const CpuScheduling = lazy(() => import('./pages/courses/OperatingSystems/CpuScheduling'));
+const CpuScheduling = lazy(() => import('./features/scheduling/SchedulingPage'));
 
 const InformationTheoryHome = lazy(() => import('./pages/courses/InformationTheoryCompression/InformationTheoryHome'));
 const LosslessCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LosslessCompression'));

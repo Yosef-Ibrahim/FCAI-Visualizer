@@ -1,20 +1,5 @@
+import { getProcColorIndex } from '../../features/scheduling/utils/procColor.js';
 import { useT } from '../../hooks/useT';
-
-function getProcColorIndex(pid) {
-  if (!pid) return 1;
-  const match = String(pid).match(/\d+/);
-  if (match) {
-    const num = Number(match[0]);
-    if (Number.isInteger(num) && num >= 1) {
-      return ((num - 1) % 8) + 1;
-    }
-  }
-  let hash = 0;
-  for (let i = 0; i < String(pid).length; i += 1) {
-    hash = (hash * 31 + String(pid).charCodeAt(i)) % 8;
-  }
-  return hash + 1;
-}
 
 export default function GanttChartView({
   gantt = [],
@@ -24,6 +9,8 @@ export default function GanttChartView({
   algoId = 'fcfs',
   stepIdx = 0,
   totalSteps = 1,
+  selectedPid = null,
+  onSelectPid,
   onScrub,
 }) {
   const t = useT('scheduling');
@@ -89,11 +76,16 @@ export default function GanttChartView({
                   style={{ flexGrow: duration, flexShrink: 0, flexBasis: `${minPx}px` }}
                 >
                   <div
+                    role={!isIdle && onSelectPid ? 'button' : undefined}
+                    tabIndex={!isIdle && onSelectPid ? 0 : undefined}
+                    aria-pressed={!isIdle && onSelectPid ? selectedPid === seg.pid : undefined}
                     className={[
                       'sched-gantt-block',
                       isIdle ? 'is-idle' : `sched-proc-c${colorIdx}`,
                       isUpcoming ? 'is-upcoming' : '',
                       isLatestRunning ? 'is-running' : '',
+                      !isIdle && selectedPid === seg.pid ? 'is-selected' : '',
+                      !isIdle && onSelectPid ? 'is-clickable' : '',
                     ].filter(Boolean).join(' ')}
                     title={t('gantt.sliceTooltip', {
                       pid: label,
@@ -101,6 +93,15 @@ export default function GanttChartView({
                       end: seg.end,
                       duration,
                     })}
+                    onClick={!isIdle && onSelectPid ? () => onSelectPid(seg.pid) : undefined}
+                    onKeyDown={!isIdle && onSelectPid
+                      ? (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          onSelectPid(seg.pid);
+                        }
+                      }
+                      : undefined}
                   >
                     {isPartial && (
                       <span
