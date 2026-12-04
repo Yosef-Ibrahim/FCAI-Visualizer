@@ -123,14 +123,19 @@
       "done": "✅ BFS 完成: {{order}}"
     },
     "dfs": {
+      "start": "从节点 {{start}} 开始 DFS",
       "visit": "访问 {{node}}，已访问: [{{visited}}]",
+      "discover": "沿树边从 {{node}} 探索 {{nb}}",
+      "edge": "{{nb}} 已从 {{node}} 经 {{type}} 边到达",
+      "backtrack": "从 {{node}} 回溯；结束时间 {{time}}",
       "done": "✅ DFS 完成: {{order}}"
     },
     "dijkstra": {
       "init": "初始化距离: {{start}} = 0，其余全部 = ∞",
       "select": "选择 {{node}}（dist = {{dist}}），标记为已访问",
       "update": "更新 {{node}}: dist = {{du}} + {{w}} = {{dv}}",
-      "path": "✅ {{start}} 到 {{dest}} 的最短路径: {{path}}（代价: {{cost}}）"
+      "path": "✅ {{start}} 到 {{dest}} 的最短路径: {{path}}（代价: {{cost}}）",
+      "unreachable": "{{dest}} 无法从 {{start}} 到达"
     },
     "kruskal": {
       "start": "开始 Kruskal 最小生成树 — 已按权重排序 {{count}} 条边",

@@ -123,14 +123,19 @@
       "done": "✅ BFS 完了: {{order}}"
     },
     "dfs": {
+      "start": "ノード {{start}} から DFS を開始",
       "visit": "{{node}} を訪問、訪問済み: [{{visited}}]",
+      "discover": "{{node}} から木辺で {{nb}} を探索",
+      "edge": "{{nb}} は {{node}} から {{type}} 辺で既に到達済み",
+      "backtrack": "{{node}} から戻る；終了時刻 {{time}}",
       "done": "✅ DFS 完了: {{order}}"
     },
     "dijkstra": {
       "init": "距離を初期化: {{start}} = 0、その他すべて = ∞",
       "select": "{{node}} を選択（dist = {{dist}}）、訪問済みにマーク",
       "update": "{{node}} を更新: dist = {{du}} + {{w}} = {{dv}}",
-      "path": "✅ {{start}} から {{dest}} への最短経路: {{path}}（コスト: {{cost}}）"
+      "path": "✅ {{start}} から {{dest}} への最短経路: {{path}}（コスト: {{cost}}）",
+      "unreachable": "{{dest}} は {{start}} から到達できません"
     },
     "kruskal": {
       "start": "クラスカルの MST を開始 — {{count}} 辺を重みでソート",
