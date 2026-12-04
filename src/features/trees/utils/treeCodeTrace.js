@@ -1,0 +1,79 @@
+// Maps a binary-tree engine step to the legacy helper/semantic pair used by
+// `src/algorithms/trees/treeCode.js`. Kept framework-free so it can be tested.
+import { getTreeCode, getTreeCodeLine } from '../../../algorithms/trees/treeCode.js';
+import {
+  getTreeImplementation,
+  getTreeImplementationLine,
+} from '../../../data/treeImplementations.js';
+
+const ROTATION_HELPERS = Object.freeze({
+  'rotate-left': 'rotateLeft',
+  'rotate-right': 'rotateRight',
+});
+
+const FIXUP_KINDS = new Set(['balance', 'imbalance', 'recolor', 'repair']);
+
+export function binaryCodeTrace(type, operation, step) {
+  const kind = step?.kind ?? '';
+  if (ROTATION_HELPERS[kind]) {
+    return { helper: ROTATION_HELPERS[kind], semantic: 'rotate' };
+  }
+  if (FIXUP_KINDS.has(kind)) {
+    const helper = type === 'rbt'
+      ? (operation === 'delete' ? 'fixAfterDelete' : 'fixAfterInsert')
+      : 'insert';
+    return { helper, semantic: 'balance' };
+  }
+
+  const deleting = operation === 'delete';
+
+  if (kind === 'search-start') return { helper: 'search', semantic: 'start' };
+  if (kind === 'found') {
+    return { helper: deleting ? 'delete' : 'search', semantic: deleting ? 'successor' : 'done' };
+  }
+  if (kind === 'not-found' || kind === 'empty') {
+    return { helper: deleting ? 'delete' : 'search', semantic: 'done' };
+  }
+
+  if (deleting) {
+    if (kind === 'successor') return { helper: 'delete', semantic: 'successor' };
+    if (kind === 'delete-leaf' || kind === 'delete-bypass' || kind === 'delete') {
+      return { helper: 'delete', semantic: 'remove' };
+    }
+    if (kind === 'done') return { helper: 'delete', semantic: 'done' };
+    return { helper: 'delete', semantic: 'compare' };
+  }
+
+  if (kind === 'insert-root') {
+    return { helper: 'insert', semantic: type === 'rbt' ? 'blackRoot' : 'root' };
+  }
+  if (kind === 'insert') {
+    return { helper: 'insert', semantic: type === 'rbt' ? 'red' : 'attach' };
+  }
+  if (kind === 'done' || kind === 'insert-start') {
+    return { helper: 'insert', semantic: kind === 'done' ? 'done' : 'start' };
+  }
+  return { helper: 'insert', semantic: 'compare' };
+}
+
+export function treeCodeView(type, lang, { mode, helper, semantic }) {
+  const tree = getTreeCode(type);
+  const selected = tree[helper] ?? tree.insert;
+  const offset = getTreeCodeLine(selected, semantic, lang);
+  if (mode === 'implementation') {
+    const source = getTreeImplementation(type, lang);
+    const start = getTreeImplementationLine(type, helper, lang);
+    return {
+      source,
+      activeLine: start < 0 || offset < 0 ? -1 : start + offset,
+    };
+  }
+  return {
+    source: (selected[lang] ?? selected.js).join('\n'),
+    activeLine: offset,
+  };
+}
+
+export function helperOptions(type) {
+  return Object.keys(getTreeCode(type));
+}

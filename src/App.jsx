@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import { LocaleProvider } from './i18n/LocaleProvider';
 import { DS_ROUTES } from './features/data-structures/routes.js';
 import { GRAPH_ROUTES } from './features/graphs/routes.js';
+import { TREE_ROUTES } from './features/trees/routes.js';
 
 const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
 const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
@@ -14,11 +15,6 @@ const CourseSearching = lazy(() => import('./pages/courses/DataStructure/Searchi
 const HashingPage = lazy(() => import('./features/hashing/HashingPage'));
 
 const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/AdvancedHome'));
-const TreesCourse = lazy(() => import('./pages/courses/AdvancedDataStructure/Trees'));
-const AVLTree = lazy(() => import('./pages/courses/AdvancedDataStructure/AVLTree'));
-const RedBlackTree = lazy(() => import('./pages/courses/AdvancedDataStructure/RedBlackTree'));
-const BTree = lazy(() => import('./pages/courses/AdvancedDataStructure/BTree'));
-const TrieVisualizer = lazy(() => import('./pages/courses/AdvancedDataStructure/Trie'));
 const SuffixTrie = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTrie'));
 const SuffixTree = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTree'));
 const SuffixArray = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixArray'));
@@ -34,7 +30,7 @@ const InformationTheoryHome = lazy(() => import('./pages/courses/InformationTheo
 const LosslessCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LosslessCompression'));
 const LossyCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LossyCompression'));
 
-const Trees = lazy(() => import('./pages/Trees'));
+const TreesPage = lazy(() => import('./features/trees/TreesPage'));
 const Sorting = lazy(() => import('./pages/Sorting'));
 const Searching = lazy(() => import('./pages/Searching'));
 const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
@@ -76,11 +72,9 @@ export default function App() {
 
               {/* Advanced Data Structure course */}
               <Route path="courses/advanced-data-structure" element={<AdvancedHome />} />
-              <Route path="courses/advanced-data-structure/trees" element={<TreesCourse />} />
-              <Route path="courses/advanced-data-structure/avl-tree" element={<AVLTree />} />
-              <Route path="courses/advanced-data-structure/red-black-tree" element={<RedBlackTree />} />
-              <Route path="courses/advanced-data-structure/b-tree" element={<BTree />} />
-              <Route path="courses/advanced-data-structure/trie" element={<TrieVisualizer />} />
+              {TREE_ROUTES.filter((route) => route.path.startsWith('courses/')).map((route) => (
+                <Route key={route.path} path={route.path} element={<TreesPage fixedType={route.fixedType} />} />
+              ))}
               <Route path="courses/advanced-data-structure/suffix-trie" element={<SuffixTrie />} />
               <Route path="courses/advanced-data-structure/suffix-tree" element={<SuffixTree />} />
               <Route path="courses/advanced-data-structure/suffix-array" element={<SuffixArray />} />
@@ -103,8 +97,9 @@ export default function App() {
               <Route path="courses/information-theory-compression/lossy" element={<LossyCompression />} />
 
               {/* Legacy top-level routes */}
-              <Route path="trees" element={<Trees />} />
-              <Route path="trees/:type" element={<Trees />} />
+              {TREE_ROUTES.filter((route) => !route.path.startsWith('courses/')).map((route) => (
+                <Route key={route.path} path={route.path} element={<TreesPage />} />
+              ))}
               <Route path="sorting" element={<Sorting />} />
               <Route path="sorting/:algo" element={<Sorting />} />
               <Route path="searching" element={<Searching />} />

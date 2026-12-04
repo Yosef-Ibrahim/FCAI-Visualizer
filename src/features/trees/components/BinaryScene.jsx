@@ -1,0 +1,88 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { binaryNodeId } from '../utils/treeLayouts.js';
+import { ENTER, LEAVE, SETTLE, motionFor } from '../utils/sceneMotion.js';
+
+const CHANGED_KINDS = new Set([
+  'insert', 'delete', 'delete-leaf', 'delete-bypass',
+  'rotate-left', 'rotate-right', 'balance', 'recolor', 'repair',
+]);
+
+function stateClasses(step, value) {
+  const classes = ['tx-node'];
+  const kind = step?.kind;
+  const roles = step?.roles ?? {};
+  if (roles.current === value) classes.push('is-current');
+  if (roles.target === value) classes.push('is-target');
+  if (kind === 'found' && roles.current === value) classes.push('is-found');
+  if ((kind === 'not-found' || kind === 'empty') && roles.target === value) classes.push('is-error');
+  if (CHANGED_KINDS.has(kind) && (roles.current === value || step?.involved?.includes(value))) {
+    classes.push('is-changed');
+  }
+  return classes.join(' ');
+}
+
+function collectNodes(root, out = []) {
+  if (!root) return out;
+  out.push(root);
+  collectNodes(root.left, out);
+  collectNodes(root.right, out);
+  return out;
+}
+
+export default function BinaryScene({ root, layout, step, type, speed, reduceMotion }) {
+  const nodes = collectNodes(root);
+  const edges = [];
+  for (const entry of layout.nodes) {
+    const from = layout.positions.get(entry.id);
+    for (const childId of [entry.left, entry.right]) {
+      if (!childId) continue;
+      const to = layout.positions.get(childId);
+      if (from && to) edges.push({ id: `${entry.id}:${childId}`, from, to });
+    }
+  }
+  const transition = motionFor(speed, reduceMotion);
+
+  return (
+    <g transform={`translate(${layout.originX} ${layout.originY})`}>
+      <g className="tx-edges" aria-hidden="true">
+        {edges.map((edge) => (
+          <line
+            key={edge.id}
+            className="tx-edge"
+            x1={edge.from.x}
+            y1={edge.from.y}
+            x2={edge.to.x}
+            y2={edge.to.y}
+          />
+        ))}
+      </g>
+      <AnimatePresence initial={false}>
+        {nodes.map((node) => {
+          const id = binaryNodeId(node.value);
+          const position = layout.positions.get(id);
+          if (!position) return null;
+          const className = [stateClasses(step, node.value), node.color === 'red' ? 'is-red' : '']
+            .filter(Boolean)
+            .join(' ');
+          return (
+            <motion.g
+              key={id}
+              className={className}
+              initial={ENTER}
+              animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
+              exit={LEAVE}
+              transition={transition}
+              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+            >
+              <circle r="20" />
+              <text y="1">{node.value}</text>
+              {type === 'avl' && Number.isInteger(node.height) && (
+                <text className="tx-badge" x="15" y="-14">{node.height}</text>
+              )}
+            </motion.g>
+          );
+        })}
+      </AnimatePresence>
+    </g>
+  );
+}

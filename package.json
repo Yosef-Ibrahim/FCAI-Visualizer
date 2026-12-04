@@ -29,6 +29,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "echarts": "^6.1.0",
+    "framer-motion": "^15.0.1",
     "i18next": "^26.5.2",
     "i18next-resources-to-backend": "^1.2.3",
     "lucide-react": "^1.14.0",

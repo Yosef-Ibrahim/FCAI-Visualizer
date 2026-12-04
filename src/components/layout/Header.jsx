@@ -50,6 +50,14 @@ const ALGORITHM_SLUGS = new Set([
   'fcfs', 'sjf', 'srtf', 'priority', 'round-robin', 'mlq', 'mlfq',
 ]);
 const TOPIC_SLUGS = new Set(['arrays', 'stacks', 'queues', 'linked-lists']);
+const TREE_TITLE_KEYS = {
+  bst: 'bst',
+  avl: 'avl',
+  rbt: 'red-black',
+  'red-black': 'red-black',
+  btree: 'btree',
+  trie: 'trie',
+};
 const DS_TYPE_KEYS = {
   'array': 'types.array.label',
   'stack': 'types.stack.label',
@@ -66,6 +74,7 @@ function resolveTitle(pathname, t) {
   const parts = pathname.split('/').filter(Boolean);
   if (!parts.length) return 'FCAI-Visualizer';
   const slug = parts[parts.length - 1];
+  if (TREE_TITLE_KEYS[slug]) return t(`trees:visualizer.type.${TREE_TITLE_KEYS[slug]}.title`);
   if (ALGORITHM_SLUGS.has(slug)) return t(`algorithms:${slug}.name`);
   if (TOPIC_SLUGS.has(slug)) return t(`catalog:topic.${slug}.title`);
   if (DS_TYPE_KEYS[slug]) return t(`dataStructures:${DS_TYPE_KEYS[slug]}`);
