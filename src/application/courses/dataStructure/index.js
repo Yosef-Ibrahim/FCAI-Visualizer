@@ -16,8 +16,8 @@ import {
  * Creates the Data Structure course Abstract Factory.
  *
  * All eight course topics resolve through this factory. Arrays, stacks, queues,
- * and linked lists expose engine-backed items; sorting, searching, graphs, and
- * hashing resolve as informational topics until their own factories land.
+ * linked lists, and hashing expose engine-backed items; sorting, searching, and
+ * graphs resolve as informational topics until their own factories land.
  *
  * @returns {CourseFactory}
  */

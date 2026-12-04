@@ -103,7 +103,7 @@ src/
   algorithms/      Pure-JS engines + imperative canvas visualizers (older layer,
                    still in use): TreeBase + BST/AVLTree/RedBlackTree nodes,
                    treeVisualizer.js, sorting/searching/graph visualizers,
-                   sortingGenerators.js, HashTable.js
+                   sortingGenerators.js
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
@@ -145,6 +145,24 @@ logic inside components.
 - Rendering is SVG in React (`scenes/`), never canvas or `innerHTML`. Styling
   is scoped `dsx-*` in `dataStructures.css`; all copy goes through `useT`
   under the `dataStructures:visualizer.*` keys.
+
+### Hashing visualizer (`src/features/hashing/`)
+
+- `engine/{hash,table,listings,chaining,openAddressing,index}.js` replaces the
+  old `HashTable` class. A command is `(table, key) => { table, steps }`; the
+  table is a plain `{ strategy, capacity, buckets }` object and commands never
+  mutate their input. The three open-addressing strategies share one probe loop
+  (`probeIndex`), and `resize` rehashes to the next prime ≥ 2m.
+- Code listings are compiled from shared fragments plus a per-strategy diff in
+  `engine/listings.js`; `HASH_CODE_SNIPPETS` stays a per-strategy/per-language
+  array of lines and `codeLinesFor(strategy, op, marker)` keeps step line
+  indexes aligned. The alignment test lives in `engine/hashTable.test.js`.
+- `hashingStore.js` owns every piece of state and `useHashing.js` only drives the
+  timer and the unmount reset; `components/` are props-only. Rendering is SVG
+  (`SlotTable`, `ChainView`) inside `SvgCameraViewport`, styled `hx-*` in
+  `hashing.css`. Copy uses the new `hashing:visualizer.*` keys alongside the
+  existing `hashing:*` keys, which must not be renamed.
+- `PlaybackDock` takes a `namespace` prop; hashing passes `hashing:visualizer`.
 
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.
@@ -314,9 +332,10 @@ headers.
 - `Red_Black_Tree/` (C++) is course reference material — the JS
   `src/algorithms/trees/RedBlackTree.js` mirrors it; keep semantics in sync
   if you change either.
-- `src/algorithms/dataStructures/HashTable.js` is the only class left in the
-  data-structure engines; the array/stack/queue/linked-list classes and
-  `dsVisualizer.js` were removed.
+- No data-structure engine is class-based any more: the array/stack/queue/
+  linked-list classes, `dsVisualizer.js`, and the old `HashTable.js` were
+  replaced by the functional engines in `features/data-structures/` and
+  `features/hashing/`.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 

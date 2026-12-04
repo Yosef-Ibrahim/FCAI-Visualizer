@@ -1,6 +1,14 @@
 // @ts-check
 
 import { createStructureEngine } from '../../../features/data-structures/engine/index.js';
+import {
+  HASH_STRATEGIES,
+  createTable,
+  insert,
+  remove,
+  resize,
+  search,
+} from '../../../features/hashing/engine/index.js';
 import { createCommandBus } from './commandBus.js';
 
 /**
@@ -52,6 +60,23 @@ export const DS_ITEM_FACTORIES = Object.freeze({
   'doubly-ll': createLinkedListFactory('doubly'),
   'circular-ll': createLinkedListFactory('circular'),
   'ordered-ll': createLinkedListFactory('ordered'),
+  hashing: {
+    family: 'hashing',
+    title: 'Hash Table',
+    createEngine: () => ({
+      kind: 'hashing',
+      strategies: [...HASH_STRATEGIES],
+      createTable,
+      getState: (table) => table,
+      commands: {
+        insert: (table, params) => insert(table, params.key),
+        search: (table, params) => search(table, params.key),
+        remove: (table, params) => remove(table, params.key),
+        resize: (table) => resize(table),
+      },
+    }),
+    createCommandBus,
+  },
 });
 
 /**
@@ -74,4 +99,5 @@ export const DS_TOPIC_ITEM_MAP = Object.freeze({
   stacks: 'stack',
   queues: 'queue',
   'linked-lists': 'singly-ll',
+  hashing: 'hashing',
 });

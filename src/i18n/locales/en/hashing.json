@@ -77,7 +77,21 @@
     "legendCollision": "Collision",
     "legendChain": "Bucket → linked chain → NULL"
   },
+  "visualizer": {
+    "visualization": "Visualization",
+    "playback": "Playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Animation speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
   "code": {
+    "open": "Code",
+    "title": "Hash table walkthrough",
+    "description": "Source for the current collision strategy and operation.",
     "toggleOpen": "Hide code walkthrough",
     "toggleClosed": "Show code walkthrough",
     "opLabel": "{{strategy}} · {{op}}",

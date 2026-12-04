@@ -77,7 +77,21 @@
     "legendCollision": "衝突",
     "legendChain": "バケット → 連結リスト → NULL"
   },
+  "visualizer": {
+    "visualization": "可視化",
+    "playback": "再生",
+    "scrubber": "再生位置",
+    "speed": {
+      "label": "アニメーション速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    }
+  },
   "code": {
+    "open": "コード",
+    "title": "ハッシュ表の解説",
+    "description": "現在の衝突解決法と操作のソースコード。",
     "toggleOpen": "コード解説を隠す",
     "toggleClosed": "コード解説を表示",
     "opLabel": "{{strategy}} · {{op}}",

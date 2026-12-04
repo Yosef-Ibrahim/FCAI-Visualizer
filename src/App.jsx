@@ -11,7 +11,7 @@ const DataStructuresPage = lazy(() => import('./features/data-structures/DataStr
 const CourseSorting = lazy(() => import('./pages/courses/DataStructure/Sorting'));
 const CourseSearching = lazy(() => import('./pages/courses/DataStructure/Searching'));
 const CourseGraphs = lazy(() => import('./pages/courses/DataStructure/Graphs'));
-const Hashing = lazy(() => import('./pages/courses/DataStructure/Hashing'));
+const HashingPage = lazy(() => import('./features/hashing/HashingPage'));
 
 const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/AdvancedHome'));
 const TreesCourse = lazy(() => import('./pages/courses/AdvancedDataStructure/Trees'));
@@ -70,7 +70,7 @@ export default function App() {
               <Route path="courses/data-structure/searching/:algo" element={<CourseSearching />} />
               <Route path="courses/data-structure/graphs" element={<CourseGraphs />} />
               <Route path="courses/data-structure/graphs/:algo" element={<CourseGraphs />} />
-              <Route path="courses/data-structure/hashing" element={<Hashing />} />
+              <Route path="courses/data-structure/hashing" element={<HashingPage />} />
 
               {/* Advanced Data Structure course */}
               <Route path="courses/advanced-data-structure" element={<AdvancedHome />} />

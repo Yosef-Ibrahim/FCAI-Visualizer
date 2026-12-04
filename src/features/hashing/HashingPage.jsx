@@ -1,0 +1,109 @@
+// @ts-check
+
+import { useMemo } from 'react';
+import HashCodeDrawer from './components/HashCodeDrawer.jsx';
+import HashOperationsRail from './components/HashOperationsRail.jsx';
+import HashStage from './components/HashStage.jsx';
+import HashingHeader from './components/HashingHeader.jsx';
+import {
+  formatHashFormula,
+  getHashCodeByLang,
+  getMetrics,
+  snapshotBuckets,
+} from './engine/index.js';
+import './hashing.css';
+import { useHashingStore } from './hashingStore.js';
+import { useHashing } from './useHashing.js';
+
+/** Code listings the engine ships; anything else falls back to JavaScript. */
+const CODE_LANGS = Object.freeze(['js', 'python', 'cpp']);
+
+/**
+ * Orchestrates the hashing visualizer. Every piece of data and playback state
+ * lives in the store; this page only selects and forwards it.
+ */
+export default function HashingPage() {
+  useHashing();
+
+  const strategy = useHashingStore((state) => state.strategy);
+  const table = useHashingStore((state) => state.table);
+  const steps = useHashingStore((state) => state.steps);
+  const stepIdx = useHashingStore((state) => state.stepIdx);
+  const playing = useHashingStore((state) => state.playing);
+  const speed = useHashingStore((state) => state.speed);
+  const lang = useHashingStore((state) => state.lang);
+  const inputDraft = useHashingStore((state) => state.inputDraft);
+  const operation = useHashingStore((state) => state.operation);
+  const lastOp = useHashingStore((state) => state.lastOp);
+  const codeOpen = useHashingStore((state) => state.codeOpen);
+  const notice = useHashingStore((state) => state.notice);
+  const tableSize = useHashingStore((state) => state.tableSize);
+
+  const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
+  const buckets = step ? step.buckets : snapshotBuckets(table);
+  const metrics = step ? step.metrics : getMetrics(table);
+  const formula = step ? step.formula : formatHashFormula(strategy, null, table.capacity, 0);
+
+  const codeByLang = useMemo(
+    () => getHashCodeByLang(strategy, step?.op ?? lastOp),
+    [strategy, step?.op, lastOp],
+  );
+  const effectiveLang = CODE_LANGS.includes(lang) ? lang : 'js';
+  const activeLine = step?.codeLines?.[effectiveLang] ?? -1;
+  const highLoad = metrics.loadFactor >= 0.7 || metrics.effectiveLoad >= 0.7;
+
+  return (
+    <div className="hx-page">
+      <HashingHeader
+        strategy={strategy}
+        onStrategyChange={(next) => useHashingStore.getState().setStrategy(next)}
+        tableSize={tableSize}
+        onTableSizeChange={(next) => useHashingStore.getState().setTableSize(next)}
+        metrics={metrics}
+      />
+
+      <div className="hx-body">
+        <HashOperationsRail
+          operation={operation}
+          onOperationChange={(next) => useHashingStore.getState().setOperation(next)}
+          draft={inputDraft}
+          onDraftChange={(next) => useHashingStore.getState().setDraft(next)}
+          onRun={() => useHashingStore.getState().runKeyOperation()}
+          onRehash={() => useHashingStore.getState().runRehash()}
+          onSample={() => useHashingStore.getState().runSample()}
+          onClear={() => useHashingStore.getState().clearTable()}
+          notice={notice}
+          highLoad={highLoad}
+        />
+
+        <HashStage
+          strategy={strategy}
+          buckets={buckets}
+          metrics={metrics}
+          formula={formula}
+          step={step}
+          stepIndex={stepIdx}
+          totalSteps={steps.length}
+          isPlaying={playing}
+          speed={speed}
+          onToggle={() => useHashingStore.getState().togglePlay()}
+          onPrev={() => useHashingStore.getState().prev()}
+          onNext={() => useHashingStore.getState().next()}
+          onSeek={(index) => useHashingStore.getState().seek(index)}
+          onReset={() => useHashingStore.getState().resetPlayback()}
+          onSpeedChange={(next) => useHashingStore.getState().setSpeed(next)}
+          onOpenCode={() => useHashingStore.getState().setCodeOpen(true)}
+        />
+      </div>
+
+      <HashCodeDrawer
+        open={codeOpen}
+        onOpenChange={(open) => useHashingStore.getState().setCodeOpen(open)}
+        codeByLang={codeByLang}
+        activeLine={activeLine}
+        lang={effectiveLang}
+        onLangChange={(next) => useHashingStore.getState().setLang(next)}
+      />
+    </div>
+  );
+}

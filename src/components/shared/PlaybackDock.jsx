@@ -7,9 +7,9 @@ import { useT } from '@/hooks/useT';
 import '../../styles/PlaybackDock.css';
 
 const SPEEDS = [
-  { value: '0.5', labelKey: 'dataStructures:visualizer.speed.slow' },
-  { value: '1', labelKey: 'dataStructures:visualizer.speed.normal' },
-  { value: '2', labelKey: 'dataStructures:visualizer.speed.fast' },
+  { value: '0.5', labelKey: 'slow' },
+  { value: '1', labelKey: 'normal' },
+  { value: '2', labelKey: 'fast' },
 ];
 
 /**
@@ -26,6 +26,7 @@ const SPEEDS = [
  *   onSeek: (index: number) => void,
  *   onReset: () => void,
  *   onSpeedChange: (speed: number) => void,
+ *   namespace?: string Translation namespace prefix (defaults to the data-structure visualizer).
  * }} props
  */
 export default function PlaybackDock({
@@ -39,6 +40,7 @@ export default function PlaybackDock({
   onSeek,
   onReset,
   onSpeedChange,
+  namespace = 'dataStructures:visualizer',
 }) {
   const t = useT();
   const hasSteps = totalSteps > 0;
@@ -46,7 +48,7 @@ export default function PlaybackDock({
   const sliderMax = Math.max(0, totalSteps - 1);
 
   return (
-    <div className="playback-dock" role="group" aria-label={t('dataStructures:visualizer.playback')}>
+    <div className="playback-dock" role="group" aria-label={t(`${namespace}.playback`)}>
       <div className="playback-dock__buttons">
         <Button
           type="button"
@@ -93,7 +95,7 @@ export default function PlaybackDock({
       </div>
 
       <label className="playback-dock__scrubber">
-        <span className="sr-only">{t('dataStructures:visualizer.scrubber')}</span>
+        <span className="sr-only">{t(`${namespace}.scrubber`)}</span>
         <input
           type="range"
           min="0"
@@ -116,11 +118,11 @@ export default function PlaybackDock({
         }}
         variant="outline"
         size="sm"
-        aria-label={t('dataStructures:visualizer.speed.label')}
+        aria-label={t(`${namespace}.speed.label`)}
       >
         {SPEEDS.map((item) => (
           <ToggleGroupItem key={item.value} value={item.value}>
-            {t(item.labelKey)}
+            {t(`${namespace}.speed.${item.labelKey}`)}
           </ToggleGroupItem>
         ))}
       </ToggleGroup>

@@ -15,6 +15,7 @@ describe('Data Structure Abstract Factory', () => {
     const topics = dataStructureCourseFactory.listItems();
     expect(topics).toHaveLength(dataStructureCourse.topics.length);
     expect(topics).toHaveLength(8);
+    expect(topics.map((topic) => topic.id)).toContain('hashing');
 
     for (const topic of topics) {
       expect(dataStructureCourseFactory.hasItem(topic.id)).toBe(true);
@@ -28,6 +29,7 @@ describe('Data Structure Abstract Factory', () => {
       ['stack', 'stack'],
       ['queue', 'queue'],
       ['linked-list', 'linked-list'],
+      ['hashing', 'hashing'],
     ];
 
     for (const [type, kind] of expectations) {
@@ -55,11 +57,25 @@ describe('Data Structure Abstract Factory', () => {
     expect(new Set(engines.map((engine) => engine.variant))).toEqual(new Set(['singly', 'doubly', 'circular', 'ordered']));
   });
 
+  it('exposes hashing as a functional table engine', () => {
+    const engine = dataStructureCourseFactory.createItem('hashing').createEngine();
+    expect(engine.kind).toBe('hashing');
+    expect(engine.constructor).toBe(Object);
+    expect(engine.strategies).toEqual(['chaining', 'linear', 'quadratic', 'double']);
+
+    const empty = engine.createTable(7, 'linear');
+    const inserted = engine.commands.insert(empty, { key: 10 });
+    expect(inserted.table.buckets[3].key).toBe(10);
+    expect(inserted.steps.length).toBeGreaterThan(0);
+    expect(engine.commands.search(inserted.table, { key: 10 }).found).toBe(true);
+    expect(engine.commands.resize(inserted.table).table.capacity).toBe(17);
+  });
+
   it('returns informational items for topics without engines', () => {
-    const hashing = dataStructureCourseFactory.createItem('hashing');
-    expect(hashing.hasEngine).toBe(false);
-    expect(hashing.family).toBe('topic');
-    expect(hashing.createEngine()).toBeNull();
+    const sorting = dataStructureCourseFactory.createItem('sorting');
+    expect(sorting.hasEngine).toBe(false);
+    expect(sorting.family).toBe('topic');
+    expect(sorting.createEngine()).toBeNull();
   });
 
   it('falls back to the default item for unknown identifiers', () => {
