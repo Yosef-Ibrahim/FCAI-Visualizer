@@ -12124,6 +12124,7 @@ html[data-theme="light"] .app-content .lossy-matrix--coefficients > span.is-acti
 }
 
 .about-avatar--accent { --about-person-accent: var(--accent); }
+.about-avatar--accent2 { --about-person-accent: var(--accent2); }
 .about-avatar--accent3 { --about-person-accent: var(--accent3); }
 .about-avatar--accent4 { --about-person-accent: var(--accent4); }
 
