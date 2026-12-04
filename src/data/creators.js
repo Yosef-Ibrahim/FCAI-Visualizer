@@ -32,4 +32,12 @@ export const CREATORS = [
     email: 'kareemahmed4795@gmail.com',
     accent: 'accent4',
   },
+  {
+    id: 'moaz-amin',
+    name: 'Moaz Amin Mahmoud Ibrahim',
+    initials: 'MA',
+    roleKey: 'about:team.roleTeam',
+    email: 'moazamin174@gmail.com',
+    accent: 'accent2',
+  },
 ];
