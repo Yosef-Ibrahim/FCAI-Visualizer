@@ -1,21 +1,6 @@
 import { Cpu, ArrowDown } from 'lucide-react';
+import { getProcColorIndex } from '../../features/scheduling/utils/procColor.js';
 import { useT } from '../../hooks/useT';
-
-function getProcColorIndex(pid) {
-  if (!pid) return 1;
-  const match = String(pid).match(/\d+/);
-  if (match) {
-    const num = Number(match[0]);
-    if (Number.isInteger(num) && num >= 1) {
-      return ((num - 1) % 8) + 1;
-    }
-  }
-  let hash = 0;
-  for (let i = 0; i < String(pid).length; i += 1) {
-    hash = (hash * 31 + String(pid).charCodeAt(i)) % 8;
-  }
-  return hash + 1;
-}
 
 export default function ReadyQueueView({
   readyQueues = [],
@@ -24,6 +9,8 @@ export default function ReadyQueueView({
   processes = [],
   algoId = 'fcfs',
   phase = 'init',
+  selectedPid = null,
+  onSelectPid,
 }) {
   const t = useT('scheduling');
   const procByPid = Object.fromEntries(processes.map((p) => [p.pid, p]));
@@ -58,7 +45,18 @@ export default function ReadyQueueView({
           </div>
 
           {runningPid ? (
-            <div className={`sched-pid-chip sched-pid-chip--cpu sched-proc-c${getProcColorIndex(runningPid)}`}>
+            <button
+              type="button"
+              aria-pressed={selectedPid === runningPid}
+              className={[
+                'sched-pid-chip',
+                'sched-pid-chip--cpu',
+                'sched-pid-chip--button',
+                `sched-proc-c${getProcColorIndex(runningPid)}`,
+                selectedPid === runningPid ? 'is-selected' : '',
+              ].filter(Boolean).join(' ')}
+              onClick={onSelectPid ? () => onSelectPid(runningPid) : undefined}
+            >
               <span className="sched-pid-dot" aria-hidden="true" />
               <strong>{runningPid}</strong>
               {runningProc && (
@@ -67,7 +65,7 @@ export default function ReadyQueueView({
                   {showPriority ? ` · ${t('queues.priorityTag', { priority: runningProc.priority })}` : ''}
                 </span>
               )}
-            </div>
+            </button>
           ) : (
             <div className="sched-cpu-empty">
               {phase === 'idle' ? t('queues.cpuIdle') : t('queues.cpuWaiting')}
@@ -100,9 +98,17 @@ export default function ReadyQueueView({
                       pids.map((pid, pIdx) => {
                         const proc = procByPid[pid];
                         return (
-                          <span
+                          <button
+                            type="button"
                             key={`${pid}-${pIdx}`}
-                            className={`sched-pid-chip sched-proc-c${getProcColorIndex(pid)}`}
+                            aria-pressed={selectedPid === pid}
+                            className={[
+                              'sched-pid-chip',
+                              'sched-pid-chip--button',
+                              `sched-proc-c${getProcColorIndex(pid)}`,
+                              selectedPid === pid ? 'is-selected' : '',
+                            ].filter(Boolean).join(' ')}
+                            onClick={onSelectPid ? () => onSelectPid(pid) : undefined}
                           >
                             <span className="sched-pid-dot" aria-hidden="true" />
                             <strong>{pid}</strong>
@@ -113,7 +119,7 @@ export default function ReadyQueueView({
                                   : `${proc.remaining}u`}
                               </span>
                             )}
-                          </span>
+                          </button>
                         );
                       })
                     )}

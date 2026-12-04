@@ -28,7 +28,7 @@ const DynamicProgramming = lazy(() => import('./pages/courses/AlgorithmDesign/Dy
 const GreedyAlgorithms = lazy(() => import('./pages/courses/AlgorithmDesign/GreedyAlgorithms'));
 
 const OperatingSystemsHome = lazy(() => import('./pages/courses/OperatingSystems/OperatingSystemsHome'));
-const CpuScheduling = lazy(() => import('./pages/courses/OperatingSystems/CpuScheduling'));
+const CpuScheduling = lazy(() => import('./features/scheduling/SchedulingPage'));
 
 const InformationTheoryHome = lazy(() => import('./pages/courses/InformationTheoryCompression/InformationTheoryHome'));
 const LosslessCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LosslessCompression'));
@@ -40,6 +40,7 @@ const Searching = lazy(() => import('./pages/Searching'));
 const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
 const PracticeMode = lazy(() => import('./pages/PracticeMode'));
 const Compare = lazy(() => import('./pages/Compare'));
+const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
 function RouteFallback() {
@@ -115,6 +116,10 @@ export default function App() {
               {/* Learning tools */}
               <Route path="practice" element={<PracticeMode />} />
               <Route path="compare" element={<Compare />} />
+
+              {/* About & team */}
+              <Route path="about" element={<About />} />
+              <Route path="team" element={<About />} />
 
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />

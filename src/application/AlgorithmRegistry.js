@@ -3,17 +3,9 @@ import { LinearSearch, BinarySearch, JumpSearch } from './algorithms/searching';
 import { BSTree, AVLTree, HeapTree } from './algorithms/trees';
 import { graphAlgorithms } from '../features/graphs/registryAdapter.js';
 import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter.js';
+import { schedulingAlgorithms } from '../features/scheduling/registryAdapter.js';
 import { FibonacciDP, Knapsack01, LCS, CoinChangeDP } from './algorithms/dp';
 import { ActivitySelection, FractionalKnapsack, GreedyCoinChange } from './algorithms/greedy';
-import {
-  FCFS,
-  SJF,
-  SRTF,
-  PriorityScheduling,
-  RoundRobin,
-  MultilevelQueue,
-  MultilevelFeedbackQueue,
-} from './algorithms/scheduling';
 
 const _registry = new Map();
 
@@ -26,12 +18,12 @@ function register(algorithm) {
  BSTree, AVLTree, HeapTree,
  FibonacciDP, Knapsack01, LCS, CoinChangeDP,
  ActivitySelection, FractionalKnapsack, GreedyCoinChange,
- FCFS, SJF, SRTF, PriorityScheduling, RoundRobin, MultilevelQueue, MultilevelFeedbackQueue,
 ].forEach(Algo => register(new Algo()));
 
-// Data structures and graphs are plain functional engines now (no classes).
+// Data structures, graphs and schedulers are plain functional engines now.
 dataStructureAlgorithms.forEach(register);
 graphAlgorithms.forEach(register);
+schedulingAlgorithms.forEach(register);
 
 export function getAlgorithm(id) {
   const algo = _registry.get(id);

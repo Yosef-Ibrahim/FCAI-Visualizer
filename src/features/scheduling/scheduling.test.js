@@ -1,23 +1,18 @@
 import { describe, it, expect } from 'vitest';
+import { createSchedulingAlgorithm } from './registryAdapter.js';
 import {
-  FCFS,
-  SJF,
-  SRTF,
-  PriorityScheduling,
-  RoundRobin,
-  MultilevelQueue,
-  MultilevelFeedbackQueue,
   SCHEDULING_PRESETS,
-  normalizeSchedulingInput,
+  SCHEDULER_IDS,
   compareSchedulersOnWorkload,
   generateRandomWorkload,
-} from './index';
+  normalizeSchedulingInput,
+} from './engine/index.js';
 import {
-  schedulingComplexity,
-  schedulingExplanations,
   schedulingAlgoNames,
   schedulingCodeSnippets,
-} from '../../../data/schedulingData';
+  schedulingComplexity,
+  schedulingExplanations,
+} from '../../data/schedulingData';
 
 const LANGUAGES = ['js', 'python', 'cpp', 'java', 'csharp'];
 
@@ -50,15 +45,8 @@ const ALLOWED_PHASES = new Set([
   'done',
 ]);
 
-const ALL_SCHEDULERS = [
-  new FCFS(),
-  new SJF(),
-  new SRTF(),
-  new PriorityScheduling(),
-  new RoundRobin(),
-  new MultilevelQueue(),
-  new MultilevelFeedbackQueue(),
-];
+const ALL_SCHEDULERS = SCHEDULER_IDS.map(createSchedulingAlgorithm);
+const BY_ID = Object.fromEntries(ALL_SCHEDULERS.map((s) => [s.id, s]));
 
 function getPreset(algoId, presetId) {
   const found = SCHEDULING_PRESETS[algoId].find((p) => p.id === presetId);
@@ -73,44 +61,40 @@ function finalSched(scheduler, input) {
 
 describe('Silberschatz Ch. 6 & FCAI-CU Slide Calculations', () => {
   it('FCFS Slide 11 gives exact avgWaiting = 17 and Slide 12 Convoy gives avgWaiting = 3', () => {
-    const fcfs = new FCFS();
-    const slide11 = finalSched(fcfs, getPreset('fcfs', 'fcfsSlide11'));
+    const slide11 = finalSched(BY_ID.fcfs, getPreset('fcfs', 'fcfsSlide11'));
     expect(slide11.metrics.avgWaiting).toBe(17);
     expect(slide11.metrics.avgTurnaround).toBe(27);
     expect(slide11.metrics.cpuUtilization).toBe(100);
 
-    const convoy = finalSched(fcfs, getPreset('fcfs', 'fcfsConvoy'));
+    const convoy = finalSched(BY_ID.fcfs, getPreset('fcfs', 'fcfsConvoy'));
     expect(convoy.metrics.avgWaiting).toBe(3);
     expect(convoy.metrics.avgTurnaround).toBe(13);
   });
 
   it('SJF Slide 14 gives avgWaiting = 7 and Slide 19 gives avgWaiting = 4', () => {
-    const sjf = new SJF();
-    const slide14 = finalSched(sjf, getPreset('sjf', 'sjfSlide14'));
+    const slide14 = finalSched(BY_ID.sjf, getPreset('sjf', 'sjfSlide14'));
     expect(slide14.metrics.avgWaiting).toBe(7);
 
-    const slide19 = finalSched(sjf, getPreset('sjf', 'sjfSlide19'));
+    const slide19 = finalSched(BY_ID.sjf, getPreset('sjf', 'sjfSlide19'));
     expect(slide19.metrics.avgWaiting).toBe(4);
     expect(slide19.metrics.avgTurnaround).toBe(8);
   });
 
   it('SRTF Slide 20 gives avgWaiting = 3 and Slide 21 gives avgWaiting = 6.5', () => {
-    const srtf = new SRTF();
-    const slide20 = finalSched(srtf, getPreset('srtf', 'srtfSlide20'));
+    const slide20 = finalSched(BY_ID.srtf, getPreset('srtf', 'srtfSlide20'));
     expect(slide20.metrics.avgWaiting).toBe(3);
     expect(slide20.metrics.avgTurnaround).toBe(7);
 
-    const slide21 = finalSched(srtf, getPreset('srtf', 'srtfSlide21'));
+    const slide21 = finalSched(BY_ID.srtf, getPreset('srtf', 'srtfSlide21'));
     expect(slide21.metrics.avgWaiting).toBe(6.5);
     expect(slide21.metrics.avgTurnaround).toBe(13);
   });
 
   it('Priority Slide 23 (non-preemptive) gives avgWaiting = 8.2 and preemptive mode preempts lower priority', () => {
-    const prio = new PriorityScheduling();
-    const slide23 = finalSched(prio, getPreset('priority', 'prioSlide23'));
+    const slide23 = finalSched(BY_ID.priority, getPreset('priority', 'prioSlide23'));
     expect(slide23.metrics.avgWaiting).toBeCloseTo(8.2, 6);
 
-    const preemptiveSteps = prio.generateSteps(getPreset('priority', 'prioPreemptive'));
+    const preemptiveSteps = BY_ID.priority.generateSteps(getPreset('priority', 'prioPreemptive'));
     const hasPreempt = preemptiveSteps.some((s) => s.sched.phase === 'preempt');
     expect(hasPreempt).toBe(true);
     const preemptiveFinal = preemptiveSteps[preemptiveSteps.length - 1].sched;
@@ -118,11 +102,10 @@ describe('Silberschatz Ch. 6 & FCAI-CU Slide Calculations', () => {
   });
 
   it('Round Robin Slide 25 (q=4) gives avgWaiting = 17/3 (5.67) and Slide 26 (q=20) gives avgWaiting = 73', () => {
-    const rr = new RoundRobin();
-    const slide25 = finalSched(rr, getPreset('round-robin', 'rrSlide25'));
+    const slide25 = finalSched(BY_ID['round-robin'], getPreset('round-robin', 'rrSlide25'));
     expect(slide25.metrics.avgWaiting).toBeCloseTo(17 / 3, 2);
 
-    const slide26 = finalSched(rr, getPreset('round-robin', 'rrSlide26'));
+    const slide26 = finalSched(BY_ID['round-robin'], getPreset('round-robin', 'rrSlide26'));
     expect(slide26.metrics.avgWaiting).toBe(73);
   });
 
@@ -141,8 +124,7 @@ describe('Silberschatz Ch. 6 & FCAI-CU Slide Calculations', () => {
 
 describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
   it('MLQ schedules Q0 Foreground processes strictly ahead of Q1 Background processes', () => {
-    const mlq = new MultilevelQueue();
-    const result = finalSched(mlq, getPreset('mlq', 'mlqDefault'));
+    const result = finalSched(BY_ID.mlq, getPreset('mlq', 'mlqDefault'));
 
     const q0FinishTimes = result.processes
       .filter((p) => p.queue === 0)
@@ -155,8 +137,7 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
   });
 
   it('MLQ preempts a running Q1 background process when a Q0 foreground process arrives', () => {
-    const mlq = new MultilevelQueue();
-    const steps = mlq.generateSteps({
+    const steps = BY_ID.mlq.generateSteps({
       processes: [
         { pid: 'P1', arrival: 0, burst: 8, priority: 1, queue: 1 },
         { pid: 'P2', arrival: 2, burst: 3, priority: 1, queue: 0 },
@@ -178,8 +159,7 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
   });
 
   it('MLFQ demotes long job P1 (burst 26) from Q0 (after 8) -> Q1 (after 16) -> Q2 (FCFS)', () => {
-    const mlfq = new MultilevelFeedbackQueue();
-    const steps = mlfq.generateSteps(getPreset('mlfq', 'mlfqSlide32'));
+    const steps = BY_ID.mlfq.generateSteps(getPreset('mlfq', 'mlfqSlide32'));
 
     const p1Demotions = steps.filter(
       (s) => s.sched.phase === 'demote' && s.msgParams?.pid === 'P1',
@@ -206,14 +186,12 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
       { start: 46, end: 48, q: 2 },
     ]);
 
-    // Short jobs P2 (burst 6) and P4 (burst 4) complete inside Q0 without demotion
     expect(final.processes.find((p) => p.pid === 'P2').queue).toBe(0);
     expect(final.processes.find((p) => p.pid === 'P4').queue).toBe(0);
   });
 
   it('MLFQ preempts a Q1 process when a new job arrives in Q0', () => {
-    const mlfq = new MultilevelFeedbackQueue();
-    const steps = mlfq.generateSteps({
+    const steps = BY_ID.mlfq.generateSteps({
       processes: [
         { pid: 'P1', arrival: 0, burst: 15, priority: 1, queue: 0 },
         { pid: 'P2', arrival: 10, burst: 3, priority: 1, queue: 0 },
@@ -236,8 +214,7 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
 
 describe('CPU IDLE handling & input normalization', () => {
   it('FCFS Idle preset creates an IDLE segment from 4 to 6 and lowers CPU utilization', () => {
-    const fcfs = new FCFS();
-    const steps = fcfs.generateSteps(getPreset('fcfs', 'fcfsIdle'));
+    const steps = BY_ID.fcfs.generateSteps(getPreset('fcfs', 'fcfsIdle'));
     const final = steps[steps.length - 1].sched;
 
     const idleSeg = final.gantt.find((seg) => seg.pid === 'IDLE');
@@ -369,7 +346,6 @@ describe('Step contract, metadata & 5-language codeLines bounds across all 7 sch
           }
         });
 
-        // Verify snapshots are immutable (first step gantt is still empty after simulation completes)
         expect(steps[0].sched.phase).toBe('init');
         expect(steps[0].sched.gantt).toEqual([]);
         expect(steps[steps.length - 1].sched.phase).toBe('done');

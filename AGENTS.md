@@ -269,6 +269,33 @@ logic inside components.
 - Routes live in `features/graphs/routes.js` (`GRAPH_ROUTES`) and are mapped by
   `App.jsx`; switching the algorithm keeps the current route family.
 
+### CPU scheduling visualizer (`src/features/scheduling/`)
+
+- Seven schedulers are plain objects in `engine/index.js` (`SCHEDULERS` map:
+  `{ id, defaultInput, generateSteps, strategy }`); nothing is instantiated.
+  `engine/simulationCore.js` holds the one simulation loop, and each strategy
+  only declares its selection rule and code-line table. Golden tests in
+  `engine/schedulers.golden.test.js` pin the legacy traces step for step.
+- `schedulingStore.js` owns inputs/drafts/traces per algorithm, playback,
+  selection, language, info tab and the 2D/3D choice; `useScheduling.js` only
+  drives the timer, honours reduced motion and syncs `/:algo`. Components are
+  props-only, and `SchedulingPage.jsx` is composition.
+- Playback sits above the stage through `PlaybackDock`
+  (`namespace="scheduling:visualizer"`), matching the Sorting page.
+- The 2D Gantt, ready queue and trace stay mounted in every mode. The 3D
+  "scheduler bench" is lazy (`components/scene3d/SchedulerScene.jsx`, its own
+  chunk) and is the default view. A browser without WebGL falls back to 2D
+  with a dismissible notice. The user choice persists in
+  `fcai_scheduler_view`; a context loss takes the same 2D fallback.
+- `utils/toSceneModel.js` is pure and produces the plain scene model consumed
+  by the 3D components; keep three.js imports out of it. 3D text uses canvas
+  sprite labels (`scene3d/Label.jsx`) — drei's `Text` would fetch a remote font
+  and break offline/CI runs. Keep `frameloop="demand"`, instancing and
+  `dpr={[1, 1.5]}`; stop rendering when the stage is off-screen or hidden.
+- Routes `/courses/operating-systems/cpu-scheduling` and `/:algo` map to the
+  feature page in `App.jsx`. Copy lives under the `scheduling` namespace
+  (`visualizer.*` for the stage chrome) in all four locales.
+
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.
 Plural strings use the i18next suffix form (`key_one` / `key_other`) — the

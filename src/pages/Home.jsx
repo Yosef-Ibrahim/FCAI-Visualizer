@@ -93,6 +93,7 @@ export default function Home() {
       <footer className="home-footer">
         <span>FCAI-CU</span>
         <span>{t('home:footer.faculty')}</span>
+        <Link className="home-footer-link" to="/about">{t('home:footer.about')}</Link>
       </footer>
     </div>
   );

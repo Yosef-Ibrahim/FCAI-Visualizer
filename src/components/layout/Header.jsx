@@ -35,6 +35,8 @@ const ROUTE_TITLE_KEYS = {
   '/graphs': 'routes.graphs',
   '/practice': 'routes.practice',
   '/compare': 'routes.compare',
+  '/about': 'routes.about',
+  '/team': 'routes.about',
 };
 
 // Route slugs resolvable via the algorithm/catalog/data-structure namespaces.

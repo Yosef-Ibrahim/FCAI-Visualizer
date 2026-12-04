@@ -210,5 +210,33 @@
     "demote": "在 t = {{time}} 时，{{pid}} 在 {{fromQueue}} 用完时间片并降级至 {{toQueue}}（剩余：{{remaining}}）。",
     "complete": "{{pid}} 在 t = {{finish}} 完成（周转 = {{turnaround}}，等待 = {{waiting}}，响应 = {{response}}）。",
     "done": "调度完成：平均等待 = {{avgWaiting}}，平均周转 = {{avgTurnaround}}，平均响应 = {{avgResponse}}，CPU 利用率 = {{cpuUtilization}}%。"
+  },
+  "visualizer": {
+    "playback": "播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "播放速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    },
+    "stageTitle": "调度实验台",
+    "stageAria": "CPU 调度可视化舞台",
+    "threeDSubtitle": "3D 视图：时间轴、CPU 与就绪队列",
+    "twoDSubtitle": "2D 视图：甘特图、CPU 与就绪队列",
+    "viewMode": "视图模式",
+    "view2d": "2D",
+    "view3d": "3D",
+    "resetView": "重置视角",
+    "followTime": "跟随时间",
+    "sceneAria": "t = {{time}}，CPU 正在运行 {{running}} 的 3D 调度场景",
+    "legendAria": "进程颜色图例",
+    "twoDPanels": "2D 面板与追踪",
+    "retry": "重试",
+    "dismiss": "关闭",
+    "notice": {
+      "webgl": "此浏览器不支持 3D 视图，已切换到 2D 视图。",
+      "contextLost": "3D 图形上下文已丢失，已切换到 2D 视图。"
+    }
   }
 }

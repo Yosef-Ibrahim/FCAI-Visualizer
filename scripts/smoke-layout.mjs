@@ -62,6 +62,7 @@ const ROUTES = [
   '/data-structures/array',
   '/practice',
   '/compare',
+  '/about',
 ];
 
 const VIEWPORTS = [
