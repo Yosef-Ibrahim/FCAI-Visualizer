@@ -67,6 +67,20 @@ export default function GraphStage({
         </Button>
       </div>
 
+      <PlaybackDock
+        namespace="graphs:visualizer"
+        stepIndex={stepIndex}
+        totalSteps={totalSteps}
+        isPlaying={isPlaying}
+        speed={speed}
+        onToggle={onToggle}
+        onPrev={onPrev}
+        onNext={onNext}
+        onSeek={onSeek}
+        onReset={onReset}
+        onSpeedChange={onSpeedChange}
+      />
+
       <div className="gx-stage__scene">
         <GraphScene
           graph={graph}
@@ -93,20 +107,6 @@ export default function GraphStage({
       <p className="gx-narration" role="status" aria-live="polite">
         {narration}
       </p>
-
-      <PlaybackDock
-        namespace="graphs:visualizer"
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
     </section>
   );
 }

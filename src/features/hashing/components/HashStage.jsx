@@ -60,6 +60,20 @@ export default function HashStage({
         </Button>
       </div>
 
+      <PlaybackDock
+        namespace="hashing:visualizer"
+        stepIndex={stepIndex}
+        totalSteps={totalSteps}
+        isPlaying={isPlaying}
+        speed={speed}
+        onToggle={onToggle}
+        onPrev={onPrev}
+        onNext={onNext}
+        onSeek={onSeek}
+        onReset={onReset}
+        onSpeedChange={onSpeedChange}
+      />
+
       <div className="hx-telemetry" aria-label={t('telemetry.ariaLabel')}>
         <div className="hx-telemetry__formula">
           <span className="hx-telemetry__key">{t('telemetry.formula')}</span>
@@ -128,20 +142,6 @@ export default function HashStage({
       <p className="hx-narration" role="status" aria-live="polite">
         {narration}
       </p>
-
-      <PlaybackDock
-        namespace="hashing:visualizer"
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
     </section>
   );
 }

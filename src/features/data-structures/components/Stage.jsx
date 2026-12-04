@@ -63,6 +63,19 @@ export default function Stage({
         </Button>
       </div>
 
+      <PlaybackDock
+        stepIndex={stepIndex}
+        totalSteps={totalSteps}
+        isPlaying={isPlaying}
+        speed={speed}
+        onToggle={onToggle}
+        onPrev={onPrev}
+        onNext={onNext}
+        onSeek={onSeek}
+        onReset={onReset}
+        onSpeedChange={onSpeedChange}
+      />
+
       <div className="dsx-stage__scene">
         {structureId === 'array' && (
           <ArrayScene
@@ -105,19 +118,6 @@ export default function Stage({
       <p className="dsx-narration" role="status" aria-live="polite">
         {narration}
       </p>
-
-      <PlaybackDock
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
     </section>
   );
 }
