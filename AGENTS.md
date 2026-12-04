@@ -203,10 +203,9 @@ logic inside components.
   (`namespace="scheduling:visualizer"`), matching the Sorting page.
 - The 2D Gantt, ready queue and trace stay mounted in every mode. The 3D
   "scheduler bench" is lazy (`components/scene3d/SchedulerScene.jsx`, its own
-  chunk) and is gated by `utils/capabilities.js`: no WebGL, reduced motion,
-  save-data, `deviceMemory <= 4` or phones under 480px default to 2D. The user
-  choice persists in `fcai_scheduler_view`; a context loss falls back to 2D
-  with a dismissible notice.
+  chunk) and is the default view. A browser without WebGL falls back to 2D
+  with a dismissible notice. The user choice persists in
+  `fcai_scheduler_view`; a context loss takes the same 2D fallback.
 - `utils/toSceneModel.js` is pure and produces the plain scene model consumed
   by the 3D components; keep three.js imports out of it. 3D text uses canvas
   sprite labels (`scene3d/Label.jsx`) — drei's `Text` would fetch a remote font
