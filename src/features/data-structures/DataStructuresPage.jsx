@@ -1,6 +1,7 @@
 // @ts-check
 
 import { useParams } from 'react-router-dom';
+import PlaybackDock from '@/components/shared/PlaybackDock';
 import { complexity as complexityData } from '../../data/algorithmData.js';
 import { useT } from '../../hooks/useT';
 import CodeDrawer from './components/CodeDrawer.jsx';
@@ -88,6 +89,19 @@ export default function DataStructuresPage({ fixedType }) {
         stats={stats}
       />
 
+      <PlaybackDock
+        stepIndex={stepIdx}
+        totalSteps={steps.length}
+        isPlaying={playing}
+        speed={speed}
+        onToggle={() => useDataStructuresStore.getState().togglePlay()}
+        onPrev={() => useDataStructuresStore.getState().prev()}
+        onNext={() => useDataStructuresStore.getState().next()}
+        onSeek={(index) => useDataStructuresStore.getState().seek(index)}
+        onReset={() => useDataStructuresStore.getState().reset()}
+        onSpeedChange={(next) => useDataStructuresStore.getState().setSpeed(next)}
+      />
+
       <div className="dsx-body">
         <OperationsRail
           operations={operations}
@@ -108,16 +122,6 @@ export default function DataStructuresPage({ fixedType }) {
           values={values}
           step={step}
           capacity={spec.capacity}
-          stepIndex={stepIdx}
-          totalSteps={steps.length}
-          isPlaying={playing}
-          speed={speed}
-          onToggle={() => useDataStructuresStore.getState().togglePlay()}
-          onPrev={() => useDataStructuresStore.getState().prev()}
-          onNext={() => useDataStructuresStore.getState().next()}
-          onSeek={(index) => useDataStructuresStore.getState().seek(index)}
-          onReset={() => useDataStructuresStore.getState().reset()}
-          onSpeedChange={(next) => useDataStructuresStore.getState().setSpeed(next)}
           onOpenCode={() => useDataStructuresStore.getState().setCodeOpen(true)}
         />
       </div>

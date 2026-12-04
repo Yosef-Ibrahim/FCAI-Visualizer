@@ -142,7 +142,7 @@
 
 .dsx-tabs__trigger,
 .dsx-variants__group [data-state],
-.dsx-stage .playback-dock [data-state],
+.dsx-page .playback-dock [data-state],
 .dsx-code-drawer .shared-code-heading [data-state] {
   transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
 }
@@ -150,7 +150,7 @@
 /* Inactive: no fill, quieter label; toggles keep their outline. */
 #root .dsx-rail .dsx-tabs__list .dsx-tabs__trigger[data-state='inactive'],
 #root .dsx-header .dsx-variants__group [data-state='off'],
-#root .dsx-stage .playback-dock [data-state='off'],
+#root .dsx-page .playback-dock [data-state='off'],
 .dsx-code-drawer .shared-code-heading [data-state='off'] {
   background: transparent;
   color: var(--text-muted);
@@ -161,7 +161,7 @@
 }
 
 #root .dsx-header .dsx-variants__group [data-state='off'],
-#root .dsx-stage .playback-dock [data-state='off'],
+#root .dsx-page .playback-dock [data-state='off'],
 .dsx-code-drawer .shared-code-heading [data-state='off'] {
   border-color: var(--border);
 }
@@ -169,7 +169,7 @@
 /* Selected: filled with the accent, label on the accent ink. */
 #root .dsx-rail .dsx-tabs__list .dsx-tabs__trigger[data-state='active'],
 #root .dsx-header .dsx-variants__group [data-state='on'],
-#root .dsx-stage .playback-dock [data-state='on'],
+#root .dsx-page .playback-dock [data-state='on'],
 .dsx-code-drawer .shared-code-heading [data-state='on'] {
   background: var(--accent);
   border-color: var(--accent);
@@ -179,7 +179,7 @@
 /* Hover is a weaker cue and never wins over the filled selection. */
 #root .dsx-rail .dsx-tabs__list .dsx-tabs__trigger[data-state='inactive']:hover,
 #root .dsx-header .dsx-variants__group [data-state='off']:hover,
-#root .dsx-stage .playback-dock [data-state='off']:hover,
+#root .dsx-page .playback-dock [data-state='off']:hover,
 .dsx-code-drawer .shared-code-heading [data-state='off']:hover {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
@@ -189,7 +189,7 @@
 /* Ring uses the text colour, so focus reads differently from the accent fill. */
 #root .dsx-rail .dsx-tabs__list .dsx-tabs__trigger:focus-visible,
 #root .dsx-header .dsx-variants__group [data-state]:focus-visible,
-#root .dsx-stage .playback-dock [data-state]:focus-visible,
+#root .dsx-page .playback-dock [data-state]:focus-visible,
 .dsx-code-drawer .shared-code-heading [data-state]:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;

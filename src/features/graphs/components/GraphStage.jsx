@@ -2,7 +2,6 @@
 
 import { Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 import DistanceTable from './DistanceTable.jsx';
@@ -22,16 +21,6 @@ const LEGEND_BY_ALGO = {
  *   step: import('../engine/steps.js').GraphStep | null,
  *   pendingSource: number | null,
  *   onNodeClick: (id: number) => void,
- *   stepIndex: number,
- *   totalSteps: number,
- *   isPlaying: boolean,
- *   speed: number,
- *   onToggle: () => void,
- *   onPrev: () => void,
- *   onNext: () => void,
- *   onSeek: (index: number) => void,
- *   onReset: () => void,
- *   onSpeedChange: (speed: number) => void,
  *   onOpenCode: () => void,
  * }} props
  */
@@ -41,16 +30,6 @@ export default function GraphStage({
   step,
   pendingSource,
   onNodeClick,
-  stepIndex,
-  totalSteps,
-  isPlaying,
-  speed,
-  onToggle,
-  onPrev,
-  onNext,
-  onSeek,
-  onReset,
-  onSpeedChange,
   onOpenCode,
 }) {
   const t = useT('graphs');
@@ -66,20 +45,6 @@ export default function GraphStage({
           {t('code.open')}
         </Button>
       </div>
-
-      <PlaybackDock
-        namespace="graphs:visualizer"
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
 
       <div className="gx-stage__scene">
         <GraphScene

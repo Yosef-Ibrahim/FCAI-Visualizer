@@ -2,7 +2,6 @@
 
 import { Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 import ArrayScene from '../scenes/ArrayScene.jsx';
@@ -17,16 +16,6 @@ import StackScene from '../scenes/StackScene.jsx';
  *   values: unknown[],
  *   step: import('../engine/trace.js').DsStep | null,
  *   capacity: number | null,
- *   stepIndex: number,
- *   totalSteps: number,
- *   isPlaying: boolean,
- *   speed: number,
- *   onToggle: () => void,
- *   onPrev: () => void,
- *   onNext: () => void,
- *   onSeek: (index: number) => void,
- *   onReset: () => void,
- *   onSpeedChange: (speed: number) => void,
  *   onOpenCode: () => void,
  * }} props
  */
@@ -36,16 +25,6 @@ export default function Stage({
   values,
   step,
   capacity,
-  stepIndex,
-  totalSteps,
-  isPlaying,
-  speed,
-  onToggle,
-  onPrev,
-  onNext,
-  onSeek,
-  onReset,
-  onSpeedChange,
   onOpenCode,
 }) {
   const t = useT();
@@ -62,19 +41,6 @@ export default function Stage({
           {t('dataStructures:visualizer.code.open')}
         </Button>
       </div>
-
-      <PlaybackDock
-        stepIndex={stepIndex}
-        totalSteps={totalSteps}
-        isPlaying={isPlaying}
-        speed={speed}
-        onToggle={onToggle}
-        onPrev={onPrev}
-        onNext={onNext}
-        onSeek={onSeek}
-        onReset={onReset}
-        onSpeedChange={onSpeedChange}
-      />
 
       <div className="dsx-stage__scene">
         {structureId === 'array' && (
