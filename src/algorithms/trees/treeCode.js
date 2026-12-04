@@ -1,3 +1,5 @@
+import { LISTING_LANGUAGES } from '../../data/listingFragments.js';
+
 const bst = {
   insert: {
     js: [
@@ -456,7 +458,7 @@ const rbt = {
 };
 
 const TREE_CODE = { bst, avl, rbt };
-export const TREE_CODE_LANGUAGES = Object.freeze(['js', 'python', 'cpp', 'java', 'csharp']);
+export const TREE_CODE_LANGUAGES = LISTING_LANGUAGES;
 
 export function getTreeCode(type) {
   return TREE_CODE[type] ?? TREE_CODE.bst;

@@ -1,3 +1,5 @@
+import { LISTING_LANGUAGES, splitLines } from './listingFragments.js';
+
 const implementations = {
   bst: {
     js: `class Node {
@@ -604,7 +606,7 @@ class AVLTree {
   },
 };
 
-export const TREE_IMPLEMENTATION_LANGUAGES = Object.freeze(['js', 'python', 'cpp', 'java', 'csharp']);
+export const TREE_IMPLEMENTATION_LANGUAGES = LISTING_LANGUAGES;
 
 export function getTreeImplementation(type, language) {
   return implementations[type]?.[language] ?? '';
@@ -635,5 +637,5 @@ export function getTreeImplementationLine(type, helper, language) {
     ? rbtFunctionNames[treeHelper]?.[language] ?? functionNames[treeHelper]?.[language]
     : functionNames[treeHelper]?.[language];
   if (!target) return -1;
-  return source.split('\n').findIndex(line => line.includes(target));
+  return splitLines(source).findIndex(line => line.includes(target));
 }

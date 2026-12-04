@@ -5,6 +5,7 @@ import {
   getTreeImplementation,
   getTreeImplementationLine,
 } from '../../../data/treeImplementations.js';
+import { lineRangeEnd, splitLines } from '../../../data/listingFragments.js';
 
 const ROTATION_HELPERS = Object.freeze({
   'rotate-left': 'rotateLeft',
@@ -62,11 +63,11 @@ export function treeCodeView(type, lang, { mode, helper, semantic }) {
   const offset = getTreeCodeLine(selected, semantic, lang);
   if (mode === 'implementation') {
     const source = getTreeImplementation(type, lang);
+    const lines = splitLines(source);
     const start = getTreeImplementationLine(type, helper, lang);
-    return {
-      source,
-      activeLine: start < 0 || offset < 0 ? -1 : start + offset,
-    };
+    if (start < 0 || offset < 0) return { source, activeLine: -1 };
+    const end = lineRangeEnd(lines, start, lang);
+    return { source, activeLine: Math.min(start + offset, end) };
   }
   return {
     source: (selected[lang] ?? selected.js).join('\n'),
