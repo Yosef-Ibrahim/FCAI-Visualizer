@@ -4706,11 +4706,12 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--topic-color);
 }
 
-/* ===== Dynamic programming ===== */
-/* ── Dynamic Programming Workbench ─────────────────────────────────────────── */
+/* ===== Algorithm design (dynamic programming + greedy) ===== */
+/* One workbench shared by both families. Layout selectors use the adx- prefix;
+   DP matrix and greedy scene selectors keep their dp-/greedy- prefixes. */
 /* Uses exclusively AlgoVs design-system CSS variables for light & dark themes. */
 
-.dp-workbench {
+.adx-workbench {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   min-height: 100%;
@@ -4722,7 +4723,7 @@ html[data-theme="dark"] textarea:focus-visible {
 }
 
 /* ── Left scrollable control rail ── */
-.dp-controls-pane {
+.adx-rail {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -4733,7 +4734,7 @@ html[data-theme="dark"] textarea:focus-visible {
   max-height: calc(100vh - var(--header-h));
 }
 
-.dp-pane-header h1 {
+.adx-rail-header h1 {
   margin: 0 0 4px;
   font-family: var(--font-head);
   font-size: 20px;
@@ -4742,14 +4743,14 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-.dp-pane-header p {
+.adx-rail-header p {
   margin: 0;
   font-size: 12.5px;
   line-height: 1.55;
   color: var(--text-muted);
 }
 
-.dp-control-section {
+.adx-section {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -4757,14 +4758,7 @@ html[data-theme="dark"] textarea:focus-visible {
   border-top: 1px solid var(--border);
 }
 
-.dp-section-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.dp-section-label {
+.adx-section-label {
   margin: 0;
   font-family: var(--font-head);
   font-size: 13px;
@@ -4772,25 +4766,14 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-.dp-step-badge {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 7px;
-}
-
 /* Algorithm selector buttons */
-.dp-algo-list {
+.adx-algo-list {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.dp-algo-btn {
+.adx-algo-btn {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -4803,43 +4786,52 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
   text-align: start;
   cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
 }
 
-.dp-algo-btn:hover {
+.adx-algo-btn:hover {
   border-color: var(--accent);
 }
 
-.dp-algo-btn.is-active {
+.adx-algo-btn.is-active {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-.dp-algo-btn-title {
+.adx-algo-btn.is-active:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.adx-algo-btn-title {
   font-family: var(--font-head);
   font-size: 13px;
   font-weight: 700;
   color: var(--text);
 }
 
-.dp-algo-btn.is-active .dp-algo-btn-title {
-  color: var(--accent);
+.adx-algo-btn.is-active .adx-algo-btn-title {
+  color: var(--accent-ink);
 }
 
-.dp-algo-btn-desc {
+.adx-algo-btn-desc {
   font-size: 11.5px;
   line-height: 1.4;
   color: var(--text-muted);
 }
 
+.adx-algo-btn.is-active .adx-algo-btn-desc {
+  color: color-mix(in srgb, var(--accent-ink) 82%, var(--accent));
+}
+
 /* Parameter form */
-.dp-param-form {
+.adx-param-form {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.dp-field {
+.adx-field {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -4848,7 +4840,7 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-.dp-field input {
+.adx-field input {
   width: 100%;
   min-height: 36px;
   padding: 6px 10px;
@@ -4860,18 +4852,31 @@ html[data-theme="dark"] textarea:focus-visible {
   font-size: 12.5px;
 }
 
-.dp-field input:focus {
+.adx-field input:focus {
   border-color: var(--accent);
 }
 
-.dp-field-hint {
+.adx-field-hint {
   font-size: 11px;
   font-weight: 400;
   color: var(--text-muted);
   line-height: 1.4;
 }
 
-.dp-error-msg {
+.adx-preset-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adx-preset-btn {
+  width: 100%;
+  min-height: 34px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
+.adx-error-msg {
   margin: 0;
   padding: 7px 10px;
   border-radius: 8px;
@@ -4882,109 +4887,58 @@ html[data-theme="dark"] textarea:focus-visible {
   line-height: 1.4;
 }
 
-.dp-form-actions {
+.adx-form-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
-.dp-form-actions .btn {
+.adx-form-actions .btn {
   flex: 1 1 auto;
   min-height: 36px;
   font-size: 12.5px;
   padding: 6px 10px;
 }
 
-/* Playback controls */
-.dp-playback-bar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.dp-icon-btn {
-  padding: 0 9px;
-  min-height: 36px;
-}
-
-.dp-icon-btn[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.dp-play-btn {
-  flex: 1;
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
-.dp-scrubber-wrap input[type="range"] {
-  width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.dp-speed-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.dp-speed-row input[type="range"] {
-  flex: 1;
-  accent-color: var(--accent);
-}
-
-.dp-speed-val {
-  min-width: 28px;
-  text-align: end;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.dp-traceback-btn {
+.adx-traceback-btn {
   width: 100%;
   min-height: 36px;
   font-size: 12.5px;
 }
 
-/* Compact complexity card inside sidebar */
-.dp-controls-pane .panel-card {
+/* Compact complexity card inside the rail */
+.adx-rail .panel-card {
   padding: 12px;
   box-shadow: none;
   background: var(--surface2);
 }
 
-.dp-controls-pane .panel-card h3 {
+.adx-rail .panel-card h3 {
   margin: 0 0 8px;
   padding-bottom: 6px;
   font-size: 13px;
   border-bottom: 1px solid var(--border);
 }
 
-.dp-controls-pane .complexity-grid {
+.adx-rail .complexity-grid {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 5px 10px;
   font-size: 12px;
 }
 
-.dp-controls-pane .complexity-label {
+.adx-rail .complexity-label {
   color: var(--text-muted);
 }
 
-.dp-controls-pane .complexity-value {
+.adx-rail .complexity-value {
   color: var(--accent3);
   font-family: var(--font-mono);
   font-weight: 600;
 }
 
-/* ── Right main stage ── */
-.dp-stage-pane {
+/* ── Right main stage (playback dock sits above the stage card) ── */
+.adx-stage-pane {
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -4994,7 +4948,7 @@ html[data-theme="dark"] textarea:focus-visible {
   max-height: calc(100vh - var(--header-h));
 }
 
-.dp-stage-card {
+.adx-stage-card {
   display: flex;
   flex-direction: column;
   background: var(--surface);
@@ -5004,8 +4958,8 @@ html[data-theme="dark"] textarea:focus-visible {
   min-width: 0;
 }
 
-/* Flush inline telemetry / recurrence strip attached to top of stage */
-.dp-telemetry-bar {
+/* Flush inline telemetry strip attached to the top of the stage card */
+.adx-telemetry-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -5015,25 +4969,25 @@ html[data-theme="dark"] textarea:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
-.dp-telemetry-item {
+.adx-telemetry-item {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.dp-telemetry-item--recurrence {
+.adx-telemetry-item--recurrence {
   flex: 1 1 260px;
 }
 
-.dp-telemetry-key {
+.adx-telemetry-key {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
 }
 
-.dp-phase-pill {
+.adx-phase-pill {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
@@ -5045,25 +4999,25 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-.dp-phase-pill--fill {
+.adx-phase-pill--fill {
   border-color: var(--accent);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, var(--surface));
 }
 
-.dp-phase-pill--traceback {
+.adx-phase-pill--traceback {
   border-color: var(--accent3);
   color: var(--accent3);
   background: color-mix(in srgb, var(--accent3) 14%, var(--surface));
 }
 
-.dp-phase-pill--done {
+.adx-phase-pill--done {
   border-color: var(--accent3);
   color: var(--surface);
   background: var(--accent3);
 }
 
-.dp-recurrence-code {
+.adx-recurrence-code {
   display: inline-block;
   padding: 3px 8px;
   border-radius: 6px;
@@ -5077,14 +5031,39 @@ html[data-theme="dark"] textarea:focus-visible {
   white-space: nowrap;
 }
 
-.dp-result-val {
+.adx-result-val {
   font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--accent3);
 }
 
-.dp-narration {
+.adx-telemetry-algo {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.adx-telemetry-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.adx-telemetry-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.adx-telemetry-val {
+  font-family: var(--font-mono);
+  color: var(--accent);
+}
+
+.adx-narration {
   padding: 10px 16px;
   font-size: 13.5px;
   line-height: 1.5;
@@ -5093,7 +5072,7 @@ html[data-theme="dark"] textarea:focus-visible {
   background: color-mix(in srgb, var(--accent) 4%, var(--surface));
 }
 
-/* ── Matrix Grid View ── */
+/* ── DP Matrix Grid View (scene) ── */
 .dp-matrix-shell {
   display: flex;
   flex-direction: column;
@@ -5200,6 +5179,10 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--accent);
 }
 
+.dp-cell-val {
+  font-family: var(--font-mono);
+}
+
 /* Matrix footer: legend + cell inspector */
 .dp-matrix-footer {
   display: flex;
@@ -5268,14 +5251,14 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-/* Collapsible Code drawer */
-.dp-code-drawer {
+/* Collapsible code drawer (shell) */
+.adx-code-drawer {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-.dp-code-toggle {
+.adx-code-toggle {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -5292,405 +5275,23 @@ html[data-theme="dark"] textarea:focus-visible {
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-.dp-code-toggle:hover {
+.adx-code-toggle:hover {
   border-color: var(--accent);
   background: var(--surface2);
 }
 
-.dp-code-toggle-left {
+.adx-code-toggle-left {
   display: inline-flex;
   align-items: center;
   gap: 8px;
 }
 
-.dp-code-panel-wrap .panel-card {
+.adx-code-panel-wrap .panel-card {
   padding: 14px;
   box-shadow: none;
 }
 
-/* ── Responsive stacking below 900px ── */
-@media (max-width: 900px) {
-  .dp-workbench {
-    grid-template-columns: minmax(0, 1fr);
-    min-height: auto;
-  }
-
-  .dp-controls-pane {
-    max-height: 44vh;
-    border-inline-end: none;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .dp-stage-pane {
-    max-height: none;
-    padding: 14px 12px;
-  }
-
-  .dp-telemetry-bar {
-    padding: 10px 12px;
-    gap: 8px 12px;
-  }
-
-  .dp-matrix-scroll {
-    padding: 12px 10px;
-  }
-}
-
-/* ===== Greedy algorithms ===== */
-/* ── Greedy Algorithms Workbench ───────────────────────────────────────────── */
-/* Uses exclusively AlgoVs design-system CSS variables for light & dark themes. */
-
-.greedy-workbench {
-  display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  min-height: 100%;
-  width: 100%;
-  max-width: 100%;
-  background: var(--bg);
-  color: var(--text);
-  overflow-x: clip;
-}
-
-/* ── Left scrollable control rail ── */
-.greedy-controls-pane {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 18px 16px;
-  background: var(--surface);
-  border-inline-end: 1px solid var(--border);
-  overflow-y: auto;
-  max-height: calc(100vh - var(--header-h));
-}
-
-.greedy-pane-header h1 {
-  margin: 0 0 4px;
-  font-family: var(--font-head);
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-
-.greedy-pane-header p {
-  margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
-  color: var(--text-muted);
-}
-
-.greedy-control-section {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--border);
-}
-
-.greedy-section-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.greedy-section-label {
-  margin: 0;
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.greedy-step-badge {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface2);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 7px;
-}
-
-/* Algorithm selector */
-.greedy-algo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.greedy-algo-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
-  width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--surface2);
-  color: var(--text);
-  text-align: start;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-
-.greedy-algo-btn:hover {
-  border-color: var(--accent);
-}
-
-.greedy-algo-btn.is-active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-}
-
-.greedy-algo-btn-title {
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.greedy-algo-btn.is-active .greedy-algo-btn-title {
-  color: var(--accent);
-}
-
-.greedy-algo-btn-desc {
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-/* Parameter form */
-.greedy-param-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.greedy-field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.greedy-field input {
-  width: 100%;
-  min-height: 36px;
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface2);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-}
-
-.greedy-field input:focus {
-  border-color: var(--accent);
-}
-
-.greedy-field-hint {
-  font-size: 11px;
-  font-weight: 400;
-  color: var(--text-muted);
-  line-height: 1.4;
-}
-
-.greedy-preset-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.greedy-preset-btn {
-  width: 100%;
-  min-height: 34px;
-  font-size: 12px;
-  padding: 6px 10px;
-}
-
-.greedy-error-msg {
-  margin: 0;
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid var(--accent2);
-  background: color-mix(in srgb, var(--accent2) 10%, var(--surface));
-  color: var(--accent2);
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.greedy-form-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.greedy-form-actions .btn {
-  flex: 1 1 auto;
-  min-height: 36px;
-  font-size: 12.5px;
-  padding: 6px 10px;
-}
-
-/* Playback controls */
-.greedy-playback-bar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.greedy-icon-btn {
-  padding: 0 9px;
-  min-height: 36px;
-}
-
-.greedy-icon-btn[aria-disabled="true"] {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.greedy-play-btn {
-  flex: 1;
-  min-height: 36px;
-  padding: 6px 12px;
-  font-size: 12.5px;
-}
-
-.greedy-scrubber-wrap input[type="range"] {
-  width: 100%;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.greedy-speed-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.greedy-speed-row input[type="range"] {
-  flex: 1;
-  accent-color: var(--accent);
-}
-
-.greedy-speed-val {
-  min-width: 28px;
-  text-align: end;
-  font-family: var(--font-mono);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.greedy-controls-pane .panel-card {
-  padding: 12px;
-  box-shadow: none;
-  background: var(--surface2);
-}
-
-.greedy-controls-pane .panel-card h3 {
-  margin: 0 0 8px;
-  padding-bottom: 6px;
-  font-size: 13px;
-  border-bottom: 1px solid var(--border);
-}
-
-.greedy-controls-pane .complexity-grid {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 5px 10px;
-  font-size: 12px;
-}
-
-.greedy-controls-pane .complexity-label {
-  color: var(--text-muted);
-}
-
-.greedy-controls-pane .complexity-value {
-  color: var(--accent3);
-  font-family: var(--font-mono);
-  font-weight: 600;
-}
-
-/* ── Right stage pane ── */
-.greedy-stage-pane {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 18px 20px;
-  min-width: 0;
-  overflow-y: auto;
-  max-height: calc(100vh - var(--header-h));
-}
-
-.greedy-stage-card {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  overflow: hidden;
-  min-width: 0;
-}
-
-/* Flush inline telemetry bar */
-.greedy-telemetry-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 18px;
-  padding: 11px 16px;
-  background: var(--surface2);
-  border-bottom: 1px solid var(--border);
-}
-
-.greedy-telemetry-algo {
-  font-family: var(--font-head);
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.greedy-telemetry-metrics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-}
-
-.greedy-telemetry-pair {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12.5px;
-}
-
-.greedy-telemetry-key {
-  color: var(--text-muted);
-}
-
-.greedy-telemetry-val {
-  font-family: var(--font-mono);
-  color: var(--accent);
-}
-
-.greedy-narration {
-  padding: 10px 16px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text);
-  border-bottom: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 4%, var(--surface));
-}
-
-/* ── Shared stage view framing ── */
+/* ── Shared greedy scene framing ── */
 .greedy-view-wrap {
   display: flex;
   flex-direction: column;
@@ -5845,6 +5446,12 @@ html[data-theme="dark"] textarea:focus-visible {
   white-space: nowrap;
   z-index: 2;
   transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.greedy-gantt-bar-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .greedy-gantt-bar.is-pending {
@@ -6215,48 +5822,8 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text);
 }
 
-/* Collapsible Code drawer */
-.greedy-code-drawer {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.greedy-code-toggle {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: var(--font-head);
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-
-.greedy-code-toggle:hover {
-  border-color: var(--accent);
-  background: var(--surface2);
-}
-
-.greedy-code-toggle-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.greedy-code-panel-wrap .panel-card {
-  padding: 14px;
-  box-shadow: none;
-}
-
-/* Quiet related greedy links strip */
-.greedy-related-strip {
+/* Quiet related-links strip (greedy family) */
+.adx-related-strip {
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -6266,7 +5833,7 @@ html[data-theme="dark"] textarea:focus-visible {
   background: var(--surface);
 }
 
-.greedy-related-title {
+.adx-related-title {
   margin: 0;
   font-family: var(--font-head);
   font-size: 12.5px;
@@ -6274,13 +5841,13 @@ html[data-theme="dark"] textarea:focus-visible {
   color: var(--text-muted);
 }
 
-.greedy-related-links {
+.adx-related-links {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
-.greedy-related-link {
+.adx-related-link {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -6293,19 +5860,19 @@ html[data-theme="dark"] textarea:focus-visible {
   transition: border-color 0.16s ease, background 0.16s ease;
 }
 
-.greedy-related-link:hover {
+.adx-related-link:hover {
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface));
 }
 
-.greedy-related-link strong {
+.adx-related-link strong {
   display: block;
   font-family: var(--font-head);
   font-size: 12.5px;
   margin-bottom: 2px;
 }
 
-.greedy-related-link span {
+.adx-related-link span {
   display: block;
   font-size: 11.5px;
   line-height: 1.4;
@@ -6314,23 +5881,32 @@ html[data-theme="dark"] textarea:focus-visible {
 
 /* ── Responsive stacking below 900px ── */
 @media (max-width: 900px) {
-  .greedy-workbench {
+  .adx-workbench {
     grid-template-columns: minmax(0, 1fr);
     min-height: auto;
   }
 
-  .greedy-controls-pane {
+  .adx-rail {
     max-height: 44vh;
     border-inline-end: none;
     border-bottom: 1px solid var(--border);
   }
 
-  .greedy-stage-pane {
+  .adx-stage-pane {
     max-height: none;
     padding: 14px 12px;
   }
 
-  .greedy-related-links {
+  .adx-telemetry-bar {
+    padding: 10px 12px;
+    gap: 8px 12px;
+  }
+
+  .dp-matrix-scroll {
+    padding: 12px 10px;
+  }
+
+  .adx-related-links {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -6338,6 +5914,7 @@ html[data-theme="dark"] textarea:focus-visible {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
 
 /* ===== CPU scheduling ===== */
 /* ==========================================================================
@@ -11275,6 +10852,54 @@ html[data-theme="light"] .app-content .lossy-matrix--coefficients > span.is-acti
 }
 
 .suffix-page .suffix-stage .playback-dock [data-slot="toggle-group-item"][data-state="on"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+/* ===== Algorithm design active controls (unlayered) =====
+ * The light-theme `.app-content button[...]` overrides live outside the `app`
+ * layer, so layered feature rules cannot beat them regardless of specificity.
+ * These scoped rules sit outside the layer as well and keep the single active
+ * item in each algorithm-design control group filled with the theme accent.
+ */
+.adx-workbench .adx-algo-btn.is-active[aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.adx-workbench .adx-algo-btn.is-active[aria-selected="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.adx-workbench .adx-algo-btn.is-active[aria-selected="true"] .adx-algo-btn-title {
+  color: var(--accent-ink);
+}
+
+.adx-workbench .adx-algo-btn.is-active[aria-selected="true"] .adx-algo-btn-desc {
+  color: color-mix(in srgb, var(--accent-ink) 82%, var(--accent));
+}
+
+.adx-workbench .playback-dock [data-slot="toggle-group-item"][data-state="on"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.adx-workbench .playback-dock [data-slot="toggle-group-item"][data-state="on"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.adx-workbench .shared-code-panel [role="tab"][aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.adx-workbench .shared-code-panel [role="tab"][aria-selected="true"]:hover {
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
   color: var(--accent-ink);
 }
