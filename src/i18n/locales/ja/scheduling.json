@@ -210,5 +210,33 @@
     "demote": "時刻 t = {{time}} に {{pid}} は {{fromQueue}} のクォンタムを使い切り、{{toQueue}} へ降格しました（残り: {{remaining}}）。",
     "complete": "{{pid}} が t = {{finish}} で完了しました（ターンアラウンド = {{turnaround}}, 待ち = {{waiting}}, 応答 = {{response}}）。",
     "done": "スケジュール完了: 平均待ち = {{avgWaiting}}, 平均ターンアラウンド = {{avgTurnaround}}, 平均応答 = {{avgResponse}}, CPU 使用率 = {{cpuUtilization}}%。"
+  },
+  "visualizer": {
+    "playback": "再生",
+    "scrubber": "再生位置",
+    "speed": {
+      "label": "再生速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    },
+    "stageTitle": "スケジューラベンチ",
+    "stageAria": "CPU スケジューリングのステージ",
+    "threeDSubtitle": "3D 表示：タイムライン、CPU、レディキュー",
+    "twoDSubtitle": "2D 表示：ガントチャート、CPU、レディキュー",
+    "viewMode": "表示モード",
+    "view2d": "2D",
+    "view3d": "3D",
+    "resetView": "視点をリセット",
+    "followTime": "時間に追従",
+    "sceneAria": "t = {{time}}、CPU が {{running}} を実行中の 3D スケジューリング表示",
+    "legendAria": "プロセスの色の凡例",
+    "twoDPanels": "2D パネルとトレース",
+    "retry": "再試行",
+    "dismiss": "閉じる",
+    "notice": {
+      "webgl": "このブラウザでは 3D 表示を利用できないため、2D 表示に切り替えました。",
+      "contextLost": "3D グラフィックスのコンテキストが失われたため、2D 表示に切り替えました。"
+    }
   }
 }

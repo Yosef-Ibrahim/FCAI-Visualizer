@@ -1,5 +1,14 @@
 import { Code2 } from 'lucide-react';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { Button } from '@/components/ui/button';
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockLine,
+  CodeBlockTitle,
+} from '@/components/ui/code-block';
 import { useT } from '../../hooks/useT';
 
 const LANG_LABELS = {
@@ -25,43 +34,60 @@ export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 
     : (codeSnippet ?? '');
 
   if (!resolvedSnippet) return null;
+  const lines = resolvedSnippet.replace(/\n$/, '').split('\n');
 
   return (
-    <section className="panel-card code-container shared-code-panel" aria-label={t('codePanel.ariaLabel')}>
-      <div className="shared-code-heading">
-        <h3><Code2 size={17} /> {t('codePanel.title')}</h3>
-        {codeByLang && setLang && (
-          <ToggleGroup
-            type="single"
-            value={effectiveLang}
-            onValueChange={(value) => {
-              if (value) setLang(value);
-            }}
-            variant="outline"
-            size="sm"
-            className="max-w-full flex-wrap justify-end"
-            aria-label="Programming language"
-          >
-            {availableLangs.map((key) => (
-              <ToggleGroupItem
-                key={key}
-                value={key}
-                title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
-              >
-                {LANG_LABELS[key]}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        )}
-      </div>
-      <pre><code>
-        {resolvedSnippet.split('\n').map((line, idx) => (
-          <span key={`${idx}-${line}`} className={`code-line${activeLine === idx ? ' active' : ''}`}>
-            <span className="line-num" aria-hidden="true">{idx + 1}</span>
-            <span className="line-text">{line || ' '}</span>
-          </span>
-        ))}
-      </code></pre>
+    <section className="shared-code-panel" aria-label={t('codePanel.ariaLabel')}>
+      <CodeBlock size="sm" className="shrink-0 bg-card text-card-foreground">
+        <CodeBlockHeader className="flex-wrap justify-between border-b pb-2">
+          <CodeBlockTitle className="flex items-center gap-1.5">
+            <Code2 className="size-4" />
+            <span>{t('codePanel.title')}</span>
+          </CodeBlockTitle>
+
+          {codeByLang && setLang && (
+            <div className="flex flex-wrap items-center gap-1" role="tablist" aria-label="Programming language">
+              {availableLangs.map((key) => (
+                <Button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={effectiveLang === key}
+                  variant={effectiveLang === key ? 'secondary' : 'ghost'}
+                  size="xs"
+                  onClick={() => setLang(key)}
+                  title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
+                >
+                  {LANG_LABELS[key]}
+                </Button>
+              ))}
+            </div>
+          )}
+
+          <CodeBlockActions className="opacity-100">
+            <CodeBlockCopyButton value={resolvedSnippet} />
+          </CodeBlockActions>
+        </CodeBlockHeader>
+
+        <CodeBlockContent
+          lineNumbers
+          className="max-h-72 text-[11px] !border-0 !rounded-none !bg-transparent"
+        >
+          {lines.map((line, idx) => (
+            <CodeBlockLine
+              key={`${effectiveLang}-${idx}`}
+              variant={activeLine === idx ? 'highlighted' : 'default'}
+              className={
+                activeLine === idx
+                  ? 'bg-primary/20 text-foreground font-semibold border-l-2 border-primary'
+                  : undefined
+              }
+            >
+              {line}
+            </CodeBlockLine>
+          ))}
+        </CodeBlockContent>
+      </CodeBlock>
     </section>
   );
 }

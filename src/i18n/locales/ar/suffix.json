@@ -46,7 +46,19 @@
     "legendLeaf": "فهرس اللاحقة",
     "rootLabel": "الجذر",
     "leafTitle": "ورقة · لاحقة #{{index}}",
-    "accessibleTree": "الهيكل النصي للشجرة"
+    "accessibleTree": "الهيكل النصي للشجرة",
+    "showCode": "إظهار الكود",
+    "hideCode": "إخفاء الكود"
+  },
+  "visualizer": {
+    "playback": "تشغيل الخطوات",
+    "scrubber": "موضع التشغيل",
+    "speed": {
+      "label": "سرعة العرض",
+      "slow": "بطيء",
+      "normal": "عادي",
+      "fast": "سريع"
+    }
   },
   "trie": {
     "title": "شجرة اللواحق (Suffix Trie)",

@@ -5,7 +5,7 @@
 // active algorithm in sync with the URL and clears the store on unmount.
 
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { SPEED_DELAYS, useGraphsStore } from './graphsStore.js';
 
 /**

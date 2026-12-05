@@ -1,0 +1,82 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
+
+const KEY_STEP = 44;
+const NODE_HEIGHT = 42;
+
+function collect(node, out = []) {
+  if (!node) return out;
+  out.push(node);
+  node.children.forEach((child) => collect(child, out));
+  return out;
+}
+
+export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) {
+  const nodes = collect(tree?.root);
+  const focus = new Set(step?.focusIds ?? []);
+  const edges = [];
+  for (const node of nodes) {
+    const from = layout.positions.get(`b${node.id}`);
+    for (const child of node.children) {
+      const to = layout.positions.get(`b${child.id}`);
+      if (from && to) edges.push({ id: `${node.id}:${child.id}`, from, to });
+    }
+  }
+  const transition = motionFor(speed, reduceMotion);
+
+  return (
+    <g transform={`translate(${layout.originX} ${layout.originY})`}>
+      <g className="tx-edges" aria-hidden="true">
+        {edges.map((edge) => (
+          <line
+            key={edge.id}
+            className="tx-edge"
+            x1={edge.from.x}
+            y1={edge.from.y}
+            x2={edge.to.x}
+            y2={edge.to.y}
+          />
+        ))}
+      </g>
+      <AnimatePresence initial={false}>
+        {nodes.map((node) => {
+          const id = `b${node.id}`;
+          const position = layout.positions.get(id);
+          if (!position) return null;
+          const width = layout.nodeWidths.get(id);
+          return (
+            <motion.g
+              key={id}
+              className={`tx-bnode${focus.has(node.id) ? ' is-current' : ''}`}
+              initial={ENTER}
+              animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
+              exit={LEAVE}
+              transition={transition}
+              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+            >
+              <rect x={-width / 2} y={-NODE_HEIGHT / 2} width={width} height={NODE_HEIGHT} rx="9" />
+              {node.keys.map((key, index) => {
+                const x = (index - (node.keys.length - 1) / 2) * KEY_STEP;
+                const active = step?.key !== undefined && step.key === key;
+                return (
+                  <g key={`${id}:${index}`}>
+                    {index > 0 && (
+                      <line
+                        className="tx-bkey-divider"
+                        x1={x - KEY_STEP / 2}
+                        y1={-NODE_HEIGHT / 2 + 7}
+                        x2={x - KEY_STEP / 2}
+                        y2={NODE_HEIGHT / 2 - 7}
+                      />
+                    )}
+                    <text className={`tx-bkey${active ? ' is-active' : ''}`} x={x} y="1">{key}</text>
+                  </g>
+                );
+              })}
+            </motion.g>
+          );
+        })}
+      </AnimatePresence>
+    </g>
+  );
+}

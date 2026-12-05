@@ -1,6 +1,16 @@
 {
   "title": "动态规划 (DP)",
   "subtitle": "观察重叠子问题如何自底向上填充表格、检查状态依赖关系，并回溯最优解。",
+  "visualizer": {
+    "playback": "播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "动画速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  },
   "algos": {
     "fibonacci-dp": {
       "name": "斐波那契数列（制表法）",

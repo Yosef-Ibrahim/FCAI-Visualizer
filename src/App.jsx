@@ -1,46 +1,15 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router';
 import { Analytics } from '@vercel/analytics/react';
-import Layout from './components/layout/Layout';
-import Home from './pages/Home';
+import Layout from './shared/layout/Layout';
 import { LocaleProvider } from './i18n/LocaleProvider';
-import { DS_ROUTES } from './features/data-structures/routes.js';
-import { GRAPH_ROUTES } from './features/graphs/routes.js';
+import { ROUTES } from './app/routes.js';
 
-const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
-const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
-const CourseSorting = lazy(() => import('./pages/courses/DataStructure/Sorting'));
-const CourseSearching = lazy(() => import('./pages/courses/DataStructure/Searching'));
-const HashingPage = lazy(() => import('./features/hashing/HashingPage'));
-
-const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/AdvancedHome'));
-const TreesCourse = lazy(() => import('./pages/courses/AdvancedDataStructure/Trees'));
-const AVLTree = lazy(() => import('./pages/courses/AdvancedDataStructure/AVLTree'));
-const RedBlackTree = lazy(() => import('./pages/courses/AdvancedDataStructure/RedBlackTree'));
-const BTree = lazy(() => import('./pages/courses/AdvancedDataStructure/BTree'));
-const TrieVisualizer = lazy(() => import('./pages/courses/AdvancedDataStructure/Trie'));
-const SuffixTrie = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTrie'));
-const SuffixTree = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTree'));
-const SuffixArray = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixArray'));
-
-const AlgorithmDesignHome = lazy(() => import('./pages/courses/AlgorithmDesign/AlgorithmDesignHome'));
-const DynamicProgramming = lazy(() => import('./pages/courses/AlgorithmDesign/DynamicProgramming'));
-const GreedyAlgorithms = lazy(() => import('./pages/courses/AlgorithmDesign/GreedyAlgorithms'));
-
-const OperatingSystemsHome = lazy(() => import('./pages/courses/OperatingSystems/OperatingSystemsHome'));
-const CpuScheduling = lazy(() => import('./pages/courses/OperatingSystems/CpuScheduling'));
-
-const InformationTheoryHome = lazy(() => import('./pages/courses/InformationTheoryCompression/InformationTheoryHome'));
-const LosslessCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LosslessCompression'));
-const LossyCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LossyCompression'));
-
-const Trees = lazy(() => import('./pages/Trees'));
-const Sorting = lazy(() => import('./pages/Sorting'));
-const Searching = lazy(() => import('./pages/Searching'));
-const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
-const PracticeMode = lazy(() => import('./pages/PracticeMode'));
-const Compare = lazy(() => import('./pages/Compare'));
-const NotFound = lazy(() => import('./pages/NotFound'));
+const ROUTE_COMPONENTS = new Map(
+  ROUTES
+    .filter((route) => route.load)
+    .map((route) => [route.id, lazy(route.load)]),
+);
 
 function RouteFallback() {
   return <div className="page" aria-busy="true" />;
@@ -53,71 +22,21 @@ export default function App() {
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/" element={<Layout />}>
-              <Route index element={<Home />} />
-
-              {/* Data Structure course */}
-              <Route path="courses/data-structure" element={<DataStructureHome />} />
-              {DS_ROUTES.map((route) => (
-                <Route
-                  key={route.path}
-                  path={route.path}
-                  element={<DataStructuresPage fixedType={route.fixedType} />}
-                />
-              ))}
-              <Route path="courses/data-structure/sorting" element={<CourseSorting />} />
-              <Route path="courses/data-structure/sorting/:algo" element={<CourseSorting />} />
-              <Route path="courses/data-structure/searching" element={<CourseSearching />} />
-              <Route path="courses/data-structure/searching/:algo" element={<CourseSearching />} />
-              {GRAPH_ROUTES.filter((route) => route.path.startsWith('courses/')).map((route) => (
-                <Route key={route.path} path={route.path} element={<GraphsPage />} />
-              ))}
-              <Route path="courses/data-structure/hashing" element={<HashingPage />} />
-
-              {/* Advanced Data Structure course */}
-              <Route path="courses/advanced-data-structure" element={<AdvancedHome />} />
-              <Route path="courses/advanced-data-structure/trees" element={<TreesCourse />} />
-              <Route path="courses/advanced-data-structure/avl-tree" element={<AVLTree />} />
-              <Route path="courses/advanced-data-structure/red-black-tree" element={<RedBlackTree />} />
-              <Route path="courses/advanced-data-structure/b-tree" element={<BTree />} />
-              <Route path="courses/advanced-data-structure/trie" element={<TrieVisualizer />} />
-              <Route path="courses/advanced-data-structure/suffix-trie" element={<SuffixTrie />} />
-              <Route path="courses/advanced-data-structure/suffix-tree" element={<SuffixTree />} />
-              <Route path="courses/advanced-data-structure/suffix-array" element={<SuffixArray />} />
-
-              {/* Algorithm Analysis & Design course */}
-              <Route path="courses/algorithms" element={<AlgorithmDesignHome />} />
-              <Route path="courses/algorithms/dynamic-programming" element={<DynamicProgramming />} />
-              <Route path="courses/algorithms/dynamic-programming/:algo" element={<DynamicProgramming />} />
-              <Route path="courses/algorithms/greedy" element={<GreedyAlgorithms />} />
-              <Route path="courses/algorithms/greedy/:algo" element={<GreedyAlgorithms />} />
-
-              {/* Operating Systems course */}
-              <Route path="courses/operating-systems" element={<OperatingSystemsHome />} />
-              <Route path="courses/operating-systems/cpu-scheduling" element={<CpuScheduling />} />
-              <Route path="courses/operating-systems/cpu-scheduling/:algo" element={<CpuScheduling />} />
-
-              {/* Information Theory & Data Compression course */}
-              <Route path="courses/information-theory-compression" element={<InformationTheoryHome />} />
-              <Route path="courses/information-theory-compression/lossless" element={<LosslessCompression />} />
-              <Route path="courses/information-theory-compression/lossy" element={<LossyCompression />} />
-
-              {/* Legacy top-level routes */}
-              <Route path="trees" element={<Trees />} />
-              <Route path="trees/:type" element={<Trees />} />
-              <Route path="sorting" element={<Sorting />} />
-              <Route path="sorting/:algo" element={<Sorting />} />
-              <Route path="searching" element={<Searching />} />
-              <Route path="searching/:algo" element={<Searching />} />
-              {GRAPH_ROUTES.filter((route) => !route.path.startsWith('courses/')).map((route) => (
-                <Route key={route.path} path={route.path} element={<GraphsPage />} />
-              ))}
-
-              {/* Learning tools */}
-              <Route path="practice" element={<PracticeMode />} />
-              <Route path="compare" element={<Compare />} />
-
-              {/* Catch-all */}
-              <Route path="*" element={<NotFound />} />
+              {ROUTES.map((route) => {
+                const Component = ROUTE_COMPONENTS.get(route.id);
+                if (!Component) return null;
+                if (route.index) {
+                  return <Route key={route.id} index element={<Component />} />;
+                }
+                const path = route.path === '*' ? '*' : route.path.replace(/^\//, '');
+                return (
+                  <Route
+                    key={route.id}
+                    path={path}
+                    element={<Component {...route.props} />}
+                  />
+                );
+              })}
             </Route>
           </Routes>
         </Suspense>

@@ -1,7 +1,7 @@
 // @ts-check
 
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { DEFAULT_SPEED, SPEED_DELAYS, useDataStructuresStore } from './dataStructuresStore.js';
 
 /**

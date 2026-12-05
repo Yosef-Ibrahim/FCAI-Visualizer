@@ -46,7 +46,19 @@
     "legendLeaf": "Suffix index",
     "rootLabel": "Root",
     "leafTitle": "Leaf · suffix #{{index}}",
-    "accessibleTree": "Accessible tree outline"
+    "accessibleTree": "Accessible tree outline",
+    "showCode": "Show code",
+    "hideCode": "Hide code"
+  },
+  "visualizer": {
+    "playback": "Step playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Playback speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
   },
   "trie": {
     "title": "Suffix Trie",

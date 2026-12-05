@@ -6,7 +6,7 @@ import {
   informationTheoryCourse,
   operatingSystemsCourse,
 } from './courses';
-import { COURSE_HERO_VISUALS } from '../components/shared/courseHeroVisuals';
+import { COURSE_HERO_VISUALS } from '../features/home/courseHeroVisuals';
 
 const courses = [
   dataStructureCourse,

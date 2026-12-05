@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
-import '../../styles/SvgCameraViewport.css';
 
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 3.5;

@@ -1,5 +1,6 @@
 // ── Dynamic Programming & Greedy Algorithm Metadata + Code Snippets ──────────
-// Consumed by DPAlgorithm and GreedyAlgorithm strategy classes.
+// Resolved by id through the functional strategy meta in
+// src/features/algorithm-design/engine/{dp,greedy}/meta.js.
 // Every algorithm carries all 5 supported languages: js, python, cpp, java, csharp.
 
 export const dpGreedyComplexity = {

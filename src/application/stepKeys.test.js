@@ -5,11 +5,11 @@ import {
   compressHuffman,
   compressModifiedHuffman,
   compressAdaptiveHuffman,
-} from '../algorithms/compression/huffman.js';
-import { compressArithmetic } from '../algorithms/compression/arithmetic.js';
-import { compressLZ77 } from '../algorithms/compression/lz77.js';
-import { compressLZ78, compressLZW } from '../algorithms/compression/dictionary.js';
-import { compressDPCM, compressLinearPrediction, compressDCT } from '../algorithms/compression/lossy.js';
+} from '../features/compression/engine/huffman.js';
+import { compressArithmetic } from '../features/compression/engine/arithmetic.js';
+import { compressLZ77 } from '../features/compression/engine/lz77.js';
+import { compressLZ78, compressLZW } from '../features/compression/engine/dictionary.js';
+import { compressDPCM, compressLinearPrediction, compressDCT } from '../features/compression/engine/lossy.js';
 import {
   createTable,
   insert as insertHashKey,
@@ -17,9 +17,9 @@ import {
   resize as resizeHashTable,
   search as searchHashKey,
 } from '../features/hashing/engine/index.js';
-import { buildSuffixTrie, searchSuffixTrie } from '../algorithms/suffix/SuffixTrie.js';
-import { buildSuffixArray, searchSuffixArray } from '../algorithms/suffix/SuffixArray.js';
-import { buildSuffixTree, searchSuffixTree } from '../algorithms/suffix/SuffixTree.js';
+import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie.js';
+import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray.js';
+import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree.js';
 
 // `npm run i18n:check` compares the locale bundles with each other. It does
 // not check the other direction: that the keys the code actually emits exist

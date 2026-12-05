@@ -1,26 +1,6 @@
+import { formatDisplayMetric } from '../../features/scheduling/utils/format.js';
+import { getProcColorIndex } from '../../features/scheduling/utils/procColor.js';
 import { useT } from '../../hooks/useT';
-
-function getProcColorIndex(pid) {
-  if (!pid) return 1;
-  const match = String(pid).match(/\d+/);
-  if (match) {
-    const num = Number(match[0]);
-    if (Number.isInteger(num) && num >= 1) {
-      return ((num - 1) % 8) + 1;
-    }
-  }
-  let hash = 0;
-  for (let i = 0; i < String(pid).length; i += 1) {
-    hash = (hash * 31 + String(pid).charCodeAt(i)) % 8;
-  }
-  return hash + 1;
-}
-
-function fmtNum(val) {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-  const num = Number(val);
-  return Number.isInteger(num) ? String(num) : Number(num.toFixed(2)).toString();
-}
 
 function normalizeState(rawState) {
   const s = String(rawState ?? 'new').toLowerCase();
@@ -35,6 +15,8 @@ export default function ProcessTraceTable({
   runningPid = null,
   metrics = null,
   algoId = 'fcfs',
+  selectedPid = null,
+  onSelectPid,
 }) {
   const t = useT('scheduling');
   const showPriority = algoId === 'priority';
@@ -74,33 +56,44 @@ export default function ProcessTraceTable({
               const isHighlighted = proc.pid === highlightPid || proc.pid === runningPid;
               const colorIdx = getProcColorIndex(proc.pid);
 
+              const isSelected = proc.pid === selectedPid;
+
               return (
                 <tr
                   key={proc.pid}
-                  className={isHighlighted ? 'is-row-active' : undefined}
+                  className={[
+                    isHighlighted ? 'is-row-active' : '',
+                    isSelected ? 'is-row-selected' : '',
+                  ].filter(Boolean).join(' ') || undefined}
                 >
                   <td>
-                    <span className={`sched-table-pid ltr-keep sched-proc-c${colorIdx}`}>
+                    <button
+                      type="button"
+                      aria-pressed={isSelected}
+                      className={`sched-table-pid sched-table-pid--button ltr-keep sched-proc-c${colorIdx}`}
+                      onClick={onSelectPid ? () => onSelectPid(proc.pid) : undefined}
+                      onFocus={onSelectPid ? () => { if (!isSelected) onSelectPid(proc.pid); } : undefined}
+                    >
                       <span className="sched-pid-dot" aria-hidden="true" />
                       <strong>{proc.pid}</strong>
-                    </span>
+                    </button>
                   </td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.arrival)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.burst)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.arrival)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.burst)}</td>
                   {showPriority && (
-                    <td className="is-num ltr-keep">{fmtNum(proc.priority)}</td>
+                    <td className="is-num ltr-keep">{formatDisplayMetric(proc.priority)}</td>
                   )}
                   {showQueue && (
                     <td className="is-num ltr-keep">
                       {proc.queue !== null && proc.queue !== undefined ? `Q${proc.queue}` : '—'}
                     </td>
                   )}
-                  <td className="is-num ltr-keep">{fmtNum(proc.remaining)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.startTime)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.finishTime)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.turnaround)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.waiting)}</td>
-                  <td className="is-num ltr-keep">{fmtNum(proc.response)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.remaining)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.startTime)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.finishTime)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.turnaround)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.waiting)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.response)}</td>
                   <td>
                     <span className={`sched-state-pill sched-state-pill--${stateKey}`}>
                       {t(`table.states.${stateKey}`)}
@@ -117,9 +110,9 @@ export default function ProcessTraceTable({
                 <th scope="row" colSpan={leadingColsCount} className="sched-tfoot-label">
                   {t('table.averages')}
                 </th>
-                <td className="is-num ltr-keep">{fmtNum(metrics.avgTurnaround)}</td>
-                <td className="is-num ltr-keep is-emphasis">{fmtNum(metrics.avgWaiting)}</td>
-                <td className="is-num ltr-keep">{fmtNum(metrics.avgResponse)}</td>
+                <td className="is-num ltr-keep">{formatDisplayMetric(metrics.avgTurnaround)}</td>
+                <td className="is-num ltr-keep is-emphasis">{formatDisplayMetric(metrics.avgWaiting)}</td>
+                <td className="is-num ltr-keep">{formatDisplayMetric(metrics.avgResponse)}</td>
                 <td />
               </tr>
             </tfoot>

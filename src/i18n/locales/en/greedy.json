@@ -1,6 +1,16 @@
 {
   "title": "Greedy Algorithms",
   "subtitle": "Step through locally optimal choices, track feasibility constraints, and see where the greedy-choice property holds — or breaks.",
+  "visualizer": {
+    "playback": "Playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Animation speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
   "algos": {
     "activity-selection": {
       "name": "Activity Selection",
@@ -99,7 +109,9 @@
     "mstCompare": "Prim & Kruskal MST",
     "mstCompareDesc": "Explore greedy spanning-tree strategies in Compare",
     "huffman": "Huffman Coding",
-    "huffmanDesc": "Greedily merges the two lowest-frequency symbols"
+    "huffmanDesc": "Greedily merges the two lowest-frequency symbols",
+    "dpCoin": "DP coin change",
+    "dpCoinDesc": "Compare this greedy pick with the optimal DP coin count."
   },
   "errors": {
     "invalidInput": "Please check your input values and try again.",

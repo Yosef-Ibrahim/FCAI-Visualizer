@@ -2,7 +2,6 @@ import { useMemo, useState } from 'react';
 import { Check, Clipboard, Code2 } from 'lucide-react';
 import { useT } from '../../hooks/useT';
 import { ADVANCED_STRUCTURE_CODE } from '../../data/advancedStructureCode';
-import '../../styles/AdvancedCodeWorkbench.css';
 
 const LANGUAGES = [
   ['js', 'JS'],

@@ -1,14 +1,8 @@
 import { useMemo } from 'react';
 import { Award } from 'lucide-react';
-import { compareSchedulersOnWorkload } from '../../application/algorithms/scheduling';
+import { compareSchedulersOnWorkload } from '../../features/scheduling/engine/index.js';
+import { formatDisplayMetric } from '../../features/scheduling/utils/format.js';
 import { useT } from '../../hooks/useT';
-
-function fmtMetric(val, suffix = '') {
-  if (val === null || val === undefined || Number.isNaN(Number(val))) return '—';
-  const num = Number(val);
-  const text = Number.isInteger(num) ? String(num) : Number(num.toFixed(2)).toString();
-  return `${text}${suffix}`;
-}
 
 export default function DeterministicEvalPanel({
   processes = [],
@@ -104,12 +98,12 @@ export default function DeterministicEvalPanel({
                     </div>
                   </td>
                   <td className={`is-num ltr-keep${isBest ? ' is-best-val' : ''}`}>
-                    {fmtMetric(row.avgWaiting)}
+                    {formatDisplayMetric(row.avgWaiting)}
                   </td>
-                  <td className="is-num ltr-keep">{fmtMetric(row.avgTurnaround)}</td>
-                  <td className="is-num ltr-keep">{fmtMetric(row.avgResponse)}</td>
-                  <td className="is-num ltr-keep">{fmtMetric(row.cpuUtilization, '%')}</td>
-                  <td className="is-num ltr-keep">{fmtMetric(row.contextSwitches)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(row.avgTurnaround)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(row.avgResponse)}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(row.cpuUtilization, '%')}</td>
+                  <td className="is-num ltr-keep">{formatDisplayMetric(row.contextSwitches)}</td>
                 </tr>
               );
             })}
