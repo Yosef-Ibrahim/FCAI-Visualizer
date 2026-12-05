@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ENTER, LEAVE, SETTLE, motionFor } from '../utils/sceneMotion.js';
+import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
 
 const KEY_STEP = 44;
 const NODE_HEIGHT = 42;

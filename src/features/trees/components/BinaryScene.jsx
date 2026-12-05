@@ -1,6 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { binaryNodeId } from '../utils/treeLayouts.js';
-import { ENTER, LEAVE, SETTLE, motionFor } from '../utils/sceneMotion.js';
+import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
 
 const CHANGED_KINDS = new Set([
   'insert', 'delete', 'delete-leaf', 'delete-bypass',

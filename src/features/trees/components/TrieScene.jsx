@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ENTER, LEAVE, SETTLE, motionFor } from '../utils/sceneMotion.js';
+import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
 
 export default function TrieScene({ snapshot, layout, step, speed, reduceMotion }) {
   const focusPath = step?.focusPath ?? [];
