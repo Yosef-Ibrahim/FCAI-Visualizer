@@ -17,9 +17,9 @@ import {
   resize as resizeHashTable,
   search as searchHashKey,
 } from '../features/hashing/engine/index.js';
-import { buildSuffixTrie, searchSuffixTrie } from '../algorithms/suffix/SuffixTrie.js';
-import { buildSuffixArray, searchSuffixArray } from '../algorithms/suffix/SuffixArray.js';
-import { buildSuffixTree, searchSuffixTree } from '../algorithms/suffix/SuffixTree.js';
+import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie.js';
+import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray.js';
+import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree.js';
 
 // `npm run i18n:check` compares the locale bundles with each other. It does
 // not check the other direction: that the keys the code actually emits exist
