@@ -1,10 +1,11 @@
 // @ts-check
 
 // Deterministic waveform presets for the predictive-coding scenes. Samples stay
-// inside LOSSY_LIMITS.maxSampleMagnitude so the existing engines accept them.
+// inside the signed 8-bit range (-128..127) so the summary's "original bits"
+// estimate (8 bits per sample) is truthful.
 
 import { createRng } from './rng.js';
-import { WAVEFORM_LIMITS, LOSSY_LIMITS } from '../limits.js';
+import { WAVEFORM_LIMITS } from '../limits.js';
 
 export const WAVEFORM_PRESETS = Object.freeze(['sine', 'square', 'chirp', 'noisy']);
 
@@ -38,7 +39,7 @@ export function makeTestWaveform(preset = 'sine', count = 64, seed = 2024) {
   assertPreset(preset);
   assertCount(count);
   const rng = createRng(seed);
-  const peak = Math.min(900, LOSSY_LIMITS.maxSampleMagnitude * 0.9);
+  const peak = 127;
   const samples = [];
   for (let index = 0; index < count; index += 1) {
     const t = count === 1 ? 0 : index / (count - 1);

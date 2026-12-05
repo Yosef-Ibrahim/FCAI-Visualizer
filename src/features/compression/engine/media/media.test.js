@@ -42,6 +42,9 @@ describe('seeded test media', () => {
       expect(makeTestWaveform(preset, 200, 3)).toEqual(samples);
       samples.forEach((sample) => {
         expect(Number.isFinite(sample)).toBe(true);
+        // Signed 8-bit: the summary assumes 8 original bits per sample.
+        expect(sample).toBeGreaterThanOrEqual(-128);
+        expect(sample).toBeLessThanOrEqual(127);
         expect(Math.abs(sample)).toBeLessThanOrEqual(LOSSY_LIMITS.maxSampleMagnitude);
       });
     });

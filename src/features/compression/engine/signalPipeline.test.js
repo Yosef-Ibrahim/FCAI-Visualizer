@@ -3,6 +3,7 @@ import { compressSignalSeries } from './signalPipeline.js';
 import { compressDPCM } from './lossy.js';
 import { WAVEFORM_LIMITS } from './limits.js';
 import { makeTestWaveform } from './media/waveform.js';
+import { summarizeSignal } from '../utils/metrics.js';
 
 describe('signal pipeline', () => {
   it('matches the engine for a short signal', () => {
@@ -40,6 +41,14 @@ describe('signal pipeline', () => {
     expect(sampleSteps[199].index).toBe(199);
     expect(new Set(sampleSteps.map((step) => step.index)).size).toBe(200);
     expect(result.steps.filter((step) => step.type === 'complete')).toHaveLength(1);
+  });
+
+  it('compresses the default sine preset against its 8-bit original size', () => {
+    const result = compressSignalSeries('dpcm', makeTestWaveform('sine', 64), { stepSize: 2 });
+    const summary = summarizeSignal(result);
+
+    expect(summary.originalBits).toBe(64 * 8);
+    expect(summary.compressedBits).toBeLessThan(summary.originalBits);
   });
 
   it('accepts the full 2048-sample cap', () => {
