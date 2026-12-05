@@ -9797,6 +9797,26 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   pointer-events: none;
 }
 
+.tx-depth-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tx-depth-swatches {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.tx-depth-swatch {
+  width: 17px;
+  height: 11px;
+  border: 1px solid color-mix(in srgb, var(--text) 22%, transparent);
+  border-radius: 3px;
+}
+
 .tx-status {
   display: flex;
   flex-direction: column;
@@ -9861,6 +9881,9 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   stroke-width: 2.5;
 }
 .tx-node.is-changed circle { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.tx-node.is-depth circle {
+  fill: color-mix(in srgb, var(--depth-color, var(--chart-1)) 26%, var(--surface));
+}
 .tx-node.is-current circle {
   fill: color-mix(in srgb, var(--accent) 24%, var(--surface));
   stroke: var(--accent);

@@ -146,6 +146,7 @@
     "orderedSearch": "有序查找",
     "predecessor": "前驱",
     "successor": "后继",
+    "depth": "深度",
     "traversal": "遍历",
     "traversalAria": "遍历顺序",
     "traversals": {

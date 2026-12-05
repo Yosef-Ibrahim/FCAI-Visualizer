@@ -146,6 +146,7 @@
     "orderedSearch": "بحث مرتب",
     "predecessor": "السابق",
     "successor": "اللاحق",
+    "depth": "العمق",
     "traversal": "المرور",
     "traversalAria": "ترتيب المرور",
     "traversals": {

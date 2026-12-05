@@ -30,8 +30,19 @@ function collectNodes(root, out = []) {
   return out;
 }
 
+function collectDepths(root, depth = 0, out = new Map()) {
+  if (!root) return out;
+  out.set(root.value, depth);
+  collectDepths(root.left, depth + 1, out);
+  collectDepths(root.right, depth + 1, out);
+  return out;
+}
+
+const STATE_CLASSES = ['is-path', 'is-current', 'is-target', 'is-found', 'is-error', 'is-changed'];
+
 export default function BinaryScene({ root, layout, step, type, speed, reduceMotion }) {
   const nodes = collectNodes(root);
+  const depths = collectDepths(root);
   const path = new Set((step?.roles?.path ?? []).map(binaryNodeId));
   const edges = [];
   for (const entry of layout.nodes) {
@@ -65,7 +76,14 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
           const id = binaryNodeId(node.value);
           const position = layout.positions.get(id);
           if (!position) return null;
-          const className = [stateClasses(step, node.value), node.color === 'red' ? 'is-red' : '']
+          const state = stateClasses(step, node.value);
+          const highlighted = STATE_CLASSES.some((name) => state.split(' ').includes(name));
+          const depth = depths.get(node.value) ?? 0;
+          const className = [
+            state,
+            !highlighted && node.color !== 'red' ? 'is-depth' : '',
+            node.color === 'red' ? 'is-red' : '',
+          ]
             .filter(Boolean)
             .join(' ');
           return (
@@ -76,7 +94,11 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
               transition={transition}
-              style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+              style={{
+                transformBox: 'fill-box',
+                transformOrigin: 'center',
+                '--depth-color': `var(--chart-${(depth % 8) + 1})`,
+              }}
             >
               <circle r="20" />
               <text y="1">{node.value}</text>

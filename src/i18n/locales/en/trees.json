@@ -146,6 +146,7 @@
     "orderedSearch": "Ordered search",
     "predecessor": "Predecessor",
     "successor": "Successor",
+    "depth": "Depth",
     "traversal": "Traversal",
     "traversalAria": "Traversal order",
     "traversals": {

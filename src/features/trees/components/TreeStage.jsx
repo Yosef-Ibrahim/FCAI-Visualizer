@@ -89,6 +89,21 @@ export default function TreeStage({
         {empty && <p className="tx-empty">{isTrie ? tt('visualizer.emptyTrie') : tt('visualizer.empty')}</p>}
       </div>
 
+      {isBinary && (
+        <div className="tx-depth-legend">
+          <span className="tx-rail-label">{tt('visualizer.depth')}</span>
+          <span className="tx-depth-swatches" aria-hidden="true">
+            {Array.from({ length: 8 }, (_, index) => (
+              <i
+                key={index}
+                className="tx-depth-swatch"
+                style={{ background: `var(--chart-${index + 1})` }}
+              />
+            ))}
+          </span>
+        </div>
+      )}
+
       <div className="tx-status" aria-live="polite">
         <span className="tx-rail-label">{tt('visualizer.status')}</span>
         <p>{stepMessage}</p>

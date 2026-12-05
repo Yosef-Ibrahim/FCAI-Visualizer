@@ -146,6 +146,7 @@
     "orderedSearch": "順序探索",
     "predecessor": "直前の値",
     "successor": "直後の値",
+    "depth": "深さ",
     "traversal": "走査",
     "traversalAria": "走査順",
     "traversals": {
