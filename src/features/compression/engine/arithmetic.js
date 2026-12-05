@@ -1,7 +1,20 @@
 const MAX_INPUT_LENGTH = 256;
 
+const STEP_PARAMS = {
+  arithmeticStart: ['length', 'total'],
+  arithmeticEncode: ['index', 'symbol', 'cumulativeLow', 'cumulativeHigh', 'lowValue', 'highValue'],
+  arithmeticComplete: ['code', 'low', 'high'],
+  arithmeticDecodeStart: ['length', 'code', 'total'],
+  arithmeticDecode: ['index', 'symbol', 'lowValue', 'highValue'],
+  arithmeticDecodeComplete: ['length', 'output'],
+};
+
 function step(msgKey, state = {}) {
-  return { type: 'arithmetic', msgKey: `catalog:compression.steps.${msgKey}`, ...state };
+  const msgParams = {};
+  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+    if (state[key] !== undefined) msgParams[key] = state[key];
+  });
+  return { type: 'arithmetic', msgKey: `catalog:compression.steps.${msgKey}`, msgParams, ...state };
 }
 
 function toSymbols(text) {

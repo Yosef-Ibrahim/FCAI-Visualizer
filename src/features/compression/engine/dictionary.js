@@ -9,8 +9,34 @@ function textSymbols(text) {
   return symbols;
 }
 
+const STEP_PARAMS = {
+  lz78Start: ['length'],
+  lz78Hit: ['phrase', 'index'],
+  lz78Miss: ['phrase'],
+  lz78Emit: ['tokenIndex', 'phrase', 'dictionaryEntry'],
+  lz78Terminal: ['tokenIndex', 'phrase'],
+  lz78Complete: ['tokenCount', 'dictionarySize'],
+  lz78DecodeStart: ['tokenCount'],
+  lz78DecodeTag: ['tokenIndex', 'phrase'],
+  lz78DecodeTerminal: ['tokenIndex', 'phrase'],
+  lz78DecodeComplete: ['length', 'output'],
+  lzwStart: ['alphabetSize', 'firstNewCode'],
+  lzwExtend: ['phrase', 'code'],
+  lzwAdd: ['code', 'phrase', 'added', 'addedCode'],
+  lzwEmitFinal: ['phrase', 'code'],
+  lzwComplete: ['codeCount', 'dictionarySize'],
+  lzwDecodeStart: ['codeCount', 'alphabetSize'],
+  lzwDecodeCode: ['code', 'entry', 'added', 'addedCode'],
+  lzwDecodeSpecial: ['entry'],
+  lzwDecodeComplete: ['length', 'output'],
+};
+
 function step(type, msg, state = {}) {
-  return { type, msgKey: `catalog:compression.steps.${msg}`, ...state };
+  const msgParams = {};
+  (STEP_PARAMS[msg] ?? []).forEach((key) => {
+    if (state[key] !== undefined) msgParams[key] = state[key];
+  });
+  return { type, msgKey: `catalog:compression.steps.${msg}`, msgParams, ...state };
 }
 
 export function compressLZ78(text) {
@@ -18,7 +44,7 @@ export function compressLZ78(text) {
   const dictionary = [''];
   const indices = new Map([['', 0]]);
   const tokens = [];
-  const steps = [step('start', 'lz78Start', { cursor: 0, phrase: '' })];
+  const steps = [step('start', 'lz78Start', { length: symbols.length, cursor: 0, phrase: '' })];
   let phrase = '';
 
   symbols.forEach((symbol, cursor) => {

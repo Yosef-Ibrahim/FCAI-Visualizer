@@ -9,8 +9,31 @@ function symbolsOf(text) {
   return symbols;
 }
 
+const STEP_PARAMS = {
+  huffmanStart: ['length'],
+  huffmanFrequency: ['symbol', 'frequency'],
+  huffmanMerge: ['left', 'right', 'frequency'],
+  huffmanEncode: ['index', 'symbol', 'code'],
+  huffmanComplete: ['symbolCount', 'bitLength'],
+  modifiedHuffmanGroups: ['threshold', 'others', 'othersFrequency'],
+  huffmanDecodeStart: ['bitLength'],
+  huffmanDecode: ['bitIndex', 'code', 'symbol'],
+  huffmanDecodeComplete: ['length', 'output'],
+  adaptiveStart: ['length', 'shortWidth', 'alphabet'],
+  adaptiveNew: ['index', 'symbol', 'shortCode'],
+  adaptiveKnown: ['index', 'symbol'],
+  adaptiveComplete: ['symbolCount', 'eventCount'],
+  adaptiveDecodeStart: ['eventCount'],
+  adaptiveDecode: ['index', 'symbol', 'code'],
+  adaptiveDecodeComplete: ['length', 'output'],
+};
+
 function step(type, msgKey, state = {}) {
-  return { type, msgKey: `catalog:compression.steps.${msgKey}`, ...state };
+  const msgParams = {};
+  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+    if (state[key] !== undefined) msgParams[key] = state[key];
+  });
+  return { type, msgKey: `catalog:compression.steps.${msgKey}`, msgParams, ...state };
 }
 
 function compareNodes(left, right) {
