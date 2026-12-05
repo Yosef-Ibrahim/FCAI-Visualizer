@@ -34,7 +34,7 @@ const Sorting = lazy(() => import('./pages/Sorting'));
 const Searching = lazy(() => import('./pages/Searching'));
 const GraphsPage = lazy(() => import('./features/graphs/GraphsPage'));
 const PracticePage = lazy(() => import('./features/practice/PracticePage.jsx'));
-const Compare = lazy(() => import('./pages/Compare'));
+const ComparePage = lazy(() => import('./features/compare/ComparePage.jsx'));
 const About = lazy(() => import('./pages/About'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 
@@ -121,7 +121,7 @@ export default function App() {
 
               {/* Learning tools */}
               <Route path="practice" element={<PracticePage />} />
-              <Route path="compare" element={<Compare />} />
+              <Route path="compare" element={<ComparePage />} />
 
               {/* About & team */}
               <Route path="about" element={<About />} />
