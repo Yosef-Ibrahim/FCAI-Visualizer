@@ -174,6 +174,7 @@ export function compressDCTImage(image, stepSize = 8) {
     retainedCoefficients,
     originalBits,
     compressedBitsEstimate,
+    blockCount: blocks.length,
     stepSize,
     steps,
   };
