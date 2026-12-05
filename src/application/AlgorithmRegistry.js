@@ -4,8 +4,7 @@ import { treeAlgorithms } from '../features/trees/registryAdapter.js';
 import { graphAlgorithms } from '../features/graphs/registryAdapter.js';
 import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter.js';
 import { schedulingAlgorithms } from '../features/scheduling/registryAdapter.js';
-import { FibonacciDP, Knapsack01, LCS, CoinChangeDP } from './algorithms/dp';
-import { ActivitySelection, FractionalKnapsack, GreedyCoinChange } from './algorithms/greedy';
+import { algorithmDesignAlgorithms } from '../features/algorithm-design/registryAdapter.js';
 
 const _registry = new Map();
 
@@ -15,15 +14,14 @@ function register(algorithm) {
 
 [BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, HeapSort, CountingSort, RadixSort,
  LinearSearch, BinarySearch, JumpSearch,
- FibonacciDP, Knapsack01, LCS, CoinChangeDP,
- ActivitySelection, FractionalKnapsack, GreedyCoinChange,
 ].forEach(Algo => register(new Algo()));
 
-// Data structures, graphs and schedulers are plain functional engines now.
+// Everything else is a plain functional engine now.
 dataStructureAlgorithms.forEach(register);
 treeAlgorithms.forEach(register);
 graphAlgorithms.forEach(register);
 schedulingAlgorithms.forEach(register);
+algorithmDesignAlgorithms.forEach(register);
 
 export function getAlgorithm(id) {
   const algo = _registry.get(id);

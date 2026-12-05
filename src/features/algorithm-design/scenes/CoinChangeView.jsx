@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { useT } from '../../hooks/useT';
+import { useT } from '@/hooks/useT';
 
 export default function CoinChangeView({ greedy }) {
   const t = useT('greedy');

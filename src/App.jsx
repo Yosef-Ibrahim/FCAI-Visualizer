@@ -8,6 +8,7 @@ import { DS_ROUTES } from './features/data-structures/routes.js';
 import { GRAPH_ROUTES } from './features/graphs/routes.js';
 import { TREE_ROUTES } from './features/trees/routes.js';
 import { SUFFIX_ROUTES } from './features/suffix/routes.js';
+import { ALGORITHM_DESIGN_ROUTES } from './features/algorithm-design/routes.js';
 
 const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
 const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
@@ -19,8 +20,7 @@ const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/Ad
 const SuffixPage = lazy(() => import('./features/suffix/SuffixPage'));
 
 const AlgorithmDesignHome = lazy(() => import('./pages/courses/AlgorithmDesign/AlgorithmDesignHome'));
-const DynamicProgramming = lazy(() => import('./pages/courses/AlgorithmDesign/DynamicProgramming'));
-const GreedyAlgorithms = lazy(() => import('./pages/courses/AlgorithmDesign/GreedyAlgorithms'));
+const AlgorithmDesignPage = lazy(() => import('./features/algorithm-design/AlgorithmDesignPage'));
 
 const OperatingSystemsHome = lazy(() => import('./pages/courses/OperatingSystems/OperatingSystemsHome'));
 const CpuScheduling = lazy(() => import('./features/scheduling/SchedulingPage'));
@@ -84,10 +84,13 @@ export default function App() {
 
               {/* Algorithm Analysis & Design course */}
               <Route path="courses/algorithms" element={<AlgorithmDesignHome />} />
-              <Route path="courses/algorithms/dynamic-programming" element={<DynamicProgramming />} />
-              <Route path="courses/algorithms/dynamic-programming/:algo" element={<DynamicProgramming />} />
-              <Route path="courses/algorithms/greedy" element={<GreedyAlgorithms />} />
-              <Route path="courses/algorithms/greedy/:algo" element={<GreedyAlgorithms />} />
+              {ALGORITHM_DESIGN_ROUTES.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<AlgorithmDesignPage family={route.family} />}
+                />
+              ))}
 
               {/* Operating Systems course */}
               <Route path="courses/operating-systems" element={<OperatingSystemsHome />} />

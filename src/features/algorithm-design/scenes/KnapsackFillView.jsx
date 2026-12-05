@@ -1,4 +1,4 @@
-import { useT } from '../../hooks/useT';
+import { useT } from '@/hooks/useT';
 
 const SEGMENT_TONES = ['accent', 'accent3', 'accent4', 'accent2'];
 

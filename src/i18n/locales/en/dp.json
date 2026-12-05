@@ -1,6 +1,16 @@
 {
   "title": "Dynamic Programming",
   "subtitle": "Watch overlapping subproblems build bottom-up, inspect state dependencies, and trace back optimal solutions.",
+  "visualizer": {
+    "playback": "Playback",
+    "scrubber": "Playback position",
+    "speed": {
+      "label": "Animation speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  },
   "algos": {
     "fibonacci-dp": {
       "name": "Fibonacci (Tabulation)",

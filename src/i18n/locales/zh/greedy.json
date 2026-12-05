@@ -1,6 +1,16 @@
 {
   "title": "贪心算法 (Greedy)",
   "subtitle": "逐步追踪局部最优决策与可行性约束，理解贪心选择性质何时成立，以及在哪些反例下会失效。",
+  "visualizer": {
+    "playback": "播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "动画速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  },
   "algos": {
     "activity-selection": {
       "name": "活动选择问题",
@@ -99,7 +109,9 @@
     "mstCompare": "Prim 与 Kruskal 最小生成树",
     "mstCompareDesc": "在算法对比页探索最小生成树的贪心策略",
     "huffman": "哈夫曼编码",
-    "huffmanDesc": "每次贪心合并频率最低的两个符号"
+    "huffmanDesc": "每次贪心合并频率最低的两个符号",
+    "dpCoin": "DP 零钱兑换",
+    "dpCoinDesc": "将这里的贪心选择与 DP 的最优数量进行比较。"
   },
   "errors": {
     "invalidInput": "请检查输入值后重试。",

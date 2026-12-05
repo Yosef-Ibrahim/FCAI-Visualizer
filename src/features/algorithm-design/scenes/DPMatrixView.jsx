@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useT } from '../../hooks/useT';
+import { useT } from '@/hooks/useT';
 
 function makeCellKey(r, c) {
   return `${r}:${c}`;

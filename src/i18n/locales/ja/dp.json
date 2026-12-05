@@ -1,6 +1,16 @@
 {
   "title": "動的計画法 (DP)",
   "subtitle": "重複する部分問題をボトムアップで構築し、状態依存と最適解のトレースバックを観察します。",
+  "visualizer": {
+    "playback": "再生",
+    "scrubber": "再生位置",
+    "speed": {
+      "label": "アニメーション速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    }
+  },
   "algos": {
     "fibonacci-dp": {
       "name": "フィボナッチ数列（表計算）",

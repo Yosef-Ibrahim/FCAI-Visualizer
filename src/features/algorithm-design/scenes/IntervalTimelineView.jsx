@@ -1,4 +1,4 @@
-import { useT } from '../../hooks/useT';
+import { useT } from '@/hooks/useT';
 
 export default function IntervalTimelineView({ greedy }) {
   const t = useT('greedy');
