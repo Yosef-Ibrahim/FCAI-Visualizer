@@ -1,14 +1,17 @@
-import { questionBank } from '../../data/questionBank';
+// @ts-check
+
+// Level ladder builder. A level is two five-question stages; incomplete tails
+// are withheld rather than borrowed from the next level. Pure functions only.
 
 export const QUESTIONS_PER_STAGE = 5;
 export const STAGES_PER_LEVEL = 2;
 export const QUESTIONS_PER_LEVEL = QUESTIONS_PER_STAGE * STAGES_PER_LEVEL;
 
 /**
- * Derive a topic's ladder from stable pool prefixes.
- * Incomplete ten-question tails are intentionally withheld rather than borrowed.
+ * @param {string} topic
+ * @param {Record<string, readonly object[]>} pools
  */
-export function buildLevelSet(topic, pools = questionBank) {
+export function buildLevelSet(topic, pools = {}) {
   const pool = pools[topic] ?? [];
   const levelCount = Math.floor(pool.length / QUESTIONS_PER_LEVEL);
 
@@ -38,7 +41,13 @@ export function buildLevelSet(topic, pools = questionBank) {
   };
 }
 
-export function getStageQuestions(topic, levelNumber, stageNumber, pools = questionBank) {
+/**
+ * @param {string} topic
+ * @param {number} levelNumber
+ * @param {number} stageNumber
+ * @param {Record<string, readonly object[]>} pools
+ */
+export function getStageQuestions(topic, levelNumber, stageNumber, pools = {}) {
   if (!Number.isInteger(levelNumber) || levelNumber < 1) return [];
   if (!Number.isInteger(stageNumber) || stageNumber < 1 || stageNumber > STAGES_PER_LEVEL) return [];
 

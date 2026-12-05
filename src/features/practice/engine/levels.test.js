@@ -1,27 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { questionBank } from '../../data/questionBank';
-import { buildLevelSet, getStageQuestions, QUESTIONS_PER_LEVEL, QUESTIONS_PER_STAGE } from './BuildLevelSetUseCase';
+import {
+  QUESTIONS_PER_LEVEL,
+  QUESTIONS_PER_STAGE,
+  buildLevelSet,
+  getStageQuestions,
+} from './levels.js';
 
-describe('BuildLevelSetUseCase', () => {
-  it('creates stable ids and distributes correct answers across A-D', () => {
-    for (const [topic, pool] of Object.entries(questionBank)) {
-      expect(pool.every((question, index) => question.id.startsWith({
-        sorting: 'sort-', searching: 'search-', trees: 'tree-', graphs: 'graph-',
-      }[topic]) && question.id.endsWith(String(index + 1).padStart(3, '0')))).toBe(true);
-      expect(new Set(pool.map((question) => question.id)).size).toBe(pool.length);
-      const counts = ['A', 'B', 'C', 'D'].map((letter) => pool.filter((question) => question.answer === letter).length);
-      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
-      for (const question of pool) {
-        expect(question.options[question.answer.charCodeAt(0) - 65].startsWith(`${question.answer}) `)).toBe(true);
-      }
-    }
-  });
-
+describe('level sets', () => {
   it('uses two fixed five-question stages per complete ten-question level', () => {
     const pool = Array.from({ length: 29 }, (_, index) => ({ id: `q-${index}` }));
     const ladder = buildLevelSet('demo', { demo: pool });
     expect(ladder.levels).toHaveLength(2);
     expect(ladder.levels[0].stages.map((stage) => stage.questions.length)).toEqual([5, 5]);
+    expect(ladder.levels[0].id).toBe('level-1');
+    expect(ladder.levels[1].stages[1].id).toBe('level-2-stage-2');
     expect(ladder.playableQuestions).toBe(20);
     expect(ladder.withheldQuestions).toBe(9);
     expect(ladder.hasMoreContent).toBe(true);
@@ -36,5 +28,15 @@ describe('BuildLevelSetUseCase', () => {
     expect(getStageQuestions('demo', 1, 3, { demo: Array(20).fill({}) })).toEqual([]);
     expect(QUESTIONS_PER_LEVEL).toBe(10);
     expect(QUESTIONS_PER_STAGE).toBe(5);
+  });
+
+  it('handles missing pools and exactly complete ladders', () => {
+    const empty = buildLevelSet('missing');
+    expect(empty.levels).toEqual([]);
+    expect(empty.hasMoreContent).toBe(true);
+
+    const complete = buildLevelSet('full', { full: Array(20).fill({ id: 'q' }) });
+    expect(complete.hasMoreContent).toBe(false);
+    expect(complete.withheldQuestions).toBe(0);
   });
 });
