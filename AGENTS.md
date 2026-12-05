@@ -113,11 +113,13 @@ src/
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
-                   `hashing/`, `graphs/` and `trees/` follow the same
-                   feature-module structure for their own engines, state, UI
-                   and routes. `trees/` also owns the shared tidy layout in
-                   `shared/layout/treeLayout.js` (used by data-structures too).
-  shared/          Cross-feature React pieces (SvgCameraViewport)
+                   `hashing/`, `graphs/`, `trees/` and `suffix/` follow the
+                   same feature-module structure for their own engines, state,
+                   UI and routes. `shared/` holds the tidy tree layout
+                   (`layout/treeLayout.js`) and the shared scene motion
+                   (`motion/sceneMotion.js`) used by trees and suffix.
+  shared/          Cross-feature React pieces (SvgCameraViewport, layouts,
+                   motion)
   infrastructure/  Adapters only: storage (localStorage), canvas renderers
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
   pages/           React "playback controllers" (state: steps + stepIdx)
@@ -290,7 +292,7 @@ logic inside components.
   are props-only.
 - Scenes (`components/{Binary,BTree,Trie}Scene.jsx`) are SVG inside
   `SvgCameraViewport`; motion springs come from `framer-motion` through
-  `utils/sceneMotion.js` and `useReducedMotion()`. Nodes are `motion.g` keyed by
+  `shared/motion/sceneMotion.js` and `useReducedMotion()`. Nodes are `motion.g` keyed by
   identity and moved with `x`/`y` plus `transformBox: 'fill-box'`, so insert
   enter, rotation and split motion all spring; `springFor(speed)` scales the
   spring per dock speed and `motionFor(speed, reduceMotion)` returns a
@@ -302,6 +304,40 @@ logic inside components.
   switch type in place. `registryAdapter.js` exposes `bst`, `avl` and
   `heap-tree` as plain registry objects for `Compare` and the Step-contract
   test.
+
+### Suffix visualizer (`src/features/suffix/`)
+
+- Suffix Trie, Suffix Tree and Suffix Array are one feature module. The pure
+  engines `engine/{SuffixTrie,SuffixTree,SuffixArray,suffixUtils}.js` moved from
+  `src/algorithms/suffix/` unchanged; steps carry `msgKey`/`msgParams` under the
+  `suffix:*` namespace, and the array steps also carry `order`, `lcp`/Kasai
+  data and `search` spans.
+- `suffixStore.js` is the single owner of
+  `structure,text,draft,pattern,mode,build,search,steps,stepIdx,playing,speed,
+  error,patternError,codeOpen,compactLabels`. `SUFFIX_STRUCTURES` holds each
+  structure's limits (`MAX_SUFFIX_TRIE_LEN = 10`, `MAX_SUFFIX_TREE_LEN = 16`,
+  `MAX_SUFFIX_ARRAY_LEN = 24`), presets (`banana, ababa, mississippi, gattaca`)
+  and engine bindings (trie presets are filtered by length). Invalid input keeps
+  the previous build and reports an error key instead of resetting.
+- `useSuffix.js` is the only hook: it hydrates once from `?text=`, writes the
+  search param with `replace: true`, drives the shared `STEP_DELAYS` timer
+  (reduced motion = delay 0) and resets the store on unmount.
+- `components/SuffixShell.jsx` composes the one rail (`SuffixRail`), the one
+  stage (`SuffixStage`) and the shared `AdvancedCodeWorkbench`; they are
+  props-only. `PlaybackDock` sits above the scene
+  (`namespace="suffix:visualizer"`). `SuffixStage` renders `IndexedTextStrip`,
+  the structure switch links (keeping `?text=`) and the code drawer toggle.
+- Layout lives in `utils/layout.js` (`layoutSuffixTrie`/`layoutSuffixTree` on
+  top of `shared/layout/treeLayout.js`; tree labels switch between slice text
+  and compact `[start,end]`), and `utils/outline.js` feeds
+  `components/AccessibleOutline.jsx`. Scenes in `scenes/` are SVG-only and
+  reuse `shared/motion/sceneMotion.js` for enter/split motion.
+- Suffix controls fill the one active item with `var(--accent)`. The
+  light-theme `.app-content button[...]` overrides are unlayered, so the
+  suffix accent-fill rules also sit outside `@layer app` at the end of
+  `src/styles/tailwind.css`.
+- Routes live in `features/suffix/routes.js` (`SUFFIX_ROUTES`) and are mapped
+  by `App.jsx`; copy lives under `suffix:*` in all four locales.
 
 ### CPU scheduling visualizer (`src/features/scheduling/`)
 
@@ -440,7 +476,7 @@ headers.
   `src/data/listingFragments.js` (language list, line splitting, function
   extraction, line-range lookup); `features/trees/engine/codeAlignment.test.js`
   checks every semantic and `codeTrace` line lands inside its listing. Motion
-  comes from `framer-motion` through `utils/sceneMotion.js`, and
+  comes from `framer-motion` through `shared/motion/sceneMotion.js`, and
   `useReducedMotion()` turns it off.
   On wide layouts the binary code walkthrough is a third grid column so opening
   it does not resize the tree.
