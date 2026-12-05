@@ -16,7 +16,7 @@ import {
   decompressLZ77,
   LZ77_LIMITS,
   parseLZ77Tokens,
-} from '../../../algorithms/compression/lz77';
+} from '../../../features/compression/engine/lz77.js';
 
 const LECTURE_EXAMPLE = 'ABAABABAABBBBBBBBBBBBA';
 const PLAYBACK_DELAYS = { slow: 900, normal: 450, fast: 160 };

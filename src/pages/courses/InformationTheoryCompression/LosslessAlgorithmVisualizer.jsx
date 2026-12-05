@@ -11,9 +11,9 @@ import {
   SkipForward,
 } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
-import { compressLZ78, compressLZW, decompressLZ78, decompressLZW } from '../../../algorithms/compression/dictionary';
-import { compressHuffman, compressModifiedHuffman, compressAdaptiveHuffman, decompressHuffman, decompressAdaptiveHuffman } from '../../../algorithms/compression/huffman';
-import { compressArithmetic, decompressArithmetic } from '../../../algorithms/compression/arithmetic';
+import { compressLZ78, compressLZW, decompressLZ78, decompressLZW } from '../../../features/compression/engine/dictionary.js';
+import { compressHuffman, compressModifiedHuffman, compressAdaptiveHuffman, decompressHuffman, decompressAdaptiveHuffman } from '../../../features/compression/engine/huffman.js';
+import { compressArithmetic, decompressArithmetic } from '../../../features/compression/engine/arithmetic.js';
 
 const PLAYBACK_DELAYS = { slow: 900, normal: 450, fast: 160 };
 const SPEEDS = ['slow', 'normal', 'fast'];

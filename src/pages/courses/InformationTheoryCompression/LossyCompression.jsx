@@ -18,7 +18,7 @@ import {
   compressLinearPrediction,
   compressDCT,
   LOSSY_LIMITS,
-} from '../../../algorithms/compression/lossy.js';
+} from '../../../features/compression/engine/lossy.js';
 
 const METHODS = [
   { id: 'dpcm', titleKey: 'dpcmTitle', icon: Activity },
