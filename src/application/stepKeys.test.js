@@ -5,11 +5,11 @@ import {
   compressHuffman,
   compressModifiedHuffman,
   compressAdaptiveHuffman,
-} from '../algorithms/compression/huffman.js';
-import { compressArithmetic } from '../algorithms/compression/arithmetic.js';
-import { compressLZ77 } from '../algorithms/compression/lz77.js';
-import { compressLZ78, compressLZW } from '../algorithms/compression/dictionary.js';
-import { compressDPCM, compressLinearPrediction, compressDCT } from '../algorithms/compression/lossy.js';
+} from '../features/compression/engine/huffman.js';
+import { compressArithmetic } from '../features/compression/engine/arithmetic.js';
+import { compressLZ77 } from '../features/compression/engine/lz77.js';
+import { compressLZ78, compressLZW } from '../features/compression/engine/dictionary.js';
+import { compressDPCM, compressLinearPrediction, compressDCT } from '../features/compression/engine/lossy.js';
 import {
   createTable,
   insert as insertHashKey,
