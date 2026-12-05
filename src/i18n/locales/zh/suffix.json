@@ -46,7 +46,19 @@
     "legendLeaf": "后缀索引",
     "rootLabel": "根",
     "leafTitle": "叶子 · 后缀 #{{index}}",
-    "accessibleTree": "无障碍树形大纲"
+    "accessibleTree": "无障碍树形大纲",
+    "showCode": "显示代码",
+    "hideCode": "隐藏代码"
+  },
+  "visualizer": {
+    "playback": "步骤播放",
+    "scrubber": "播放位置",
+    "speed": {
+      "label": "播放速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
   },
   "trie": {
     "title": "后缀字典树 (Suffix Trie)",

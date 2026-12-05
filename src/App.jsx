@@ -7,6 +7,7 @@ import { LocaleProvider } from './i18n/LocaleProvider';
 import { DS_ROUTES } from './features/data-structures/routes.js';
 import { GRAPH_ROUTES } from './features/graphs/routes.js';
 import { TREE_ROUTES } from './features/trees/routes.js';
+import { SUFFIX_ROUTES } from './features/suffix/routes.js';
 
 const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
 const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
@@ -15,9 +16,7 @@ const CourseSearching = lazy(() => import('./pages/courses/DataStructure/Searchi
 const HashingPage = lazy(() => import('./features/hashing/HashingPage'));
 
 const AdvancedHome = lazy(() => import('./pages/courses/AdvancedDataStructure/AdvancedHome'));
-const SuffixTrie = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTrie'));
-const SuffixTree = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixTree'));
-const SuffixArray = lazy(() => import('./pages/courses/AdvancedDataStructure/SuffixArray'));
+const SuffixPage = lazy(() => import('./features/suffix/SuffixPage'));
 
 const AlgorithmDesignHome = lazy(() => import('./pages/courses/AlgorithmDesign/AlgorithmDesignHome'));
 const DynamicProgramming = lazy(() => import('./pages/courses/AlgorithmDesign/DynamicProgramming'));
@@ -75,9 +74,13 @@ export default function App() {
               {TREE_ROUTES.filter((route) => route.path.startsWith('courses/')).map((route) => (
                 <Route key={route.path} path={route.path} element={<TreesPage fixedType={route.fixedType} />} />
               ))}
-              <Route path="courses/advanced-data-structure/suffix-trie" element={<SuffixTrie />} />
-              <Route path="courses/advanced-data-structure/suffix-tree" element={<SuffixTree />} />
-              <Route path="courses/advanced-data-structure/suffix-array" element={<SuffixArray />} />
+              {SUFFIX_ROUTES.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<SuffixPage structure={route.structure} />}
+                />
+              ))}
 
               {/* Algorithm Analysis & Design course */}
               <Route path="courses/algorithms" element={<AlgorithmDesignHome />} />

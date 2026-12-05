@@ -46,7 +46,19 @@
     "legendLeaf": "接尾辞インデックス",
     "rootLabel": "根",
     "leafTitle": "葉 · 接尾辞 #{{index}}",
-    "accessibleTree": "ツリーのテキスト構造"
+    "accessibleTree": "ツリーのテキスト構造",
+    "showCode": "コードを表示",
+    "hideCode": "コードを隠す"
+  },
+  "visualizer": {
+    "playback": "ステップ再生",
+    "scrubber": "再生位置",
+    "speed": {
+      "label": "再生速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    }
   },
   "trie": {
     "title": "接尾辞トライ (Suffix Trie)",

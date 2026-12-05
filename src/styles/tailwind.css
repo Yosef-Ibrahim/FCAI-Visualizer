@@ -1308,6 +1308,10 @@ html[data-theme="dark"] textarea:focus-visible {
   font-family: var(--font-body);
 }
 
+.suffix-page.is-code-closed {
+  grid-template-columns: 300px minmax(0, 1fr);
+}
+
 /* ── Left Control Panel ─────────────────────────────────────────────────── */
 
 .suffix-panel {
@@ -1429,16 +1433,22 @@ html[data-theme="dark"] textarea:focus-visible {
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 
-.suffix-chip:hover {
+.suffix-chip:hover:not(.is-active) {
   border-color: var(--accent);
   color: var(--text);
 }
 
-.suffix-chip.is-active {
+.suffix-page .suffix-chip.is-active[aria-pressed="true"] {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
-  font-weight: 600;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+.suffix-page .suffix-chip.is-active[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
 }
 
 .suffix-btn {
@@ -1508,10 +1518,20 @@ html[data-theme="dark"] textarea:focus-visible {
   text-align: start;
 }
 
-.suffix-toggle-btn[aria-pressed="true"] {
+.suffix-page .suffix-panel .suffix-toggle-btn[aria-pressed="true"] {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-panel .suffix-toggle-btn[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.suffix-code-toggle {
+  width: auto;
+  flex-shrink: 0;
 }
 
 .suffix-search-badge {
@@ -1536,92 +1556,6 @@ html[data-theme="dark"] textarea:focus-visible {
   border-color: var(--accent2);
   background: color-mix(in srgb, var(--accent2) 10%, var(--surface));
   color: var(--accent2);
-}
-
-/* ── Playback Controls ──────────────────────────────────────────────────── */
-
-.suffix-playback-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.suffix-icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface2);
-  color: var(--text);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-}
-
-.suffix-icon-btn:hover:not(:disabled) {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.suffix-icon-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.suffix-icon-btn.is-play {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--surface);
-}
-
-[data-theme="dark"] .suffix-icon-btn.is-play {
-  color: var(--bg);
-}
-
-.suffix-scrubber-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.suffix-scrubber {
-  flex: 1;
-  min-width: 0;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.suffix-step-counter {
-  color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  white-space: nowrap;
-}
-
-.suffix-speed-row {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.suffix-speed-btn {
-  min-height: 30px;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  background: var(--surface2);
-  color: var(--text-muted);
-  font-size: 11.5px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.suffix-speed-btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
-  color: var(--accent);
 }
 
 .suffix-narration {
@@ -1751,8 +1685,14 @@ html[data-theme="dark"] textarea:focus-visible {
 
 .suffix-switch-link.is-current {
   border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-switch-link.is-current:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
 }
 
 /* Viewport & stage body */
@@ -2157,13 +2097,18 @@ html[data-theme="dark"] textarea:focus-visible {
 /* ── Responsive Breakpoints ─────────────────────────────────────────────── */
 
 @media (max-width: 1100px) {
-  .suffix-page {
+  .suffix-page,
+  .suffix-page.is-code-closed {
     grid-template-columns: 1fr;
     grid-template-rows: auto minmax(460px, 1fr) auto;
     height: auto;
     min-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
+  }
+
+  .suffix-page.is-code-closed {
+    grid-template-rows: auto minmax(460px, 1fr);
   }
 
   .suffix-panel {
@@ -11279,4 +11224,57 @@ html[data-theme="light"] .app-content .lossy-matrix--coefficients > span.is-acti
   .tx-stage { padding: 12px; }
   .tx-type-tabs { width: 100%; border-radius: var(--radius-sm); }
   .tx-type-tabs button { flex: 1 1 auto; }
+}
+
+/* ===== Suffix active controls (unlayered) =====
+ * The light-theme `.app-content button[...]` overrides live outside the `app`
+ * layer, so layered suffix rules cannot beat them regardless of specificity.
+ * These scoped rules sit outside the layer as well and keep the single active
+ * item in each suffix control group filled with the theme accent.
+ */
+.suffix-page .suffix-chip.is-active[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-chip.is-active[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-panel .suffix-toggle-btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-panel .suffix-toggle-btn[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.suffix-page .advanced-code-workbench .advanced-code-mode button[aria-pressed="true"],
+.suffix-page .advanced-code-workbench .advanced-code-languages button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-page .advanced-code-workbench .advanced-code-mode button[aria-pressed="true"]:hover,
+.suffix-page .advanced-code-workbench .advanced-code-languages button[aria-pressed="true"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-stage .playback-dock [data-slot="toggle-group-item"][data-state="on"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.suffix-page .suffix-stage .playback-dock [data-slot="toggle-group-item"][data-state="on"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
 }
