@@ -1,8 +1,8 @@
 # AGENTS.md — FCAI-Visualizer (AlgoVs)
 
 Educational algorithm & data-structure visualizer built for FCAI-CU students.
-React 19 + Vite 8, plain JavaScript/JSX (**no TypeScript**), Canvas 2D rendering,
-deployed to Vercel. Algorithm logic is deliberately decoupled from React.
+React 19 + Vite 8, plain JavaScript/JSX (**no TypeScript**), SVG and ECharts
+rendering, deployed to Vercel. Algorithm logic is deliberately decoupled from React.
 
 ## Commands
 
@@ -100,32 +100,31 @@ working in this repo.
 src/
   domain/          Pure model layer. No React, no DOM import.
     algorithms/    Algorithm base class, AlgorithmMetadata, Step (playback unit)
-    quiz/          Question entity
   application/     Use cases + strategies + registry
     AlgorithmRegistry.js     ← single source of truth for algorithm discovery
     algorithms/<category>/   Step-generating strategy classes; category base
                              classes: SortingAlgorithm, SearchingAlgorithm,
                              TreeAlgorithm, GraphAlgorithm, DataStructureAlgorithm
                              (all extend domain Algorithm)
-  algorithms/      Pure-JS engines + imperative canvas visualizers (older layer,
-                   still in use): sorting/searching visualizers,
-                   sortingGenerators.js
+  algorithms/      Remaining pure-JS helpers shared by pages and tests
+                   (`searching/searchingGenerators.js`, `trees/treeCode.js`)
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
                    `hashing/`, `graphs/`, `trees/`, `suffix/`,
-                   `algorithm-design/`, `scheduling/` and `compression/`
-                   follow the same feature-module structure for their own
-                   engines, state, UI and routes. `shared/` holds the tidy tree layout
+                   `algorithm-design/`, `scheduling/`, `compression/`,
+                   `practice/` and `compare/` follow the same feature-module
+                   structure for their own engines, state, UI and routes.
+                   `shared/` holds the tidy tree layout
                    (`layout/treeLayout.js`) and the shared scene motion
                    (`motion/sceneMotion.js`) used by trees and suffix.
   shared/          Cross-feature React pieces (SvgCameraViewport, layouts,
                    motion)
-  infrastructure/  Adapters only: storage (localStorage), canvas renderers
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
   pages/           React "playback controllers" (state: steps + stepIdx)
-  components/      layout/ (Layout, Sidebar, Header), ai/, sorting/, shared/
-  hooks/           useLang (persisted code language), useProgress (quiz state)
+  components/      layout/ (Layout, Sidebar, Header), sorting/, searching/,
+                   scheduling/, shared/, ui/
+  hooks/           useLang (persisted code language), useT/useLocale, viewport
   audio/           audioEngine singleton — Web Audio stub, NOT wired to UI yet
   data/            algorithmData.js (complexity, names, explanations, code
                    snippets), courses.js
@@ -256,8 +255,8 @@ logic inside components.
   no graph class remains. Input is
   `{ nodes, edges: [from, to, weight][], start, directed }` and every step keeps
   the legacy `graph` payload (`nodes`, `edges` tuples, `visited`, `current`,
-  `queue`/`stack`, `distances`, `mstEdges`, `edgeTypes`) so `GraphCanvasRenderer`
-  and `Compare` keep working. `registryAdapter.js` exposes the five ids as plain
+  `queue`/`stack`, `distances`, `mstEdges`, `edgeTypes`) so `Compare` and the
+  Step-contract test keep working. `registryAdapter.js` exposes the five ids as plain
   registry objects.
 - `utils/graphModel.js` is the only graph editor: nodes carry deterministic
   circle positions, edges are validated (no self loops, no duplicates, weight
@@ -379,9 +378,9 @@ logic inside components.
   (`dpGreedyComplexity`, `dpGreedyAlgoNames`, `dpGreedyExplanations`,
   `dpGreedyCodeSnippets`).
 - Steps keep the legacy payloads (`dp` with phase/recurrence/traceback and
-  `greedy` with accepted/rejected/metrics/`optimalComparison`) so `Compare`,
-  `GraphCanvasRenderer`-style consumers and the Step-contract test keep
-  working. `registryAdapter.js` exposes the seven ids as plain registry objects.
+  `greedy` with accepted/rejected/metrics/`optimalComparison`) so `Compare`
+  and the Step-contract test keep working. `registryAdapter.js` exposes the
+  seven ids as plain registry objects.
 - `algorithmDesignStore.js` owns family, algorithm, per-algorithm form and
   inputs, trace, playback, speed, language, error and code-drawer state;
   `useAlgorithmDesign.js` only drives the timer (reduced motion = delay 0),
@@ -448,6 +447,55 @@ Plural strings use the i18next suffix form (`key_one` / `key_other`) — the
 nested object form (`{ one, other }`) does not resolve to a string in i18next
 v26. See `docs/i18n.md`.
 
+### Practice mode (`src/features/practice/`)
+
+- One canonical question bank lives in `data/` (`core.js`, `index.js`,
+  `topics/*.js`, `training.js`). `training.js` owns the 116 questions migrated
+  from the retired `src/data/questionBank.js` and
+  `src/data/dataStructureQuestionBank.js`; `data/bankReport.test.js` pins the
+  per-topic counts, the training counts and the unique ids so content cannot be
+  dropped silently.
+- `engine/question.js` replaces the old `Question` class: `createQuestion(raw)`
+  returns a frozen plain object with defaults (`type: 'mcq'`, `difficulty:
+  'easy'`, `subTopic` falling back to `topic`, `questionMode: 'general'`,
+  `explanation: ''`, `algorithm: null`, `language: null`). Answer checking is a
+  `{ type: checkAnswer }` map behind `checkAnswer(question, answer)`.
+- `engine/levels.js` and `engine/scoring.js` are pure: stage selection, XP,
+  streak, difficulty ladder, seen-id cap and achievements. No class remains.
+- `practiceStore.js` owns `view, filter, topic, level, length, session, answers,
+  score, streak, progress, showTrace, savedQuestions, resetArmed` and persists
+  through `utils/progressStorage.js` under the unchanged
+  `fcai_visualizer_training_progress` key. `usePractice.js` only hydrates,
+  syncs cross-tab `storage` events, binds the 1–4/Enter shortcuts, drives the
+  two-step reset and resets the session on unmount.
+- `PracticePage.jsx` is composition; `PracticeHub`, `PracticeSetup`,
+  `PracticeSaved`, `PracticeResults`, `PracticeSession`, `QuizPanel`,
+  `ScoreBoard` and `TracePanel` are props-only. Copy uses the `practice`
+  namespace; the hub accent states are unlayered `html[data-theme]` rules.
+- Route `/practice` is unchanged (`App.jsx` imports the feature page lazily).
+
+### Compare (`src/features/compare/`)
+
+- `compareStore.js` owns `groupKey, algoA, algoB, input, target, graphInput,
+  graphStart, operations, session, tick, playing, speed, error` plus `setGroup`,
+  `setAlgorithm`, `setField`, `prepare`, `preset`, `seek`, `togglePlay`,
+  `advance`, `setSpeed` and `reset`. Validation failures are stored as
+  `{ key, params, message }` and translated at render time.
+- `utils/config.js` keeps the six groups, preset rows and initial inputs;
+  `utils/parsing.js` is the only graph/operations/tree/array/target parser and
+  preserves every legacy error key. `utils/adapters.js` projects registry graph
+  steps (string node names) onto the numeric `GraphModel` the shared
+  `GraphScene` needs, and exposes the tree/DS step helpers.
+- `useCompare.js` only drives the `1000 / speed` timer and resets the store on
+  unmount. Panels are props-only: `CompareSetup`, `ComparePlayback`,
+  `ComparePanel`, the decorative `aria-hidden` `CompareHero`, and the
+  `scenes/` adapters (`SortingCompareChart`, searching ECharts mapper,
+  `GraphScene interactive={false}`, `BinaryScene`, `StackScene`/`QueueScene`).
+  Playback controls sit above the panels, exactly as before.
+- The six canvas renderer classes, `infrastructure/canvas/`, the searching
+  canvas visualizer and `touchGestures` are deleted. Routes `/compare` and all
+  groups/inputs/presets are unchanged; copy stays in the `compare` namespace.
+
 ## The Step contract
 
 `generateSteps()` returns an array of `Step` objects
@@ -501,30 +549,15 @@ v26. See `docs/i18n.md`.
 - A known limitation is tracked with `it.fails(...)` — the suite stays green
   and the day someone fixes it, the test asks to be updated.
 
-## Canvas visualizer conventions
+## Canvas drawing conventions
 
-Visualizers (`dsVisualizer.js`, graph/sorting/searching visualizers) build
-their DOM **imperatively** inside container. Follow the existing pattern
-exactly:
-
-- Scoped CSS class prefix per visualizer (`ds-*`, …); keep all visualizer
-  styles in `src/styles/tailwind.css`.
-- Unique element ids per page (`ds-*`, …) — they must not collide with other
-  visualizers.
-- Multiply by `devicePixelRatio` in `resizeCanvas()`; observe with
-  `ResizeObserver`; support zoom/pan camera (`resetCamera()`).
-- Must return `{ ..., destroy, resetCamera }`: cancel `requestAnimationFrame`,
-  disconnect observers, remove window listeners, clear container. Pages call
-  `destroy()` in their `useEffect` cleanup — never skip this, or
-  double-mounts leak rAF loops.
-- Theme: pages set `<html data-theme="light|dark">`
-  (`Layout.jsx`, persisted as `fcai_visualizer_theme`). Canvas code cannot use
-  CSS variables, so each visualizer defines its own `THEMES` map and picks by
-  reading `data-theme`. Note the inconsistent key names (`night` in some
-  files, `dark` in others; `THEMES.dark = THEMES.night` exists as alias) —
-  match whichever the file you are editing uses.
-- Accessibility: `role="img"` + `aria-label` on canvases, `aria-live="polite"`
-  region for step narration. Keep these in new visualizers.
+Imperative canvas visualizers are gone. The only direct 2D canvases left are
+feature-scoped: `compression/components/PixelCanvas.jsx` (DCT pixels through
+`ImageData`/`putImageData`, painters are pure functions in
+`compression/utils/canvas.js`) and the canvas sprite labels in
+`scheduling/components/scene3d/Label.jsx`. ECharts owns its own canvases.
+Keep those painters pure and theme colours as CSS variables in the surrounding
+scene; do not reintroduce renderer classes.
 
 ## Advanced data-structure code walkthroughs
 
