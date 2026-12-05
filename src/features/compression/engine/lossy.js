@@ -2,8 +2,22 @@ const MAX_SIGNAL_LENGTH = 128;
 const MAX_SAMPLE_MAGNITUDE = 1024;
 const DCT_SIZE = 8;
 
+const STEP_PARAMS = {
+  dpcmStart: ['count', 'stepSize'],
+  dpcmSample: ['sampleNumber', 'predicted', 'residual', 'quantizedResidual', 'reconstructed'],
+  linearStart: ['count', 'coefficients', 'stepSize'],
+  linearSample: ['sampleNumber', 'predicted', 'residual', 'quantizedResidual', 'reconstructed'],
+  dctStart: ['stepSize'],
+  dctQuantize: ['u', 'v', 'coefficient', 'quantized', 'stepSize'],
+  complete: ['count'],
+};
+
 function makeStep(type, msgKey, state = {}) {
-  return { type, msgKey: `catalog:compression.lossy.steps.${msgKey}`, ...state };
+  const msgParams = {};
+  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+    if (state[key] !== undefined) msgParams[key] = state[key];
+  });
+  return { type, msgKey: `catalog:compression.lossy.steps.${msgKey}`, msgParams, ...state };
 }
 
 function validateStepSize(stepSize) {
@@ -66,8 +80,6 @@ export function compressDPCM(inputSamples, stepSize = 1) {
     reconstructed.push(rebuilt);
     steps.push(makeStep('dpcmSample', 'dpcmSample', {
       index, sampleNumber: index + 1, sample, predicted, residual, quantizedResidual, reconstructed: rebuilt,
-      original: samples.slice(), residuals: residuals.slice(),
-      quantizedResiduals: quantizedResiduals.slice(), reconstruction: reconstructed.slice(),
       stepSize,
     }));
   });
@@ -75,7 +87,7 @@ export function compressDPCM(inputSamples, stepSize = 1) {
   const metrics = calculateDistortion(samples, reconstructed);
   steps.push(makeStep('complete', 'complete', {
     count: samples.length, mse: metrics.mse, psnr: metrics.psnr,
-    original: samples.slice(), reconstruction: reconstructed.slice(),
+    original: samples, reconstruction: reconstructed,
   }));
   return { samples, residuals, quantizedResiduals, reconstructed, metrics, stepSize, steps };
 }
@@ -106,16 +118,14 @@ export function compressLinearPrediction(inputSamples, {
     reconstructed.push(rebuilt);
     steps.push(makeStep('linearSample', 'linearSample', {
       index, sampleNumber: index + 1, sample, predicted, residual, quantizedResidual, reconstructed: rebuilt,
-      coefficients: predictor.slice(), original: samples.slice(),
-      residuals: residuals.slice(), quantizedResiduals: quantizedResiduals.slice(),
-      reconstruction: reconstructed.slice(), stepSize,
+      coefficients: predictor, stepSize,
     }));
   });
 
   const metrics = calculateDistortion(samples, reconstructed);
   steps.push(makeStep('complete', 'complete', {
     count: samples.length, mse: metrics.mse, psnr: metrics.psnr,
-    original: samples.slice(), reconstruction: reconstructed.slice(),
+    original: samples, reconstruction: reconstructed,
   }));
   return { samples, coefficients: predictor, residuals, quantizedResiduals, reconstructed, metrics, stepSize, steps };
 }
@@ -133,6 +143,12 @@ function alpha(index) {
   return index === 0 ? Math.SQRT1_2 : 1;
 }
 
+// cos((2x + 1)uπ/16) only depends on two octave indexes; caching it keeps the
+// 4096-coefficient transform well inside a frame for a 64×64 image.
+const COS = Array.from({ length: DCT_SIZE }, (_, frequency) => (
+  Array.from({ length: DCT_SIZE }, (_, position) => Math.cos(((2 * position + 1) * frequency * Math.PI) / 16))
+));
+
 export function forwardDCT(block) {
   const source = validateBlock(block);
   const coefficients = Array.from({ length: DCT_SIZE }, () => Array(DCT_SIZE).fill(0));
@@ -141,9 +157,7 @@ export function forwardDCT(block) {
       let sum = 0;
       for (let x = 0; x < DCT_SIZE; x += 1) {
         for (let y = 0; y < DCT_SIZE; y += 1) {
-          sum += (source[x][y] - 128)
-            * Math.cos(((2 * x + 1) * u * Math.PI) / 16)
-            * Math.cos(((2 * y + 1) * v * Math.PI) / 16);
+          sum += (source[x][y] - 128) * COS[u][x] * COS[v][y];
         }
       }
       coefficients[u][v] = 0.25 * alpha(u) * alpha(v) * sum;
@@ -162,9 +176,7 @@ export function inverseDCT(coefficients) {
     let sum = 0;
     for (let u = 0; u < DCT_SIZE; u += 1) {
       for (let v = 0; v < DCT_SIZE; v += 1) {
-        sum += alpha(u) * alpha(v) * coefficients[u][v]
-          * Math.cos(((2 * x + 1) * u * Math.PI) / 16)
-          * Math.cos(((2 * y + 1) * v * Math.PI) / 16);
+        sum += alpha(u) * alpha(v) * coefficients[u][v] * COS[u][x] * COS[v][y];
       }
     }
     return Math.max(0, Math.min(255, Math.round(0.25 * sum + 128)));

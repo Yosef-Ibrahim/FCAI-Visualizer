@@ -97,10 +97,6 @@ export function compressSignalSeries(kind, samples, options = {}) {
         ...step,
         index: globalIndex,
         sampleNumber: globalIndex + 1,
-        original: input.slice(0, globalIndex + 1),
-        residuals: residuals.slice(0, globalIndex + 1),
-        quantizedResiduals: quantizedResiduals.slice(0, globalIndex + 1),
-        reconstruction: reconstructed.slice(0, globalIndex + 1),
       });
     }
 
@@ -113,6 +109,7 @@ export function compressSignalSeries(kind, samples, options = {}) {
   steps.push({
     type: 'complete',
     msgKey: 'catalog:compression.lossy.steps.complete',
+    msgParams: { count: input.length },
     count: input.length,
     mse: metrics.mse,
     psnr: metrics.psnr,
