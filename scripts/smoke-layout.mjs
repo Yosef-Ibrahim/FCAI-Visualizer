@@ -18,59 +18,14 @@ import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 import { preview } from 'vite';
 import { chromium } from 'playwright';
+import { smokeRouteList } from '../src/app/routes.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.SMOKE_PORT || 4173);
 
-// Routes that render a visualizer, a workbench, or a full tool page. Kept
-// explicit (rather than scraped from App.jsx) so the smoke check states exactly
-// which screens are covered; add new pages here when they ship.
-const ROUTES = [
-  '/',
-  '/courses/data-structure',
-  '/courses/data-structure/arrays',
-  '/courses/data-structure/stacks',
-  '/courses/data-structure/queues',
-  '/courses/data-structure/linked-lists',
-  '/courses/data-structure/sorting',
-  '/courses/data-structure/searching',
-  '/courses/data-structure/graphs',
-  '/courses/data-structure/graphs/dfs',
-  '/courses/data-structure/graphs/dijkstra',
-  '/courses/data-structure/hashing',
-  '/courses/advanced-data-structure',
-  '/courses/advanced-data-structure/trees',
-  '/courses/advanced-data-structure/avl-tree',
-  '/courses/advanced-data-structure/red-black-tree',
-  '/courses/advanced-data-structure/b-tree',
-  '/courses/advanced-data-structure/trie',
-  '/courses/advanced-data-structure/suffix-trie',
-  '/courses/advanced-data-structure/suffix-tree',
-  '/courses/advanced-data-structure/suffix-array',
-  '/courses/algorithms/dynamic-programming',
-  '/courses/algorithms/dynamic-programming/knapsack-01',
-  '/courses/algorithms/greedy',
-  '/courses/algorithms/greedy/greedy-coin-change',
-  '/courses/operating-systems/cpu-scheduling',
-  '/courses/information-theory-compression/lossless',
-  '/courses/information-theory-compression/lossy',
-  '/sorting/bubble',
-  '/searching/binary-search',
-  '/graphs',
-  '/graphs/bfs',
-  '/graphs/dfs',
-  '/graphs/dijkstra',
-  '/trees',
-  '/trees/bst',
-  '/trees/avl',
-  '/trees/red-black',
-  '/trees/btree',
-  '/trees/trie',
-  '/data-structures/array',
-  '/practice',
-  '/compare',
-  '/about',
-];
+// Derived from the single route table so a new page cannot be missed. Param
+// routes contribute one sample (or their explicit extra URLs).
+const ROUTES = smokeRouteList();
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },

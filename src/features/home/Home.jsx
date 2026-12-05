@@ -5,20 +5,15 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import CourseCard from '../components/shared/CourseCard';
-import HomeHeroAnimation from '../components/shared/HomeHeroAnimation';
-import {
-  advancedDataStructureCourse,
-  algorithmDesignCourse,
-  dataStructureCourse,
-  informationTheoryCourse,
-  operatingSystemsCourse,
-} from '../data/courses';
-import { useT } from '../hooks/useT';
+import CourseCard from './CourseCard';
+import HomeHeroAnimation from './HomeHeroAnimation';
+import { COURSES } from '../../data/courses';
+import { courseRoute, toolRoute } from '../../app/routes.js';
+import { useT } from '../../hooks/useT';
 
 const TOOLS = [
-  { id: 'practice', route: '/practice', icon: Brain, color: 'violet' },
-  { id: 'compare', route: '/compare', icon: GitCompareArrows, color: 'green' },
+  { id: 'practice', icon: Brain, color: 'violet' },
+  { id: 'compare', icon: GitCompareArrows, color: 'green' },
 ];
 
 function LearningToolCard({ tool }) {
@@ -26,7 +21,7 @@ function LearningToolCard({ tool }) {
   const Icon = tool.icon;
 
   return (
-    <Link to={tool.route} className={`learning-tool-card learning-tool-card--${tool.color}`}>
+    <Link to={toolRoute(tool.id)} className={`learning-tool-card learning-tool-card--${tool.color}`}>
       <span className="learning-tool-icon"><Icon size={21} /></span>
       <span className="learning-tool-copy">
         <strong>{t(`catalog:tool.${tool.id}.title`)}</strong>
@@ -49,7 +44,7 @@ export default function Home() {
           <span className="home-kicker"><Sparkles size={14} /> {t('home:hero.kicker')}</span>
           <h1>{t('home:hero.titleLine1')}<br /><span>{t('home:hero.titleLine2')}</span></h1>
           <p>{t('home:hero.subtitle')}</p>
-          <Link className="home-primary-link" to="/courses/data-structure">
+          <Link className="home-primary-link" to={courseRoute('data-structure')}>
             {t('home:hero.cta')} <ArrowRight size={17} className="rtl-flip" />
           </Link>
           <div className="home-proof-points">
@@ -70,11 +65,9 @@ export default function Home() {
           <p>{t('home:courses.subtitle')}</p>
         </div>
         <div className="course-card-grid">
-          <CourseCard course={dataStructureCourse} to="/courses/data-structure" />
-          <CourseCard course={advancedDataStructureCourse} to="/courses/advanced-data-structure" />
-          <CourseCard course={algorithmDesignCourse} to="/courses/algorithms" />
-          <CourseCard course={operatingSystemsCourse} to="/courses/operating-systems" />
-          <CourseCard course={informationTheoryCourse} to="/courses/information-theory-compression" />
+          {COURSES.map((course) => (
+            <CourseCard key={course.id} course={course} to={courseRoute(course.id)} />
+          ))}
         </div>
       </section>
 

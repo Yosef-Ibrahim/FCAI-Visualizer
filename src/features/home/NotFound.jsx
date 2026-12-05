@@ -1,6 +1,6 @@
 import { Home } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useT } from '../hooks/useT';
+import { useT } from '../../hooks/useT';
 
 export default function NotFound() {
   const t = useT();

@@ -2,6 +2,7 @@ import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TopicCard from './TopicCard';
 import CourseHeroVisual from './CourseHeroVisual';
+import { topicRoute } from '../../app/routes.js';
 import { useT } from '../../hooks/useT';
 
 export default function CourseOverview({ course, backTo = '/', backLabelKey = 'catalog:back' }) {
@@ -46,7 +47,13 @@ export default function CourseOverview({ course, backTo = '/', backLabelKey = 'c
       </div>
 
       <div className="topic-grid">
-        {course.topics.map((topic, index) => <TopicCard key={topic.id} topic={topic} index={index} />)}
+        {course.topics.map((topic, index) => (
+          <TopicCard
+            key={topic.id}
+            topic={{ ...topic, route: topicRoute(course.id, topic.id) }}
+            index={index}
+          />
+        ))}
       </div>
     </div>
   );
