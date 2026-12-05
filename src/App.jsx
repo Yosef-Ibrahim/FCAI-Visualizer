@@ -9,6 +9,7 @@ import { GRAPH_ROUTES } from './features/graphs/routes.js';
 import { TREE_ROUTES } from './features/trees/routes.js';
 import { SUFFIX_ROUTES } from './features/suffix/routes.js';
 import { ALGORITHM_DESIGN_ROUTES } from './features/algorithm-design/routes.js';
+import { COMPRESSION_ROUTES } from './features/compression/routes.js';
 
 const DataStructureHome = lazy(() => import('./pages/courses/DataStructure/DataStructureHome'));
 const DataStructuresPage = lazy(() => import('./features/data-structures/DataStructuresPage'));
@@ -26,8 +27,7 @@ const OperatingSystemsHome = lazy(() => import('./pages/courses/OperatingSystems
 const CpuScheduling = lazy(() => import('./features/scheduling/SchedulingPage'));
 
 const InformationTheoryHome = lazy(() => import('./pages/courses/InformationTheoryCompression/InformationTheoryHome'));
-const LosslessCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LosslessCompression'));
-const LossyCompression = lazy(() => import('./pages/courses/InformationTheoryCompression/LossyCompression'));
+const CompressionPage = lazy(() => import('./features/compression/CompressionPage.jsx'));
 
 const TreesPage = lazy(() => import('./features/trees/TreesPage'));
 const Sorting = lazy(() => import('./pages/Sorting'));
@@ -99,8 +99,13 @@ export default function App() {
 
               {/* Information Theory & Data Compression course */}
               <Route path="courses/information-theory-compression" element={<InformationTheoryHome />} />
-              <Route path="courses/information-theory-compression/lossless" element={<LosslessCompression />} />
-              <Route path="courses/information-theory-compression/lossy" element={<LossyCompression />} />
+              {COMPRESSION_ROUTES.map((route) => (
+                <Route
+                  key={route.path}
+                  path={route.path}
+                  element={<CompressionPage part={route.part} />}
+                />
+              ))}
 
               {/* Legacy top-level routes */}
               {TREE_ROUTES.filter((route) => !route.path.startsWith('courses/')).map((route) => (

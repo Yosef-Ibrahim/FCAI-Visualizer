@@ -5,7 +5,7 @@
 // dock timer, follows the OS motion preference and tears itself down.
 
 import { useEffect, useRef } from 'react';
-import { SPEED_DELAYS, useCompressionStore } from './compressionStore.js';
+import { SPEED_DELAYS, useCompressionStore } from '../compressionStore.js';
 
 /**
  * @param {'lossless'|'lossy'} part
