@@ -283,6 +283,29 @@ export const useTreesStore = create((set, get) => ({
     });
   },
 
+  runOrdered: (direction) => {
+    const { type, tree, inputDraft } = get();
+    if (!BINARY_TYPES.includes(type)) return;
+    const parsed = singleValue(type, inputDraft);
+    if (parsed.error) {
+      set({ notice: parsed.error });
+      return;
+    }
+    const engine = ENGINES[type];
+    const result = direction === 'predecessor'
+      ? engine.predecessorWithSteps(tree, parsed.value)
+      : engine.successorWithSteps(tree, parsed.value);
+    set({
+      steps: result.steps,
+      stepIdx: result.steps.length ? 0 : -1,
+      playing: result.steps.length > 1,
+      lastOp: direction,
+      notice: result.reason === 'absent'
+        ? { key: 'trees:visualizer.notice.notFound', params: { value: parsed.value } }
+        : null,
+    });
+  },
+
   clearTree: () => {
     const { type, bTreeOrder } = get();
     set({

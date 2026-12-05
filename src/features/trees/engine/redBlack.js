@@ -15,6 +15,7 @@ import { validateValue } from './bst.js';
 export { breadthFirst, inOrder, postOrder, preOrder } from './common.js';
 export { createTree } from './common.js';
 export { binarySearchWithSteps as searchWithSteps } from './common.js';
+export { predecessorWithSteps, successorWithSteps } from './common.js';
 
 function colorOf(node) {
   return node ? node.color : BLACK;

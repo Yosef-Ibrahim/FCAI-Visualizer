@@ -11,6 +11,7 @@ function stateClasses(step, value) {
   const classes = ['tx-node'];
   const kind = step?.kind;
   const roles = step?.roles ?? {};
+  if (Array.isArray(roles.path) && roles.path.includes(value)) classes.push('is-path');
   if (roles.current === value) classes.push('is-current');
   if (roles.target === value) classes.push('is-target');
   if (kind === 'found' && roles.current === value) classes.push('is-found');
@@ -31,13 +32,16 @@ function collectNodes(root, out = []) {
 
 export default function BinaryScene({ root, layout, step, type, speed, reduceMotion }) {
   const nodes = collectNodes(root);
+  const path = new Set((step?.roles?.path ?? []).map(binaryNodeId));
   const edges = [];
   for (const entry of layout.nodes) {
     const from = layout.positions.get(entry.id);
     for (const childId of [entry.left, entry.right]) {
       if (!childId) continue;
       const to = layout.positions.get(childId);
-      if (from && to) edges.push({ id: `${entry.id}:${childId}`, from, to });
+      if (from && to) {
+        edges.push({ id: `${entry.id}:${childId}`, from, to, isPath: path.has(entry.id) && path.has(childId) });
+      }
     }
   }
   const transition = motionFor(speed, reduceMotion);
@@ -48,7 +52,7 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
         {edges.map((edge) => (
           <line
             key={edge.id}
-            className="tx-edge"
+            className={`tx-edge${edge.isPath ? ' is-path' : ''}`}
             x1={edge.from.x}
             y1={edge.from.y}
             x2={edge.to.x}

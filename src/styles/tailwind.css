@@ -9716,6 +9716,15 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   cursor: not-allowed;
 }
 
+.tx-btn[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tx-btn[aria-disabled="true"]:hover {
+  background: var(--button-secondary);
+}
+
 .tx-btn:focus-visible,
 .tx-code button:focus-visible,
 .tx-type-tabs button:focus-visible,
@@ -9847,6 +9856,10 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   pointer-events: none;
 }
 
+.tx-node.is-path circle {
+  stroke: color-mix(in srgb, var(--accent) 58%, var(--border));
+  stroke-width: 2.5;
+}
 .tx-node.is-changed circle { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
 .tx-node.is-current circle {
   fill: color-mix(in srgb, var(--accent) 24%, var(--surface));

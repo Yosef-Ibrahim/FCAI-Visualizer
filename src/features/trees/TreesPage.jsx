@@ -105,6 +105,7 @@ export default function TreesPage({ fixedType }) {
           onDraftChange={(next) => useTreesStore.getState().setDraft(next)}
           onRun={() => useTreesStore.getState().run()}
           onSample={() => useTreesStore.getState().runSample()}
+          onOrderedSearch={(direction) => useTreesStore.getState().runOrdered(direction)}
           onClear={() => useTreesStore.getState().clearTree()}
           onOrderChange={(next) => useTreesStore.getState().setBTreeOrder(next)}
           onTraversalChange={(next) => useTreesStore.getState().setTraversal(next)}

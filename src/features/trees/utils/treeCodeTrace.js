@@ -36,6 +36,13 @@ export function binaryCodeTrace(type, operation, step) {
   }
 
   const deleting = operation === 'delete';
+  const ordered = operation === 'predecessor' || operation === 'successor';
+
+  if (ordered) {
+    if (kind === 'neighbour-start') return { helper: 'search', semantic: 'start' };
+    if (kind === 'found' || kind === 'not-found') return { helper: 'search', semantic: 'done' };
+    return { helper: 'search', semantic: 'compare' };
+  }
 
   if (kind === 'search-start') return { helper: 'search', semantic: 'start' };
   if (kind === 'found') {

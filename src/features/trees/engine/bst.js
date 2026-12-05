@@ -308,6 +308,7 @@ export function search(tree, value) {
 }
 
 export { binarySearchWithSteps as searchWithSteps } from './common.js';
+export { predecessorWithSteps, successorWithSteps } from './common.js';
 
 export function inspect(tree) {
   return {

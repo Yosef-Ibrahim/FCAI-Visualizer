@@ -115,6 +115,97 @@ export function findNode(node, value) {
   return null;
 }
 
+/**
+ * In-order neighbour of a value that must already exist in the tree.
+ * Mirrors the legacy contract: absent values have no neighbour, and the
+ * minimum/maximum have no predecessor/successor respectively.
+ */
+export function orderedNeighbourWithSteps(tree, value, direction) {
+  if (!Number.isFinite(value)) throw new TypeError('Tree values must be finite numbers.');
+  const isPredecessor = direction === 'predecessor';
+  const steps = [];
+  const path = [];
+  const emit = (fields) => insertStep(steps, fields, tree.root);
+
+  emit({
+    kind: 'neighbour-start',
+    operation: `Find ${direction} of ${value}`,
+    explanation: `Find the in-order ${direction} of ${value}.`,
+    msgKey: isPredecessor ? 'trees:steps.predecessorStart' : 'trees:steps.successorStart',
+    msgParams: { value },
+    roles: { target: value, path: [] },
+  });
+
+  let current = tree.root;
+  while (current) {
+    path.push(current.value);
+    const isLeft = value < current.value;
+    emit({
+      kind: 'compare',
+      operation: `Compare with ${current.value}`,
+      explanation: `${value} is ${value === current.value ? 'equal to' : isLeft ? 'less' : 'greater'} than ${current.value}.`,
+      msgKey: value === current.value
+        ? 'trees:steps.compareEqual'
+        : isLeft
+          ? 'trees:steps.searchCompareLeft'
+          : 'trees:steps.searchCompareRight',
+      msgParams: { value, current: current.value },
+      involved: [value, current.value],
+      roles: { current: current.value, target: value, path: [...path] },
+    });
+    if (value === current.value) break;
+    current = isLeft ? current.left : current.right;
+  }
+
+  const order = inOrder(tree.root);
+  const index = order.indexOf(value);
+  const result = index < 0
+    ? null
+    : isPredecessor
+      ? (index > 0 ? order[index - 1] : null)
+      : (index < order.length - 1 ? order[index + 1] : null);
+
+  if (result === null) {
+    const absent = index < 0;
+    emit({
+      kind: 'not-found',
+      operation: absent ? `${value} not found` : `No ${direction} for ${value}`,
+      explanation: absent
+        ? `${value} is not in the tree.`
+        : `${value} has no in-order ${direction} in this tree.`,
+      msgKey: absent
+        ? 'trees:steps.searchNotFound'
+        : isPredecessor
+          ? 'trees:steps.predecessorNone'
+          : 'trees:steps.successorNone',
+      msgParams: { value },
+      involved: [value],
+      roles: { target: value, path: [...path], current: absent ? undefined : value },
+      property: 'all',
+    });
+    return { found: false, value: null, reason: absent ? 'absent' : 'none', steps };
+  }
+
+  emit({
+    kind: 'found',
+    operation: `${direction} of ${value} is ${result}`,
+    explanation: `The in-order ${direction} of ${value} is ${result}.`,
+    msgKey: isPredecessor ? 'trees:steps.predecessorFound' : 'trees:steps.successorFound',
+    msgParams: { value, result },
+    involved: [value, result],
+    roles: { current: result, target: value, path: [...path] },
+  });
+  return { found: true, value: result, reason: null, steps };
+}
+
+export function predecessorWithSteps(tree, value) {
+  return orderedNeighbourWithSteps(tree, value, 'predecessor');
+}
+
+export function successorWithSteps(tree, value) {
+  return orderedNeighbourWithSteps(tree, value, 'successor');
+}
+
 /** Height convention shared by every tree: empty = -1, leaf = 0. */
 export function nodeHeight(node) {
   return node ? (typeof node.height === 'number' ? node.height : treeHeight(node)) : -1;

@@ -12,6 +12,7 @@ import { validateValue } from './bst.js';
 export { breadthFirst, inOrder, postOrder, preOrder } from './common.js';
 export { createTree } from './common.js';
 export { binarySearchWithSteps as searchWithSteps } from './common.js';
+export { predecessorWithSteps, successorWithSteps } from './common.js';
 
 function copy(tree) {
   return cloneTree(tree).root;

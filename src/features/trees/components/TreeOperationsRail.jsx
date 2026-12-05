@@ -1,4 +1,4 @@
-import { Play, RotateCcw, Search, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Play, RotateCcw, Search, Sparkles, Trash2 } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
 import {
   BINARY_TYPES,
@@ -25,6 +25,7 @@ export default function TreeOperationsRail({
   onDraftChange,
   onRun,
   onSample,
+  onOrderedSearch,
   onClear,
   onOrderChange,
   onTraversalChange,
@@ -117,6 +118,32 @@ export default function TreeOperationsRail({
           </button>
         </div>
       </form>
+
+      {BINARY_TYPES.includes(type) && (
+        <div className="tx-field">
+          <span className="tx-rail-label" id="tx-ordered-label">{t('visualizer.orderedSearch')}</span>
+          <div className="tx-form-actions" role="group" aria-labelledby="tx-ordered-label">
+            <button
+              type="button"
+              className="tx-btn"
+              aria-disabled={!hasTree}
+              onClick={() => hasTree && onOrderedSearch('predecessor')}
+            >
+              <ArrowLeft size={15} aria-hidden="true" />
+              {t('visualizer.predecessor')}
+            </button>
+            <button
+              type="button"
+              className="tx-btn"
+              aria-disabled={!hasTree}
+              onClick={() => hasTree && onOrderedSearch('successor')}
+            >
+              <ArrowRight size={15} aria-hidden="true" />
+              {t('visualizer.successor')}
+            </button>
+          </div>
+        </div>
+      )}
 
       {type === 'btree' && (
         <div className="tx-field">
