@@ -64,8 +64,10 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
 - `npm run smoke:layout` serves the built app and loads every visualizer route
   at a phone (390×844) and tablet (768×1024) viewport, failing on page-level
   horizontal overflow, controls clipped outside the viewport, or controls hidden
-  under the contact dock. It covers layout only (no clicking). Add new screens to
-  `ROUTES` in `scripts/smoke-layout.mjs`; run `npm run build` first locally.
+  under the contact dock. It covers layout only (no clicking). The route list
+  is derived from `src/app/routes.js` (every route plus the `samples`/
+  `smokePaths` of parameterized entries), so adding a route needs no smoke
+  edit; run `npm run build` first locally.
 - CI runs on every push to `main` and every pull request: install → lint →
   typecheck → i18n:check → test → build → layout smoke on both Node 24.x and
   26.x. Deployment stays with Vercel's Git integration — the
@@ -98,6 +100,9 @@ working in this repo.
 
 ```
 src/
+  app/             routes.js — the single route table every consumer reads
+                   (App.jsx, Header title, Sidebar nav, layout smoke list);
+                   routeUtils.js holds the shared route typedefs.
   domain/          Pure model layer. No React, no DOM import.
     algorithms/    Algorithm base class, AlgorithmMetadata, Step (playback unit)
   application/     Use cases + strategies + registry
@@ -108,26 +113,26 @@ src/
                              (all extend domain Algorithm)
   algorithms/      Remaining pure-JS helpers shared by pages and tests
                    (`searching/searchingGenerators.js`, `trees/treeCode.js`)
-  features/        Feature modules. `data-structures/` owns the functional
-                   array/stack/queue/linked-list engines, its Zustand store,
-                   playback hook, React page/components/scenes and tests.
-                   `hashing/`, `graphs/`, `trees/`, `suffix/`,
-                   `algorithm-design/`, `scheduling/`, `compression/`,
-                   `practice/` and `compare/` follow the same feature-module
-                   structure for their own engines, state, UI and routes.
-                   `shared/` holds the tidy tree layout
-                   (`layout/treeLayout.js`) and the shared scene motion
-                   (`motion/sceneMotion.js`) used by trees and suffix.
-  shared/          Cross-feature React pieces (SvgCameraViewport, layouts,
-                   motion)
+  features/        Feature modules, each owning its engine, store, hook, UI,
+                   tests and `routes.js`. `home/` owns the landing page, course
+                   cards/overview, hero visuals and the 404 page;
+                   `data-structures/`, `hashing/`, `graphs/`, `trees/`,
+                   `suffix/`, `algorithm-design/`, `scheduling/`,
+                   `compression/`, `practice/`, `compare/`, `sorting/` and
+                   `searching/` follow the same feature-module structure.
+  shared/          Cross-feature pieces. `components/` (SvgCameraViewport,
+                   CodePanel, PlaybackDock), `layout/` (Layout, Header,
+                   Sidebar, LanguageSwitcher, Logo, `layoutStore.js`,
+                   `useTheme.js`, `useSidebarMediaQuery.js`, and the tidy tree
+                   layout), and `motion/sceneMotion.js`.
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
-  pages/           React "playback controllers" (state: steps + stepIdx)
-  components/      layout/ (Layout, Sidebar, Header), sorting/, searching/,
-                   scheduling/, shared/, ui/
+  pages/           Course overview wrappers, About, and the not-yet-moved
+                   Sorting/Searching controllers
+  components/      sorting/, searching/, scheduling/, shared/, ui/
   hooks/           useLang (persisted code language), useT/useLocale, viewport
   audio/           audioEngine singleton — Web Audio stub, NOT wired to UI yet
   data/            algorithmData.js (complexity, names, explanations, code
-                   snippets), courses.js
+                   snippets), courses.js (catalog content only)
   styles/          CSS-variable design system; all app CSS is centralized in
                    `tailwind.css` while feature and page selectors stay scoped
   *.test.js        Vitest suites, colocated with the code they cover
@@ -165,11 +170,14 @@ logic inside components.
 - Keep all feature CSS in `src/styles/tailwind.css` with a dedicated selector
   prefix (for example `dsx-*`, `hx-*`, or `gx-*`); do not add feature-specific
   CSS files or leak feature styles into global components.
-- When the feature has routes, keep their definitions in `routes.js` and
-  synchronize every alias and course/list-route mapping in `App.jsx`.
+- When the feature has routes, keep their definitions in `routes.js` and let
+  `src/app/routes.js` merge them. A route entry carries `{ id, path, load,
+  props?, titleKey, nav?, legacy?, samples?, smokePaths? }`; App.jsx, the
+  Header title, the Sidebar and the layout smoke list all read the merged
+  table, so a new route is one edit in the owning feature.
 - `<feature>.test.js` or colocated `<name>.test.js` files test pure engines
-  and stores. Add the feature routes to `ROUTES` in
-  `scripts/smoke-layout.mjs`.
+  and stores. Parameterized routes declare `samples`/`smokePaths`; the layout
+  smoke list is derived from the route table, so nothing else to update.
 - Expose registry integration only through a `registryAdapter.js` or the
   existing application registry when the feature must participate in
   `Compare`, practice, catalog or course pages. Do not instantiate visualizer
@@ -186,6 +194,20 @@ logic inside components.
   - keep SVG rendering and CSS-variable colors in `components/`;
   - preserve registry-only algorithms separately from algorithms that expose
     routes and interactive scenes.
+
+### Adding a route
+
+1. Add an entry to the owning feature's `routes.js` with a stable `id`, the
+   absolute path (with `:params` when needed), a lazy `load`, the Header
+   `titleKey` (a string, or a function returning a key or `null`), optional
+   page `props`, and optional `nav` metadata (`group`, `course`, `topic`,
+   `heading`, `labelKey`, `icon`, `order`).
+2. For parameterized routes, add `samples` so the layout smoke check can build
+   a URL (or `smokePaths` for extra variants).
+3. Nothing else: `src/app/routes.js` merges it, App.jsx mounts it, the Sidebar
+   renders `nav` entries and the Header resolves the title. Course/topic ids
+   in `src/data/courses.js` must match `nav.course` / `nav.topic`; run
+   `src/app/routes.test.js` to prove the join.
 
 ### Refactoring an existing module
 
@@ -523,11 +545,11 @@ v26. See `docs/i18n.md`.
    (fourth/fifth step matters — it is the only place pages look up algorithms).
 4. Add metadata to `src/data/algorithmData.js`: `complexity`, `explanations`,
    `algoNames`, `codeSnippets` (multi-language, per language arrays of lines).
-5. Add URL slug handling: route in `src/App.jsx`, title label in
-   `src/components/layout/Header.jsx` (`ROUTE_TITLE_KEYS` plus the
-   `ALGORITHM_SLUGS` / `TOPIC_SLUGS` / `DS_TYPE_KEYS` sets), sidebar nav
-   in `src/components/layout/Sidebar.jsx`. Some pages additionally filter by
-   id lists (e.g. `SORTING_KEYS` in `src/pages/Sorting.jsx`).
+5. Add URL slug handling in the owning feature's `routes.js`: the list route
+   and the `/:algo` route, the Header `titleKey` (use `algorithmTitleKey()`
+   with the known slugs so an unknown slug keeps the 404 title), and any
+   sidebar `nav` metadata. `src/app/routes.js` merges it; do not edit
+   `App.jsx`, `Header.jsx` or `Sidebar.jsx` for a new route.
 6. Deep-link conventions: list route + `/<category>/<algo-slug>` route both
    render the same page (sync state from `useParams`). A course page
    (`/courses/...`) wraps the same component and needs its own
