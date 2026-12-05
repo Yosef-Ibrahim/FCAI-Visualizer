@@ -113,8 +113,9 @@ src/
   features/        Feature modules. `data-structures/` owns the functional
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
-                   `hashing/`, `graphs/`, `trees/` and `suffix/` follow the
-                   same feature-module structure for their own engines, state,
+                   `hashing/`, `graphs/`, `trees/`, `suffix/`,
+                   `algorithm-design/` and `scheduling/` follow the same
+                   feature-module structure for their own engines, state,
                    UI and routes. `shared/` holds the tidy tree layout
                    (`layout/treeLayout.js`) and the shared scene motion
                    (`motion/sceneMotion.js`) used by trees and suffix.
@@ -366,6 +367,42 @@ logic inside components.
   feature page in `App.jsx`. Copy lives under the `scheduling` namespace
   (`visualizer.*` for the stage chrome) in all four locales.
 
+### Algorithm design visualizer (`src/features/algorithm-design/`)
+
+- Dynamic programming (Fibonacci tabulation, 0/1 Knapsack, LCS, coin change)
+  and greedy (activity selection, fractional knapsack, coin change) share one
+  module: one page, one shell, one Zustand store and one playback hook. No
+  algorithm class remains; `engine/dp/*.js` and `engine/greedy/*.js` export
+  plain `{ id, defaultInput, generateSteps, meta }` strategies collected by
+  `engine/index.js` (`DP_STRATEGIES`, `GREEDY_STRATEGIES`, `FAMILY_STRATEGIES`).
+  `meta` is resolved by id from `src/data/algorithmDesignData.js`
+  (`dpGreedyComplexity`, `dpGreedyAlgoNames`, `dpGreedyExplanations`,
+  `dpGreedyCodeSnippets`).
+- Steps keep the legacy payloads (`dp` with phase/recurrence/traceback and
+  `greedy` with accepted/rejected/metrics/`optimalComparison`) so `Compare`,
+  `GraphCanvasRenderer`-style consumers and the Step-contract test keep
+  working. `registryAdapter.js` exposes the seven ids as plain registry objects.
+- `algorithmDesignStore.js` owns family, algorithm, per-algorithm form and
+  inputs, trace, playback, speed, language, error and code-drawer state;
+  `useAlgorithmDesign.js` only drives the timer (reduced motion = delay 0),
+  syncs `/:algo` and resets on unmount. Components are props-only.
+- `AlgorithmDesignShell.jsx` composes the rail, the form, `ComplexityPanel`, the
+  shared `PlaybackDock` above the stage card (`namespace="dp:visualizer"` or
+  `"greedy:visualizer"`), the telemetry strip, the narration and the code
+  drawer; `AlgorithmDesignPage.jsx` is composition. Scenes live in `scenes/`
+  (`DPMatrixView`, `CoinChangeView`, `IntervalTimelineView`,
+  `KnapsackFillView`) and keep their `dp-*` / `greedy-*` selectors.
+- Layout styles are scoped `adx-*` in `src/styles/tailwind.css`; the single
+  active item in the algorithm tabs, dock speed group and code-language tabs is
+  accent-filled through unlayered rules at the end of that file (the
+  light-theme `.app-content button[...]` overrides sit outside `@layer app`).
+- Copy lives under the existing `dp:*` and `greedy:*` namespaces in all four
+  locales; the failing coin preset (`coins [1,3,4]`, amount 6) stays wired to
+  `FAILING_COIN_PRESET` so greedy can be compared against the DP optimum.
+- Routes live in `features/algorithm-design/routes.js`
+  (`ALGORITHM_DESIGN_ROUTES`) and are mapped by `App.jsx`; `AlgorithmDesignHome`
+  remains the catalog page reading `data/courses.js`.
+
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.
 Plural strings use the i18next suffix form (`key_one` / `key_other`) — the
@@ -547,11 +584,12 @@ headers.
 - `Red_Black_Tree/` (C++) is course reference material; the functional
   `src/features/trees/engine/redBlack.js` follows the left-leaning variant —
   keep semantics in sync if you change either.
-- No data-structure or tree engine is class-based any more: the
-  array/stack/queue/linked-list classes, `dsVisualizer.js`, the old
-  `HashTable.js`, and the `TreeBase`/BST/AVL/Red-Black/B-Tree/Trie classes were
-  replaced by the functional engines in `features/data-structures/`,
-  `features/hashing/` and `features/trees/`.
+- No data-structure, tree or algorithm-design engine is class-based any more:
+  the array/stack/queue/linked-list classes, `dsVisualizer.js`, the old
+  `HashTable.js`, the `TreeBase`/BST/AVL/Red-Black/B-Tree/Trie classes and the
+  `DPAlgorithm`/`GreedyAlgorithm` families were replaced by the functional
+  engines in `features/data-structures/`, `features/hashing/`,
+  `features/trees/` and `features/algorithm-design/`.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 
