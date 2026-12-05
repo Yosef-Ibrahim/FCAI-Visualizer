@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLang } from '../../hooks/useLang';
 import { useT } from '../../hooks/useT';
 import { complexity, algoNames, codeSnippets } from '../../data/algorithmData';
-import { questionBankByTopic as TRAINING_QUESTION_BANK } from '../../data/questionBank';
+import { trainingQuestions } from '../../features/practice/data/training.js';
 
 const CODE_LANGUAGES = [
   { value: 'js', label: 'JavaScript' },
@@ -33,7 +33,7 @@ function getTopicColor(topic) {
 }
 
 function inferAlgorithm(question, algos) {
-  const text = `${question.q} ${question.exp || ''}`.toLowerCase();
+  const text = `${question.question} ${question.explanation || ''}`.toLowerCase();
   return algos.find((algo) => {
     const name = algoNames[algo];
     return name && text.includes(name.toLowerCase());
@@ -162,14 +162,14 @@ function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficu
     }
   }
 
-  const requestedQuestions = TRAINING_QUESTION_BANK[topic]?.[typeKey]?.[requestedDifficulty];
-  if (requestedQuestions?.length) {
+  const requestedQuestions = trainingQuestions(topic, typeKey, requestedDifficulty);
+  if (requestedQuestions.length) {
     const random = requestedQuestions[Math.floor(Math.random() * requestedQuestions.length)];
     return {
-      question: random.q,
+      question: random.question,
       options: random.options,
-      correctAnswer: random.answer,
-      explanation: random.exp,
+      correctAnswer: random.correctAnswer,
+      explanation: random.explanation,
       topic,
       source: 'built-in',
       level: requestedDifficulty,
@@ -180,15 +180,15 @@ function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficu
 
   // If this topic has no questions at the requested difficulty, choose the
   // nearest available tier instead of always falling back to easy.
-  const fallbackLevel = levels.find((level) => TRAINING_QUESTION_BANK[topic]?.[typeKey]?.[level]?.length);
-  const fallback = TRAINING_QUESTION_BANK[topic]?.[typeKey]?.[fallbackLevel]?.[0]
-    ?? TRAINING_QUESTION_BANK.sorting.general.easy[0];
+  const fallbackLevel = levels.find((level) => trainingQuestions(topic, typeKey, level).length);
+  const fallback = trainingQuestions(topic, typeKey, fallbackLevel)[0]
+    ?? trainingQuestions('sorting', 'general', 'easy')[0];
 
   return {
-    question: fallback.q,
+    question: fallback.question,
     options: fallback.options,
-    correctAnswer: fallback.answer,
-    explanation: fallback.exp,
+    correctAnswer: fallback.correctAnswer,
+    explanation: fallback.explanation,
     topic,
     source: 'built-in',
     level: fallbackLevel ?? 'easy',

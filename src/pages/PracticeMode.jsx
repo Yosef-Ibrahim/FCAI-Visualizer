@@ -34,7 +34,7 @@ import {
   loadPracticeTopic,
   selectSessionQuestions,
   shuffleQuestionSet,
-} from '../data/practice/index.js';
+} from '../features/practice/data/index.js';
 import { useProgress } from '../hooks/useProgress';
 import { useT } from '../hooks/useT';
 import { useLocale } from '../hooks/useLocale';

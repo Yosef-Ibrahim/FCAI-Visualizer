@@ -3,6 +3,11 @@
 // demand, so the question text never ships in the initial bundle. Content lives
 // in this folder (not a separate service) so practice keeps working offline;
 // the schema is stable enough to extract into its own package later.
+// `training.js` holds the questions migrated from the retired training bank and
+// is merged into its topic at load time.
+
+import { createQuestion } from '../engine/question.js';
+import { TRAINING_QUESTIONS } from './training.js';
 
 export const PRACTICE_COURSES = [
   { id: 'data-structure', color: 'blue' },
@@ -13,23 +18,23 @@ export const PRACTICE_COURSES = [
 ];
 
 export const PRACTICE_TOPICS = [
-  { id: 'arrays', course: 'data-structure', icon: 'array', labelKey: 'catalog:topic.arrays.title', descriptionKey: 'catalog:topic.arrays.description', questionCount: 200 },
-  { id: 'stacks', course: 'data-structure', icon: 'stack', labelKey: 'catalog:topic.stacks.title', descriptionKey: 'catalog:topic.stacks.description', questionCount: 200 },
-  { id: 'queues', course: 'data-structure', icon: 'queue', labelKey: 'catalog:topic.queues.title', descriptionKey: 'catalog:topic.queues.description', questionCount: 200 },
-  { id: 'linked-lists', course: 'data-structure', icon: 'linked', labelKey: 'catalog:topic.linked-lists.title', descriptionKey: 'catalog:topic.linked-lists.description', questionCount: 200 },
-  { id: 'sorting', course: 'data-structure', icon: 'sorting', labelKey: 'catalog:topic.sorting.title', descriptionKey: 'catalog:topic.sorting.description', questionCount: 200 },
-  { id: 'searching', course: 'data-structure', icon: 'search', labelKey: 'catalog:topic.searching.title', descriptionKey: 'catalog:topic.searching.description', questionCount: 200 },
-  { id: 'graphs', course: 'data-structure', icon: 'graph', labelKey: 'catalog:topic.graphs.title', descriptionKey: 'catalog:topic.graphs.description', questionCount: 200 },
-  { id: 'hashing', course: 'data-structure', icon: 'hash', labelKey: 'catalog:topic.hashing.title', descriptionKey: 'catalog:topic.hashing.description', questionCount: 200 },
-  { id: 'bst', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.bst', descriptionKey: 'practice:hub.topicDescriptions.bst', questionCount: 200 },
-  { id: 'avl', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.avl', descriptionKey: 'practice:hub.topicDescriptions.avl', questionCount: 200 },
-  { id: 'red-black', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.red-black', descriptionKey: 'practice:hub.topicDescriptions.red-black', questionCount: 200 },
-  { id: 'b-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.b-tree', descriptionKey: 'practice:hub.topicDescriptions.b-tree', questionCount: 200 },
-  { id: 'trie-suffix', course: 'advanced-data-structure', icon: 'string', labelKey: 'practice:hub.topics.trie-suffix', descriptionKey: 'practice:hub.topicDescriptions.trie-suffix', questionCount: 200 },
-  { id: 'dynamic-programming', course: 'algorithms', icon: 'grid', labelKey: 'catalog:topic.dynamic-programming.title', descriptionKey: 'catalog:topic.dynamic-programming.description', questionCount: 200 },
-  { id: 'greedy', course: 'algorithms', icon: 'zap', labelKey: 'catalog:topic.greedy.title', descriptionKey: 'catalog:topic.greedy.description', questionCount: 200 },
-  { id: 'cpu-scheduling', course: 'operating-systems', icon: 'cpu', labelKey: 'catalog:topic.cpu-scheduling.title', descriptionKey: 'catalog:topic.cpu-scheduling.description', questionCount: 200 },
-  { id: 'compression', course: 'information-theory-compression', icon: 'archive', labelKey: 'practice:hub.topics.compression', descriptionKey: 'practice:hub.topicDescriptions.compression', questionCount: 200 },
+  { id: 'arrays', course: 'data-structure', icon: 'array', labelKey: 'catalog:topic.arrays.title', descriptionKey: 'catalog:topic.arrays.description', questionCount: 202 },
+  { id: 'stacks', course: 'data-structure', icon: 'stack', labelKey: 'catalog:topic.stacks.title', descriptionKey: 'catalog:topic.stacks.description', questionCount: 215 },
+  { id: 'queues', course: 'data-structure', icon: 'queue', labelKey: 'catalog:topic.queues.title', descriptionKey: 'catalog:topic.queues.description', questionCount: 209 },
+  { id: 'linked-lists', course: 'data-structure', icon: 'linked', labelKey: 'catalog:topic.linked-lists.title', descriptionKey: 'catalog:topic.linked-lists.description', questionCount: 203 },
+  { id: 'sorting', course: 'data-structure', icon: 'sorting', labelKey: 'catalog:topic.sorting.title', descriptionKey: 'catalog:topic.sorting.description', questionCount: 242 },
+  { id: 'searching', course: 'data-structure', icon: 'search', labelKey: 'catalog:topic.searching.title', descriptionKey: 'catalog:topic.searching.description', questionCount: 236 },
+  { id: 'graphs', course: 'data-structure', icon: 'graph', labelKey: 'catalog:topic.graphs.title', descriptionKey: 'catalog:topic.graphs.description', questionCount: 242 },
+  { id: 'hashing', course: 'data-structure', icon: 'hash', labelKey: 'catalog:topic.hashing.title', descriptionKey: 'catalog:topic.hashing.description', questionCount: 202 },
+  { id: 'bst', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.bst', descriptionKey: 'practice:hub.topicDescriptions.bst', questionCount: 339 },
+  { id: 'avl', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.avl', descriptionKey: 'practice:hub.topicDescriptions.avl', questionCount: 272 },
+  { id: 'red-black', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.red-black', descriptionKey: 'practice:hub.topicDescriptions.red-black', questionCount: 226 },
+  { id: 'b-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.b-tree', descriptionKey: 'practice:hub.topicDescriptions.b-tree', questionCount: 219 },
+  { id: 'trie-suffix', course: 'advanced-data-structure', icon: 'string', labelKey: 'practice:hub.topics.trie-suffix', descriptionKey: 'practice:hub.topicDescriptions.trie-suffix', questionCount: 220 },
+  { id: 'dynamic-programming', course: 'algorithms', icon: 'grid', labelKey: 'catalog:topic.dynamic-programming.title', descriptionKey: 'catalog:topic.dynamic-programming.description', questionCount: 207 },
+  { id: 'greedy', course: 'algorithms', icon: 'zap', labelKey: 'catalog:topic.greedy.title', descriptionKey: 'catalog:topic.greedy.description', questionCount: 217 },
+  { id: 'cpu-scheduling', course: 'operating-systems', icon: 'cpu', labelKey: 'catalog:topic.cpu-scheduling.title', descriptionKey: 'catalog:topic.cpu-scheduling.description', questionCount: 222 },
+  { id: 'compression', course: 'information-theory-compression', icon: 'archive', labelKey: 'practice:hub.topics.compression', descriptionKey: 'practice:hub.topicDescriptions.compression', questionCount: 218 },
 ];
 
 /**
@@ -42,7 +47,7 @@ export const MIXED_TOPIC = {
   icon: 'shuffle',
   labelKey: 'practice:hub.mixed.title',
   descriptionKey: 'practice:hub.mixed.description',
-  questionCount: 3400,
+  questionCount: 3891,
 };
 
 const LOADERS = {
@@ -77,17 +82,48 @@ const LOADERS = {
 
 const cache = new Map();
 
+const TRAINING_BY_TOPIC = TRAINING_QUESTIONS.reduce((groups, question) => {
+  (groups[question.topic] ??= []).push(question);
+  return groups;
+}, {});
+
+const normalizeText = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Merge migrated training questions into a topic, skipping ids or texts it already has. */
+function withTraining(topicId, questions) {
+  const training = TRAINING_BY_TOPIC[topicId] ?? [];
+  if (training.length === 0) return questions;
+  const ids = new Set(questions.map((question) => question.id));
+  const texts = new Set(questions.map((question) => normalizeText(question.question)));
+  const merged = [...questions];
+  for (const question of training) {
+    const text = normalizeText(question.question);
+    if (ids.has(question.id) || texts.has(text)) continue;
+    ids.add(question.id);
+    texts.add(text);
+    merged.push(question);
+  }
+  return merged;
+}
+
 export function getPracticeTopic(topicId) {
   if (topicId === MIXED_TOPIC.id) return MIXED_TOPIC;
   return PRACTICE_TOPICS.find((topic) => topic.id === topicId) ?? null;
 }
 
-/** Load (and cache) one topic's questions. Returns [] for unknown topic ids. */
+/** Load (and cache) one topic's normalized questions. Returns [] for unknown topic ids. */
 export async function loadPracticeTopic(topicId) {
   if (cache.has(topicId)) return cache.get(topicId);
   const loader = LOADERS[topicId];
   if (!loader) return [];
-  const questions = await loader();
+  const generated = await loader();
+  const questions = withTraining(
+    topicId,
+    generated.map((question) => createQuestion({
+      ...question,
+      questionMode: question.questionMode ?? question.type ?? 'general',
+    })),
+  );
   cache.set(topicId, questions);
   return questions;
 }
