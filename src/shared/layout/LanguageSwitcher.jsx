@@ -10,16 +10,21 @@ import { useT } from '../../hooks/useT';
 import { useLocale } from '../../hooks/useLocale';
 
 export default function LanguageSwitcher() {
-  const { locale, setLocale, locales } = useLocale();
+  const { locale, setLocale, locales, isRTL } = useLocale();
   const t = useT();
 
   return (
-    <Select value={locale} onValueChange={setLocale}>
+    <Select value={locale} onValueChange={setLocale} dir={isRTL ? 'rtl' : 'ltr'}>
       <SelectTrigger className="lang-switcher" aria-label={t('settings.language')}>
         <Languages size={16} aria-hidden="true" />
         <SelectValue />
       </SelectTrigger>
-      <SelectContent align="end">
+      <SelectContent
+        className="lang-switcher-content"
+        position="popper"
+        align="end"
+        sideOffset={6}
+      >
         {locales.map((language) => (
           <SelectItem key={language.code} value={language.code}>
             {language.nativeName}

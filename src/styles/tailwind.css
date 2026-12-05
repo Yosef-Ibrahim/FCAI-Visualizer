@@ -10904,3 +10904,43 @@ html[data-theme] .dsx-page .dsx-tabs__trigger[aria-selected="true"]:hover {
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
   color: var(--accent-ink);
 }
+
+/* Language picker: themed dropdown with one accent-filled active row. */
+.lang-switcher-content {
+  min-width: 168px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 18px 40px color-mix(in srgb, #000 22%, transparent);
+}
+
+.lang-switcher-content [data-slot="select-item"] {
+  padding: 7px 32px 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.lang-switcher-content [data-slot="select-item"]:focus:not([data-state="checked"]) {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.lang-switcher-content [data-slot="select-item"][data-state="checked"],
+.lang-switcher-content [data-slot="select-item"][data-state="checked"]:focus,
+.lang-switcher-content [data-slot="select-item"][data-state="checked"]:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.lang-switcher-content[dir="rtl"] [data-slot="select-item"] {
+  padding-right: 10px;
+  padding-left: 32px;
+}
+
+.lang-switcher-content[dir="rtl"] [data-slot="select-item"] > span:first-child {
+  right: auto;
+  left: 8px;
+}
