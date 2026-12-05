@@ -10889,3 +10889,50 @@ html[data-theme] .cx-page .cx-quick-chip.is-active[aria-pressed="true"]:hover {
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
   color: var(--accent-ink);
 }
+
+/* ===== Practice active controls (unlayered) =====
+ * The light-theme `.app-content button[...]` overrides sit outside the `app`
+ * layer, so the practice accent-fill rules sit outside it too. Each control
+ * group keeps exactly one accent-filled item, distinct from hover.
+ */
+html[data-theme] .practice-page .practice-chip.is-active[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .practice-page .practice-chip.is-active[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+html[data-theme] .practice-page .practice-segmented button.is-active[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: none;
+}
+
+html[data-theme] .practice-page .practice-segmented button.is-active[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+html[data-theme] .practice-page .practice-option.is-selected[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .practice-page .practice-option.is-selected[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+html[data-theme] .practice-page .practice-option.is-selected[aria-pressed="true"] .practice-option-letter {
+  background: color-mix(in srgb, var(--accent-ink) 18%, transparent);
+  color: var(--accent-ink);
+}

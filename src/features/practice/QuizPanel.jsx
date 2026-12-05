@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLang } from '../../hooks/useLang';
 import { useT } from '../../hooks/useT';
 import { complexity, algoNames, codeSnippets } from '../../data/algorithmData';
-import { trainingQuestions } from '../../features/practice/data/training.js';
+import { trainingQuestions } from './data/training.js';
 
 const CODE_LANGUAGES = [
   { value: 'js', label: 'JavaScript' },
