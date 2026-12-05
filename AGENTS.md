@@ -290,9 +290,13 @@ logic inside components.
   are props-only.
 - Scenes (`components/{Binary,BTree,Trie}Scene.jsx`) are SVG inside
   `SvgCameraViewport`; motion springs come from `framer-motion` through
-  `utils/sceneMotion.js` and `useReducedMotion()`. Styles are scoped `tx-*`
-  in `src/styles/tailwind.css`, copy lives under `trees:visualizer.*` in all
-  four locales.
+  `utils/sceneMotion.js` and `useReducedMotion()`. Nodes are `motion.g` keyed by
+  identity and moved with `x`/`y` plus `transformBox: 'fill-box'`, so insert
+  enter, rotation and split motion all spring; `springFor(speed)` scales the
+  spring per dock speed and `motionFor(speed, reduceMotion)` returns a
+  zero-duration transition when motion is reduced. Styles are scoped `tx-*` in
+  `src/styles/tailwind.css`, copy lives under `trees:visualizer.*` in all four
+  locales.
 - Routes live in `features/trees/routes.js` (`TREE_ROUTES`) and are mapped by
   `App.jsx`: course routes pass `fixedType`, while `/trees` and `/trees/:type`
   switch type in place. `registryAdapter.js` exposes `bst`, `avl` and
@@ -432,8 +436,12 @@ headers.
   positions — no DOM measurement, no canvas. The standalone five-language
   implementations live in `src/data/treeImplementations.js`; the helper
   snippets and event-to-function/semantic-line mappings live in
-  `src/algorithms/trees/treeCode.js`. Motion comes from `framer-motion`
-  through `utils/sceneMotion.js`, and `useReducedMotion()` turns it off.
+  `src/algorithms/trees/treeCode.js`. All three listing modules share
+  `src/data/listingFragments.js` (language list, line splitting, function
+  extraction, line-range lookup); `features/trees/engine/codeAlignment.test.js`
+  checks every semantic and `codeTrace` line lands inside its listing. Motion
+  comes from `framer-motion` through `utils/sceneMotion.js`, and
+  `useReducedMotion()` turns it off.
   On wide layouts the binary code walkthrough is a third grid column so opening
   it does not resize the tree.
 - B-Tree, Trie, and suffix structures expose a `codeTrace` object on every
