@@ -114,9 +114,9 @@ src/
                    array/stack/queue/linked-list engines, its Zustand store,
                    playback hook, React page/components/scenes and tests.
                    `hashing/`, `graphs/`, `trees/`, `suffix/`,
-                   `algorithm-design/` and `scheduling/` follow the same
-                   feature-module structure for their own engines, state,
-                   UI and routes. `shared/` holds the tidy tree layout
+                   `algorithm-design/`, `scheduling/` and `compression/`
+                   follow the same feature-module structure for their own
+                   engines, state, UI and routes. `shared/` holds the tidy tree layout
                    (`layout/treeLayout.js`) and the shared scene motion
                    (`motion/sceneMotion.js`) used by trees and suffix.
   shared/          Cross-feature React pieces (SvgCameraViewport, layouts,
@@ -403,6 +403,45 @@ logic inside components.
   (`ALGORITHM_DESIGN_ROUTES`) and are mapped by `App.jsx`; `AlgorithmDesignHome`
   remains the catalog page reading `data/courses.js`.
 
+### Compression visualizer (`src/features/compression/`)
+
+- One module covers Information Theory and Data Compression. `engine/index.js`
+  holds the `ALGORITHMS` table (`{ id, family, medium, run, decode, limits,
+  Scene, inputKind }`) for `lz77,lz78,lzw,huffman,modifiedHuffman,
+  adaptiveHuffman,arithmetic,dpcm,linear,dct`; `engine/{huffman,dictionary,
+  arithmetic,lz77,lossy,dctImage,signalPipeline}.js` are the pure engines
+  (`compressHuffman`, `compressArithmetic`, `compressLZ77`, `compressDPCM`,
+  `compressDCT`, `forwardDCT`, …). Signals longer than 128 samples are chunked
+  by `signalPipeline.js` without changing the engines.
+- `engine/media/` generates seeded deterministic media (`makeTestImage`,
+  `makeTestWaveform`) with no network or upload. Presets stay inside the signed
+  8-bit range so "original size = 8 bits × samples" stays truthful.
+  `engine/limits.js` owns the caps (64×64 image, 2048 samples, 12 frames).
+- `compressionStore.js` owns part/algorithm/input/params/result/steps/playback/
+  speed/lang/error/media/reduced-motion; `useCompression.js` only debounces
+  runs, drives the dock timer, follows `prefers-reduced-motion` (final step
+  immediately, play is a no-op) and resets on unmount. Components are
+  props-only; `CompressionShell.jsx` composes the rail, scene, dock above the
+  stage and code panel.
+- Scenes show their own medium: SVG for LZ77 windows, Huffman trees, arithmetic
+  intervals, dictionaries and waveforms; canvases paint DCT pixels with
+  `ImageData`/`putImageData` + `image-rendering: pixelated` through
+  `PixelCanvas.jsx`. Painters are pure `(ctx, data)` functions in `utils/canvas.js`
+  and tested with a fake context. Every step highlight comes from step data,
+  never local state; numeric tables are collapsed `<details>` alternatives.
+- The DCT cosine table is precomputed so a 64×64 image stays under ~14 ms;
+  waveform steps carry scalar fields only (scenes read result arrays), keeping
+  2048 samples around ~4 ms.
+- Styles are scoped `cx-*` in `src/styles/tailwind.css`; the active tab,
+  segmented control, quick chip, dock speed and code-language item are
+  accent-filled via `html[data-theme]`-prefixed unlayered rules so they beat
+  the light-theme `button[aria-selected]` override. Copy lives in `compression:*`
+  (stage chrome) and keeps the existing `catalog:compression.*` algorithm
+  descriptions and `catalog:compression.lossy.steps.*` narration keys.
+- Routes are `features/compression/routes.js` (`COMPRESSION_ROUTES`) mapped by
+  `App.jsx`: `/courses/information-theory-compression`, `/lossless`, `/lossy`.
+  Both parts share one page; the media demos are extra tabs inside `/lossy`.
+
 **i18n rule:** UI chrome uses `useT`; algorithms emit data-only
 `msgKey`/`msgParams` next to legacy `msg` and consume `stepText()` for display.
 Plural strings use the i18next suffix form (`key_one` / `key_other`) — the
@@ -589,7 +628,11 @@ headers.
   `HashTable.js`, the `TreeBase`/BST/AVL/Red-Black/B-Tree/Trie classes and the
   `DPAlgorithm`/`GreedyAlgorithm` families were replaced by the functional
   engines in `features/data-structures/`, `features/hashing/`,
-  `features/trees/` and `features/algorithm-design/`.
+  `features/trees/` and `features/algorithm-design/`. Compression follows the
+  same shape: the old `LosslessCompression`, `LossyCompression`,
+  `LosslessAlgorithmVisualizer` and `LZ77Visualizer` pages and their
+  `.compression-*`/`.lz77-*`/`.lossy-*` markup/selectors are gone, replaced by
+  `features/compression/` and the `cx-*` styles.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 
