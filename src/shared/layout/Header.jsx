@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, Moon, Sun } from 'lucide-react';
+import { Link, useLocation } from 'react-router';
+import { Moon, Sun } from 'lucide-react';
+import { Button } from '../../components/ui/button';
+import { SidebarTrigger } from '../../components/ui/sidebar';
 import { useT } from '../../hooks/useT';
 import { matchRoute, resolveRouteTitleKey } from '../../app/routes.js';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -12,7 +14,7 @@ function resolveTitle(pathname, t) {
   return t(key ?? 'notFound.title');
 }
 
-export default function Header({ onToggleSidebar, theme, onToggleTheme }) {
+export default function Header({ theme, onToggleTheme }) {
   const location = useLocation();
   const t = useT();
   const title = resolveTitle(location.pathname, t);
@@ -24,14 +26,11 @@ export default function Header({ onToggleSidebar, theme, onToggleTheme }) {
 
   return (
     <header className="app-header">
-      <button
-        onClick={onToggleSidebar}
+      <SidebarTrigger
         className="icon-button mobile-menu-button"
         title={t('header.toggleNav')}
         aria-label={t('header.toggleNav')}
-      >
-        <Menu size={19} />
-      </button>
+      />
 
       <div className="header-title-group">
         <p className="header-eyebrow">{t('header.eyebrow')}</p>
@@ -40,17 +39,21 @@ export default function Header({ onToggleSidebar, theme, onToggleTheme }) {
 
       <LanguageSwitcher />
 
-      <button
-        onClick={onToggleTheme}
+      <Button
+        type="button"
+        variant="outline"
         className="theme-toggle"
+        onClick={onToggleTheme}
         aria-label={t('header.switchTheme', {
           mode: t(theme === 'dark' ? 'theme.light' : 'theme.dark'),
         })}
       >
         {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
         <span>{t('theme.modeLabel', { name: t(theme === 'dark' ? 'theme.light' : 'theme.dark') })}</span>
-      </button>
-      <Link className="header-help-link" to="/practice">{t('header.startLearning')}</Link>
+      </Button>
+      <Button asChild size="lg" className="header-help-link">
+        <Link to="/practice">{t('header.startLearning')}</Link>
+      </Button>
     </header>
   );
 }

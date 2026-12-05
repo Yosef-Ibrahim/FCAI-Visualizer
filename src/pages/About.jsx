@@ -7,7 +7,7 @@ import {
   Mail,
   MessageSquare,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { CONTACT_EMAIL, CREATORS, LIVE_URL, SOURCE_URL } from '../data/creators';

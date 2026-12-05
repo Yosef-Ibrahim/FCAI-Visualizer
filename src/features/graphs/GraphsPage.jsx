@@ -1,7 +1,7 @@
 // @ts-check
 
 import { useMemo } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { codeSnippets, complexity } from '../../data/algorithmData.js';
 import GraphCodeDrawer from './components/GraphCodeDrawer.jsx';

@@ -1,7 +1,7 @@
 // @ts-check
 
 import { useEffect, useMemo, useState } from 'react';
-import EChartsPanelCanvas from '../../../components/sorting/EChartsPanelCanvas.jsx';
+import EChartsPanelCanvas from '../../../components/shared/EChartsPanelCanvas.jsx';
 import { useViewportMode } from '../../../hooks/useViewportMode.js';
 import { mapSearchingStepToEChartsOption } from '../../../utils/searchingEchartsMapper.js';
 

@@ -3,10 +3,9 @@
 import { useEffect, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import EChartsPanelCanvas from '@/components/sorting/EChartsPanelCanvas';
+import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
-import { useVisualizerSearchingStore } from '@/store/useVisualizerSearchingStore';
 import {
   mapSearchingStepToEChartsOption,
   resolveSearchingPalette,
@@ -28,19 +27,18 @@ function readDocumentTheme() {
  *
  * @returns {import('react').ReactElement}
  */
-export default function SearchingVisualizerChart() {
+export default function SearchingVisualizerChart({
+  strategyName,
+  initialArray,
+  speedMs,
+  stepIndex,
+  steps,
+}) {
   const t = useT();
   const viewportMode = useViewportMode();
   const [theme, setTheme] = useState(readDocumentTheme);
-
-  const strategyName = useVisualizerSearchingStore((s) => s.strategyName);
-  const initialArray = useVisualizerSearchingStore((s) => s.initialArray);
-  const speedMs = useVisualizerSearchingStore((s) => s.speedMs);
-  const stepIndex = useVisualizerSearchingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSearchingStore((s) => s.steps.length);
-  const activeStep = useVisualizerSearchingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
+  const totalSteps = steps.length;
+  const activeStep = stepIndex >= 0 && steps[stepIndex] ? steps[stepIndex] : null;
 
   useEffect(() => {
     const observer = new MutationObserver(() => {

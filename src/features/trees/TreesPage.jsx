@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import AdvancedCodeWorkbench from '@/components/shared/AdvancedCodeWorkbench';
 import TreeCodeDrawer from './components/TreeCodeDrawer.jsx';

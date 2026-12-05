@@ -1,6 +1,5 @@
 // @ts-check
 
-import { useMemo } from 'react';
 import { Code2 } from 'lucide-react';
 import {
   CodeBlock,
@@ -13,7 +12,6 @@ import {
 } from '@/components/ui/code-block';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/hooks/useT';
-import { useVisualizerSearchingStore } from '@/store/useVisualizerSearchingStore';
 
 /** @type {Record<string, string>} */
 const LANG_LABELS = {
@@ -25,36 +23,29 @@ const LANG_LABELS = {
 };
 
 /**
- * @typedef {Object} SearchingCodeBlockProps
+ * @typedef {Object} SortingCodeBlockProps
  * @property {Record<string, string> | null} codeByLang Language-keyed source snippets.
+ * @property {string[]} availableLangs
+ * @property {string} codeLang
+ * @property {number} activeCodeLine
+ * @property {(language: string) => void} onSelectLang
  */
 
 /**
- * Implementation block for Searching Visualizer built with `ui/code-block`
- * and driven by Zustand `codeLang` & `activeCodeLine`.
+ * Implementation block for Sorting Visualizer built with `ui/code-block`.
  *
- * @param {SearchingCodeBlockProps} props
+ * @param {SortingCodeBlockProps} props
  * @returns {import('react').ReactElement | null}
  */
-export default function SearchingCodeBlock({ codeByLang }) {
+export default function SortingCodeBlock({
+  codeByLang,
+  availableLangs,
+  codeLang,
+  activeCodeLine,
+  onSelectLang,
+}) {
   const t = useT();
-
-  const codeLang = useVisualizerSearchingStore((s) => s.codeLang);
-  const activeCodeLine = useVisualizerSearchingStore((s) => s.activeCodeLine);
-  const setCodeLang = useVisualizerSearchingStore((s) => s.setCodeLang);
-
-  const availableLangs = useMemo(
-    () => (codeByLang ? Object.keys(LANG_LABELS).filter((key) => (codeByLang[key] ?? '').length > 0) : []),
-    [codeByLang],
-  );
-
-  const effectiveLang = availableLangs.includes(codeLang)
-    ? codeLang
-    : availableLangs.includes('js')
-      ? 'js'
-      : (availableLangs[0] ?? 'js');
-
-  const resolvedSnippet = codeByLang ? (codeByLang[effectiveLang] ?? '') : '';
+  const resolvedSnippet = codeByLang ? (codeByLang[codeLang] ?? '') : '';
   if (!resolvedSnippet) return null;
 
   const lines = resolvedSnippet.replace(/\n$/, '').split('\n');
@@ -73,10 +64,10 @@ export default function SearchingCodeBlock({ codeByLang }) {
               key={key}
               type="button"
               role="tab"
-              aria-selected={effectiveLang === key}
-              variant={effectiveLang === key ? 'secondary' : 'ghost'}
+              aria-selected={codeLang === key}
+              variant={codeLang === key ? 'secondary' : 'ghost'}
               size="xs"
-              onClick={() => setCodeLang(key)}
+              onClick={() => onSelectLang(key)}
               title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
             >
               {LANG_LABELS[key]}
@@ -89,13 +80,10 @@ export default function SearchingCodeBlock({ codeByLang }) {
         </CodeBlockActions>
       </CodeBlockHeader>
 
-      <CodeBlockContent
-        lineNumbers
-        className="max-h-72 text-[11px] !border-0 !rounded-none !bg-transparent"
-      >
+      <CodeBlockContent lineNumbers wrap className="max-h-72 text-[11px]">
         {lines.map((line, idx) => (
           <CodeBlockLine
-            key={`${effectiveLang}-${idx}`}
+            key={`${codeLang}-${idx}`}
             variant={activeCodeLine === idx ? 'highlighted' : 'default'}
             className={
               activeCodeLine === idx

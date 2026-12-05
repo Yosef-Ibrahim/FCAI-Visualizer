@@ -2,7 +2,7 @@
 
 import { BarChart3, BookOpen } from 'lucide-react';
 import CodePanel from '../../../components/shared/CodePanel';
-import ComplexityPanel from '../../../components/sorting/ComplexityPanel';
+import ComplexityPanel from '../../../components/shared/ComplexityPanel';
 import DeterministicEvalPanel from '../../../components/scheduling/DeterministicEvalPanel';
 import { useT } from '../../../hooks/useT';
 

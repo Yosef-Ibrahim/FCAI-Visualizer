@@ -5,7 +5,7 @@
 // `?text=`, mirrors successful builds back to the URL, drives the playback
 // timer and resets the store on unmount.
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import { STEP_DELAYS } from './utils/constants.js';
 import { useSuffixStore } from './suffixStore.js';
 

@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import TopicCard from './TopicCard';
 import CourseHeroVisual from './CourseHeroVisual';
 import { topicRoute } from '../../app/routes.js';

@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { useT } from '../../hooks/useT';
 
 export default function CourseCard({ course, to }) {

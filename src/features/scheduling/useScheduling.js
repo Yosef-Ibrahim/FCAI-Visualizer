@@ -5,7 +5,7 @@
 // reduced motion and keeps `/:algo` in sync with the store.
 
 import { useCallback, useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router';
 import { SCHEDULERS } from './engine/index.js';
 import {
   REDUCED_MOTION_DELAY,

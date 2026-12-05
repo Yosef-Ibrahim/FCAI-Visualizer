@@ -24,18 +24,12 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from '@/components/ui/combobox';
-import {
-  getMaxArraySizeForStrategy,
-  getMinArraySizeForStrategy,
-  useVisualizerSortingStore,
-} from '@/store/useVisualizerSortingStore';
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 
@@ -50,7 +44,26 @@ import { stepText } from '@/i18n/stepText';
 /**
  * @typedef {Object} SortingControlBarProps
  * @property {Record<string, { id: string, name: string }>} algorithms Available sorting algorithm metadata map.
- * @property {(algoId: SortingStrategyKey) => void} [onStrategyChange] Optional callback for route synchronization.
+ * @property {SortingStrategyKey} strategyName
+ * @property {number} arraySize
+ * @property {number} speedLevel
+ * @property {boolean} isPlaying
+ * @property {number} stepIndex
+ * @property {number} totalSteps
+ * @property {import('@/application/algorithms/sorting/strategies/index.js').SortingStep | null} activeStep
+ * @property {string} customInput
+ * @property {number} minArraySize
+ * @property {number} maxArraySize
+ * @property {(algoId: SortingStrategyKey) => void} onStrategyChange Route-aware strategy change.
+ * @property {(size: number) => void} onGenerateRandomArray
+ * @property {(values: number[]) => void} onSetArray
+ * @property {(size: number) => void} onArraySizeChange
+ * @property {(speed: number) => void} onSpeedChange
+ * @property {(value: string) => void} onCustomInputChange
+ * @property {() => void} onTogglePlay
+ * @property {() => void} onPrevStep
+ * @property {() => void} onNextStep
+ * @property {() => void} onReset
  */
 
 /**
@@ -59,31 +72,31 @@ import { stepText } from '@/i18n/stepText';
  * @param {SortingControlBarProps} props
  * @returns {import('react').ReactElement}
  */
-export default function SortingControlBar({ algorithms, onStrategyChange }) {
+export default function SortingControlBar({
+  algorithms,
+  strategyName,
+  arraySize,
+  speedLevel,
+  isPlaying,
+  stepIndex,
+  totalSteps,
+  activeStep,
+  customInput,
+  minArraySize,
+  maxArraySize,
+  onStrategyChange,
+  onGenerateRandomArray,
+  onSetArray,
+  onArraySizeChange,
+  onSpeedChange,
+  onCustomInputChange,
+  onTogglePlay,
+  onPrevStep,
+  onNextStep,
+  onReset,
+}) {
   const t = useT();
   const [inputError, setInputError] = useState(false);
-
-  const strategyName = useVisualizerSortingStore((s) => s.strategyName);
-  const arraySize = useVisualizerSortingStore((s) => s.arraySize);
-  const speedLevel = useVisualizerSortingStore((s) => s.speedLevel);
-  const isPlaying = useVisualizerSortingStore((s) => s.isPlaying);
-  const stepIndex = useVisualizerSortingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSortingStore((s) => s.steps.length);
-  const activeStep = useVisualizerSortingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
-  const customInput = useVisualizerSortingStore((s) => s.customInput);
-
-  const setStrategy = useVisualizerSortingStore((s) => s.setStrategy);
-  const generateRandomArray = useVisualizerSortingStore((s) => s.generateRandomArray);
-  const setArray = useVisualizerSortingStore((s) => s.setArray);
-  const setArraySize = useVisualizerSortingStore((s) => s.setArraySize);
-  const setSpeed = useVisualizerSortingStore((s) => s.setSpeed);
-  const setCustomInput = useVisualizerSortingStore((s) => s.setCustomInput);
-  const togglePlay = useVisualizerSortingStore((s) => s.togglePlay);
-  const prevStep = useVisualizerSortingStore((s) => s.prevStep);
-  const nextStep = useVisualizerSortingStore((s) => s.nextStep);
-  const reset = useVisualizerSortingStore((s) => s.reset);
 
   const algorithmOptions = useMemo(
     /** @returns {SortingAlgorithmOption[]} */
@@ -95,14 +108,6 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
     [algorithms, t],
   );
 
-  const selectedOption = useMemo(
-    () => algorithmOptions.find((opt) => opt.id === strategyName) ?? algorithmOptions[0] ?? null,
-    [algorithmOptions, strategyName],
-  );
-
-  const minArraySize = getMinArraySizeForStrategy(strategyName);
-  const maxArraySize = getMaxArraySizeForStrategy(strategyName);
-
   const handleApplyCustom = () => {
     const raw = customInput.trim();
     const nums = raw.split(',').map((s) => Number.parseInt(s.trim(), 10));
@@ -112,7 +117,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
       return;
     }
     setInputError(false);
-    setArray(nums);
+    onSetArray(nums);
   };
 
   /** @param {import('react').KeyboardEvent<HTMLInputElement>} e */
@@ -122,49 +127,33 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
     }
   };
 
-  /** @param {SortingAlgorithmOption | null} nextOption */
-  const handleSelectAlgorithm = (nextOption) => {
-    if (!nextOption) return;
-    setStrategy(nextOption.id);
-    if (onStrategyChange) {
-      onStrategyChange(nextOption.id);
-    }
-  };
-
   return (
     <TooltipProvider>
       <Card size="sm">
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Strategy Selector + Randomize */}
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <Combobox
-              items={algorithmOptions}
-              value={selectedOption}
-              onValueChange={handleSelectAlgorithm}
-              itemToStringLabel={(item) => (item ? item.label : '')}
-            >
-              <ComboboxInput
-                className="min-w-0 flex-1 sm:w-48 sm:flex-none"
-                placeholder={t('algorithms:bubble.name', { defaultValue: 'Select algorithm' })}
-              />
-              <ComboboxContent>
-                <ComboboxEmpty>No algorithm found.</ComboboxEmpty>
-                <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem key={item.id} value={item}>
-                      {item.label}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
+            <Select value={strategyName} onValueChange={onStrategyChange}>
+              <SelectTrigger className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                <SelectValue
+                  placeholder={t('algorithms:bubble.name', { defaultValue: 'Select algorithm' })}
+                />
+              </SelectTrigger>
+              <SelectContent align="start" className="p-1">
+                {algorithmOptions.map((option) => (
+                  <SelectItem key={option.id} value={option.id} className="py-2 pl-2 pr-8">
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="shrink-0"
-              onClick={() => generateRandomArray(arraySize)}
+              onClick={() => onGenerateRandomArray(arraySize)}
             >
               <RefreshCw />
               {t('actions.random')}
@@ -182,7 +171,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
               aria-invalid={inputError}
               placeholder={t('actions.customInputPlaceholder')}
               value={customInput}
-              onChange={(e) => setCustomInput(e.target.value)}
+              onChange={(e) => onCustomInputChange(e.target.value)}
               onKeyDown={handleCustomKeyDown}
               title={t('actions.customInputHint')}
             />
@@ -215,7 +204,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                 value={[arraySize]}
                 onValueChange={(vals) => {
                   const next = Array.isArray(vals) ? vals[0] : vals;
-                  if (typeof next === 'number') setArraySize(next);
+                  if (typeof next === 'number') onArraySizeChange(next);
                 }}
               />
               <Badge variant="secondary" className="tabular-nums shrink-0">
@@ -235,7 +224,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                 value={[speedLevel]}
                 onValueChange={(vals) => {
                   const next = Array.isArray(vals) ? vals[0] : vals;
-                  if (typeof next === 'number') setSpeed(next);
+                  if (typeof next === 'number') onSpeedChange(next);
                 }}
               />
               <Badge variant="secondary" className="tabular-nums shrink-0">
@@ -261,7 +250,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                     type="button"
                     variant="outline"
                     size="icon-sm"
-                    onClick={prevStep}
+                    onClick={onPrevStep}
                     disabled={isPlaying || stepIndex < 0}
                     aria-label={t('actions.stepBack')}
                   >
@@ -275,7 +264,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                 type="button"
                 variant={isPlaying ? 'destructive' : 'default'}
                 size="sm"
-                onClick={togglePlay}
+                onClick={onTogglePlay}
                 disabled={totalSteps === 0}
               >
                 {isPlaying ? <Pause /> : <Play />}
@@ -288,7 +277,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                     type="button"
                     variant="outline"
                     size="icon-sm"
-                    onClick={nextStep}
+                    onClick={onNextStep}
                     disabled={isPlaying || stepIndex >= totalSteps - 1}
                     aria-label={t('actions.stepForward')}
                   >
@@ -302,7 +291,7 @@ export default function SortingControlBar({ algorithms, onStrategyChange }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={reset}
+                onClick={onReset}
               >
                 <Square />
                 {t('actions.reset')}

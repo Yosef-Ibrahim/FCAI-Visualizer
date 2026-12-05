@@ -1,6 +1,6 @@
 // @ts-check
 
-import { useParams } from 'react-router-dom';
+import { useParams } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { complexity as complexityData } from '../../data/algorithmData.js';
 import { useT } from '../../hooks/useT';

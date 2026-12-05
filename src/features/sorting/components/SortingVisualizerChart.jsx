@@ -7,10 +7,21 @@ import { Badge } from '@/components/ui/badge';
 import CountingSortPanels from './CountingSortPanels';
 import RadixSortPanels from './RadixSortPanels';
 import HeapVisualizerPanel from './HeapVisualizerPanel';
-import { useVisualizerSortingStore } from '@/store/useVisualizerSortingStore';
 import { mapSortingStepToEChartsOption } from '@/utils/sortingEchartsMapper';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
+
+/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
+
+/**
+ * @typedef {Object} SortingVisualizerChartProps
+ * @property {number[]} initialArray
+ * @property {string[]} elementIds
+ * @property {string} strategyName
+ * @property {number} speedMs
+ * @property {number} stepIndex
+ * @property {SortingStep[]} steps
+ */
 
 /**
  * Reads the current `data-theme` attribute from `<html>`.
@@ -29,7 +40,14 @@ function readDocumentTheme() {
  *
  * @returns {import('react').ReactElement}
  */
-export default function SortingVisualizerChart() {
+export default function SortingVisualizerChart({
+  initialArray,
+  elementIds,
+  strategyName,
+  speedMs,
+  stepIndex,
+  steps,
+}) {
   const t = useT();
   const containerRef = useRef(/** @type {HTMLDivElement | null} */ (null));
   const chartRef = useRef(/** @type {import('echarts').ECharts | null} */ (null));
@@ -37,15 +55,8 @@ export default function SortingVisualizerChart() {
   const [theme, setTheme] = useState(readDocumentTheme);
   const viewportMode = useViewportMode();
 
-  const initialArray = useVisualizerSortingStore((s) => s.initialArray);
-  const elementIds = useVisualizerSortingStore((s) => s.elementIds);
-  const strategyName = useVisualizerSortingStore((s) => s.strategyName);
-  const speedMs = useVisualizerSortingStore((s) => s.speedMs);
-  const stepIndex = useVisualizerSortingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSortingStore((s) => s.steps.length);
-  const activeStep = useVisualizerSortingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
+  const totalSteps = steps.length;
+  const activeStep = stepIndex >= 0 && steps[stepIndex] ? steps[stepIndex] : null;
 
   const isSpecialLayout =
     strategyName === 'counting' || strategyName === 'radix' || strategyName === 'heap';
@@ -105,15 +116,43 @@ export default function SortingVisualizerChart() {
   }, [isSpecialLayout, activeStep, initialArray, elementIds, strategyName, speedMs, theme, viewportMode]);
 
   if (strategyName === 'counting') {
-    return <CountingSortPanels theme={theme} />;
+    return (
+      <CountingSortPanels
+        theme={theme}
+        initialArray={initialArray}
+        speedMs={speedMs}
+        stepIndex={stepIndex}
+        steps={steps}
+        activeStep={activeStep}
+      />
+    );
   }
 
   if (strategyName === 'radix') {
-    return <RadixSortPanels theme={theme} />;
+    return (
+      <RadixSortPanels
+        theme={theme}
+        initialArray={initialArray}
+        speedMs={speedMs}
+        stepIndex={stepIndex}
+        steps={steps}
+        activeStep={activeStep}
+      />
+    );
   }
 
   if (strategyName === 'heap') {
-    return <HeapVisualizerPanel theme={theme} />;
+    return (
+      <HeapVisualizerPanel
+        theme={theme}
+        initialArray={initialArray}
+        elementIds={elementIds}
+        speedMs={speedMs}
+        stepIndex={stepIndex}
+        steps={steps}
+        activeStep={activeStep}
+      />
+    );
   }
 
   return (

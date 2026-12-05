@@ -1,6 +1,6 @@
 // @ts-check
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { Code2 } from 'lucide-react';
 import {
   CodeBlock,
@@ -12,9 +12,7 @@ import {
   CodeBlockTitle,
 } from '@/components/ui/code-block';
 import { Button } from '@/components/ui/button';
-import { useLang } from '@/hooks/useLang';
 import { useT } from '@/hooks/useT';
-import { useVisualizerSortingStore } from '@/store/useVisualizerSortingStore';
 
 /** @type {Record<string, string>} */
 const LANG_LABELS = {
@@ -26,26 +24,27 @@ const LANG_LABELS = {
 };
 
 /**
- * @typedef {Object} SortingCodeBlockProps
+ * @typedef {Object} SearchingCodeBlockProps
  * @property {Record<string, string> | null} codeByLang Language-keyed source snippets.
+ * @property {string} codeLang
+ * @property {number} activeCodeLine
+ * @property {(language: string) => void} onCodeLangChange
  */
 
 /**
- * Implementation block for Sorting Visualizer built with `ui/code-block`
+ * Implementation block for Searching Visualizer built with `ui/code-block`
  * and driven by Zustand `codeLang` & `activeCodeLine`.
  *
- * @param {SortingCodeBlockProps} props
+ * @param {SearchingCodeBlockProps} props
  * @returns {import('react').ReactElement | null}
  */
-export default function SortingCodeBlock({ codeByLang }) {
+export default function SearchingCodeBlock({
+  codeByLang,
+  codeLang,
+  activeCodeLine,
+  onCodeLangChange,
+}) {
   const t = useT();
-  const [persistedLang, setPersistedLang] = /** @type {[string, (nextLang: string) => void]} */ (
-    useLang('js')
-  );
-
-  const codeLang = useVisualizerSortingStore((s) => s.codeLang);
-  const activeCodeLine = useVisualizerSortingStore((s) => s.activeCodeLine);
-  const setCodeLang = useVisualizerSortingStore((s) => s.setCodeLang);
 
   const availableLangs = useMemo(
     () => (codeByLang ? Object.keys(LANG_LABELS).filter((key) => (codeByLang[key] ?? '').length > 0) : []),
@@ -58,22 +57,10 @@ export default function SortingCodeBlock({ codeByLang }) {
       ? 'js'
       : (availableLangs[0] ?? 'js');
 
-  useEffect(() => {
-    if (persistedLang && persistedLang !== codeLang && availableLangs.includes(persistedLang)) {
-      setCodeLang(persistedLang);
-    }
-  }, [persistedLang, codeLang, availableLangs, setCodeLang]);
-
   const resolvedSnippet = codeByLang ? (codeByLang[effectiveLang] ?? '') : '';
   if (!resolvedSnippet) return null;
 
   const lines = resolvedSnippet.replace(/\n$/, '').split('\n');
-
-  /** @param {string} nextLang */
-  const handleSelectLang = (nextLang) => {
-    setCodeLang(nextLang);
-    setPersistedLang(nextLang);
-  };
 
   return (
     <CodeBlock size="sm" className="shrink-0 bg-card text-card-foreground">
@@ -92,7 +79,7 @@ export default function SortingCodeBlock({ codeByLang }) {
               aria-selected={effectiveLang === key}
               variant={effectiveLang === key ? 'secondary' : 'ghost'}
               size="xs"
-              onClick={() => handleSelectLang(key)}
+              onClick={() => onCodeLangChange(key)}
               title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
             >
               {LANG_LABELS[key]}
@@ -105,7 +92,10 @@ export default function SortingCodeBlock({ codeByLang }) {
         </CodeBlockActions>
       </CodeBlockHeader>
 
-      <CodeBlockContent lineNumbers wrap className="max-h-72 text-[11px]">
+      <CodeBlockContent
+        lineNumbers
+        className="max-h-72 text-[11px] !border-0 !rounded-none !bg-transparent"
+      >
         {lines.map((line, idx) => (
           <CodeBlockLine
             key={`${effectiveLang}-${idx}`}

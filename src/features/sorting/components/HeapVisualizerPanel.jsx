@@ -4,14 +4,21 @@ import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import EChartsPanelCanvas from './EChartsPanelCanvas';
+import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
 import { buildHeapArrayOption, buildHeapTreeOption } from '@/utils/heapEchartsMapper';
-import { useVisualizerSortingStore } from '@/store/useVisualizerSortingStore';
 import { useViewportMode } from '@/hooks/useViewportMode';
+
+/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
 
 /**
  * @typedef {Object} HeapVisualizerPanelProps
  * @property {'light' | 'dark'} theme Active document theme.
+ * @property {number[]} initialArray
+ * @property {string[]} elementIds
+ * @property {number} speedMs
+ * @property {number} stepIndex
+ * @property {SortingStep[]} steps
+ * @property {SortingStep | null} activeStep
  */
 
 /**
@@ -43,16 +50,17 @@ function formatHeapPhaseLabel(phase) {
  * @param {HeapVisualizerPanelProps} props
  * @returns {import('react').ReactElement}
  */
-export default function HeapVisualizerPanel({ theme }) {
+export default function HeapVisualizerPanel({
+  theme,
+  initialArray,
+  elementIds,
+  speedMs,
+  stepIndex,
+  steps,
+  activeStep,
+}) {
   const viewportMode = useViewportMode();
-  const initialArray = useVisualizerSortingStore((s) => s.initialArray);
-  const elementIds = useVisualizerSortingStore((s) => s.elementIds);
-  const speedMs = useVisualizerSortingStore((s) => s.speedMs);
-  const stepIndex = useVisualizerSortingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSortingStore((s) => s.steps.length);
-  const activeStep = useVisualizerSortingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
+  const totalSteps = steps.length;
 
   const totalCount = (activeStep?.arr ?? initialArray).length;
   const heapSize = activeStep?.heap?.heapSize ?? activeStep?.heapSize ?? totalCount;
