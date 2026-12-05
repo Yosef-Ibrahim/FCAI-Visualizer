@@ -3,6 +3,7 @@ import {
   breadthFirst,
   countNodes,
   inOrder,
+  postOrder,
   preOrder,
   treeHeight,
 } from '../engine/common.js';
@@ -37,9 +38,11 @@ export function statsFor(type, displayed, traversal) {
   const root = displayed?.root ?? null;
   const traversalValues = traversal === 'preorder'
     ? preOrder(root)
-    : traversal === 'breadth-first'
-      ? breadthFirst(root)
-      : inOrder(root);
+    : traversal === 'postorder'
+      ? postOrder(root)
+      : traversal === 'breadth-first'
+        ? breadthFirst(root)
+        : inOrder(root);
   return {
     height: treeHeight(root),
     count: countNodes(root),

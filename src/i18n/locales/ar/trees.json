@@ -142,6 +142,7 @@
     "traversals": {
       "inorder": "بالترتيب",
       "preorder": "قبل الترتيب",
+      "postorder": "بعد الترتيب",
       "breadth-first": "بالعرض"
     },
     "empty": "الشجرة فارغة.",

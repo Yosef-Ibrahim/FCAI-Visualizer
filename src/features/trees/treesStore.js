@@ -9,7 +9,7 @@ import * as trieEngine from './engine/trie.js';
 
 export const TREE_TYPES = Object.freeze(['bst', 'avl', 'red-black', 'btree', 'trie']);
 export const BINARY_TYPES = Object.freeze(['bst', 'avl', 'red-black']);
-export const TRAVERSALS = Object.freeze(['inorder', 'preorder', 'breadth-first']);
+export const TRAVERSALS = Object.freeze(['inorder', 'preorder', 'postorder', 'breadth-first']);
 
 export const SPEED_OPTIONS = Object.freeze([0.5, 1, 2]);
 export const SPEED_DELAYS = Object.freeze({ 0.5: 900, 1: 620, 2: 320 });

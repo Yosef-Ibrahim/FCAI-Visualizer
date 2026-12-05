@@ -142,6 +142,7 @@
     "traversals": {
       "inorder": "中序",
       "preorder": "前序",
+      "postorder": "后序",
       "breadth-first": "层序"
     },
     "empty": "树为空。",

@@ -142,6 +142,7 @@
     "traversals": {
       "inorder": "In order",
       "preorder": "Pre-order",
+      "postorder": "Post-order",
       "breadth-first": "Breadth first"
     },
     "empty": "The tree is empty.",

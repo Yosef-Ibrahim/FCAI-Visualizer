@@ -142,6 +142,7 @@
     "traversals": {
       "inorder": "中間順",
       "preorder": "先行順",
+      "postorder": "後行順",
       "breadth-first": "幅優先"
     },
     "empty": "ツリーは空です。",
