@@ -5,7 +5,7 @@ import { useThree } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import Label from './Label.jsx';
-import { SLICE_DEPTH } from '../../utils/toSceneModel.js';
+import { LANE_PITCH, SLICE_DEPTH } from '../../utils/toSceneModel.js';
 
 /**
  * The 3D Gantt: a floor ruler along X, one strip per queue lane along Z and an
@@ -41,7 +41,7 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
   const span = Math.max(model.totalEnd, totalSpan, 4);
   const centerX = span / 2;
   const floorWidth = Math.max(span + 6, 12);
-  const floorDepth = Math.max(model.laneCount * 2.4 + 3, 5);
+  const floorDepth = Math.max(model.laneCount * LANE_PITCH + 6, 5);
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
@@ -70,7 +70,7 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
     invalidate();
   }, [slices, selectedPid, hoveredPid, palette, invalidate]);
 
-  const tickStep = Math.max(1, Math.ceil(span / 16));
+  const tickStep = Math.max(1, Math.ceil(span / 7));
   const ticks = [];
   for (let t = 0; t <= span; t += tickStep) ticks.push(t);
   if (ticks[ticks.length - 1] !== span) ticks.push(span);
@@ -116,10 +116,10 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
           </mesh>
           <Label
             text={lane.label}
-            position={[-1.6, 0.25, lane.z]}
-            size={0.36}
+            position={[0.2 + Math.min(index, 3) * Math.max(4, span * 0.2), 1.4, lane.z]}
+            pixels={13}
             color={palette.text}
-            anchorX="right"
+            anchorX="left"
             anchorY="middle"
           />
         </group>
@@ -141,7 +141,7 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
           <Label
             text={`t=${tick}`}
             position={[tick, 0.12, frontZ + 0.62]}
-            size={0.3}
+            pixels={12}
             color={palette.text}
             anchorX="center"
             anchorY="middle"
@@ -180,12 +180,12 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
         </mesh>
       ))}
 
-      {slices.map((slice) => (labelled.has(slice.id) ? (
+      {slices.map((slice, index) => (labelled.has(slice.id) ? (
         <Label
           key={`label-${slice.id}`}
           text={slice.pid}
-          position={[slice.x + slice.width / 2, slice.height + 0.28, slice.z]}
-          size={0.34}
+          position={[slice.x + slice.width / 2, slice.height + 0.28 + (index % 2) * 0.55, slice.z]}
+          pixels={14}
           color={palette.text}
           anchorX="center"
           anchorY="bottom"

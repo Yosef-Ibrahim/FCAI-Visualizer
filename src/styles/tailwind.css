@@ -9166,26 +9166,18 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   flex: 1 1 220px;
 }
 
-.sched-2d-fallback {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-}
-
-.sched-2d-fallback > summary {
-  padding: 10px 14px;
-  color: var(--text);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.sched-2d-fallback-body {
+.sched-3d-details {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 12px;
   border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.sched-3d-details > .sched-queues-section,
+.sched-3d-details > .sched-table-section {
+  padding: 12px 14px;
 }
 
 /* ── About page ─────────────────────────────────────────────────────────────

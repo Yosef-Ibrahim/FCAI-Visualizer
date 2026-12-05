@@ -41,8 +41,8 @@ describe('schedulingStore defaults', () => {
     expect(SPEED_OPTIONS).toContain(s.speed);
   });
 
-  it('defaults to the 3D view and persists the code language default', () => {
-    expect(state().viewMode).toBe('3d');
+  it('defaults to the 2D view and persists the code language default', () => {
+    expect(state().viewMode).toBe('2d');
     expect(state().lang).toBe('js');
   });
 

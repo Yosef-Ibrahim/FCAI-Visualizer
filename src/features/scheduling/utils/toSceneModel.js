@@ -10,13 +10,13 @@ import { getProcColorHex, getProcColorIndex } from './procColor.js';
 export const TIME_SCALE = 1;
 
 /** World height of one remaining-burst unit. */
-export const HEIGHT_UNIT = 0.16;
+export const HEIGHT_UNIT = 0.2;
 
 /** Smallest visible block height. */
-export const MIN_BLOCK_HEIGHT = 0.35;
+export const MIN_BLOCK_HEIGHT = 0.55;
 
 /** Distance between queue lanes along Z. */
-export const LANE_PITCH = 2.4;
+export const LANE_PITCH = 2.8;
 
 /** Distance of the ready-queue lane in front of the nearest timeline lane. */
 export const QUEUE_GAP = 2.6;
@@ -25,10 +25,10 @@ export const QUEUE_GAP = 2.6;
 export const SHELF_GAP = 2.5;
 
 /** Depth of every timeline block along Z. */
-export const SLICE_DEPTH = 1.15;
+export const SLICE_DEPTH = 1.4;
 
 /** Edge of a waiting cube in the ready lane. */
-export const CUBE_SIZE = 0.7;
+export const CUBE_SIZE = 0.8;
 
 /** Neutral colour for idle slices. */
 const IDLE_COLOR = '#5b6673';

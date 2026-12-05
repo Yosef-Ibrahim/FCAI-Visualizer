@@ -92,8 +92,8 @@ export default function ReadyLane({ model, palette, selectedPid, hoveredPid, onH
         <Label
           key={`queue-label-${cube.pid}-${cube.index}`}
           text={cube.pid}
-          position={[cube.x, CUBE_SIZE + 0.28, cube.z]}
-          size={0.3}
+          position={[cube.x, CUBE_SIZE + 0.28 + (cube.index % 2) * 0.5, cube.z]}
+          pixels={13}
           color={palette.text}
           anchorX="center"
           anchorY="bottom"

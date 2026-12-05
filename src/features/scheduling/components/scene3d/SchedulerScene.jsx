@@ -8,6 +8,7 @@ import FinishedShelf from './FinishedShelf.jsx';
 import ReadyLane from './ReadyLane.jsx';
 import TimelineLane from './TimelineLane.jsx';
 import { scenePaletteFor } from './sceneTheme.js';
+import { CUBE_SIZE, QUEUE_GAP, SLICE_DEPTH } from '../../utils/toSceneModel.js';
 
 // R3F drops the GL context on unmount, which also fires `webglcontextlost`.
 // The listener lives in this effect so its cleanup runs before that teardown,
@@ -67,8 +68,31 @@ export default function SchedulerScene({
   const palette = useMemo(() => scenePaletteFor(theme), [theme]);
 
   const span = Math.max(model.totalEnd, totalSpan, 4);
-  const centerX = span / 2;
-  const distance = Math.max(12, span * 0.95 + 6);
+
+  // Bounding sphere of everything the bench draws (timeline, lanes, ready
+  // lane, finished shelf). The camera fits this radius, so nothing clips on a
+  // narrow phone or a short tablet viewport.
+  const extent = useMemo(() => {
+    const shelfX = model.finished.reduce((max, cube) => Math.max(max, cube.x), 0);
+    const maxX = Math.max(span, shelfX) + 2;
+    let halfDepth = 2;
+    for (const lane of model.lanes) halfDepth = Math.max(halfDepth, Math.abs(lane.z));
+    for (const slice of model.slices) halfDepth = Math.max(halfDepth, Math.abs(slice.z) + SLICE_DEPTH / 2);
+    for (const cube of model.queue) halfDepth = Math.max(halfDepth, Math.abs(cube.z) + CUBE_SIZE / 2);
+    halfDepth = Math.max(halfDepth, Math.abs((model.lanes[0]?.z ?? 0) + QUEUE_GAP) + 2);
+    let maxHeight = 1;
+    for (const slice of model.slices) maxHeight = Math.max(maxHeight, slice.height);
+    for (const cube of model.finished) maxHeight = Math.max(maxHeight, cube.y);
+    if (model.running) maxHeight = Math.max(maxHeight, model.running.height);
+    return {
+      centerX: maxX / 2,
+      halfSpanX: maxX / 2,
+      halfDepth: halfDepth + 1.5,
+      halfHeight: (maxHeight + 1.5) / 2,
+    };
+  }, [model, span]);
+
+  const centerX = extent.centerX;
 
   return (
     <Canvas
@@ -119,7 +143,9 @@ export default function SchedulerScene({
 
       <CameraRig
         centerX={centerX}
-        distance={distance}
+        halfSpanX={extent.halfSpanX}
+        halfDepth={extent.halfDepth}
+        halfHeight={extent.halfHeight}
         followX={model.time}
         followTime={followTime}
         resetToken={resetToken}

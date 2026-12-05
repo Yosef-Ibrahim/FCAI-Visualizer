@@ -5,7 +5,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 
 export const CAMERA_FOV = 42;
-const CAMERA_DIRECTION = [0.6, 0.72, 1.05];
+const CAMERA_DIRECTION = [0.3, 0.42, 1];
+const DIRECTION_LENGTH = Math.hypot(...CAMERA_DIRECTION);
+const DIRECTION = CAMERA_DIRECTION.map((value) => value / DIRECTION_LENGTH);
 
 /**
  * Fixed isometric framing with damped orbit, clamped zoom, keyboard access
@@ -14,7 +16,9 @@ const CAMERA_DIRECTION = [0.6, 0.72, 1.05];
  *
  * @param {{
  *   centerX: number,
- *   distance: number,
+ *   halfSpanX: number,
+ *   halfDepth: number,
+ *   halfHeight: number,
  *   followX: number,
  *   followTime: boolean,
  *   resetToken: number,
@@ -24,7 +28,9 @@ const CAMERA_DIRECTION = [0.6, 0.72, 1.05];
  */
 export default function CameraRig({
   centerX,
-  distance,
+  halfSpanX,
+  halfDepth,
+  halfHeight,
   followX,
   followTime,
   resetToken,
@@ -36,28 +42,57 @@ export default function CameraRig({
 
   const framing = useMemo(() => {
     const aspect = size.width / Math.max(size.height, 1);
-    const zoom = Math.min(1.1, Math.max(0.8, aspect / 2));
-    const radius = Math.max(14, distance / zoom);
-    const cameraDistance = radius * Math.hypot(...CAMERA_DIRECTION);
-    const horizontalHalfWidth = cameraDistance * Math.tan((CAMERA_FOV * Math.PI) / 360) * aspect;
-    const xAxisProjection = CAMERA_DIRECTION[2]
-      / Math.hypot(CAMERA_DIRECTION[0], CAMERA_DIRECTION[2]);
-    const visibleHalfSpan = horizontalHalfWidth / xAxisProjection;
+    const verticalFov = (CAMERA_FOV * Math.PI) / 180;
+    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * aspect);
+    const tanV = Math.tan(verticalFov / 2);
+    const tanH = Math.tan(horizontalFov / 2);
+
+    // Camera basis: the rig looks from `center + DIRECTION * distance` toward
+    // the content box centre, so every corner must sit inside both FOVs.
+    const forward = DIRECTION.map((value) => -value);
+    const rightRaw = [-forward[2], 0, forward[0]];
+    const rightLength = Math.hypot(...rightRaw);
+    const right = rightRaw.map((value) => value / rightLength);
+    const up = [
+      right[1] * forward[2] - right[2] * forward[1],
+      right[2] * forward[0] - right[0] * forward[2],
+      right[0] * forward[1] - right[1] * forward[0],
+    ];
+
+    let distance = 10;
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) {
+        for (const sz of [-1, 1]) {
+          const q = [sx * halfSpanX, sy * halfHeight, sz * halfDepth];
+          const depthOffset = q[0] * forward[0] + q[1] * forward[1] + q[2] * forward[2];
+          const x = Math.abs(q[0] * right[0] + q[1] * right[1] + q[2] * right[2]);
+          const y = Math.abs(q[0] * up[0] + q[1] * up[1] + q[2] * up[2]);
+          distance = Math.max(distance, x / tanH - depthOffset, y / tanV - depthOffset);
+        }
+      }
+    }
+    distance *= 1.06;
+
+    const xAxisProjection = Math.abs(right[0]);
+    const visibleHalfSpan = (distance * tanH) / Math.max(xAxisProjection, 0.2);
+    const fitsWholeSpan = visibleHalfSpan >= centerX + 2;
     const horizontalMargin = 4;
-    const minFollowX = centerX * 2 + 3 + horizontalMargin - visibleHalfSpan;
-    const maxFollowX = -5 - horizontalMargin + visibleHalfSpan;
+    const minFollowX = fitsWholeSpan ? centerX : visibleHalfSpan - horizontalMargin;
+    const maxFollowX = fitsWholeSpan ? centerX : centerX * 2 - visibleHalfSpan + horizontalMargin;
+
     return {
-      radius,
+      distance,
       minFollowX,
       maxFollowX,
+      maxDistance: Math.max(60, distance * 2.4),
       position: [
-        centerX + radius * CAMERA_DIRECTION[0],
-        radius * CAMERA_DIRECTION[1],
-        radius * CAMERA_DIRECTION[2],
+        centerX + DIRECTION[0] * distance,
+        halfHeight + DIRECTION[1] * distance,
+        DIRECTION[2] * distance,
       ],
-      target: [centerX, 0, 0],
+      target: [centerX, halfHeight, 0],
     };
-  }, [centerX, distance, size.width, size.height]);
+  }, [centerX, halfSpanX, halfDepth, halfHeight, size.width, size.height]);
 
   useEffect(() => {
     camera.position.set(.../** @type {[number, number, number]} */ (framing.position));
@@ -108,7 +143,7 @@ export default function CameraRig({
       dampingFactor={0.08}
       enablePan
       minDistance={5}
-      maxDistance={Math.max(40, distance * 3, framing.radius * 1.5)}
+      maxDistance={framing.maxDistance}
       minPolarAngle={0.15}
       maxPolarAngle={Math.PI / 2.15}
     />

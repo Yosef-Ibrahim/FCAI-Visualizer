@@ -30,8 +30,8 @@ export function prefersReducedMotion() {
 }
 
 /**
- * The view to start in: the user's stored choice, otherwise 3D. Browsers
- * without WebGL still recover through the stage's 2D fallback notice.
+ * The view to start in: the user's stored choice, otherwise 2D. The bench is
+ * opt-in; a stored `3d` choice is always respected.
  * @returns {'2d'|'3d'}
  */
 export function readStoredViewMode() {
@@ -39,7 +39,7 @@ export function readStoredViewMode() {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === '2d' || stored === '3d') return stored;
   } catch { /* storage disabled */ }
-  return '3d';
+  return '2d';
 }
 
 /** @param {'2d'|'3d'} mode */

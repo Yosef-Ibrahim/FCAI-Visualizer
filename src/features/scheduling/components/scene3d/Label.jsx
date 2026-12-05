@@ -1,6 +1,7 @@
 // @ts-check
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 /**
@@ -8,10 +9,16 @@ import * as THREE from 'three';
  * 3D chunk free of remote font downloads (drei's Text would fetch one) and
  * costs one small texture per label.
  *
+ * Sprites keep a fixed on-screen height (`pixels`) by rescaling against the
+ * camera distance every frame, so framing the whole timeline never turns the
+ * labels into unreadable specks on a phone.
+ *
  * @param {{
  *   text: string,
  *   position: [number, number, number],
- *   size?: number,
+ *   pixels?: number,
+ *   minSize?: number,
+ *   maxSize?: number,
  *   color: string,
  *   anchorX?: 'left'|'center'|'right',
  *   anchorY?: 'top'|'middle'|'bottom',
@@ -53,28 +60,54 @@ function createTexture(text, color) {
 export default function Label({
   text,
   position,
-  size = 0.34,
+  pixels = 13,
+  minSize = 0.16,
+  maxSize = 1.8,
   color,
   anchorX = 'center',
   anchorY = 'bottom',
 }) {
   const texture = useMemo(() => createTexture(text, color), [text, color]);
+  const spriteRef = useRef(/** @type {THREE.Sprite|null} */ (null));
+  const worldPosition = useMemo(() => new THREE.Vector3(), []);
+  const { camera, size } = useThree();
 
   useEffect(() => () => {
     texture.dispose();
   }, [texture]);
 
   const image = /** @type {HTMLCanvasElement} */ (texture.image);
-  const height = size * 2;
-  const width = height * (image.width / image.height);
+  const ratio = image.width / image.height;
+  // The canvas carries vertical padding; scale so `pixels` is the glyph height.
+  const glyphScale = image.height / FONT_SIZE;
   const [x, y, z] = position;
 
-  const centerX = anchorX === 'right' ? x - width / 2 : anchorX === 'left' ? x + width / 2 : x;
-  const centerY = anchorY === 'bottom' ? y + height / 2 : anchorY === 'top' ? y - height / 2 : y;
+  const anchorXOffset = anchorX === 'right' ? -1 : anchorX === 'left' ? 1 : 0;
+  const anchorYOffset = anchorY === 'bottom' ? 1 : anchorY === 'top' ? -1 : 0;
+
+  useFrame(() => {
+    const sprite = spriteRef.current;
+    if (!sprite) return;
+    sprite.getWorldPosition(worldPosition);
+    const distance = camera.position.distanceTo(worldPosition);
+    const visibleHeight = 2 * distance * Math.tan((camera.fov * Math.PI) / 360);
+    const height = THREE.MathUtils.clamp(
+      (visibleHeight / Math.max(size.height, 1)) * pixels * glyphScale,
+      minSize,
+      maxSize,
+    );
+    const width = height * ratio;
+    sprite.scale.set(width, height, 1);
+    sprite.position.set(
+      x + anchorXOffset * width / 2,
+      y + anchorYOffset * height / 2,
+      z,
+    );
+  });
 
   return (
-    <sprite position={[centerX, centerY, z]} scale={[width, height, 1]}>
-      <spriteMaterial map={texture} transparent depthWrite={false} toneMapped={false} />
+    <sprite ref={spriteRef} position={[x, y, z]} renderOrder={10}>
+      <spriteMaterial map={texture} transparent depthWrite={false} depthTest={false} toneMapped={false} />
     </sprite>
   );
 }

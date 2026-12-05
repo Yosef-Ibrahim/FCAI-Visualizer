@@ -22,8 +22,8 @@ export default function FinishedShelf({ model, palette, selectedPid, hoveredPid,
 
   const shelfX = finished[0].x;
   const topY = finished[finished.length - 1].y;
-  const info = finished.find((cube) => cube.pid === (hoveredPid ?? selectedPid))
-    ?? finished[finished.length - 1];
+  const focusPid = hoveredPid ?? selectedPid;
+  const info = focusPid ? finished.find((cube) => cube.pid === focusPid) ?? null : null;
 
   return (
     <group>
@@ -59,14 +59,16 @@ export default function FinishedShelf({ model, palette, selectedPid, hoveredPid,
         );
       })}
 
-      <Label
-        text={`${info.pid} · TAT ${info.turnaround ?? '—'} · WT ${info.waiting ?? '—'}`}
-        position={[shelfX, topY + 0.75, 0]}
-        size={0.3}
-        color={palette.text}
-        anchorX="center"
-        anchorY="bottom"
-      />
+      {info && (
+        <Label
+          text={`${info.pid} · TAT ${info.turnaround ?? '—'} · WT ${info.waiting ?? '—'}`}
+          position={[shelfX - 1.2, topY + 1.5, 0]}
+          pixels={13}
+          color={palette.text}
+          anchorX="center"
+          anchorY="bottom"
+        />
+      )}
     </group>
   );
 }

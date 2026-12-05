@@ -84,7 +84,7 @@ export default function CpuPad({ model, palette, reducedMotion, frameKey }) {
         <Label
           text={running.pid}
           position={[model.time, 0.34 + running.height + 0.35, running.z]}
-          size={0.38}
+          pixels={15}
           color={palette.text}
           anchorX="center"
           anchorY="bottom"

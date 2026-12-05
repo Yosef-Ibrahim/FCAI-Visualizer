@@ -292,21 +292,25 @@ export default function SceneStage({
                 </li>
               ))}
             </ul>
+
+            <div className="sched-3d-details">
+              <ReadyQueueView
+                runningPid={runningPid}
+                activeQueueLevel={activeQueueLevel}
+                readyQueues={readyQueues}
+                processes={processes}
+                phase={phase}
+                algoId={schedulerId}
+                selectedPid={selectedPid}
+                onSelectPid={onSelectPid}
+              />
+              {tracePanel}
+            </div>
           </>
         ) : (
           twoDPanels
         )}
       </section>
-
-      {use3D && (
-        <details className="sched-2d-fallback">
-          <summary>{t('visualizer.twoDPanels')}</summary>
-          <div className="sched-2d-fallback-body">
-            {twoDPanels}
-            {tracePanel}
-          </div>
-        </details>
-      )}
 
       {!use3D && tracePanel}
     </>
