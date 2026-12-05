@@ -3,17 +3,23 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import EChartsPanelCanvas from './EChartsPanelCanvas';
+import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
 import {
   mapRadixArrayOption,
   mapRadixBucketsOption,
 } from '@/utils/radixEchartsMapper';
-import { useVisualizerSortingStore } from '@/store/useVisualizerSortingStore';
 import { useViewportMode } from '@/hooks/useViewportMode';
+
+/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
 
 /**
  * @typedef {Object} RadixSortPanelsProps
  * @property {'light' | 'dark'} theme Active document theme.
+ * @property {number[]} initialArray
+ * @property {number} speedMs
+ * @property {number} stepIndex
+ * @property {SortingStep[]} steps
+ * @property {SortingStep | null} activeStep
  */
 
 /**
@@ -37,15 +43,16 @@ function formatDigitPlaceBadge(digitPlace) {
  * @param {RadixSortPanelsProps} props
  * @returns {import('react').ReactElement}
  */
-export default function RadixSortPanels({ theme }) {
+export default function RadixSortPanels({
+  theme,
+  initialArray,
+  speedMs,
+  stepIndex,
+  steps,
+  activeStep,
+}) {
   const viewportMode = useViewportMode();
-  const initialArray = useVisualizerSortingStore((s) => s.initialArray);
-  const speedMs = useVisualizerSortingStore((s) => s.speedMs);
-  const stepIndex = useVisualizerSortingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSortingStore((s) => s.steps.length);
-  const activeStep = useVisualizerSortingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
+  const totalSteps = steps.length;
 
   const mapperOptions = useMemo(
     () => ({ initialArray, speedMs, theme, viewportMode }),

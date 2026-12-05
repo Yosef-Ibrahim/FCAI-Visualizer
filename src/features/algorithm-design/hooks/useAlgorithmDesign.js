@@ -6,7 +6,7 @@
 // resets the store on unmount.
 
 import { useEffect, useRef } from 'react';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router';
 import { FAMILY_STRATEGIES } from '../engine/index.js';
 import { FAMILY_PATHS } from '../routes.js';
 import { SPEED_DELAYS, useAlgorithmDesignStore } from '../store/algorithmDesignStore.js';

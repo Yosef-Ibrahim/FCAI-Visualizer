@@ -5,7 +5,7 @@ import { useLocale } from '../../../hooks/useLocale.js';
 import { stepText } from '../../../i18n/stepText.js';
 import { formatNumber } from '../../../i18n/format.js';
 import CodePanel from '../../../components/shared/CodePanel.jsx';
-import SortingCompareChart from '../../../components/sorting/SortingCompareChart.jsx';
+import SortingCompareChart from '../../sorting/components/SortingCompareChart.jsx';
 import CompareSearchingChart from '../scenes/CompareSearchingChart.jsx';
 import CompareGraphScene from '../scenes/CompareGraphScene.jsx';
 import CompareTreeScene from '../scenes/CompareTreeScene.jsx';

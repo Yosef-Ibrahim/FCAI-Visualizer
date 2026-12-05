@@ -1,7 +1,7 @@
 // @ts-check
 
 import { ArrowLeft, FileArchive, Image as ImageIcon } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';

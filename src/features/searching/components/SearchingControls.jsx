@@ -14,15 +14,14 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import {
-  Combobox,
-  ComboboxContent,
-  ComboboxEmpty,
-  ComboboxInput,
-  ComboboxItem,
-  ComboboxList,
-} from '@/components/ui/combobox';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import {
@@ -35,8 +34,6 @@ import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatNumber } from '@/i18n/format';
 import { stepText } from '@/i18n/stepText';
-import { useVisualizerSearchingStore } from '@/store/useVisualizerSearchingStore';
-import { MAX_ARRAY_SIZE, MIN_ARRAY_SIZE } from '@/store/searchingStoreUtils';
 
 /**
  * @typedef {Object} SearchingAlgorithmOption
@@ -45,9 +42,32 @@ import { MAX_ARRAY_SIZE, MIN_ARRAY_SIZE } from '@/store/searchingStoreUtils';
  */
 
 /**
+ * @typedef {import('@/domain/algorithms/Step.js').Step & { found?: boolean, foundIdx?: number }} SearchingStep
+ *
  * @typedef {Object} SearchingControlsProps
  * @property {Record<string, { name: string }>} algorithms Search options.
+ * @property {string} strategyName
+ * @property {number} arraySize
+ * @property {string | number} target
+ * @property {boolean} isPlaying
+ * @property {number} speedLevel
+ * @property {number} stepIndex
+ * @property {number} totalSteps
+ * @property {string} customInput
+ * @property {number} minArraySize
+ * @property {number} maxArraySize
+ * @property {SearchingStep | null} activeStep
  * @property {(name: string) => void} onStrategyChange Route-aware strategy switch.
+ * @property {(size: number) => void} onArraySizeChange
+ * @property {(value: string) => void} onCustomInputChange
+ * @property {(value: string) => void} onTargetChange
+ * @property {(speed: number) => void} onSpeedChange
+ * @property {(size: number) => void} onGenerateRandomArray
+ * @property {(input: string) => boolean} onApplyCustomInput
+ * @property {() => void} onTogglePlay
+ * @property {() => void} onReset
+ * @property {() => void} onNextStep
+ * @property {() => void} onPrevStep
  */
 
 /**
@@ -56,34 +76,35 @@ import { MAX_ARRAY_SIZE, MIN_ARRAY_SIZE } from '@/store/searchingStoreUtils';
  * @param {SearchingControlsProps} props
  * @returns {import('react').ReactElement}
  */
-export default function SearchingControls({ algorithms, onStrategyChange }) {
+export default function SearchingControls({
+  algorithms,
+  strategyName,
+  arraySize,
+  target,
+  isPlaying,
+  speedLevel,
+  stepIndex,
+  totalSteps,
+  customInput,
+  minArraySize,
+  maxArraySize,
+  activeStep,
+  onStrategyChange,
+  onArraySizeChange,
+  onCustomInputChange,
+  onTargetChange,
+  onSpeedChange,
+  onGenerateRandomArray,
+  onApplyCustomInput,
+  onTogglePlay,
+  onReset,
+  onNextStep,
+  onPrevStep,
+}) {
   const t = useT();
   const { locale } = useLocale();
   const errorTimerRef = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
   const [inputError, setInputError] = useState(false);
-
-  const strategyName = useVisualizerSearchingStore((s) => s.strategyName);
-  const arraySize = useVisualizerSearchingStore((s) => s.arraySize);
-  const target = useVisualizerSearchingStore((s) => s.target);
-  const isPlaying = useVisualizerSearchingStore((s) => s.isPlaying);
-  const speedLevel = useVisualizerSearchingStore((s) => s.speedLevel);
-  const stepIndex = useVisualizerSearchingStore((s) => s.stepIndex);
-  const totalSteps = useVisualizerSearchingStore((s) => s.steps.length);
-  const customInput = useVisualizerSearchingStore((s) => s.customInput);
-  const activeStep = useVisualizerSearchingStore((s) =>
-    s.stepIndex >= 0 && s.steps[s.stepIndex] ? s.steps[s.stepIndex] : null,
-  );
-
-  const setArraySize = useVisualizerSearchingStore((s) => s.setArraySize);
-  const setCustomInput = useVisualizerSearchingStore((s) => s.setCustomInput);
-  const setTarget = useVisualizerSearchingStore((s) => s.setTarget);
-  const setSpeed = useVisualizerSearchingStore((s) => s.setSpeed);
-  const generateRandomArray = useVisualizerSearchingStore((s) => s.generateRandomArray);
-  const applyCustomInput = useVisualizerSearchingStore((s) => s.applyCustomInput);
-  const togglePlay = useVisualizerSearchingStore((s) => s.togglePlay);
-  const reset = useVisualizerSearchingStore((s) => s.reset);
-  const nextStep = useVisualizerSearchingStore((s) => s.nextStep);
-  const prevStep = useVisualizerSearchingStore((s) => s.prevStep);
 
   useEffect(() => () => {
     if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
@@ -99,11 +120,6 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
     [algorithms, t],
   );
 
-  const selectedOption = useMemo(
-    () => algorithmOptions.find((opt) => opt.id === strategyName) ?? algorithmOptions[0] ?? null,
-    [algorithmOptions, strategyName],
-  );
-
   const flashInputError = () => {
     setInputError(true);
     if (errorTimerRef.current) clearTimeout(errorTimerRef.current);
@@ -111,13 +127,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
   };
 
   const handleApplyCustom = () => {
-    if (!applyCustomInput(customInput)) flashInputError();
-  };
-
-  /** @param {SearchingAlgorithmOption | null} nextOption */
-  const handleSelectAlgorithm = (nextOption) => {
-    if (!nextOption) return;
-    onStrategyChange(nextOption.id);
+    if (!onApplyCustomInput(customInput)) flashInputError();
   };
 
   const resultFound = activeStep?.found;
@@ -129,34 +139,25 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Strategy Selector + Randomize */}
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
-            <Combobox
-              items={algorithmOptions}
-              value={selectedOption}
-              onValueChange={handleSelectAlgorithm}
-              itemToStringLabel={(item) => (item ? item.label : '')}
-            >
-              <ComboboxInput
-                className="min-w-0 flex-1 sm:w-48 sm:flex-none"
-                placeholder={t('searching:title')}
-              />
-              <ComboboxContent>
-                <ComboboxEmpty>No algorithm found.</ComboboxEmpty>
-                <ComboboxList>
-                  {(item) => (
-                    <ComboboxItem key={item.id} value={item}>
-                      {item.label}
-                    </ComboboxItem>
-                  )}
-                </ComboboxList>
-              </ComboboxContent>
-            </Combobox>
+            <Select value={strategyName} onValueChange={onStrategyChange}>
+              <SelectTrigger className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+                <SelectValue placeholder={t('searching:title')} />
+              </SelectTrigger>
+              <SelectContent align="start" className="p-1">
+                {algorithmOptions.map((option) => (
+                  <SelectItem key={option.id} value={option.id} className="py-2 pl-2 pr-8">
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
 
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="shrink-0"
-              onClick={() => generateRandomArray(arraySize)}
+              onClick={() => onGenerateRandomArray(arraySize)}
             >
               <RefreshCw />
               {t('actions.random')}
@@ -174,7 +175,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
               aria-invalid={inputError}
               placeholder={t('actions.customInputPlaceholder')}
               value={customInput}
-              onChange={(event) => setCustomInput(event.target.value)}
+              onChange={(event) => onCustomInputChange(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === 'Enter') handleApplyCustom();
               }}
@@ -206,7 +207,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                 type="number"
                 className="h-7 w-20 text-center font-mono text-xs"
                 value={target}
-                onChange={(event) => setTarget(event.target.value)}
+                onChange={(event) => onTargetChange(event.target.value)}
                 placeholder="?"
                 min="0"
               />
@@ -228,13 +229,13 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
               </span>
               <Slider
                 className="flex-1 sm:w-24 sm:flex-none"
-                min={MIN_ARRAY_SIZE}
-                max={MAX_ARRAY_SIZE}
+                min={minArraySize}
+                max={maxArraySize}
                 step={1}
                 value={[arraySize]}
                 onValueChange={(values) => {
                   const next = Array.isArray(values) ? values[0] : values;
-                  if (typeof next === 'number') setArraySize(next);
+                  if (typeof next === 'number') onArraySizeChange(next);
                 }}
                 aria-label={t('actions.size')}
               />
@@ -255,7 +256,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                 value={[speedLevel]}
                 onValueChange={(values) => {
                   const next = Array.isArray(values) ? values[0] : values;
-                  if (typeof next === 'number') setSpeed(next);
+                  if (typeof next === 'number') onSpeedChange(next);
                 }}
                 aria-label={t('actions.speed')}
               />
@@ -283,7 +284,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                     variant="outline"
                     size="icon-sm"
                     onClick={() => {
-                      if (!isPlaying) prevStep();
+                      if (!isPlaying) onPrevStep();
                     }}
                     disabled={isPlaying || stepIndex < 0}
                     aria-label={t('actions.stepBack')}
@@ -298,7 +299,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                 type="button"
                 variant={isPlaying ? 'destructive' : 'default'}
                 size="sm"
-                onClick={togglePlay}
+                onClick={onTogglePlay}
                 disabled={totalSteps === 0}
               >
                 {isPlaying ? <Pause /> : <Play />}
@@ -312,7 +313,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                     variant="outline"
                     size="icon-sm"
                     onClick={() => {
-                      if (!isPlaying) nextStep();
+                      if (!isPlaying) onNextStep();
                     }}
                     disabled={isPlaying || stepIndex >= totalSteps - 1}
                     aria-label={t('actions.stepForward')}
@@ -327,7 +328,7 @@ export default function SearchingControls({ algorithms, onStrategyChange }) {
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={reset}
+                onClick={onReset}
               >
                 <Square />
                 {t('actions.reset')}

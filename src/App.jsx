@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router';
 import { Analytics } from '@vercel/analytics/react';
 import Layout from './shared/layout/Layout';
 import { LocaleProvider } from './i18n/LocaleProvider';

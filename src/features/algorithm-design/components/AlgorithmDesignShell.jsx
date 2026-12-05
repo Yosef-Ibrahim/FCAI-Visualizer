@@ -1,7 +1,8 @@
 // @ts-check
 
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 import {
   ArrowUpRight,
   ChevronDown,
@@ -11,7 +12,7 @@ import {
 } from 'lucide-react';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import CodePanel from '@/components/shared/CodePanel';
-import ComplexityPanel from '@/components/sorting/ComplexityPanel';
+import ComplexityPanel from '@/components/shared/ComplexityPanel';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 import { FAMILY_IDS, FAMILY_STRATEGIES } from '../engine/index.js';
@@ -165,14 +166,14 @@ export default function AlgorithmDesignShell({ family }) {
         </section>
 
         {canJumpTraceback && (
-          <button
+          <Button
             type="button"
-            className="btn success adx-traceback-btn"
+            className="adx-traceback-btn"
             onClick={() => useAlgorithmDesignStore.getState().jumpToTraceback()}
           >
             <CornerUpLeft size={14} />
             {t('controls.jumpToTraceback')}
-          </button>
+          </Button>
         )}
 
         <ComplexityPanel complexity={complexity} />
@@ -251,6 +252,7 @@ export default function AlgorithmDesignShell({ family }) {
             type="button"
             className="adx-code-toggle"
             aria-expanded={codeOpen}
+            aria-controls="adx-code-panel"
             onClick={() => useAlgorithmDesignStore.getState().setCodeOpen(!codeOpen)}
           >
             <span className="adx-code-toggle-left">
@@ -260,16 +262,16 @@ export default function AlgorithmDesignShell({ family }) {
             {codeOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
 
-          {codeOpen && (
-            <div className="adx-code-panel-wrap">
+          <div id="adx-code-panel" className="adx-code-panel-wrap" hidden={!codeOpen}>
+            {codeOpen && (
               <CodePanel
                 codeByLang={codeByLang}
                 activeLine={activeCodeLine}
                 lang={lang}
                 setLang={(next) => useAlgorithmDesignStore.getState().setLang(next)}
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {family === 'greedy' && (

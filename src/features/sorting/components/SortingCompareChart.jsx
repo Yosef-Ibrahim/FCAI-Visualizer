@@ -1,7 +1,7 @@
 // @ts-check
 
 import { useEffect, useMemo, useState } from 'react';
-import EChartsPanelCanvas from './EChartsPanelCanvas';
+import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
 import { mapSortingStepToEChartsOption } from '@/utils/sortingEchartsMapper';
 import { buildHeapArrayOption } from '@/utils/heapEchartsMapper';
 import { mapRadixArrayOption } from '@/utils/radixEchartsMapper';

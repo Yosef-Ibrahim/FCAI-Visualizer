@@ -4,7 +4,7 @@ import {
   GitCompareArrows,
   Sparkles,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import CourseCard from './CourseCard';
 import HomeHeroAnimation from './HomeHeroAnimation';
 import { COURSES } from '../../data/courses';
