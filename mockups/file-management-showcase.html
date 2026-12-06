@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Management System — Unified Linked File Visualizer</title>
+  <style>
+    :root {
+      --bg: #faf8f3;
+      --surface: #ffffff;
+      --surface2: #f4f1e9;
+      --surface3: #e8e1d1;
+      --border: #e2d4b5;
+      --border-strong: #c4b086;
+      --text: #161513;
+      --text-muted: #57534a;
+      --text-subtle: #787368;
+      --accent: #b58938;
+      --accent-hover: #9c7227;
+      --accent-soft: rgba(181, 137, 56, 0.14);
+      --accent-ink: #ffffff;
+      --sage: #386e4b;
+      --sage-soft: rgba(56, 110, 75, 0.14);
+      --coral: #a6463f;
+      --coral-soft: rgba(166, 70, 63, 0.14);
+      --cobalt: #1b659e;
+      --cobalt-soft: rgba(27, 101, 158, 0.13);
+      --violet: #684ca1;
+      --violet-soft: rgba(104, 76, 161, 0.13);
+      --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(22, 21, 19, 0.06);
+      --shadow-md: 0 8px 24px rgba(22, 21, 19, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #090909;
+      --surface: #141414;
+      --surface2: #1b1a17;
+      --surface3: #25221d;
+      --border: #2c2923;
+      --border-strong: #4d4537;
+      --text: #f5f3ef;
+      --text-muted: #b8b3a8;
+      --text-subtle: #8c867a;
+      --accent: #d4af72;
+      --accent-hover: #e5c38b;
+      --accent-soft: rgba(212, 175, 114, 0.16);
+      --accent-ink: #090909;
+      --sage: #7eaa8c;
+      --sage-soft: rgba(126, 170, 140, 0.16);
+      --coral: #de827b;
+      --coral-soft: rgba(222, 130, 123, 0.17);
+      --cobalt: #6cb4eb;
+      --cobalt-soft: rgba(108, 180, 235, 0.16);
+      --violet: #b199e6;
+      --violet-soft: rgba(177, 153, 230, 0.16);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    button, input, select { font-family: inherit; font-size: 12.5px; color: inherit; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* ── Top Bar ── */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: var(--radius-sm);
+      background: var(--accent-soft); border: 1px solid var(--border-strong);
+      color: var(--accent); display: grid; place-items: center;
+      font-weight: 700; font-family: var(--font-mono); font-size: 12px;
+    }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 650; }
+    .brand-sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .topbar-metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px; font-size: 11.5px;
+      background: var(--surface2); border: 1px solid var(--border);
+    }
+    .chip strong { font-family: var(--font-mono); }
+    .chip.sage { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+    .chip.coral { background: var(--coral-soft); color: var(--coral); border-color: transparent; }
+    .chip.cobalt { background: var(--cobalt-soft); color: var(--cobalt); border-color: transparent; }
+    .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 6px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface);
+      cursor: pointer; font-weight: 500; transition: background 0.12s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface2); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-danger { color: var(--coral); border-color: color-mix(in srgb, var(--coral) 45%, var(--border)); }
+    .btn-danger:hover:not(:disabled) { background: var(--coral-soft); }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+
+    /* ── Unified Workbench Layout ── */
+    .workbench {
+      max-width: 1580px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: grid;
+      grid-template-columns: 295px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .workbench.with-code {
+      grid-template-columns: 290px minmax(0, 1fr) 310px;
+    }
+    @media (max-width: 1220px) {
+      .workbench, .workbench.with-code { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 650; }
+    .panel-body { padding: 12px 14px; }
+
+    /* ── Left Unified Interaction Panel ── */
+    .rail-sec { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .rail-sec:first-child { padding-top: 0; }
+    .rail-sec:last-child { border-bottom: none; padding-bottom: 0; }
+    .lbl { display: block; font-size: 11.5px; font-weight: 650; color: var(--text-muted); margin-bottom: 5px; }
+    .input, .select {
+      width: 100%; padding: 6px 9px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--surface); outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .seg { display: flex; flex-wrap: wrap; gap: 4px; }
+    .seg-btn {
+      flex: 1 1 auto; padding: 5px 7px; font-size: 11.5px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--surface2); cursor: pointer; text-align: center; font-weight: 500;
+    }
+    .seg-btn.active { background: var(--accent-soft); border-color: var(--accent); font-weight: 650; }
+
+    /* ── Center Linked Canvas ── */
+    .center-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+    .playback-dock {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      padding: 8px 12px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: var(--radius-md);
+    }
+    .playback-dock input[type="range"] { flex: 1 1 140px; accent-color: var(--accent); }
+
+    .step-banner {
+      padding: 9px 13px; border-radius: var(--radius-md);
+      background: var(--surface2); border-left: 3px solid var(--accent);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px;
+    }
+
+    /* ── Sketch-Exact Linked File Canvas ── */
+    .linked-canvas-wrap {
+      position: relative;
+      padding: 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+    }
+
+    .svg-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
+    }
+
+    .sketch-grid {
+      display: grid;
+      grid-template-columns: minmax(430px, 1.45fr) minmax(290px, 1fr);
+      gap: 54px;
+      align-items: start;
+      position: relative;
+      z-index: 2;
+      min-width: 780px;
+    }
+
+    .left-file-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .right-index-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* AVAIL LIST Header above Data File (top-left of sketch) */
+    .avail-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .avail-header-pill {
+      display: inline-flex;
+      align-items: stretch;
+      border: 2px solid var(--coral);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-family: var(--font-mono);
+      box-shadow: var(--shadow-sm);
+    }
+    .avail-header-pill .ah-k {
+      padding: 6px 10px;
+      background: var(--coral-soft);
+      color: var(--coral);
+      font-weight: 700;
+      border-right: 1px solid var(--border-strong);
+    }
+    .avail-header-pill .ah-v {
+      padding: 6px 14px;
+      font-weight: 700;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* Table Cards */
+    .file-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .file-box-head {
+      padding: 8px 12px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 650;
+      font-size: 12.5px;
+    }
+
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tbl th, .tbl td {
+      padding: 6px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .tbl th {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--surface2);
+      font-weight: 650;
+    }
+    .tbl tbody tr { cursor: pointer; transition: background 0.12s; }
+    .tbl tbody tr:hover { background: var(--surface2); }
+
+    .tbl tr.row-selected { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .tbl tr.row-active { background: var(--accent-soft) !important; }
+    .tbl tr.row-match { background: var(--sage-soft) !important; }
+    .tbl tr.row-deleted { background: var(--coral-soft) !important; }
+    .tbl tr.row-frag { background: var(--violet-soft) !important; }
+
+    .tombstone-cell {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--coral);
+      white-space: nowrap;
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--sage);
+      margin-right: 4px;
+    }
+
+    /* Raw Byte Tape inside Data File Section */
+    .byte-tape-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .byte-tape {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      margin-top: 6px;
+    }
+    .bcell {
+      display: flex; flex-direction: column; align-items: center;
+      min-width: 21px; border: 1px solid var(--border); border-radius: 4px;
+      background: var(--surface2); font-family: var(--font-mono); font-size: 10.5px;
+    }
+    .bcell .bc { padding: 3px 4px; font-weight: 650; }
+    .bcell .bo {
+      width: 100%; text-align: center; font-size: 8.5px;
+      color: var(--text-subtle); border-top: 1px solid var(--border);
+      background: var(--surface); padding: 1px 2px;
+    }
+    .bcell.kind-prefix { background: var(--cobalt-soft); border-color: var(--cobalt); }
+    .bcell.kind-delim { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+    .bcell.kind-pad { background: var(--surface3); color: var(--text-subtle); }
+    .bcell.kind-key { background: var(--violet-soft); border-color: var(--violet); }
+    .bcell.kind-star { background: var(--coral-soft); border-color: var(--coral); color: var(--coral); font-weight: 800; }
+    .bcell.kind-io { outline: 2px solid var(--sage); background: var(--sage-soft); transform: translateY(-2px); }
+
+    /* Code Panel */
+    .code-panel { display: none; flex-direction: column; max-height: 760px; }
+    .workbench.with-code .code-panel { display: flex; }
+    .code-lines { padding: 8px 0; font-family: var(--font-mono); font-size: 11.5px; overflow-y: auto; }
+    .code-line { display: flex; gap: 8px; padding: 2px 10px; white-space: pre; }
+    .code-line .ln { color: var(--text-subtle); width: 18px; text-align: right; user-select: none; }
+    .code-line.active { background: var(--accent-soft); border-left: 3px solid var(--accent); padding-left: 7px; font-weight: 600; }
+
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 11.5px; color: var(--text-muted);
+    }
+    .legend-dot {
+      display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 4px;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">IS321</div>
+      <div>
+        <h1>File Management System — Unified Linked Canvas</h1>
+        <div class="brand-sub">Data File + Inline `*` AVAIL LIST + Byte Tape + Primary Index + Secondary Index + Label ID List</div>
+      </div>
+    </div>
+
+    <div class="topbar-metrics" id="topMetrics"></div>
+
+    <div style="display:flex;gap:6px;">
+      <button class="btn btn-sm" id="toggleCodeBtn">Code Trace</button>
+      <button class="btn btn-sm" id="themeBtn">Dark Mode</button>
+    </div>
+  </header>
+
+  <!-- Single Unified Workbench -->
+  <main class="workbench with-code" id="workbench">
+
+    <!-- ONE Interaction Panel (Left Rail) -->
+    <aside class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">Unified Control Panel</h2>
+        <button class="btn btn-sm" id="resetBtn">Reset Preset</button>
+      </div>
+      <div class="panel-body">
+
+        <div class="rail-sec">
+          <span class="lbl">Field Encoding (updates Byte Tape &amp; Offsets)</span>
+          <div class="seg" id="fieldModeGroup">
+            <button class="seg-btn active" data-fm="delimiter">Delimiter |</button>
+            <button class="seg-btn" data-fm="length">Length Prefix</button>
+            <button class="seg-btn" data-fm="fixed">Fixed Width</button>
+            <button class="seg-btn" data-fm="keyword">Key=Value</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">AVAIL LIST Strategy &amp; Remainder</span>
+          <div class="seg" id="fitGroup" style="margin-bottom:6px;">
+            <button class="seg-btn active" data-fit="first-fit">First-Fit</button>
+            <button class="seg-btn" data-fit="best-fit">Best-Fit</button>
+            <button class="seg-btn" data-fit="worst-fit">Worst-Fit</button>
+          </div>
+          <div class="seg" id="remGroup">
+            <button class="seg-btn active" data-rem="external">Return Remainder (*)</button>
+            <button class="seg-btn" data-rem="internal">Keep Internal Frag</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">Binding (Secondary Index Pointer)</span>
+          <div class="seg" id="bindGroup">
+            <button class="seg-btn active" data-bind="late">Late (Primary Key)</button>
+            <button class="seg-btn" data-bind="early">Early (Byte Offset)</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">Insert Record (uses `*` AVAIL hole or appends)</span>
+          <div class="grid-2" style="margin-bottom:6px;">
+            <input class="input mono" id="inPk" value="RCA2626" placeholder="PK (e.g. RCA2626)" />
+            <input class="input" id="inComp" value="BEETHOVEN" placeholder="Composer" />
+          </div>
+          <input class="input" id="inTitle" value="Quartet" placeholder="Title" style="margin-bottom:7px;" />
+          <button class="btn btn-primary" style="width:100%;" id="insertBtn">Insert Record</button>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">Delete Selected Row (writes `*` + updates AVAIL)</span>
+          <div class="grid-2">
+            <button class="btn btn-danger" id="deleteSelBtn">Delete Row #0</button>
+            <button class="btn" id="compactBtn">Compact File</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">Search Across Linked Tables</span>
+          <div class="grid-2" style="margin-bottom:6px;">
+            <input class="input mono" id="qPk" value="ANG3795" placeholder="Primary Key" />
+            <button class="btn" id="findPkBtn">Find PK</button>
+          </div>
+          <div class="grid-2">
+            <input class="input" id="qComp" value="BEETHOVEN" placeholder="Composer" />
+            <button class="btn" id="findSecBtn">Find Composer</button>
+          </div>
+        </div>
+
+        <div class="rail-sec">
+          <span class="lbl">File Maintenance</span>
+          <div class="grid-2">
+            <button class="btn btn-sm" id="seqScanBtn">Seq Scan (skip `*`)</button>
+            <button class="btn btn-sm" id="rebuildSecBtn">Rebuild Sec Index</button>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTER: Single Linked Canvas + Playback -->
+    <section class="center-col">
+      <!-- Playback Dock -->
+      <div class="playback-dock">
+        <button class="btn btn-sm" id="pbReset">Reset</button>
+        <button class="btn btn-sm" id="pbPrev">Prev</button>
+        <button class="btn btn-primary btn-sm" id="pbPlay">Play</button>
+        <button class="btn btn-sm" id="pbNext">Next</button>
+        <input type="range" id="pbSlider" min="0" max="0" value="0" />
+        <span class="mono" style="font-size:12px;" id="pbCounter">Step 0 / 0</span>
+        <select class="select" id="pbSpeed" style="width:auto;padding:4px 8px;">
+          <option value="1050">0.5x</option>
+          <option value="680" selected>1x</option>
+          <option value="320">2x</option>
+        </select>
+      </div>
+
+      <!-- Step Narration -->
+      <div class="step-banner">
+        <span id="stepMsg">Click any Data File row to select it, or Insert / Delete / Search from the left panel to see all 4 structures &amp; pointers update together.</span>
+        <span class="chip accent" id="stepTag">Ready</span>
+      </div>
+
+      <!-- Sketch-Matched Linked Canvas -->
+      <div class="linked-canvas-wrap" id="canvasWrap">
+        <svg class="svg-overlay" id="svgOverlay"></svg>
+
+        <!-- Top-Left Header: AVAIL List Header + RAM Buffer -->
+        <div class="avail-top-row">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div class="avail-header-pill" id="availHeaderNode">
+              <span class="ah-k">AVAIL List Header</span>
+              <span class="ah-v" id="availHeaderVal">-1</span>
+            </div>
+            <div class="chip">RAM Buffer: <strong id="ramBufferTxt">Idle</strong></div>
+            <div class="chip" id="syncPill">Sync: <strong>SYNCED</strong></div>
+          </div>
+          <div class="chip cobalt" id="availChainChip">AVAIL Chain: <strong>empty (-1)</strong></div>
+        </div>
+
+        <!-- 2-Column Sketch Grid: [Data File + Byte Tape] | [Primary Index -> Secondary Index -> Label ID List] -->
+        <div class="sketch-grid">
+
+          <!-- LEFT: Main Data File Table + Inline Physical Byte Tape -->
+          <div class="left-file-stack">
+            <div class="file-box">
+              <div class="file-box-head">
+                <span>Data File (Entry-Sequenced Records + Inline `*` AVAIL Marks)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);" id="dataCountLbl"></span>
+              </div>
+              <div style="overflow-x:auto;">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th>* AVAIL</th>
+                      <th>Offset</th>
+                      <th>Size</th>
+                      <th>PK</th>
+                      <th>Composer</th>
+                      <th>Title</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dataFileBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Live Physical Byte Tape of the EXACT same Data File -->
+            <div class="byte-tape-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <span class="lbl" style="margin:0;">Physical File Byte Tape (live `*` tombstones, delimiters, prefixes &amp; byte offsets)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);" id="tapeBytesLbl">0 bytes</span>
+              </div>
+              <div class="byte-tape" id="byteTape"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT: Stacked Linked Tables matching Sketch (Primary Index -> Secondary Index -> Label ID List) -->
+          <div class="right-index-stack">
+
+            <!-- Top-Right: Primary Index -->
+            <div class="file-box" id="primaryBox">
+              <div class="file-box-head">
+                <span>Primary Index (Sorted)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">Key -> Byte Offset</span>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>Primary Key</th><th>Offset</th></tr></thead>
+                <tbody id="primaryBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Middle-Right: Secondary Index -->
+            <div class="file-box" id="secBox">
+              <div class="file-box-head">
+                <span>Secondary Index (Composer)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">Key -> Head Idx</span>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>Composer</th><th>Head Ptr</th></tr></thead>
+                <tbody id="secBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Bottom-Right: Label ID List File (Linked List from Secondary Index) -->
+            <div class="file-box" id="labelListBox">
+              <div class="file-box-head">
+                <span>Label ID List File (Linked List)</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">Idx | Ref | Next</span>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>#</th><th>Ref (PK / @Off)</th><th>Next</th></tr></thead>
+                <tbody id="labelListBody"></tbody>
+              </table>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="legend">
+          <span><span class="legend-dot" style="background:var(--coral);"></span>AVAIL `*` Linked Chain</span>
+          <span><span class="legend-dot" style="background:var(--accent);"></span>Primary Index &harr; Data File</span>
+          <span><span class="legend-dot" style="background:var(--cobalt);"></span>Secondary Index &rarr; Label ID List</span>
+          <span><span class="legend-dot" style="background:var(--sage);"></span>Active Lookup / Read Path</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: Synchronized C++ Code Trace -->
+    <aside class="panel code-panel" id="codePanel">
+      <div class="panel-head">
+        <h2 class="panel-title">Unified C++ File Trace</h2>
+        <span class="chip">C++</span>
+      </div>
+      <div class="code-lines" id="codeLines"></div>
+    </aside>
+
+  </main>
+
+  <script>
+    const CODE = [
+      '// Unified File Operations: Data + AVAIL(*) + Primary + Secondary',
+      'int head = readAvailHeader(dataFile); // -1 if no deleted slots',
+      'if (op == DELETE) {',
+      '  writeTombstone(dataFile, slot.offset, "*" + head + "|" + slot.size + "|");',
+      '  writeAvailHeader(dataFile, slot.offset);',
+      '  removeFromPrimaryIndex(slot.pk); // Late binding keeps sec entry safe',
+      '}',
+      'if (op == INSERT) {',
+      '  slot = findFitInAvail(head, recBytes.len, strategy); // First/Best/Worst',
+      '  slot ? writeAt(dataFile, slot.offset, recBytes) : appendEOF(dataFile, recBytes);',
+      '  if (rem > 0 && policy == EXTERNAL) pushAvail(slot.offset + len, rem);',
+      '  insertPrimaryIndex(pk, offset); insertSecondaryLinked(secKey, pk);',
+      '}',
+      'if (op == SEARCH_SEC) {',
+      '  for (idx = secIndex[comp]; idx != -1; idx = labelList[idx].next)',
+      '    if ((off = binarySearch(primaryIndex, labelList[idx].pk)) != -1)',
+      '      seekg(dataFile, off); // Primary Index protects against stale deletes!',
+      '}',
+    ];
+
+    const state = {
+      theme: 'light',
+      codeOpen: true,
+      fieldMode: 'delimiter',
+      fit: 'first-fit',
+      remPolicy: 'external',
+      binding: 'late',
+      selectedRowIdx: 1,
+      availHeader: -1,
+      slots: [],
+      secIndexRows: [],
+      labelList: [],
+      syncOk: true,
+      steps: [],
+      stepIdx: -1,
+      playing: false,
+      timer: null,
+      speed: 680,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    function encodeRecordBytes(rec, mode) {
+      const vals = [rec.pk, rec.composer, rec.title];
+      const keys = ['pk', 'comp', 'title'];
+      const widths = [8, 10, 12];
+      const tokens = [];
+      vals.forEach((v, i) => {
+        const str = String(v || '');
+        if (mode === 'delimiter') {
+          for (const c of str) tokens.push({ ch: c, kind: 'data' });
+          tokens.push({ ch: '|', kind: 'delim' });
+        } else if (mode === 'length') {
+          const p = String(str.length).padStart(2, '0');
+          for (const c of p) tokens.push({ ch: c, kind: 'prefix' });
+          for (const c of str) tokens.push({ ch: c, kind: 'data' });
+        } else if (mode === 'fixed') {
+          const w = widths[i];
+          const clip = str.slice(0, w);
+          for (const c of clip) tokens.push({ ch: c, kind: 'data' });
+          for (let k = clip.length; k < w; k++) tokens.push({ ch: '·', kind: 'pad' });
+        } else {
+          for (const c of `${keys[i]}=`) tokens.push({ ch: c, kind: 'key' });
+          for (const c of str) tokens.push({ ch: c, kind: 'data' });
+          tokens.push({ ch: '|', kind: 'delim' });
+        }
+      });
+      return tokens;
+    }
+
+    function recomputeOffsetsAndTape(slots, fieldMode) {
+      let cursor = 0;
+      const tape = [];
+      const outSlots = slots.map((s) => {
+        const offset = cursor;
+        let tokens = [];
+        if (s.deleted) {
+          const mark = `*${s.nextAvail}|${s.size}|`;
+          for (let i = 0; i < s.size; i++) {
+            const ch = i < mark.length ? mark[i] : '·';
+            tokens.push({ ch, kind: i === 0 ? 'star' : (i < mark.length ? 'prefix' : 'pad') });
+          }
+        } else {
+          const encoded = encodeRecordBytes(s, fieldMode);
+          // Preserve explicit slot size if reclaimed with internal waste or existing size
+          const targetLen = s.lockedSize ? Math.max(s.lockedSize, encoded.length) : encoded.length;
+          tokens = encoded.slice();
+          while (tokens.length < targetLen) {
+            tokens.push({ ch: '-', kind: 'pad' });
+          }
+        }
+        tokens.forEach((t, idx) => tape.push({ ...t, offset: cursor + idx, slotId: s.id }));
+        cursor += tokens.length;
+        return {
+          ...s,
+          offset,
+          size: tokens.length,
+          internalWaste: !s.deleted && s.lockedSize ? Math.max(0, s.lockedSize - encodeRecordBytes(s, fieldMode).length) : 0,
+        };
+      });
+      return { slots: outSlots, tape };
+    }
+
+    function buildPrimaryFromSlots(slots) {
+      return slots
+        .filter((s) => !s.deleted)
+        .map((s) => ({ pk: s.pk, offset: s.offset }))
+        .sort((a, b) => a.pk.localeCompare(b.pk));
+    }
+
+    function rebuildSecondaryTables(slots, binding) {
+      const entries = slots
+        .filter((s) => !s.deleted)
+        .map((s) => ({ secKey: s.composer.toUpperCase(), pk: s.pk.toUpperCase(), offset: s.offset }))
+        .sort((a, b) => a.secKey.localeCompare(b.secKey) || a.pk.localeCompare(b.pk));
+
+      const labelList = entries.map((e, idx) => ({
+        idx,
+        secKey: e.secKey,
+        pk: e.pk,
+        ref: binding === 'late' ? e.pk : `@${e.offset}`,
+        offset: e.offset,
+        next: -1,
+      }));
+      const heads = new Map();
+      for (let i = labelList.length - 1; i >= 0; i--) {
+        const k = labelList[i].secKey;
+        labelList[i].next = heads.has(k) ? heads.get(k) : -1;
+        heads.set(k, i);
+      }
+      const secIndexRows = [...heads.entries()]
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([secKey, headIdx]) => ({ secKey, headIdx }));
+
+      state.secIndexRows = secIndexRows;
+      state.labelList = labelList;
+    }
+
+    function resetPreset() {
+      stopTimer();
+      const raw = [
+        { id: 1, pk: 'LON2312',  composer: 'PROKOFIEV', title: 'Romeo & Juliet', deleted: false, nextAvail: -1, lockedSize: 0 },
+        { id: 2, pk: 'ANG3795',  composer: 'BEETHOVEN', title: 'Symphony No. 9', deleted: false, nextAvail: -1, lockedSize: 0 },
+        { id: 3, pk: 'WAR23699', composer: 'COREA',     title: 'Touchstone',     deleted: false, nextAvail: -1, lockedSize: 0 },
+        { id: 4, pk: 'DG18807',  composer: 'BEETHOVEN', title: 'Symphony No. 9', deleted: false, nextAvail: -1, lockedSize: 0 },
+        { id: 5, pk: 'COL31809', composer: 'DVORAK',    title: 'New World',      deleted: false, nextAvail: -1, lockedSize: 0 },
+      ];
+      state.availHeader = -1;
+      state.syncOk = true;
+      state.selectedRowIdx = 1;
+      const comp = recomputeOffsetsAndTape(raw, state.fieldMode);
+      state.slots = comp.slots;
+      rebuildSecondaryTables(state.slots, state.binding);
+      state.steps = [];
+      state.stepIdx = -1;
+      render();
+    }
+
+    function snap(extra = {}) {
+      const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+      state.slots = comp.slots;
+      return {
+        availHeader: state.availHeader,
+        syncOk: state.syncOk,
+        slots: state.slots.map((s) => ({ ...s })),
+        tape: comp.tape,
+        primaryIndex: buildPrimaryFromSlots(state.slots),
+        secIndexRows: state.secIndexRows.map((r) => ({ ...r })),
+        labelList: state.labelList.map((n) => ({ ...n })),
+        ram: 'Idle',
+        hlSlotOffsets: [],
+        hlPks: [],
+        hlSecKeys: [],
+        hlLabelIdxs: [],
+        ioOffsets: [],
+        arrows: [],
+        codeLine: -1,
+        tag: 'Ready',
+        msg: '',
+        ...extra,
+      };
+    }
+
+    function reorderAvail(slots, head, fit) {
+      const del = slots.filter((s) => s.deleted);
+      if (del.length === 0) return -1;
+      let ordered = [];
+      if (fit === 'first-fit') {
+        let cur = head;
+        const seen = new Set();
+        while (cur !== -1 && !seen.has(cur)) {
+          seen.add(cur);
+          const f = del.find((d) => d.offset === cur);
+          if (!f) break;
+          ordered.push(f);
+          cur = f.nextAvail;
+        }
+        del.forEach((d) => { if (!seen.has(d.offset)) ordered.unshift(d); });
+      } else {
+        ordered = [...del].sort((a, b) => fit === 'best-fit' ? a.size - b.size : b.size - a.size);
+      }
+      for (let i = 0; i < ordered.length; i++) {
+        ordered[i].nextAvail = i + 1 < ordered.length ? ordered[i + 1].offset : -1;
+      }
+      return ordered[0].offset;
+    }
+
+    // ── Operations (All tables + tape + pointers in one synchronized trace) ──
+    function opDeleteSelected() {
+      const slot = state.slots[state.selectedRowIdx];
+      if (!slot || slot.deleted) return;
+      const pk = slot.pk;
+      const prevHead = state.availHeader;
+      const s1 = snap({
+        codeLine: 2,
+        tag: 'Locate Record',
+        msg: `Select Data File record "${pk}" at offset ${slot.offset} (${slot.size}B). Current AVAIL List Header = ${prevHead}.`,
+        hlSlotOffsets: [slot.offset],
+        hlPks: [pk],
+        arrows: [{ from: `pi-${pk}`, to: `df-${slot.offset}`, color: 'var(--accent)' }],
+      });
+
+      state.syncOk = false;
+      slot.deleted = true;
+      slot.lockedSize = 0;
+      slot.nextAvail = prevHead;
+      state.availHeader = reorderAvail(state.slots, slot.offset, state.fit);
+
+      const s2 = snap({
+        codeLine: 4,
+        syncOk: false,
+        tag: 'Write `*` Tombstone',
+        msg: `Wrote "*${slot.nextAvail}|${slot.size}|" directly into Data File bytes at offset ${slot.offset} and updated AVAIL List Header -> ${state.availHeader}.`,
+        hlSlotOffsets: [slot.offset],
+        ioOffsets: state.slots.find((x) => x.offset === slot.offset) ? [] : [],
+      });
+
+      if (state.binding === 'early') {
+        state.labelList = state.labelList.filter((n) => n.pk !== pk);
+        // Recompute next pointers for remaining nodes
+        const heads = new Map();
+        for (let i = state.labelList.length - 1; i >= 0; i--) {
+          state.labelList[i].idx = i;
+          const k = state.labelList[i].secKey;
+          state.labelList[i].next = heads.has(k) ? heads.get(k) : -1;
+          heads.set(k, i);
+        }
+        state.secIndexRows = [...heads.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([secKey, headIdx]) => ({ secKey, headIdx }));
+      }
+      state.syncOk = true;
+
+      const s3 = snap({
+        codeLine: 5,
+        tag: state.binding === 'late' ? 'Deleted (Late Binding)' : 'Deleted (Early Binding)',
+        msg: state.binding === 'late'
+          ? `Removed "${pk}" from Primary Index. Secondary/Label ID List still references "${pk}" — Primary Index will safely block stale reads.`
+          : `Removed "${pk}" from Primary Index AND purged Early-Bound Secondary/Label ID references.`,
+        hlSlotOffsets: [slot.offset],
+      });
+
+      setSteps([s1, s2, s3]);
+    }
+
+    function opInsertRecord() {
+      const pk = $('inPk').value.trim().toUpperCase();
+      const composer = $('inComp').value.trim().toUpperCase();
+      const title = $('inTitle').value.trim() || 'Untitled';
+      if (!pk || !composer) return;
+      if (state.slots.some((s) => !s.deleted && s.pk === pk)) {
+        setSteps([snap({ codeLine: 0, tag: 'Duplicate PK', msg: `Primary key "${pk}" already exists in Data File.` })]);
+        return;
+      }
+
+      const newTokens = encodeRecordBytes({ pk, composer, title }, state.fieldMode);
+      const needed = newTokens.length;
+      const steps = [snap({
+        codeLine: 8,
+        ram: `${pk}|${composer}|${title} (${needed}B)`,
+        tag: 'Pack RAM Buffer',
+        msg: `Packed "${pk}" (${needed} bytes in [${state.fieldMode}]). Walk AVAIL LIST (Header=${state.availHeader}) using [${state.fit}].`,
+      })];
+
+      // Traverse AVAIL LIST
+      let cur = state.availHeader;
+      let prev = null;
+      let chosen = null;
+      const seen = new Set();
+      while (cur !== -1 && !seen.has(cur)) {
+        seen.add(cur);
+        const slot = state.slots.find((s) => s.offset === cur);
+        if (!slot) break;
+        const fits = slot.size >= needed;
+        steps.push(snap({
+          codeLine: 8,
+          ram: `${pk} (${needed}B)`,
+          tag: fits ? 'Hole Fits!' : 'Hole Too Small',
+          msg: fits
+            ? `AVAIL slot at offset ${slot.offset} has ${slot.size}B >= ${needed}B -> reclaim this `*` slot!`
+            : `AVAIL slot at offset ${slot.offset} has ${slot.size}B < ${needed}B -> follow next pointer (${slot.nextAvail}).`,
+          hlSlotOffsets: [slot.offset],
+        }));
+        if (fits) { chosen = slot; break; }
+        prev = slot;
+        cur = slot.nextAvail;
+      }
+
+      let insertedOffset = 0;
+      if (!chosen) {
+        const nextId = state.slots.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+        const newSlot = { id: nextId, pk, composer, title, deleted: false, nextAvail: -1, lockedSize: 0 };
+        state.slots.push(newSlot);
+        const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+        state.slots = comp.slots;
+        insertedOffset = state.slots[state.slots.length - 1].offset;
+      } else {
+        if (prev) prev.nextAvail = chosen.nextAvail;
+        else state.availHeader = chosen.nextAvail;
+
+        const rem = chosen.size - needed;
+        const idx = state.slots.indexOf(chosen);
+        chosen.pk = pk;
+        chosen.composer = composer;
+        chosen.title = title;
+        chosen.deleted = false;
+        chosen.nextAvail = -1;
+
+        if (rem > 0 && state.remPolicy === 'external') {
+          chosen.lockedSize = needed;
+          const nextId = state.slots.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+          const hole = {
+            id: nextId, pk: '', composer: '', title: '',
+            deleted: true, size: rem, nextAvail: state.availHeader, lockedSize: 0,
+          };
+          state.slots.splice(idx + 1, 0, hole);
+          const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+          state.slots = comp.slots;
+          const newHole = state.slots[idx + 1];
+          state.availHeader = reorderAvail(state.slots, newHole.offset, state.fit);
+          insertedOffset = state.slots[idx].offset;
+        } else {
+          chosen.lockedSize = chosen.size; // internal fragmentation if rem > 0
+          const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+          state.slots = comp.slots;
+          insertedOffset = state.slots[idx].offset;
+        }
+      }
+
+      // Append to Secondary & Label ID List (prepend to composer's chain)
+      const newNodeIdx = state.labelList.length;
+      const existingSec = state.secIndexRows.find((r) => r.secKey === composer);
+      const prevHeadIdx = existingSec ? existingSec.headIdx : -1;
+      state.labelList.push({
+        idx: newNodeIdx,
+        secKey: composer,
+        pk,
+        ref: state.binding === 'late' ? pk : `@${insertedOffset}`,
+        offset: insertedOffset,
+        next: prevHeadIdx,
+      });
+      if (existingSec) existingSec.headIdx = newNodeIdx;
+      else {
+        state.secIndexRows.push({ secKey: composer, headIdx: newNodeIdx });
+        state.secIndexRows.sort((a, b) => a.secKey.localeCompare(b.secKey));
+      }
+
+      steps.push(snap({
+        codeLine: 11,
+        ram: 'Flushed',
+        tag: chosen ? 'Reclaimed & Indexed' : 'Appended & Indexed',
+        msg: `Wrote "${pk}" at offset ${insertedOffset}, updated Primary Index (${pk} -> ${insertedOffset}), and linked Secondary "${composer}" -> LabelList[${newNodeIdx}].`,
+        hlSlotOffsets: [insertedOffset],
+        hlPks: [pk],
+        hlSecKeys: [composer],
+        hlLabelIdxs: [newNodeIdx],
+        arrows: [
+          { from: `sec-${composer}`, to: `lbl-${newNodeIdx}`, color: 'var(--cobalt)' },
+          { from: `lbl-${newNodeIdx}`, to: state.binding === 'late' ? `pi-${pk}` : `df-${insertedOffset}`, color: 'var(--cobalt)' },
+          { from: `pi-${pk}`, to: `df-${insertedOffset}`, color: 'var(--accent)' },
+        ],
+      }));
+
+      setSteps(steps);
+    }
+
+    function opFindPk() {
+      const pk = $('qPk').value.trim().toUpperCase();
+      const pi = buildPrimaryFromSlots(state.slots);
+      const hit = pi.find((p) => p.pk === pk);
+      if (!hit) {
+        setSteps([snap({ codeLine: 15, tag: 'PK Not Found', msg: `Binary search Primary Index for "${pk}" -> NOT_FOUND.` })]);
+        return;
+      }
+      setSteps([
+        snap({
+          codeLine: 15,
+          tag: 'Binary Search Primary',
+          msg: `Found "${pk}" in Primary Index -> byte offset ${hit.offset}.`,
+          hlPks: [pk],
+        }),
+        snap({
+          codeLine: 16,
+          tag: 'Seek Data File',
+          msg: `seekg(${hit.offset}) -> retrieved "${pk}" in 1 direct disk I/O!`,
+          hlPks: [pk],
+          hlSlotOffsets: [hit.offset],
+          arrows: [{ from: `pi-${pk}`, to: `df-${hit.offset}`, color: 'var(--sage)' }],
+        }),
+      ]);
+    }
+
+    function opFindSecondary() {
+      const comp = $('qComp').value.trim().toUpperCase();
+      const secRow = state.secIndexRows.find((r) => r.secKey === comp);
+      if (!secRow) {
+        setSteps([snap({ codeLine: 13, tag: 'No Composer', msg: `Composer "${comp}" not found in Secondary Index.` })]);
+        return;
+      }
+      const chainIdxs = [];
+      let cur = secRow.headIdx;
+      const seen = new Set();
+      while (cur !== -1 && !seen.has(cur)) {
+        seen.add(cur);
+        chainIdxs.push(cur);
+        cur = state.labelList[cur]?.next ?? -1;
+      }
+      const nodes = chainIdxs.map((i) => state.labelList[i]).filter(Boolean);
+      const pi = buildPrimaryFromSlots(state.slots);
+      const live = nodes.filter((n) => pi.some((p) => p.pk === n.pk));
+      const stale = nodes.filter((n) => !pi.some((p) => p.pk === n.pk));
+
+      const arrows1 = nodes.length ? [{ from: `sec-${comp}`, to: `lbl-${nodes[0].idx}`, color: 'var(--cobalt)' }] : [];
+      const arrows2 = [
+        ...arrows1,
+        ...live.map((n) => ({ from: `lbl-${n.idx}`, to: state.binding === 'late' ? `pi-${n.pk}` : `df-${n.offset}`, color: 'var(--cobalt)' })),
+      ];
+      const arrows3 = [
+        ...arrows2,
+        ...(state.binding === 'late' ? live.map((n) => ({ from: `pi-${n.pk}`, to: `df-${pi.find((p) => p.pk === n.pk).offset}`, color: 'var(--sage)' })) : []),
+      ];
+
+      setSteps([
+        snap({
+          codeLine: 14,
+          tag: 'Follow Linked List',
+          msg: `Secondary Index "${comp}" -> Head #${secRow.headIdx} -> Label ID List indices [${chainIdxs.join(' -> ')} -> -1].`,
+          hlSecKeys: [comp],
+          hlLabelIdxs: chainIdxs,
+          arrows: arrows1,
+        }),
+        snap({
+          codeLine: 15,
+          tag: stale.length ? 'Blocked Stale Key' : 'Verify Primary Index',
+          msg: stale.length
+            ? `Primary Index passed [${live.map((n) => n.pk).join(', ')}] and blocked deleted [${stale.map((n) => n.pk).join(', ')}].`
+            : `Verified [${live.map((n) => n.pk).join(', ')}] via Primary Index.`,
+          hlSecKeys: [comp],
+          hlLabelIdxs: chainIdxs,
+          hlPks: live.map((n) => n.pk),
+          arrows: arrows2,
+        }),
+        snap({
+          codeLine: 16,
+          tag: 'Seek Records',
+          msg: `Retrieved ${live.length} record(s) from Data File.`,
+          hlSecKeys: [comp],
+          hlLabelIdxs: chainIdxs,
+          hlPks: live.map((n) => n.pk),
+          hlSlotOffsets: live.map((n) => pi.find((p) => p.pk === n.pk)?.offset ?? n.offset),
+          arrows: arrows3,
+        }),
+      ]);
+    }
+
+    function opSeqScan() {
+      const sList = [];
+      let reads = 0;
+      state.slots.forEach((slot) => {
+        reads += 1;
+        sList.push(snap({
+          codeLine: 0,
+          tag: slot.deleted ? 'Skip `*` Deleted' : `Read ${slot.pk}`,
+          msg: slot.deleted
+            ? `Offset ${slot.offset} starts with '*' -> recognized as deleted AVAIL slot, skip!`
+            : `Read active record "${slot.pk}" at offset ${slot.offset} (I/O #${reads}).`,
+          hlSlotOffsets: [slot.offset],
+        }));
+      });
+      setSteps(sList);
+    }
+
+    function opCompact() {
+      const before = snap({ codeLine: 0, tag: 'Before Compaction', msg: 'Compacting Data File: removing all `*` holes and internal padding, then updating Primary & Secondary offsets.' });
+      state.slots = state.slots.filter((s) => !s.deleted).map((s) => ({ ...s, lockedSize: 0 }));
+      state.availHeader = -1;
+      const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+      state.slots = comp.slots;
+      rebuildSecondaryTables(state.slots, state.binding);
+      const after = snap({ codeLine: 11, tag: 'Compacted', msg: `Compacted to ${state.slots.length} live records, 0 holes, AVAIL Header = -1, all index offsets updated.` });
+      setSteps([before, after]);
+    }
+
+    // ── Playback & Render ──
+    function stopTimer() {
+      if (state.timer) clearTimeout(state.timer);
+      state.timer = null;
+      state.playing = false;
+    }
+
+    function setSteps(steps) {
+      stopTimer();
+      state.steps = steps;
+      state.stepIdx = steps.length ? 0 : -1;
+      render();
+      if (steps.length > 1) {
+        state.playing = true;
+        tick();
+      }
+    }
+
+    function tick() {
+      if (!state.playing) return;
+      if (state.stepIdx >= state.steps.length - 1) {
+        state.playing = false;
+        renderPlayback();
+        return;
+      }
+      state.timer = setTimeout(() => {
+        state.stepIdx += 1;
+        render();
+        tick();
+      }, state.speed);
+    }
+
+    function render() {
+      const cur = state.stepIdx >= 0 ? state.steps[state.stepIdx] : snap();
+      const delCount = cur.slots.filter((s) => s.deleted).length;
+      const freeBytes = cur.slots.filter((s) => s.deleted).reduce((a, b) => a + b.size, 0);
+      const intWaste = cur.slots.reduce((a, b) => a + (b.internalWaste || 0), 0);
+
+      $('topMetrics').innerHTML = `
+        <span class="chip">Records: <strong>${cur.slots.length - delCount}</strong></span>
+        <span class="chip coral">Deleted (*): <strong>${delCount} (${freeBytes}B)</strong></span>
+        <span class="chip accent">Internal Frag: <strong>${intWaste}B</strong></span>
+        <span class="chip cobalt">Total Size: <strong>${cur.tape.length}B</strong></span>
+      `;
+
+      $('availHeaderVal').textContent = cur.availHeader;
+      $('ramBufferTxt').textContent = cur.ram;
+      $('syncPill').className = `chip ${cur.syncOk ? 'sage' : 'coral'}`;
+      $('syncPill').innerHTML = `Sync: <strong>${cur.syncOk ? 'SYNCED' : 'DIRTY'}</strong>`;
+
+      // AVAIL chain summary
+      const chain = [];
+      let c = cur.availHeader;
+      const seen = new Set();
+      while (c !== -1 && !seen.has(c)) {
+        seen.add(c);
+        const s = cur.slots.find((x) => x.offset === c);
+        if (!s) break;
+        chain.push(`${c}(${s.size}B)`);
+        c = s.nextAvail;
+      }
+      $('availChainChip').innerHTML = `AVAIL Chain: <strong>${chain.length ? chain.join(' -> ') + ' -> -1' : 'empty (-1)'}</strong>`;
+      $('dataCountLbl').textContent = `${cur.slots.length} slots`;
+      $('tapeBytesLbl').textContent = `${cur.tape.length} bytes (${state.fieldMode})`;
+      $('deleteSelBtn').textContent = `Delete Row #${state.selectedRowIdx}`;
+
+      const hlOff = new Set(cur.hlSlotOffsets || []);
+      const hlPk = new Set(cur.hlPks || []);
+      const hlSec = new Set(cur.hlSecKeys || []);
+      const hlLbl = new Set(cur.hlLabelIdxs || []);
+
+      $('dataFileBody').innerHTML = cur.slots.map((s, idx) => {
+        const cls = [
+          idx === state.selectedRowIdx ? 'row-selected' : '',
+          s.deleted ? 'row-deleted' : '',
+          hlOff.has(s.offset) ? (s.deleted ? 'row-active' : 'row-match') : '',
+        ].join(' ');
+        return `
+          <tr class="${cls}" id="df-${s.offset}" data-row-idx="${idx}">
+            <td class="tombstone-cell" id="av-${s.offset}">
+              ${s.deleted ? `*${s.nextAvail}|${s.size}|` : `<span class="live-dot"></span>OK`}
+            </td>
+            <td class="mono">${s.offset}</td>
+            <td class="mono">${s.size}B</td>
+            <td class="mono">${s.deleted ? '—' : `<b>${esc(s.pk)}</b>`}</td>
+            <td>${s.deleted ? '<i>reclaimable</i>' : esc(s.composer)}</td>
+            <td>${s.deleted ? '' : esc(s.title)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('[data-row-idx]').forEach((tr) => {
+        tr.onclick = () => {
+          state.selectedRowIdx = Number(tr.dataset.rowIdx);
+          const s = state.slots[state.selectedRowIdx];
+          if (s && !s.deleted) $('qPk').value = s.pk;
+          render();
+        };
+      });
+
+      // Physical Byte Tape
+      const activeSet = new Set(cur.hlSlotOffsets || []);
+      const activeSlotIds = new Set(cur.slots.filter((s) => activeSet.has(s.offset)).map((s) => s.id));
+      $('byteTape').innerHTML = cur.tape.map((t) => `
+        <div class="bcell kind-${t.kind} ${activeSlotIds.has(t.slotId) ? 'kind-io' : ''}">
+          <span class="bc">${esc(t.ch)}</span>
+          <span class="bo">${t.offset}</span>
+        </div>
+      `).join('');
+
+      // Primary Index
+      $('primaryBody').innerHTML = cur.primaryIndex.map((p) => `
+        <tr id="pi-${p.pk}" class="${hlPk.has(p.pk) ? 'row-active' : ''}">
+          <td class="mono"><b>${esc(p.pk)}</b></td>
+          <td class="mono">${p.offset}</td>
+        </tr>
+      `).join('');
+
+      // Secondary Index
+      $('secBody').innerHTML = cur.secIndexRows.map((r) => `
+        <tr id="sec-${r.secKey}" class="${hlSec.has(r.secKey) ? 'row-match' : ''}">
+          <td><b>${esc(r.secKey)}</b></td>
+          <td class="mono">${r.headIdx}</td>
+        </tr>
+      `).join('');
+
+      // Label ID List
+      $('labelListBody').innerHTML = cur.labelList.map((n) => `
+        <tr id="lbl-${n.idx}" class="${hlLbl.has(n.idx) ? 'row-match' : ''}">
+          <td class="mono">${n.idx}</td>
+          <td class="mono"><b>${esc(n.ref)}</b></td>
+          <td class="mono">${n.next}</td>
+        </tr>
+      `).join('');
+
+      // Code lines
+      $('codeLines').innerHTML = CODE.map((line, i) => `
+        <div class="code-line ${i === cur.codeLine ? 'active' : ''}">
+          <span class="ln">${i + 1}</span><span>${esc(line)}</span>
+        </div>
+      `).join('');
+
+      renderPlayback(cur);
+      requestAnimationFrame(() => drawAllArrows(cur));
+    }
+
+    function renderPlayback(cur) {
+      const total = state.steps.length;
+      const idx = state.stepIdx;
+      $('pbSlider').max = Math.max(0, total - 1);
+      $('pbSlider').value = Math.max(0, idx);
+      $('pbCounter').textContent = total ? `Step ${idx + 1} / ${total}` : 'Step 0 / 0';
+      $('pbPrev').disabled = idx <= 0;
+      $('pbNext').disabled = idx >= total - 1;
+      $('pbPlay').disabled = total <= 1;
+      $('pbPlay').textContent = state.playing ? 'Pause' : 'Play';
+      $('pbReset').disabled = total === 0;
+      if (cur && cur.msg) {
+        $('stepMsg').textContent = cur.msg;
+        $('stepTag').textContent = cur.tag;
+      } else {
+        $('stepMsg').textContent = 'Click any Data File row to select it, or Insert / Delete / Search from the left panel to see all 4 structures & pointers update together.';
+        $('stepTag').textContent = 'Ready';
+      }
+    }
+
+    function drawAllArrows(cur) {
+      const wrap = $('canvasWrap');
+      const svg = $('svgOverlay');
+      if (!wrap || !svg) return;
+      const wRect = wrap.getBoundingClientRect();
+      const sw = wrap.scrollWidth;
+      const sh = wrap.scrollHeight;
+      svg.style.width = `${sw}px`;
+      svg.style.height = `${sh}px`;
+      svg.setAttribute('viewBox', `0 0 ${sw} ${sh}`);
+      const ox = wRect.left - wrap.scrollLeft;
+      const oy = wRect.top - wrap.scrollTop;
+
+      const defs = `
+        <defs>
+          <marker id="m-coral" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="var(--coral)" /></marker>
+          <marker id="m-accent" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="var(--accent)" /></marker>
+          <marker id="m-cobalt" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="var(--cobalt)" /></marker>
+          <marker id="m-sage" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,1 L7,4 L0,7 Z" fill="var(--sage)" /></marker>
+        </defs>
+      `;
+
+      let paths = '';
+
+      // 1) AVAIL LIST header -> * column -> next * row (matching left side of sketch!)
+      let aCur = cur.availHeader;
+      const seen = new Set();
+      if (aCur !== -1) {
+        const hdr = $('availHeaderNode');
+        const first = $(`av-${aCur}`);
+        if (hdr && first) {
+          const r1 = hdr.getBoundingClientRect();
+          const r2 = first.getBoundingClientRect();
+          const x1 = r1.left - ox + 18;
+          const y1 = r1.bottom - oy;
+          const x2 = r2.left - ox - 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          paths += `<path d="M${x1},${y1} C${x1 - 24},${(y1 + y2) / 2} ${x2 - 22},${y2} ${x2},${y2}" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m-coral)" />`;
+        }
+      }
+      while (aCur !== -1 && !seen.has(aCur)) {
+        seen.add(aCur);
+        const s = cur.slots.find((x) => x.offset === aCur);
+        if (!s || s.nextAvail === -1) break;
+        const e1 = $(`av-${aCur}`);
+        const e2 = $(`av-${s.nextAvail}`);
+        if (e1 && e2) {
+          const r1 = e1.getBoundingClientRect();
+          const r2 = e2.getBoundingClientRect();
+          const x1 = r1.left - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.left - ox - 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          paths += `<path d="M${x1},${y1} C${x1 - 26},${y1} ${x2 - 26},${y2} ${x2},${y2}" fill="none" stroke="var(--coral)" stroke-width="2" stroke-dasharray="4 3" marker-end="url(#m-coral)" />`;
+        }
+        aCur = s.nextAvail;
+      }
+
+      // 2) Subtle baseline structural links: Primary -> Data File (for selected row) & Secondary -> Label List (right-side loop!)
+      const selectedSlot = cur.slots[state.selectedRowIdx];
+      if (selectedSlot && !selectedSlot.deleted && (!cur.arrows || cur.arrows.length === 0)) {
+        const piEl = $(`pi-${selectedSlot.pk}`);
+        const dfEl = $(`df-${selectedSlot.offset}`);
+        if (piEl && dfEl) {
+          const r1 = piEl.getBoundingClientRect();
+          const r2 = dfEl.getBoundingClientRect();
+          const x1 = r1.left - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.right - ox + 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          const mid = (x1 + x2) / 2;
+          paths += `<path d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}" fill="none" stroke="var(--accent)" stroke-width="1.8" opacity="0.65" marker-end="url(#m-accent)" />`;
+        }
+        const secEl = $(`sec-${selectedSlot.composer}`);
+        const secRow = cur.secIndexRows.find((r) => r.secKey === selectedSlot.composer);
+        const lblEl = secRow ? $(`lbl-${secRow.headIdx}`) : null;
+        if (secEl && lblEl) {
+          const r1 = secEl.getBoundingClientRect();
+          const r2 = lblEl.getBoundingClientRect();
+          const x1 = r1.right - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.right - ox + 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          const loopX = Math.max(x1, x2) + 26;
+          paths += `<path d="M${x1},${y1} C${loopX},${y1} ${loopX},${y2} ${x2},${y2}" fill="none" stroke="var(--cobalt)" stroke-width="1.8" opacity="0.7" marker-end="url(#m-cobalt)" />`;
+        }
+      }
+
+      // 3) Active step arrows
+      (cur.arrows || []).forEach((a) => {
+        const e1 = $(a.from);
+        const e2 = $(a.to);
+        if (!e1 || !e2) return;
+        const r1 = e1.getBoundingClientRect();
+        const r2 = e2.getBoundingClientRect();
+        const marker = a.color.includes('sage') ? 'm-sage' : (a.color.includes('cobalt') ? 'm-cobalt' : 'm-accent');
+
+        // Right-side loop for sec -> lbl (matches user sketch!)
+        if (a.from.startsWith('sec-') && a.to.startsWith('lbl-')) {
+          const x1 = r1.right - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.right - ox + 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          const loopX = Math.max(x1, x2) + 28;
+          paths += `<path d="M${x1},${y1} C${loopX},${y1} ${loopX},${y2} ${x2},${y2}" fill="none" stroke="${a.color}" stroke-width="2.4" marker-end="url(#${marker})" />`;
+          return;
+        }
+
+        // Right-to-left (from right-column index tables into left-column Data File)
+        if (r1.left > r2.right) {
+          const x1 = r1.left - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.right - ox + 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          const mid = (x1 + x2) / 2;
+          paths += `<path d="M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}" fill="none" stroke="${a.color}" stroke-width="2.4" marker-end="url(#${marker})" />`;
+        } else {
+          // Vertical/side loop inside right column (e.g. lbl -> pi)
+          const x1 = r1.left - ox;
+          const y1 = r1.top - oy + r1.height / 2;
+          const x2 = r2.left - ox - 2;
+          const y2 = r2.top - oy + r2.height / 2;
+          const loopX = Math.min(x1, x2) - 26;
+          paths += `<path d="M${x1},${y1} C${loopX},${y1} ${loopX},${y2} ${x2},${y2}" fill="none" stroke="${a.color}" stroke-width="2.4" marker-end="url(#${marker})" />`;
+        }
+      });
+
+      svg.innerHTML = defs + paths;
+    }
+
+    // ── Bind Controls ──
+    document.querySelectorAll('[data-fm]').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-fm]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        const deletedByOldOff = new Map(state.slots.filter((s) => s.deleted).map((s) => [s.offset, s]));
+        const headSlot = deletedByOldOff.get(state.availHeader);
+        const nextBySlotId = new Map(
+          state.slots.filter((s) => s.deleted).map((s) => [s.id, deletedByOldOff.get(s.nextAvail)?.id ?? null]),
+        );
+        state.fieldMode = b.dataset.fm;
+        const comp = recomputeOffsetsAndTape(state.slots, state.fieldMode);
+        const newOffById = new Map(comp.slots.map((s) => [s.id, s.offset]));
+        state.slots = comp.slots.map((s) => (
+          s.deleted ? { ...s, nextAvail: newOffById.get(nextBySlotId.get(s.id)) ?? -1 } : s
+        ));
+        state.availHeader = headSlot ? (newOffById.get(headSlot.id) ?? -1) : -1;
+        rebuildSecondaryTables(state.slots, state.binding);
+        setSteps([]);
+      };
+    });
+    document.querySelectorAll('[data-fit]').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-fit]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.fit = b.dataset.fit;
+        state.availHeader = reorderAvail(state.slots, state.availHeader, state.fit);
+        render();
+      };
+    });
+    document.querySelectorAll('[data-rem]').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-rem]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.remPolicy = b.dataset.rem;
+      };
+    });
+    document.querySelectorAll('[data-bind]').forEach((b) => {
+      b.onclick = () => {
+        document.querySelectorAll('[data-bind]').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        state.binding = b.dataset.bind;
+        rebuildSecondaryTables(state.slots, state.binding);
+        setSteps([]);
+      };
+    });
+
+    $('insertBtn').onclick = opInsertRecord;
+    $('deleteSelBtn').onclick = opDeleteSelected;
+    $('compactBtn').onclick = opCompact;
+    $('findPkBtn').onclick = opFindPk;
+    $('findSecBtn').onclick = opFindSecondary;
+    $('seqScanBtn').onclick = opSeqScan;
+    $('rebuildSecBtn').onclick = () => { rebuildSecondaryTables(state.slots, state.binding); setSteps([]); };
+    $('resetBtn').onclick = resetPreset;
+
+    $('toggleCodeBtn').onclick = () => {
+      state.codeOpen = !state.codeOpen;
+      $('workbench').classList.toggle('with-code', state.codeOpen);
+    };
+    $('themeBtn').onclick = () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      $('themeBtn').textContent = state.theme === 'light' ? 'Dark Mode' : 'Light Mode';
+    };
+
+    $('pbReset').onclick = () => { stopTimer(); state.stepIdx = state.steps.length ? 0 : -1; render(); };
+    $('pbPrev').onclick = () => { stopTimer(); state.stepIdx = Math.max(0, state.stepIdx - 1); render(); };
+    $('pbNext').onclick = () => { stopTimer(); state.stepIdx = Math.min(state.steps.length - 1, state.stepIdx + 1); render(); };
+    $('pbSlider').oninput = (e) => { stopTimer(); state.stepIdx = Number(e.target.value); render(); };
+    $('pbSpeed').onchange = (e) => { state.speed = Number(e.target.value); };
+    $('pbPlay').onclick = () => {
+      if (state.playing) { stopTimer(); renderPlayback(state.steps[state.stepIdx]); }
+      else {
+        if (state.stepIdx >= state.steps.length - 1) state.stepIdx = 0;
+        state.playing = true;
+        renderPlayback(state.steps[state.stepIdx]);
+        tick();
+      }
+    };
+
+    window.addEventListener('resize', () => {
+      const cur = state.stepIdx >= 0 ? state.steps[state.stepIdx] : snap();
+      drawAllArrows(cur);
+    });
+
+    resetPreset();
+  </script>
+</body>
+</html>

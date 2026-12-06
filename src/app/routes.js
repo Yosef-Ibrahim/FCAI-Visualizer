@@ -10,6 +10,7 @@ import {
   Cpu,
   FileArchive,
   GitBranch,
+  HardDrive,
   Layers,
   Users,
 } from 'lucide-react';
@@ -23,6 +24,7 @@ import { SUFFIX_ROUTES } from '../features/suffix/routes.js';
 import { ALGORITHM_DESIGN_ROUTES } from '../features/algorithm-design/routes.js';
 import { SCHEDULING_ROUTES } from '../features/scheduling/routes.js';
 import { COMPRESSION_ROUTES } from '../features/compression/routes.js';
+import { FILE_MANAGEMENT_ROUTES } from '../features/file-management/routes.js';
 import { PRACTICE_ROUTES } from '../features/practice/routes.js';
 import { COMPARE_ROUTES } from '../features/compare/routes.js';
 import { HOME_ROUTES } from '../features/home/routes.js';
@@ -103,6 +105,20 @@ const COURSE_HOME_ROUTES = [
       order: 10,
     },
   },
+  {
+    id: 'course-file-management',
+    path: '/courses/file-management',
+    load: () => import('../pages/courses/FileManagement/FileManagementHome.jsx'),
+    titleKey: 'routes.file-management',
+    nav: {
+      group: 'courses',
+      course: 'file-management',
+      heading: true,
+      labelKey: 'catalog:course.file-management.title',
+      icon: HardDrive,
+      order: 10,
+    },
+  },
 ];
 
 /** @type {RouteEntry[]} */
@@ -164,6 +180,7 @@ export const ROUTES = Object.freeze([
   ...ALGORITHM_DESIGN_ROUTES,
   ...SCHEDULING_ROUTES,
   ...COMPRESSION_ROUTES,
+  ...FILE_MANAGEMENT_ROUTES,
   ...PRACTICE_ROUTES,
   ...COMPARE_ROUTES,
   ...ABOUT_ROUTES,

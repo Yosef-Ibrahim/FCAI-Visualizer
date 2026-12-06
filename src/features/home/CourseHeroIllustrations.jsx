@@ -130,3 +130,34 @@ export function CompressionVisual() {
     </svg>
   );
 }
+
+export function FileManagementVisual() {
+  return (
+    <svg className="course-art-visual course-art-visual--files" viewBox="0 0 240 180" focusable="false">
+      <path className="art-guide" d="M18 146h204M24 36h192" />
+      <g className="art-stack">
+        <rect className="art-surface" x="28" y="48" width="84" height="18" rx="4" />
+        <rect className="art-surface art-surface--highlight" x="28" y="72" width="84" height="18" rx="4" />
+        <rect className="art-surface" x="28" y="96" width="84" height="18" rx="4" />
+        <path className="art-detail" d="M38 57h52M38 81h42M38 105h58" />
+      </g>
+      <path className="art-edge art-edge--flow" d="M28 81C14 81 14 105 28 105" />
+      <path className="art-edge art-edge--flow" d="M150 62C132 62 132 57 112 57" />
+      <path className="art-edge" d="M150 96C132 96 132 105 112 105" />
+      <g className="art-memory">
+        <rect className="art-memory-slot art-memory-slot--active" x="150" y="53" width="60" height="18" rx="4" />
+        <rect className="art-memory-slot" x="150" y="87" width="60" height="18" rx="4" />
+        <path className="art-detail" d="M158 62h38M158 96h34" />
+      </g>
+      <g className="art-code-blocks">
+        <rect className="art-code-cell art-code-cell--one" x="28" y="126" width="24" height="10" rx="3" />
+        <rect className="art-code-cell art-code-cell--two" x="56" y="126" width="18" height="10" rx="3" />
+        <rect className="art-code-cell art-code-cell--three" x="78" y="126" width="32" height="10" rx="3" />
+        <rect className="art-code-cell art-code-cell--four" x="114" y="126" width="22" height="10" rx="3" />
+        <rect className="art-code-cell art-code-cell--five" x="140" y="126" width="36" height="10" rx="3" />
+      </g>
+      <circle className="art-packet art-packet--data" cx="150" cy="62" r="3" />
+      <circle className="art-glow" cx="180" cy="62" r="18" />
+    </svg>
+  );
+}

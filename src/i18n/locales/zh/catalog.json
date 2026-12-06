@@ -40,9 +40,23 @@
       "eyebrow": "系统课程",
       "title": "操作系统",
       "description": "通过交互式甘特图、就绪队列与实时代码追踪，深入理解操作系统内核如何为进程分配 CPU 时间。"
+    },
+    "file-management": {
+      "eyebrow": "存储课程",
+      "title": "文件管理与处理",
+      "description": "在同一画布上同步追踪物理字节序列化、内联 * AVAIL LIST 空闲回收、主索引二分查找与链式辅助倒排索引。"
     }
   },
   "topic": {
+    "workbench": {
+      "title": "统一文件工作台",
+      "description": "同步查看录入顺序数据槽位、内联 * AVAIL 墓碑、物理字节带、主索引二分查找与链式辅助倒排索引。",
+      "tags": [
+        "字节带",
+        "* AVAIL LIST",
+        "主索引与辅索引"
+      ]
+    },
     "arrays": {
       "title": "数组",
       "description": "了解数组如何按索引存储、访问和更新元素，以及常见的数组操作。",

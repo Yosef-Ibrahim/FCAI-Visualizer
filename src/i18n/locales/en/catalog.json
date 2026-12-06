@@ -40,9 +40,23 @@
       "eyebrow": "Systems course",
       "title": "Operating Systems",
       "description": "Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing."
+    },
+    "file-management": {
+      "eyebrow": "Storage course",
+      "title": "File Management & Processing",
+      "description": "Trace physical byte serialization, inline * AVAIL LIST reclamation, primary binary search, and linked secondary inverted lists on one unified canvas."
     }
   },
   "topic": {
+    "workbench": {
+      "title": "Unified File Workbench",
+      "description": "Inspect entry-sequenced data slots, inline * AVAIL tombstones, physical byte tape, primary index binary search, and linked secondary inverted lists together.",
+      "tags": [
+        "Byte tape",
+        "* AVAIL LIST",
+        "Primary & Secondary"
+      ]
+    },
     "arrays": {
       "title": "Arrays",
       "description": "Understand indexed storage, access, updates, and common array operations.",
