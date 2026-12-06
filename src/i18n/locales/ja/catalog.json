@@ -151,6 +151,15 @@
         "O(L) 検索"
       ]
     },
+    "interval-tree": {
+      "title": "区間木",
+      "description": "範囲を保存し、部分木の最大終点を使った重なり検索を追跡します。",
+      "tags": [
+        "範囲検索",
+        "最大終点",
+        "AVL / 赤黒 / BST"
+      ]
+    },
     "lossless-compression": {
       "title": "可逆圧縮",
       "description": "情報を失わずに圧縮し、入力を完全に復元します。",

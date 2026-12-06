@@ -34,7 +34,7 @@ function arrayTelemetry(order, lcp, lrs, noRepeatLabel) {
 }
 
 export default function SuffixPage({ structure = 'suffix-trie' }) {
-  useSuffix(structure);
+  const isHydrated = useSuffix(structure);
   const reduceMotion = Boolean(useReducedMotion());
   const t = useT('suffix');
 
@@ -55,18 +55,20 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
   const codeOpen = useSuffixStore((state) => state.codeOpen);
   const compactLabels = useSuffixStore((state) => state.compactLabels);
 
-  const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
-  const stats = step?.stats ?? build.stats;
+  const step = isHydrated && stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
+  const stats = isHydrated ? (step?.stats ?? build.stats) : null;
 
   const layout = useMemo(() => {
+    if (!isHydrated) return null;
     if (structure === 'suffix-trie') return layoutSuffixTrie(step?.root ?? build.root);
     if (structure === 'suffix-tree') {
       return layoutSuffixTree(step?.root ?? build.root, compactLabels);
     }
     return null;
-  }, [structure, step, build.root, compactLabels]);
+  }, [isHydrated, structure, step, build.root, compactLabels]);
 
   const telemetry = useMemo(() => {
+    if (!isHydrated) return [];
     if (structure === 'suffix-array') {
       return arrayTelemetry(
         Array.isArray(step?.order) ? step.order : (Array.isArray(build.sa) ? build.sa : []),
@@ -79,11 +81,19 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
       labelKey: statLabelKey(section, stat),
       value: stats?.[stat] ?? 0,
     }));
-  }, [structure, step, build, config, section, stats, t]);
+  }, [isHydrated, structure, step, build, config, section, stats, t]);
 
   const spaceStats = useMemo(() => computeSuffixSpaceStats(build.text), [build.text]);
 
   const actions = useSuffixStore.getState();
+
+  if (!isHydrated) {
+    return (
+      <div className="suffix-loading" role="status">
+        {t('common.loading')}
+      </div>
+    );
+  }
 
   return (
     <SuffixShell

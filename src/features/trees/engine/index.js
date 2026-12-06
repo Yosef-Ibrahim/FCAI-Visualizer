@@ -4,10 +4,11 @@ import * as bst from './bst.js';
 import * as avl from './avl.js';
 import * as redBlack from './redBlack.js';
 import * as bTree from './bTree.js';
+import * as intervalTree from './intervalTree.js';
 import * as trie from './trie.js';
 import { breadthFirst, countNodes, inOrder, preOrder, treeHeight } from './common.js';
 
-export { bst, avl, redBlack, bTree, trie };
+export { bst, avl, redBlack, bTree, intervalTree, trie };
 export { buildHeapSteps } from './heap.js';
 
 export const TREE_ENGINES = {
@@ -15,6 +16,7 @@ export const TREE_ENGINES = {
   avl,
   'red-black': redBlack,
   btree: bTree,
+  interval: intervalTree,
   trie,
 };
 

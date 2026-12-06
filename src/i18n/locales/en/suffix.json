@@ -7,6 +7,8 @@
     "emptyPattern": "Enter a non-empty pattern to search."
   },
   "common": {
+    "loading": "Loading suffix structure…",
+    "resizeCodePanel": "Resize implementation panel",
     "controlsRegion": "Visualizer controls",
     "inputLabel": "Input string",
     "inputPlaceholder": "e.g. banana",

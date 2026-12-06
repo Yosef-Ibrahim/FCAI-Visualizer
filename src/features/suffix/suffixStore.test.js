@@ -12,9 +12,11 @@ beforeEach(() => {
 
 describe('suffixStore load', () => {
   it('hydrates a valid ?text= param and jumps to the final build step', () => {
+    expect(store().isHydrated).toBe(false);
     store().load('suffix-tree', 'ababa');
     const state = store();
     expect(state.structure).toBe('suffix-tree');
+    expect(state.isHydrated).toBe(true);
     expect(state.text).toBe('ababa');
     expect(state.draft).toBe('ababa');
     expect(state.build.ok).toBe(true);
@@ -27,6 +29,7 @@ describe('suffixStore load', () => {
   it('keeps the default build and reports the error for an invalid param', () => {
     store().load('suffix-trie', 'too many spaces');
     const state = store();
+    expect(state.isHydrated).toBe(true);
     expect(state.text).toBe(DEFAULT_TEXT);
     expect(state.build.ok).toBe(true);
     expect(state.draft).toBe('too many spaces');

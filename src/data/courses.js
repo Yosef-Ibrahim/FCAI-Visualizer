@@ -26,7 +26,7 @@ export const dataStructureCourse = {
   description: 'Build a strong foundation in the structures and algorithms that power modern software. Explore each concept through an interactive visualizer.',
   icon: Layers3,
   color: 'blue',
-  lessonCount: 8,
+  lessonCount: 9,
   topics: [
     {
       id: 'arrays',
@@ -131,6 +131,13 @@ export const advancedDataStructureCourse = {
       description: 'Insert words and watch shared prefixes grow into a searchable character tree.',
       icon: GitBranch,
       tags: ['Prefix tree', 'Word insertion', 'O(L) lookup'],
+    },
+    {
+      id: 'interval-tree',
+      title: 'Interval Tree',
+      description: 'Store ranges and trace overlap queries through augmented max endpoints.',
+      icon: GitBranch,
+      tags: ['Range search', 'Max endpoint', 'AVL / red-black / BST'],
     },
     {
       id: 'suffix-trie',

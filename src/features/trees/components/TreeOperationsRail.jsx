@@ -2,10 +2,13 @@ import { ArrowLeft, ArrowRight, Play, RotateCcw, Search, Sparkles, Trash2 } from
 import { useT } from '../../../hooks/useT';
 import {
   BINARY_TYPES,
+  INTERVAL_QUERY_MODES,
+  ORDERED_TYPES,
   MAX_BATCH,
   MAX_WORD_LENGTH,
   TRAVERSALS,
 } from '../treesStore.js';
+import { INTERVAL_STRATEGIES } from '../engine/intervalTree.js';
 
 const OPERATION_ICONS = {
   insert: Play,
@@ -19,6 +22,8 @@ export default function TreeOperationsRail({
   draft,
   notice,
   bTreeOrder,
+  intervalStrategy,
+  intervalQueryMode,
   traversal,
   hasTree,
   onOperationChange,
@@ -29,12 +34,34 @@ export default function TreeOperationsRail({
   onClear,
   onOrderChange,
   onTraversalChange,
+  onIntervalStrategyChange,
+  onIntervalQueryModeChange,
 }) {
   const t = useT('trees');
   const isTrie = type === 'trie';
+  const isInterval = type === 'interval';
 
   return (
     <aside className="tx-rail" aria-label={t('visualizer.controls')}>
+      {isInterval && (
+        <div className="tx-field">
+          <label className="tx-rail-label" htmlFor="tx-interval-strategy">
+            {t('visualizer.intervalStrategy')}
+          </label>
+          <select
+            id="tx-interval-strategy"
+            className="tx-input"
+            value={intervalStrategy}
+            onChange={(event) => onIntervalStrategyChange(event.target.value)}
+          >
+            {INTERVAL_STRATEGIES.map((strategy) => (
+              <option key={strategy} value={strategy}>
+                {t(`visualizer.intervalStrategies.${strategy}`)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <form
         className="tx-form"
         onSubmit={(event) => {
@@ -55,7 +82,7 @@ export default function TreeOperationsRail({
                 onClick={() => onOperationChange(id)}
               >
                 <Icon size={14} aria-hidden="true" />
-                {t(`visualizer.${id}`)}
+                {t(isInterval && id === 'search' ? 'visualizer.overlapSearch' : `visualizer.${id}`)}
               </button>
             );
           })}
@@ -64,15 +91,17 @@ export default function TreeOperationsRail({
         <label className="tx-rail-label" htmlFor="tx-values">
           {isTrie
             ? t(operation === 'insert' ? 'visualizer.words' : 'visualizer.value')
-            : t(operation === 'insert' ? 'visualizer.values' : 'visualizer.value')}
+            : isInterval
+              ? t(operation === 'insert' ? 'visualizer.intervals' : 'visualizer.interval')
+              : t(operation === 'insert' ? 'visualizer.values' : 'visualizer.value')}
         </label>
-        {isTrie ? (
+        {isTrie || (isInterval && operation === 'insert') ? (
           <textarea
             id="tx-values"
             className={`tx-input${notice ? ' has-error' : ''}`}
             rows={4}
             value={draft}
-            placeholder={t('visualizer.wordsPlaceholder')}
+            placeholder={t(isTrie ? 'visualizer.wordsPlaceholder' : 'visualizer.intervalsPlaceholder')}
             aria-invalid={Boolean(notice)}
             aria-describedby={notice ? 'tx-input-error' : 'tx-input-help'}
             onChange={(event) => onDraftChange(event.target.value)}
@@ -84,7 +113,11 @@ export default function TreeOperationsRail({
             type="text"
             inputMode="decimal"
             value={draft}
-            placeholder={t('visualizer.valuesPlaceholder')}
+            placeholder={t(
+              isInterval
+                ? 'visualizer.intervalPlaceholder'
+                : 'visualizer.valuesPlaceholder',
+            )}
             aria-invalid={Boolean(notice)}
             aria-describedby={notice ? 'tx-input-error' : 'tx-input-help'}
             onChange={(event) => onDraftChange(event.target.value)}
@@ -99,7 +132,9 @@ export default function TreeOperationsRail({
           <span className="tx-help" id="tx-input-help">
             {isTrie
               ? t('visualizer.wordHelp', { length: MAX_WORD_LENGTH })
-              : t('visualizer.valuesHelp', { count: MAX_BATCH })}
+              : isInterval
+                ? t('visualizer.intervalsHelp', { count: MAX_BATCH })
+                : t('visualizer.valuesHelp', { count: MAX_BATCH })}
           </span>
         )}
 
@@ -119,7 +154,25 @@ export default function TreeOperationsRail({
         </div>
       </form>
 
-      {BINARY_TYPES.includes(type) && (
+      {isInterval && operation === 'search' && (
+        <div className="tx-field">
+          <label className="tx-rail-label" htmlFor="tx-interval-query-mode">
+            {t('visualizer.overlapResults')}
+          </label>
+          <select
+            id="tx-interval-query-mode"
+            className="tx-input"
+            value={intervalQueryMode}
+            onChange={(event) => onIntervalQueryModeChange(event.target.value)}
+          >
+            {INTERVAL_QUERY_MODES.map((mode) => (
+              <option key={mode} value={mode}>{t(`visualizer.intervalQueryModes.${mode}`)}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
+      {ORDERED_TYPES.includes(type) && (
         <div className="tx-field">
           <span className="tx-rail-label" id="tx-ordered-label">{t('visualizer.orderedSearch')}</span>
           <div className="tx-form-actions" role="group" aria-labelledby="tx-ordered-label">

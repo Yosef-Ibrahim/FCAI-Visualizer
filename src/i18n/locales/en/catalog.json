@@ -151,6 +151,15 @@
         "O(L) lookup"
       ]
     },
+    "interval-tree": {
+      "title": "Interval Tree",
+      "description": "Store ranges and trace overlap queries through augmented max endpoints.",
+      "tags": [
+        "Range search",
+        "Max endpoint",
+        "AVL / red-black / BST"
+      ]
+    },
     "lossless-compression": {
       "title": "Lossless Compression",
       "description": "Compress data without losing information, then reconstruct the original input exactly.",

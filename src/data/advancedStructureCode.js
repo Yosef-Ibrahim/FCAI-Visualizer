@@ -5,8 +5,10 @@ import {
   findFunctionStart,
   splitLines,
 } from './listingFragments.js';
+import { INTERVAL_TREE_IMPLEMENTATION } from './intervalTreeImplementation.js';
 
 const implementations = {
+  interval: INTERVAL_TREE_IMPLEMENTATION,
   btree: {
     js: `class Node {
   constructor() { this.keys = []; this.children = []; }
@@ -671,6 +673,22 @@ class SuffixArray {
 };
 
 const SPECS = {
+  interval: {
+    helpers: ['insert', 'remove', 'searchOverlaps', 'refresh', 'rotateLeft', 'rotateRight'],
+    aliases: {
+      insert: { csharp: 'Insert' },
+      remove: { csharp: 'Remove' },
+      searchOverlaps: { python: 'search_overlaps', csharp: 'SearchOverlaps' },
+      refresh: { csharp: 'Refresh' },
+      rotateLeft: { python: 'rotate_left', csharp: 'RotateLeft' },
+      rotateRight: { python: 'rotate_right', csharp: 'RotateRight' },
+    },
+    defaultHelper: 'insert',
+    stepIds: [
+      'start', 'compare', 'attach', 'duplicate', 'complete', 'recolor', 'root-black',
+      'rotate', 'found', 'not-found', 'delete', 'repair', 'visit', 'match',
+    ],
+  },
   btree: {
     helpers: ['insert', 'search', 'splitChild', 'insertNonFull', 'delete', 'traverse'],
     aliases: { delete: { cpp: 'erase' }, traverse: { cpp: 'collect', csharp: 'Collect', java: 'collect' } },
@@ -718,6 +736,7 @@ function makeStructureCode(key) {
 }
 
 export const ADVANCED_STRUCTURE_CODE = Object.freeze({
+  interval: makeStructureCode('interval'),
   btree: makeStructureCode('btree'),
   trie: makeStructureCode('trie'),
   suffixTrie: makeStructureCode('suffixTrie'),

@@ -7,6 +7,8 @@
     "emptyPattern": "请输入非空模式串进行搜索。"
   },
   "common": {
+    "loading": "正在加载后缀结构…",
+    "resizeCodePanel": "调整实现面板宽度",
     "controlsRegion": "可视化控制面板",
     "inputLabel": "输入字符串",
     "inputPlaceholder": "例如: banana",

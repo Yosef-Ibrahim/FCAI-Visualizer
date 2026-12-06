@@ -88,6 +88,7 @@ const INITIAL_BUILD = configFor('suffix-trie').build(DEFAULT_TEXT);
 export const useSuffixStore = create((set, get) => ({
   /** @type {SuffixStructure} */
   structure: 'suffix-trie',
+  isHydrated: false,
   /** Committed text used to build the current structure. */
   text: DEFAULT_TEXT,
   /** Text currently typed into the input. */
@@ -123,6 +124,7 @@ export const useSuffixStore = create((set, get) => ({
       const build = config.build(DEFAULT_TEXT);
       set({
         structure: config.id,
+        isHydrated: true,
         text: build.text,
         draft: DEFAULT_TEXT,
         pattern: DEFAULT_PATTERN,
@@ -140,6 +142,7 @@ export const useSuffixStore = create((set, get) => ({
     if (attempt.ok) {
       set({
         structure: config.id,
+        isHydrated: true,
         text: attempt.text,
         draft: attempt.text,
         pattern: DEFAULT_PATTERN,
@@ -157,6 +160,7 @@ export const useSuffixStore = create((set, get) => ({
     const build = config.build(DEFAULT_TEXT);
     set({
       structure: config.id,
+      isHydrated: true,
       text: build.text,
       draft: String(rawText),
       pattern: DEFAULT_PATTERN,

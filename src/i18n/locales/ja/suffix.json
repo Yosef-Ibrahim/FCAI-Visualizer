@@ -7,6 +7,8 @@
     "emptyPattern": "検索する空でないパターンを入力してください。"
   },
   "common": {
+    "loading": "接尾辞構造を読み込み中…",
+    "resizeCodePanel": "実装パネルの幅を変更",
     "controlsRegion": "ビジュアライザ操作パネル",
     "inputLabel": "入力文字列",
     "inputPlaceholder": "例: banana",

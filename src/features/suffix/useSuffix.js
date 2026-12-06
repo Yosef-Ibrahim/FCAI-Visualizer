@@ -24,6 +24,9 @@ export function useSuffix(structure) {
   const steps = useSuffixStore((state) => state.steps);
   const speed = useSuffixStore((state) => state.speed);
   const text = useSuffixStore((state) => state.text);
+  const isHydrated = useSuffixStore(
+    (state) => state.isHydrated && state.structure === structure,
+  );
 
   useEffect(() => {
     const initialParam = searchParams.get('text');
@@ -68,6 +71,8 @@ export function useSuffix(structure) {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     useSuffixStore.setState(useSuffixStore.getInitialState(), true);
   }, []);
+
+  return isHydrated;
 }
 
 export default useSuffix;
