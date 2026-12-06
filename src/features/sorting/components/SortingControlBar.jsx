@@ -16,6 +16,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import { Badge } from '@/components/ui/badge';
+import { STEP_MSG_CLASS } from '../../../components/shared/classTokens.js';
 import { Separator } from '@/components/ui/separator';
 import {
   Tooltip,
@@ -236,7 +237,7 @@ export default function SortingControlBar({
           {/* Step Narration (Left) + Playback Controls (Right) */}
           <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             {activeStep ? (
-              <div className="step-msg w-full sm:w-auto" role="status" aria-live="polite">
+              <div className={`${STEP_MSG_CLASS} w-full sm:w-auto`} role="status" aria-live="polite">
                 {stepText(activeStep)}
               </div>
             ) : (

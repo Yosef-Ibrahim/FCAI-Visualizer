@@ -156,9 +156,9 @@ export default function Sorting() {
   }, [persistedLang, codeLang, availableCodeLangs, setCodeLang]);
 
   return (
-    <div className="sorting-page overflow-x-hidden p-3 pb-20 sm:p-4 sm:pb-20 xl:pb-4">
-      <div className="sorting-header">
-        <h2>{algorithmName}</h2>
+    <div className="flex min-h-full w-full flex-col gap-4 overflow-x-hidden bg-background p-3 pb-20 max-md:h-auto max-md:min-h-full sm:p-4 sm:pb-20 xl:pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 bg-[linear-gradient(135deg,var(--accent),var(--accent3))] bg-clip-text text-2xl text-transparent [font-family:var(--font-head)]">{algorithmName}</h2>
       </div>
 
       <SortingControlBar

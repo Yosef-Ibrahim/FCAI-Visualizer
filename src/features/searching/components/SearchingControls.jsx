@@ -12,6 +12,7 @@ import {
   Square,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { STEP_MSG_CLASS } from '../../../components/shared/classTokens.js';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -69,6 +70,16 @@ import { stepText } from '@/i18n/stepText';
  * @property {() => void} onNextStep
  * @property {() => void} onPrevStep
  */
+
+/** Shared pill shape for the search result badge. */
+const RESULT_BADGE_CLASS = [
+  'inline-flex items-center gap-1.5 rounded-[20px] border px-3 py-1',
+  'font-mono text-xs font-semibold animate-[fadeIn_0.3s_ease]',
+].join(' ');
+
+const FOUND_BADGE_CLASS = `${RESULT_BADGE_CLASS} border-accent-3 bg-[color-mix(in_srgb,var(--accent3)_15%,transparent)] text-accent-3`;
+
+const MISSING_BADGE_CLASS = `${RESULT_BADGE_CLASS} border-accent-2 bg-[color-mix(in_srgb,var(--accent2)_15%,transparent)] text-accent-2`;
 
 /**
  * shadcn/ui control bar for the Searching Visualizer matching SortingControlBar's layout.
@@ -212,12 +223,12 @@ export default function SearchingControls({
                 min="0"
               />
               {resultFound === true && (
-                <Badge className="search-result-badge found" variant="outline">
+                <Badge className={FOUND_BADGE_CLASS} variant="outline">
                   {t('searching:result.foundAt', { index: formatNumber(resultIdx, locale) })}
                 </Badge>
               )}
               {resultFound === false && (
-                <Badge className="search-result-badge not-found" variant="outline">
+                <Badge className={MISSING_BADGE_CLASS} variant="outline">
                   {t('searching:result.notFound')}
                 </Badge>
               )}
@@ -269,7 +280,7 @@ export default function SearchingControls({
           {/* Step Narration (Left) + Playback Controls (Right) */}
           <div className="flex w-full flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             {activeStep ? (
-              <div className="step-msg w-full sm:w-auto" role="status" aria-live="polite">
+              <div className={`${STEP_MSG_CLASS} w-full sm:w-auto`} role="status" aria-live="polite">
                 {stepText(activeStep)}
               </div>
             ) : (

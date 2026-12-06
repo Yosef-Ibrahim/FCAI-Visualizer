@@ -137,9 +137,9 @@ export default function Searching() {
     : null;
 
   return (
-    <div className="searching-page overflow-x-hidden p-3 pb-20 sm:p-4 sm:pb-20 xl:pb-4">
-      <div className="searching-header">
-        <h2>{algorithmName}</h2>
+    <div className="flex h-full w-full min-w-0 flex-col gap-4 overflow-x-hidden bg-background p-3 pb-20 max-md:h-auto max-md:min-h-full sm:p-4 sm:pb-20 xl:pb-4">
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+        <h2 className="m-0 bg-[linear-gradient(135deg,var(--accent3),var(--accent))] bg-clip-text text-2xl text-transparent [font-family:var(--font-head)]">{algorithmName}</h2>
         <div aria-live="polite" className="sr-only">
           {activeStep ? stepText(activeStep) : ''}
         </div>
