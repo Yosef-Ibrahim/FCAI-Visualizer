@@ -8499,16 +8499,11 @@ html[data-theme="dark"] textarea:focus-visible {
 
 .fmx-canvas-inner {
   position: relative;
-  min-width: 720px;
-  padding: 2px 26px 4px;
-}
-
-.fmx-svg-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 6;
-  pointer-events: none;
-  overflow: visible;
+  min-width: 660px;
+  padding-top: 2px;
+  padding-bottom: 4px;
+  padding-inline-start: calc(18px + var(--fmx-avail-lanes, 0) * 11px);
+  padding-inline-end: 24px;
 }
 
 .fmx-status-row {
@@ -8580,8 +8575,8 @@ html[data-theme="dark"] textarea:focus-visible {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: minmax(410px, 1.48fr) minmax(260px, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(360px, 1.45fr) minmax(225px, 1fr);
+  gap: 36px;
   align-items: start;
 }
 
@@ -8928,7 +8923,10 @@ html[data-theme="dark"] textarea:focus-visible {
 @media (max-width: 960px) {
   .fmx-canvas-inner {
     min-width: 0;
-    padding: 2px 18px 4px;
+    padding-top: 2px;
+    padding-bottom: 4px;
+    padding-inline-start: calc(18px + var(--fmx-avail-lanes, 0) * 10px);
+    padding-inline-end: 18px;
   }
 
   .fmx-linked-grid {
@@ -8952,7 +8950,8 @@ html[data-theme="dark"] textarea:focus-visible {
   }
 
   .fmx-canvas-inner {
-    padding: 2px 10px 4px;
+    padding-inline-start: calc(14px + var(--fmx-avail-lanes, 0) * 8px);
+    padding-inline-end: 12px;
   }
 }
 
