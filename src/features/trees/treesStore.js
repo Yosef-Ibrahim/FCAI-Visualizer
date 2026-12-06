@@ -4,12 +4,15 @@ import { create } from 'zustand';
 import * as avlEngine from './engine/avl.js';
 import * as bTreeEngine from './engine/bTree.js';
 import * as bstEngine from './engine/bst.js';
+import * as intervalTreeEngine from './engine/intervalTree.js';
 import * as redBlackEngine from './engine/redBlack.js';
 import * as trieEngine from './engine/trie.js';
 
-export const TREE_TYPES = Object.freeze(['bst', 'avl', 'red-black', 'btree', 'trie']);
-export const BINARY_TYPES = Object.freeze(['bst', 'avl', 'red-black']);
+export const TREE_TYPES = Object.freeze(['bst', 'avl', 'red-black', 'btree', 'trie', 'interval']);
+export const BINARY_TYPES = Object.freeze(['bst', 'avl', 'red-black', 'interval']);
+export const ORDERED_TYPES = Object.freeze(['bst', 'avl', 'red-black']);
 export const TRAVERSALS = Object.freeze(['inorder', 'preorder', 'postorder', 'breadth-first']);
+export const INTERVAL_QUERY_MODES = Object.freeze(['all', 'first']);
 
 export const SPEED_OPTIONS = Object.freeze([0.5, 1, 2]);
 export const SPEED_DELAYS = Object.freeze({ 0.5: 900, 1: 620, 2: 320 });
@@ -25,6 +28,15 @@ export const SAMPLE_VALUES = Object.freeze({
   btree: '10, 20, 30, 40, 50, 60, 70',
   trie: 'car\ncart\ncat\ncare',
 });
+
+export const SAMPLE_INTERVALS = Object.freeze([
+  Object.freeze({ start: 15, end: 20 }),
+  Object.freeze({ start: 10, end: 30 }),
+  Object.freeze({ start: 17, end: 19 }),
+  Object.freeze({ start: 5, end: 20 }),
+  Object.freeze({ start: 12, end: 15 }),
+  Object.freeze({ start: 30, end: 40 }),
+]);
 
 const ENGINES = Object.freeze({
   bst: bstEngine,
@@ -56,8 +68,10 @@ function persistCodeLang(lang) {
   }
 }
 
-function emptyTree(type, order) {
-  return type === 'btree' ? bTreeEngine.createTree(order) : ENGINES[type].createTree();
+function emptyTree(type, order, intervalStrategy = 'avl') {
+  if (type === 'btree') return bTreeEngine.createTree(order);
+  if (type === 'interval') return intervalTreeEngine.createTree(intervalStrategy);
+  return ENGINES[type].createTree();
 }
 
 function error(key, params) {
@@ -97,6 +111,31 @@ function parseWords(input) {
     }
   }
   return { words };
+}
+
+function parseIntervals(input, single = false) {
+  const lines = input.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
+  if (!lines.length) return error('trees:visualizer.notice.emptyInput');
+  if (single && lines.length !== 1) return error('trees:visualizer.notice.singleInterval');
+  if (!single && lines.length > MAX_BATCH) {
+    return error('trees:visualizer.notice.tooManyValues', { count: MAX_BATCH });
+  }
+  const intervals = [];
+  for (const line of lines) {
+    const values = line.split(/[\s,;]+/u).filter(Boolean);
+    if (values.length !== 2) {
+      return error('trees:visualizer.notice.invalidIntervalFormat', { value: line });
+    }
+    const [start, end] = values.map(Number);
+    if (!Number.isFinite(start) || !Number.isFinite(end)) {
+      return error('trees:visualizer.notice.invalidNumber', { value: line });
+    }
+    if (start > end) {
+      return error('trees:visualizer.notice.invalidIntervalRange', { value: line });
+    }
+    intervals.push({ start, end });
+  }
+  return { intervals };
 }
 
 function singleValue(type, draft) {
@@ -166,6 +205,8 @@ export const useTreesStore = create((set, get) => ({
   lastOp: 'insert',
   bTreeOrder: bTreeEngine.BTREE_ORDER,
   traversal: 'inorder',
+  intervalStrategy: 'avl',
+  intervalQueryMode: 'all',
   codeOpen: false,
   notice: null,
 
@@ -175,7 +216,7 @@ export const useTreesStore = create((set, get) => ({
     if (type === state.type) return;
     set({
       type,
-      tree: emptyTree(type, state.bTreeOrder),
+      tree: emptyTree(type, state.bTreeOrder, state.intervalStrategy),
       steps: [],
       stepIdx: -1,
       playing: false,
@@ -217,10 +258,78 @@ export const useTreesStore = create((set, get) => ({
     if (TRAVERSALS.includes(traversal)) set({ traversal });
   },
 
+  setIntervalStrategy: (strategy) => {
+    if (!intervalTreeEngine.INTERVAL_STRATEGIES.includes(strategy)) return;
+    const { type, tree } = get();
+    if (type !== 'interval' || strategy === get().intervalStrategy) return;
+    let rebuilt = intervalTreeEngine.createTree(strategy);
+    const steps = [];
+    for (const interval of intervalTreeEngine.inOrder(tree)) {
+      const result = intervalTreeEngine.insert(rebuilt, interval, strategy);
+      rebuilt = result.tree;
+      steps.push(...result.steps);
+    }
+    set({
+      intervalStrategy: strategy,
+      tree: rebuilt,
+      steps,
+      stepIdx: steps.length ? 0 : -1,
+      playing: steps.length > 1,
+      lastOp: 'insert',
+      notice: null,
+    });
+  },
+
+  setIntervalQueryMode: (mode) => {
+    if (INTERVAL_QUERY_MODES.includes(mode)) set({ intervalQueryMode: mode });
+  },
+
   setCodeOpen: (open) => set({ codeOpen: Boolean(open) }),
 
   run: () => {
-    const { type, tree, inputDraft, operation } = get();
+    const { type, tree, inputDraft, operation, intervalStrategy, intervalQueryMode } = get();
+    if (type === 'interval') {
+      const parsed = parseIntervals(inputDraft, operation !== 'insert');
+      if (parsed.error) {
+        set({ notice: parsed.error });
+        return;
+      }
+      if (operation === 'insert') {
+        let nextTree = tree;
+        const steps = [];
+        for (const interval of parsed.intervals) {
+          const result = intervalTreeEngine.insert(nextTree, interval, intervalStrategy);
+          nextTree = result.tree;
+          steps.push(...result.steps);
+        }
+        set({
+          tree: nextTree,
+          steps,
+          stepIdx: steps.length ? 0 : -1,
+          playing: steps.length > 1,
+          lastOp: 'insert',
+          notice: null,
+        });
+        return;
+      }
+      const result = operation === 'search'
+        ? intervalTreeEngine.searchOverlaps(tree, parsed.intervals[0], intervalQueryMode)
+        : intervalTreeEngine.remove(tree, parsed.intervals[0], intervalStrategy);
+      set({
+        tree: result.tree ?? tree,
+        steps: result.steps,
+        stepIdx: result.steps.length ? 0 : -1,
+        playing: result.steps.length > 1,
+        lastOp: operation,
+        notice: operation === 'delete' && result.deleted === false
+          ? {
+            key: 'trees:visualizer.notice.notFound',
+            params: { value: `[${parsed.intervals[0].start}, ${parsed.intervals[0].end}]` },
+          }
+          : null,
+      });
+      return;
+    }
     if (operation === 'insert') {
       const parsed = type === 'trie' ? parseWords(inputDraft) : parseNumbers(inputDraft, type);
       if (parsed.error) {
@@ -265,8 +374,28 @@ export const useTreesStore = create((set, get) => ({
   },
 
   runSample: () => {
-    const { type, bTreeOrder } = get();
-    const tree = emptyTree(type, bTreeOrder);
+    const { type, bTreeOrder, intervalStrategy } = get();
+    if (type === 'interval') {
+      let tree = intervalTreeEngine.createTree(intervalStrategy);
+      const steps = [];
+      for (const interval of SAMPLE_INTERVALS) {
+        const result = intervalTreeEngine.insert(tree, interval, intervalStrategy);
+        tree = result.tree;
+        steps.push(...result.steps);
+      }
+      set({
+        tree,
+        steps,
+        stepIdx: steps.length ? 0 : -1,
+        playing: steps.length > 1,
+        inputDraft: SAMPLE_INTERVALS.map((item) => `${item.start}, ${item.end}`).join('\n'),
+        operation: 'insert',
+        lastOp: 'insert',
+        notice: null,
+      });
+      return;
+    }
+    const tree = emptyTree(type, bTreeOrder, intervalStrategy);
     const sample = SAMPLE_VALUES[type];
     const parsed = type === 'trie' ? parseWords(sample) : parseNumbers(sample, type);
     const values = parsed.values ?? parsed.words ?? [];
@@ -285,7 +414,7 @@ export const useTreesStore = create((set, get) => ({
 
   runOrdered: (direction) => {
     const { type, tree, inputDraft } = get();
-    if (!BINARY_TYPES.includes(type)) return;
+    if (!ORDERED_TYPES.includes(type)) return;
     const parsed = singleValue(type, inputDraft);
     if (parsed.error) {
       set({ notice: parsed.error });
@@ -307,9 +436,9 @@ export const useTreesStore = create((set, get) => ({
   },
 
   clearTree: () => {
-    const { type, bTreeOrder } = get();
+    const { type, bTreeOrder, intervalStrategy } = get();
     set({
-      tree: emptyTree(type, bTreeOrder),
+      tree: emptyTree(type, bTreeOrder, intervalStrategy),
       steps: [],
       stepIdx: -1,
       playing: false,

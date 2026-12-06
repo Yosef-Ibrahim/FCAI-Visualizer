@@ -20,6 +20,7 @@ const PARAM_TYPES = Object.freeze({
   'red-black': 'red-black',
   btree: 'btree',
   trie: 'trie',
+  interval: 'interval',
 });
 
 export default function TreesPage({ fixedType }) {
@@ -38,6 +39,8 @@ export default function TreesPage({ fixedType }) {
   const operation = useTreesStore((state) => state.operation);
   const lastOp = useTreesStore((state) => state.lastOp);
   const bTreeOrder = useTreesStore((state) => state.bTreeOrder);
+  const intervalStrategy = useTreesStore((state) => state.intervalStrategy);
+  const intervalQueryMode = useTreesStore((state) => state.intervalQueryMode);
   const traversal = useTreesStore((state) => state.traversal);
   const codeOpen = useTreesStore((state) => state.codeOpen);
   const notice = useTreesStore((state) => state.notice);
@@ -55,7 +58,9 @@ export default function TreesPage({ fixedType }) {
     () => (type === 'trie' ? trieEngine.getSnapshot(tree) : tree),
     [type, tree],
   );
-  const stepTree = step ? (step.tree ?? step.snapshot ?? null) : null;
+  const stepTree = step
+    ? (type === 'interval' ? step.tree : step.tree ?? step.snapshot ?? null)
+    : null;
   const displayed = useMemo(
     () => (type === 'trie'
       ? (stepTree ?? committed)
@@ -68,7 +73,8 @@ export default function TreesPage({ fixedType }) {
   const hasTree = type === 'trie'
     ? (committed?.words?.length ?? 0) > 0
     : statsFor(type, committed, traversal).count > 0;
-  const isBinary = type !== 'btree' && type !== 'trie';
+  const isInterval = type === 'interval';
+  const isBinary = type !== 'btree' && type !== 'trie' && !isInterval;
 
   return (
     <div className="tx-page">
@@ -92,13 +98,15 @@ export default function TreesPage({ fixedType }) {
         onSpeedChange={(next) => useTreesStore.getState().setSpeed(next)}
       />
 
-      <div className={`tx-body${isBinary && codeOpen ? ' has-code' : ''}`}>
+      <div className={`tx-body${(isBinary && codeOpen) || isInterval ? ' has-code' : ''}`}>
         <TreeOperationsRail
           type={type}
           operation={operation}
           draft={inputDraft}
           notice={notice}
           bTreeOrder={bTreeOrder}
+          intervalStrategy={intervalStrategy}
+          intervalQueryMode={intervalQueryMode}
           traversal={traversal}
           hasTree={hasTree}
           onOperationChange={(next) => useTreesStore.getState().setOperation(next)}
@@ -109,6 +117,8 @@ export default function TreesPage({ fixedType }) {
           onClear={() => useTreesStore.getState().clearTree()}
           onOrderChange={(next) => useTreesStore.getState().setBTreeOrder(next)}
           onTraversalChange={(next) => useTreesStore.getState().setTraversal(next)}
+          onIntervalStrategyChange={(next) => useTreesStore.getState().setIntervalStrategy(next)}
+          onIntervalQueryModeChange={(next) => useTreesStore.getState().setIntervalQueryMode(next)}
         />
 
         <div className="tx-main">
@@ -124,7 +134,7 @@ export default function TreesPage({ fixedType }) {
             speed={speed}
             reduceMotion={Boolean(reduceMotion)}
           />
-          {!isBinary && (
+          {!isBinary && !isInterval && (
             <AdvancedCodeWorkbench
               structure={type}
               activeStep={step}
@@ -133,6 +143,15 @@ export default function TreesPage({ fixedType }) {
             />
           )}
         </div>
+
+        {isInterval && (
+          <AdvancedCodeWorkbench
+            structure={type}
+            activeStep={step}
+            executionSteps={steps}
+            stepIndex={stepIdx}
+          />
+        )}
 
         {isBinary && codeOpen && (
           <TreeCodeDrawer

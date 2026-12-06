@@ -6,6 +6,7 @@ import * as avl from './avl.js';
 import * as redBlack from './redBlack.js';
 import * as bTree from './bTree.js';
 import * as trie from './trie.js';
+import * as intervalTree from './intervalTree.js';
 import { binaryCodeTrace, treeCodeView } from '../utils/treeCodeTrace.js';
 import { getTreeCode, getTreeCodeLine, TREE_CODE_LANGUAGES } from '../../../algorithms/trees/treeCode.js';
 import {
@@ -120,5 +121,58 @@ describe('tree code alignment', () => {
         }
       }
     }
+  });
+
+  it('maps Interval Tree playback and all language listings to valid lines', () => {
+    const bundle = ADVANCED_STRUCTURE_CODE.interval;
+    for (const language of TREE_CODE_LANGUAGES) {
+      const source = bundle.implementations[language];
+      expect(source).toContain('IntervalTree');
+      for (const helper of Object.keys(bundle.helpers)) {
+        const start = bundle.implementationLineMap[language][helper];
+        expect(start, `${helper}/${language}`).toBeGreaterThanOrEqual(0);
+        expect(start).toBeLessThan(linesOf(source).length);
+        expect(bundle.helpers[helper].codeByLang[language].length).toBeGreaterThan(1);
+      }
+    }
+
+    for (const strategy of ['avl', 'red-black']) {
+      const tree = intervalTree.fromArray([
+        [40, 50], [20, 30], [60, 70], [10, 15], [25, 45], [5, 8],
+      ], strategy);
+      const steps = [
+        ...intervalTree.insert(tree, [1, 4], strategy).steps,
+        ...intervalTree.remove(tree, [20, 30], strategy).steps,
+        ...intervalTree.searchOverlaps(tree, [14, 26], 'all').steps,
+      ];
+
+      for (const step of steps) {
+        const { functionKey, stepId } = step.codeTrace;
+        const helper = bundle.helpers[functionKey];
+        expect(helper, `${strategy}/${stepId}: ${functionKey}`).toBeTruthy();
+        for (const language of TREE_CODE_LANGUAGES) {
+          const line = helper.lineByStep[language][stepId];
+          expect(line, `${strategy}/${stepId}/${language}`).toBeGreaterThanOrEqual(0);
+          expect(line).toBeLessThan(helper.codeByLang[language].length);
+        }
+      }
+    }
+  });
+
+  it('executes the standalone JavaScript Interval Tree implementation', () => {
+    const IntervalTree = new Function(
+      `${ADVANCED_STRUCTURE_CODE.interval.implementations.js}\nreturn IntervalTree;`,
+    )();
+    const tree = new IntervalTree();
+
+    expect(tree.insert(10, 20)).toBe(true);
+    expect(tree.insert(10, 20)).toBe(false);
+    expect(tree.insert(18, 30)).toBe(true);
+    expect(tree.searchOverlaps(20, 20)).toEqual([
+      { start: 10, end: 20 },
+      { start: 18, end: 30 },
+    ]);
+    expect(tree.remove(10, 20)).toBe(true);
+    expect(tree.searchOverlaps(20, 20)).toEqual([{ start: 18, end: 30 }]);
   });
 });

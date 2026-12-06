@@ -1243,13 +1243,13 @@ html[data-theme="dark"] textarea:focus-visible {
 /* ===== Suffix visualizers ===== */
 /* ── Suffix Suite (Suffix Trie, Suffix Tree, Suffix Array + LCP) ────────────
  * Precision Algorithm Workbench — strictly scoped `.suffix-*` rules using only
- * AlgoVs theme tokens. Two-column desktop layout, stacked <= 900px, zero
+ * AlgoVs theme tokens. Three-column desktop layout, stacked <= 900px, zero
  * horizontal overflow at 390px mobile.
  */
 
 .suffix-page {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr) 360px;
+  grid-template-columns: 300px minmax(200px, 1fr) 8px minmax(280px, min(720px, var(--suffix-code-width, 360px), calc(100% - 508px)));
   width: 100%;
   height: 100%;
   min-height: 0;
@@ -1261,6 +1261,44 @@ html[data-theme="dark"] textarea:focus-visible {
 
 .suffix-page.is-code-closed {
   grid-template-columns: 300px minmax(0, 1fr);
+}
+
+.suffix-loading {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  place-items: center;
+  background: var(--bg);
+  color: var(--text-muted);
+}
+
+.suffix-code-resize {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.suffix-code-resize::before {
+  width: 2px;
+  height: 40px;
+  border-radius: 2px;
+  background: var(--border);
+  content: "";
+}
+
+.suffix-code-resize:hover::before,
+.suffix-code-resize:focus-visible::before {
+  background: var(--accent);
+}
+
+.suffix-code-resize:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 4px;
 }
 
 /* ── Left Control Panel ─────────────────────────────────────────────────── */
@@ -2047,7 +2085,7 @@ html[data-theme="dark"] textarea:focus-visible {
 
 /* ── Responsive Breakpoints ─────────────────────────────────────────────── */
 
-@media (max-width: 1100px) {
+@media (max-width: 900px) {
   .suffix-page,
   .suffix-page.is-code-closed {
     grid-template-columns: 1fr;
@@ -2067,6 +2105,10 @@ html[data-theme="dark"] textarea:focus-visible {
     max-height: 48vh;
     border-inline-end: none;
     border-bottom: 1px solid var(--border);
+  }
+
+  .suffix-code-resize {
+    display: none;
   }
 
   .suffix-stage {
@@ -9823,6 +9865,48 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
   text-anchor: middle;
 }
 
+.tx-interval-node rect {
+  fill: var(--surface);
+  stroke: color-mix(in srgb, var(--accent) 48%, var(--border));
+  stroke-width: 2;
+  filter: drop-shadow(0 3px 6px color-mix(in srgb, var(--text) 12%, transparent));
+  transition: fill var(--transition-speed), stroke var(--transition-speed);
+}
+.tx-interval-node.is-path rect { stroke: color-mix(in srgb, var(--accent) 70%, var(--border)); }
+.tx-interval-node.is-target rect { stroke: var(--chart-2); }
+.tx-interval-node.is-changed rect { fill: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+.tx-interval-node.is-current rect {
+  fill: color-mix(in srgb, var(--accent) 24%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.tx-interval-node.is-matched rect {
+  fill: color-mix(in srgb, var(--accent3) 26%, var(--surface));
+  stroke: var(--accent3);
+  stroke-width: 3;
+}
+.tx-interval-node.is-red rect { stroke: var(--accent2); }
+.tx-interval-node .tx-interval-range,
+.tx-interval-node .tx-interval-max,
+.tx-interval-node .tx-interval-height {
+  pointer-events: none;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+.tx-interval-node .tx-interval-range {
+  fill: var(--text);
+  font: 700 12px var(--font-mono);
+}
+.tx-interval-node .tx-interval-max {
+  fill: var(--text-muted);
+  font: 600 10px var(--font-mono);
+}
+.tx-interval-node .tx-interval-height {
+  fill: var(--text-subtle);
+  font: 700 8px var(--font-mono);
+  text-anchor: end;
+}
+
 .tx-bnode rect {
   fill: var(--surface);
   stroke: color-mix(in srgb, var(--accent) 48%, var(--border));
@@ -10748,6 +10832,17 @@ html[data-theme="light"] .app-content .sched-proc-c8 { --proc-col: var(--chart-7
 }
 
 .suffix-page .suffix-stage .playback-dock [data-slot="toggle-group-item"][data-state="on"]:hover {
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+  color: var(--accent-ink);
+}
+
+.tx-page .playback-dock [data-slot="toggle-group-item"][data-state="on"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.tx-page .playback-dock [data-slot="toggle-group-item"][data-state="on"]:hover {
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
   color: var(--accent-ink);
 }

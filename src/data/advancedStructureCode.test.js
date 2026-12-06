@@ -4,11 +4,11 @@ import { getTreeImplementation, TREE_IMPLEMENTATION_LANGUAGES } from './treeImpl
 import { getTreeCode, TREE_CODE_LANGUAGES } from '../algorithms/trees/treeCode.js';
 
 const LANGUAGES = ['js', 'python', 'cpp', 'csharp', 'java'];
-const TARGETS = ['btree', 'trie', 'suffixTrie', 'suffixTree', 'suffixArray'];
+const TARGETS = ['btree', 'trie', 'suffixTrie', 'suffixTree', 'suffixArray', 'interval'];
 const TREE_TARGETS = ['bst', 'avl', 'rbt'];
 
 describe('advanced structure code bundles', () => {
-  it('covers all eight requested structures with full implementations in five languages', () => {
+  it('covers all nine requested structures with full implementations in five languages', () => {
     for (const structure of TREE_TARGETS) {
       for (const language of TREE_IMPLEMENTATION_LANGUAGES) {
         expect(getTreeImplementation(structure, language).trim().length).toBeGreaterThan(0);

@@ -7,6 +7,8 @@
     "emptyPattern": "أدخل نمطاً غير فارغ للبحث."
   },
   "common": {
+    "loading": "جارٍ تحميل بنية اللواحق…",
+    "resizeCodePanel": "تغيير عرض لوحة التنفيذ",
     "controlsRegion": "أدوات التحكم في العرض",
     "inputLabel": "النص المدخل",
     "inputPlaceholder": "مثال: banana",

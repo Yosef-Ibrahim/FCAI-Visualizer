@@ -4,6 +4,7 @@ import { useT } from '../../../hooks/useT';
 import BinaryScene from './BinaryScene.jsx';
 import BTreeScene from './BTreeScene.jsx';
 import TrieScene from './TrieScene.jsx';
+import IntervalTreeScene from './IntervalTreeScene.jsx';
 
 export default function TreeStage({
   type,
@@ -21,14 +22,17 @@ export default function TreeStage({
   const tt = useT('trees');
   const name = tt(`visualizer.type.${type}.title`);
   const isTrie = type === 'trie';
-  const isBinary = type !== 'btree' && !isTrie;
+  const isInterval = type === 'interval';
+  const isBinary = type !== 'btree' && !isTrie && !isInterval;
 
   const ariaLabel = isTrie
     ? tt('visualizer.trieStageAria', {
       nodes: displayed?.nodes?.length ?? 0,
       words: displayed?.words?.length ?? 0,
     })
-    : tt('visualizer.stageAria', { name, count: stats.count });
+    : isInterval
+      ? tt('visualizer.intervalStageAria', { count: stats.count, max: stats.maxEnd ?? '—' })
+      : tt('visualizer.stageAria', { name, count: stats.count });
 
   const stepMessage = step
     ? (step.msgKey ? t(step.msgKey, step.msgParams ?? {}) : step.msg ?? '')
@@ -43,6 +47,9 @@ export default function TreeStage({
       <header className="tx-stage-header">
         <h2>{tt('visualizer.stage')}</h2>
         <div className="tx-stats" aria-live="polite">
+          {isInterval && stats.maxEnd !== null && (
+            <span><b>{stats.maxEnd}</b> {tt('visualizer.maxEndpoint')}</span>
+          )}
           {isTrie ? (
             <>
               <span><b>{displayed?.nodes?.length ?? 0}</b> {tt('visualizer.nodes')}</span>
@@ -80,6 +87,14 @@ export default function TreeStage({
         >
           {isTrie ? (
             <TrieScene snapshot={displayed} layout={layout} step={step} speed={speed} reduceMotion={reduceMotion} />
+          ) : isInterval ? (
+            <IntervalTreeScene
+              root={displayed?.root ?? null}
+              layout={layout}
+              step={step}
+              speed={speed}
+              reduceMotion={reduceMotion}
+            />
           ) : type === 'btree' ? (
             <BTreeScene tree={displayed} layout={layout} step={step} speed={speed} reduceMotion={reduceMotion} />
           ) : (

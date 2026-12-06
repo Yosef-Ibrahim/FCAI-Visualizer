@@ -2,6 +2,7 @@
 // Every projection is pure and deterministic: ids come from stable values
 // (binary values, B-tree node ids, trie node ids), never from the DOM.
 import { computeTreeLayout } from '../../../shared/layout/treeLayout.js';
+import { intervalId, intervalLabel } from '../engine/intervalTree.js';
 
 const PADDING = 40;
 
@@ -45,6 +46,38 @@ export function layoutBinary(root) {
     levelHeight: 82,
   });
   return { ...wrap(result), nodes, edges, rootId };
+}
+
+/** Interval nodes use stable interval keys and widths sized for both labels. */
+export function layoutIntervalTree(root) {
+  const nodes = [];
+  const edges = [];
+  const nodeWidths = new Map();
+  const walk = (node, parentId = null, side = null) => {
+    if (!node) return null;
+    const id = intervalId(node.interval);
+    nodes.push({ id, left: null, right: null });
+    if (parentId !== null) edges.push({ from: parentId, to: id, side });
+    nodeWidths.set(
+      id,
+      Math.max(intervalLabel(node.interval).length, `max ${node.maxEnd}`.length) * 8 + 30,
+    );
+    const entry = nodes[nodes.length - 1];
+    entry.left = walk(node.left, id, 'left');
+    entry.right = walk(node.right, id, 'right');
+    return id;
+  };
+  const rootId = walk(root);
+  const result = computeTreeLayout({
+    nodes,
+    edges,
+    rootId,
+    nodeSize: 56,
+    nodeWidths,
+    gap: 44,
+    levelHeight: 112,
+  });
+  return { ...wrap(result), nodes, edges, rootId, nodeWidths };
 }
 
 /** Multi-way B-tree snapshot: one key bar per node. */
@@ -94,5 +127,6 @@ export function layoutTrie(snapshot) {
 export function layoutFor(type, tree) {
   if (type === 'trie') return layoutTrie(tree);
   if (type === 'btree') return layoutBTree(tree.root);
+  if (type === 'interval') return layoutIntervalTree(tree.root);
   return layoutBinary(tree.root);
 }

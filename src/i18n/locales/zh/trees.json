@@ -81,7 +81,26 @@
     "rbtFixRotateSiblingMirror": "绕 {{value}} 左旋，转换镜像近子情形。",
     "rbtFixRotationComplete": "绕 {{value}} 的旋转恢复了黑高。",
     "rbtFixRotationCompleteMirror": "绕 {{value}} 的镜像旋转恢复了黑高。",
-    "rbtFixResolve": "将 {{value}} 染黑以消除多余黑色。"
+    "rbtFixResolve": "将 {{value}} 染黑以消除多余黑色。",
+    "intervalInsertStart": "开始插入 {{interval}}；先按起点、再按终点排序。",
+    "intervalCompare": "比较 {{target}} 与 {{current}}，并按顺序访问子节点。",
+    "intervalAttach": "添加 {{interval}}；其子树最大终点从 {{max}} 开始。",
+    "intervalDuplicate": "{{interval}} 已存在，因此跳过重复项。",
+    "intervalInsertComplete": "{{interval}} 插入完成，子树最大终点已更新。",
+    "intervalRotate": "围绕 {{interval}} 向{{direction}}旋转并更新最大终点。",
+    "intervalRecolor": "重新着色父节点和叔节点，然后继续向上修复红黑树。",
+    "intervalRootBlack": "将根节点染黑，完成红黑树插入修复。",
+    "intervalDeleteStart": "删除前先查找完全匹配的区间 {{interval}}。",
+    "intervalFound": "在区间树中找到 {{target}}。",
+    "intervalNotFound": "{{interval}} 不存在，未删除任何内容。",
+    "intervalDeleteNode": "删除 {{interval}} 并恢复所选树的性质。",
+    "intervalDeleteComplete": "{{interval}} 删除完成，子树最大终点已更新。",
+    "intervalBlackSibling": "兄弟节点及其子节点都是黑色，因此在父节点继续修复。",
+    "intervalQueryStart": "使用闭区间端点查找与 {{query}} 重叠的区间。",
+    "intervalVisit": "检查 {{interval}} 是否与查询 {{query}} 重叠。",
+    "intervalMatch": "{{interval}} 与 {{query}} 重叠。",
+    "intervalQueryComplete": "找到 {{count}} 个重叠区间，按起点和终点排序。",
+    "intervalQueryEmpty": "没有存储的区间与 {{query}} 重叠。"
   },
   "visualizer": {
     "eyebrow": "树可视化",
@@ -106,6 +125,10 @@
       "trie": {
         "title": "字典树",
         "description": "单词共享前缀，标记表示完整单词。"
+      },
+      "interval": {
+        "title": "区间树",
+        "description": "追踪区间及子树最大终点，以剪枝加速重叠查询。"
       }
     },
     "controls": "树操作",
@@ -125,6 +148,23 @@
     "clear": "清空树",
     "order": "B 树阶数",
     "orderHint": "每个节点最多容纳 {{keys}} 个键。",
+    "intervalStrategy": "平衡策略",
+    "intervalStrategies": {
+      "avl": "AVL（平衡）",
+      "red-black": "红黑树（平衡）",
+      "unbalanced": "非平衡 BST"
+    },
+    "overlapSearch": "重叠查询",
+    "intervals": "区间",
+    "interval": "区间",
+    "intervalsPlaceholder": "15, 20\n10, 30",
+    "intervalPlaceholder": "15, 20",
+    "intervalsHelp": "最多输入 {{count}} 个区间，每行填写起点和终点。",
+    "overlapResults": "重叠结果",
+    "intervalQueryModes": {
+      "all": "全部重叠",
+      "first": "第一个重叠"
+    },
     "playback": "播放",
     "scrubber": "播放位置",
     "speed": {
@@ -136,6 +176,9 @@
     "stage": "树画布",
     "stageAria": "{{name}}，共 {{count}} 个节点",
     "trieStageAria": "字典树，共 {{nodes}} 个节点和 {{words}} 个单词",
+    "intervalStageAria": "区间树，共 {{count}} 个节点，最大终点为 {{max}}",
+    "maxEndpoint": "最大终点",
+    "intervalMaxLabel": "最大值 = {{value}}",
     "status": "当前步骤",
     "idle": "插入一个值或载入示例开始。",
     "height": "高度",
@@ -167,6 +210,9 @@
       "wordTooLong": "“{{value}}”超过 {{count}} 个字符。",
       "tooManyValues": "一次最多输入 {{count}} 个值。",
       "singleValue": "查找和删除一次只接受一个值。",
+      "singleInterval": "查找和删除一次只接受一个区间。",
+      "invalidIntervalFormat": "“{{value}}”必须包含起点和终点两个数字。",
+      "invalidIntervalRange": "“{{value}}”的起点必须小于或等于终点。",
       "notFound": "{{value}} 不在树中。"
     }
   }

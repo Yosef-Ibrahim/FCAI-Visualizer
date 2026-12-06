@@ -13,6 +13,7 @@ const TYPE_TITLE_KEYS = {
   'red-black': 'red-black',
   btree: 'btree',
   trie: 'trie',
+  interval: 'interval',
 };
 
 /**
@@ -37,7 +38,13 @@ export const TREE_ROUTES = Object.freeze([
     load,
     props: { fixedType: 'bst' },
     titleKey: 'routes.course-trees',
-    nav: { ...course, topic: 'trees', labelKey: 'routes.course-trees', icon: TreePine, order: 11 },
+    nav: {
+      ...course,
+      topic: 'trees',
+      labelKey: 'trees:visualizer.type.bst.title',
+      icon: TreePine,
+      order: 11,
+    },
   },
   {
     id: 'trees-avl',
@@ -72,6 +79,20 @@ export const TREE_ROUTES = Object.freeze([
     nav: { ...course, topic: 'trie', labelKey: 'catalog:topic.trie.title', icon: TreePine, order: 15 },
   },
   {
+    id: 'trees-interval-tree',
+    path: 'courses/advanced-data-structure/interval-tree',
+    load,
+    props: { fixedType: 'interval' },
+    titleKey: 'catalog:topic.interval-tree.title',
+    nav: {
+      ...course,
+      topic: 'interval-tree',
+      labelKey: 'catalog:topic.interval-tree.title',
+      icon: TreePine,
+      order: 19,
+    },
+  },
+  {
     id: 'trees-legacy',
     path: 'trees',
     load,
@@ -85,7 +106,7 @@ export const TREE_ROUTES = Object.freeze([
     titleKey: treeTypeTitleKey,
     legacy: true,
     samples: { type: 'bst' },
-    smokePaths: ['/trees/bst', '/trees/avl', '/trees/red-black', '/trees/btree', '/trees/trie'],
+    smokePaths: ['/trees/bst', '/trees/avl', '/trees/red-black', '/trees/btree', '/trees/trie', '/trees/interval'],
   },
 ]);
 

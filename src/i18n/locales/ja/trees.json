@@ -81,7 +81,26 @@
     "rbtFixRotateSiblingMirror": "{{value}} を左回転して反対側の近い子のケースを変換します。",
     "rbtFixRotationComplete": "{{value}} の回転で黒高さが回復します。",
     "rbtFixRotationCompleteMirror": "{{value}} の反対側の回転で黒高さが回復します。",
-    "rbtFixResolve": "{{value}} を黒く塗って余分な黒を解消します。"
+    "rbtFixResolve": "{{value}} を黒く塗って余分な黒を解消します。",
+    "intervalInsertStart": "{{interval}} の挿入を開始します。開始値、次に終了値で順序付けます。",
+    "intervalCompare": "{{target}} と {{current}} を比較し、順序に従って子へ進みます。",
+    "intervalAttach": "{{interval}} を追加します。部分木の最大終点は {{max}} から始まります。",
+    "intervalDuplicate": "{{interval}} は既にあるため、重複はスキップします。",
+    "intervalInsertComplete": "{{interval}} の挿入が完了し、部分木の最大終点も更新されました。",
+    "intervalRotate": "{{interval}} を中心に{{direction}}回転し、最大終点を更新します。",
+    "intervalRecolor": "親と叔父を再着色し、赤黒木の修復を上へ続けます。",
+    "intervalRootBlack": "根を黒くして赤黒木の挿入修復を完了します。",
+    "intervalDeleteStart": "削除前に {{interval}} と完全一致する区間を探します。",
+    "intervalFound": "区間木で {{target}} を見つけました。",
+    "intervalNotFound": "{{interval}} は保存されていないため、削除されません。",
+    "intervalDeleteNode": "{{interval}} を削除し、選択した木の不変条件を復元します。",
+    "intervalDeleteComplete": "{{interval}} の削除が完了し、部分木の最大終点も更新されました。",
+    "intervalBlackSibling": "兄弟とその子が黒なので、親で修復を続けます。",
+    "intervalQueryStart": "閉区間の端点を使い、{{query}} と重なる区間を探します。",
+    "intervalVisit": "{{interval}} と検索範囲 {{query}} の重なりを確認します。",
+    "intervalMatch": "{{interval}} は {{query}} と重なります。",
+    "intervalQueryComplete": "{{count}} 個の重なる区間を開始値、終了値の順で見つけました。",
+    "intervalQueryEmpty": "{{query}} と重なる保存済み区間はありません。"
   },
   "visualizer": {
     "eyebrow": "ツリー可視化",
@@ -106,6 +125,10 @@
       "trie": {
         "title": "トライ木",
         "description": "単語は接頭辞を共有し、印が完全な単語を示します。"
+      },
+      "interval": {
+        "title": "区間木",
+        "description": "区間と部分木の最大終点を追跡し、重なり検索を効率化します。"
       }
     },
     "controls": "ツリー操作",
@@ -125,6 +148,23 @@
     "clear": "ツリーを消去",
     "order": "B木の次数",
     "orderHint": "各ノードは最大{{keys}}個のキーを持ちます。",
+    "intervalStrategy": "平衡化方式",
+    "intervalStrategies": {
+      "avl": "AVL（平衡）",
+      "red-black": "赤黒（平衡）",
+      "unbalanced": "非平衡 BST"
+    },
+    "overlapSearch": "重なり検索",
+    "intervals": "区間",
+    "interval": "区間",
+    "intervalsPlaceholder": "15, 20\n10, 30",
+    "intervalPlaceholder": "15, 20",
+    "intervalsHelp": "最大{{count}}個。1行に開始値と終了値を入力します。",
+    "overlapResults": "検索結果",
+    "intervalQueryModes": {
+      "all": "すべて",
+      "first": "最初の1件"
+    },
     "playback": "再生",
     "scrubber": "再生位置",
     "speed": {
@@ -136,6 +176,9 @@
     "stage": "ツリーキャンバス",
     "stageAria": "{{name}}、{{count}}ノード",
     "trieStageAria": "トライ木、{{nodes}}ノード、{{words}}語",
+    "intervalStageAria": "区間木、{{count}}ノード、最大終点{{max}}",
+    "maxEndpoint": "最大終点",
+    "intervalMaxLabel": "最大 = {{value}}",
     "status": "現在のステップ",
     "idle": "値を挿入するかサンプルを読み込んで開始します。",
     "height": "高さ",
@@ -167,6 +210,9 @@
       "wordTooLong": "「{{value}}」は{{count}}文字を超えています。",
       "tooManyValues": "一度に入力できる値は最大{{count}}個です。",
       "singleValue": "探索と削除は値を1つだけ受け取ります。",
+      "singleInterval": "探索と削除は一度に1区間だけ指定できます。",
+      "invalidIntervalFormat": "「{{value}}」は開始値と終了値の2つが必要です。",
+      "invalidIntervalRange": "「{{value}}」の開始値は終了値以下にしてください。",
       "notFound": "{{value}} はツリーにありません。"
     }
   }

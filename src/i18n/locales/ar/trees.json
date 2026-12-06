@@ -81,7 +81,26 @@
     "rbtFixRotateSiblingMirror": "أدر يسارًا حول {{value}} لتحويل حالة الابن القريب المقابلة.",
     "rbtFixRotationComplete": "الدوران حول {{value}} يعيد الارتفاع الأسود.",
     "rbtFixRotationCompleteMirror": "الدوران المقابل حول {{value}} يعيد الارتفاع الأسود.",
-    "rbtFixResolve": "لوّن {{value}} بالأسود لحل السواد الزائد."
+    "rbtFixResolve": "لوّن {{value}} بالأسود لحل السواد الزائد.",
+    "intervalInsertStart": "ابدأ إدراج {{interval}}؛ رتّب الفواصل حسب البداية ثم النهاية.",
+    "intervalCompare": "قارن {{target}} بـ {{current}} واتبع الابن المرتب المناسب.",
+    "intervalAttach": "أضف {{interval}}؛ تبدأ أقصى نهاية في فرعه بالقيمة {{max}}.",
+    "intervalDuplicate": "{{interval}} موجود بالفعل، لذا تم تجاوز المكرر.",
+    "intervalInsertComplete": "اكتمل إدراج {{interval}} وتحديث أقصى نهايات الفروع.",
+    "intervalRotate": "أدر {{direction}} حول {{interval}} وحدّث أقصى نهاية.",
+    "intervalRecolor": "أعد تلوين الأب والعم، ثم تابع إصلاح الشجرة الحمراء-السوداء للأعلى.",
+    "intervalRootBlack": "لوّن الجذر بالأسود لإكمال إصلاح الإدراج.",
+    "intervalDeleteStart": "ابحث عن الفاصل المطابق تمامًا {{interval}} قبل حذفه.",
+    "intervalFound": "تم العثور على {{target}} في شجرة الفواصل.",
+    "intervalNotFound": "{{interval}} غير مخزن؛ لم يُحذف شيء.",
+    "intervalDeleteNode": "احذف {{interval}} واستعد ثوابت الشجرة المحددة.",
+    "intervalDeleteComplete": "اكتمل حذف {{interval}} وتحديث أقصى نهايات الفروع.",
+    "intervalBlackSibling": "الشقيق وأبناؤه سود؛ تابع الإصلاح عند الأب.",
+    "intervalQueryStart": "ابحث عن الفواصل المتداخلة مع {{query}} باستخدام نهايات شاملة.",
+    "intervalVisit": "تحقق من تداخل {{interval}} مع الاستعلام {{query}}.",
+    "intervalMatch": "{{interval}} يتداخل مع {{query}}.",
+    "intervalQueryComplete": "عُثر على {{count}} فاصل متداخل مرتبة حسب البداية ثم النهاية.",
+    "intervalQueryEmpty": "لا يتداخل أي فاصل مخزن مع {{query}}."
   },
   "visualizer": {
     "eyebrow": "مُصوّر الأشجار",
@@ -106,6 +125,10 @@
       "trie": {
         "title": "شجرة البادئات",
         "description": "تتشارك الكلمات البادئات، والعلامات تُظهر الكلمات الكاملة."
+      },
+      "interval": {
+        "title": "شجرة الفواصل",
+        "description": "تتبّع نطاقات الفواصل وأقصى النهايات في الفروع لتسريع البحث عن التداخل."
       }
     },
     "controls": "عمليات الشجرة",
@@ -125,6 +148,23 @@
     "clear": "مسح الشجرة",
     "order": "ترتيب شجرة B",
     "orderHint": "كل عقدة تحمل حتى {{keys}} مفاتيح.",
+    "intervalStrategy": "استراتيجية الموازنة",
+    "intervalStrategies": {
+      "avl": "AVL (متوازنة)",
+      "red-black": "أحمر-أسود (متوازنة)",
+      "unbalanced": "شجرة بحث غير متوازنة"
+    },
+    "overlapSearch": "بحث عن التداخل",
+    "intervals": "الفواصل",
+    "interval": "الفاصل",
+    "intervalsPlaceholder": "15، 20\n10، 30",
+    "intervalPlaceholder": "15، 20",
+    "intervalsHelp": "أدخل حتى {{count}} فواصل، زوج بداية ونهاية في كل سطر.",
+    "overlapResults": "نتائج التداخل",
+    "intervalQueryModes": {
+      "all": "كل التداخلات",
+      "first": "أول تداخل"
+    },
     "playback": "التشغيل",
     "scrubber": "موضع التشغيل",
     "speed": {
@@ -136,6 +176,9 @@
     "stage": "لوحة الشجرة",
     "stageAria": "{{name}} تحتوي {{count}} عقدة",
     "trieStageAria": "شجرة بادئات تحتوي {{nodes}} عقدة و{{words}} كلمة",
+    "intervalStageAria": "شجرة فواصل تحتوي {{count}} عقدة وأقصى نهاية {{max}}",
+    "maxEndpoint": "أقصى نهاية",
+    "intervalMaxLabel": "الأقصى = {{value}}",
     "status": "الخطوة الحالية",
     "idle": "أدرج قيمة أو حمّل المثال للبدء.",
     "height": "الارتفاع",
@@ -167,6 +210,9 @@
       "wordTooLong": "«{{value}}» أطول من {{count}} حرفًا.",
       "tooManyValues": "أدخل {{count}} قيمة كحد أقصى في المرة.",
       "singleValue": "البحث والحذف يأخذان قيمة واحدة.",
+      "singleInterval": "البحث والحذف يأخذان فاصلًا واحدًا في كل مرة.",
+      "invalidIntervalFormat": "يجب أن يحتوي «{{value}}» على نقطتي نهاية بالصيغة بداية،نهاية.",
+      "invalidIntervalRange": "يجب أن تكون بداية «{{value}}» أقل من نهايته أو مساوية لها.",
       "notFound": "{{value}} غير موجود في الشجرة."
     }
   }

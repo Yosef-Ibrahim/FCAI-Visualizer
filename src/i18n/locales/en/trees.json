@@ -81,7 +81,26 @@
     "rbtFixRotateSiblingMirror": "Rotate left around {{value}} to convert the mirrored near-child case.",
     "rbtFixRotationComplete": "The rotation around {{value}} restores the black height.",
     "rbtFixRotationCompleteMirror": "The mirrored rotation around {{value}} restores the black height.",
-    "rbtFixResolve": "Color {{value}} black to resolve the extra blackness."
+    "rbtFixResolve": "Color {{value}} black to resolve the extra blackness.",
+    "intervalInsertStart": "Start inserting {{interval}}; order intervals by start, then end.",
+    "intervalCompare": "Compare {{target}} with {{current}} and follow the ordered child.",
+    "intervalAttach": "Attach {{interval}}; its subtree max endpoint starts at {{max}}.",
+    "intervalDuplicate": "{{interval}} already exists, so the duplicate is skipped.",
+    "intervalInsertComplete": "Insert {{interval}} complete; subtree max endpoints are current.",
+    "intervalRotate": "Rotate {{direction}} around {{interval}} and refresh its max endpoint.",
+    "intervalRecolor": "Recolor the parent and uncle, then continue red-black repair upward.",
+    "intervalRootBlack": "Color the root black to complete red-black insertion repair.",
+    "intervalDeleteStart": "Find the exact interval {{interval}} before removing it.",
+    "intervalFound": "Found {{target}} in the interval tree.",
+    "intervalNotFound": "{{interval}} is not stored; nothing was removed.",
+    "intervalDeleteNode": "Remove {{interval}} and restore the selected tree invariants.",
+    "intervalDeleteComplete": "Delete {{interval}} complete; subtree max endpoints are current.",
+    "intervalBlackSibling": "The sibling and its children are black, so continue repair at the parent.",
+    "intervalQueryStart": "Find intervals overlapping {{query}} using closed endpoints.",
+    "intervalVisit": "Check {{interval}} against query {{query}}.",
+    "intervalMatch": "{{interval}} overlaps {{query}}.",
+    "intervalQueryComplete": "Found {{count}} overlapping interval(s), ordered by start then end.",
+    "intervalQueryEmpty": "No stored interval overlaps {{query}}."
   },
   "visualizer": {
     "eyebrow": "Tree visualizer",
@@ -106,6 +125,10 @@
       "trie": {
         "title": "Trie",
         "description": "Words share prefixes; markers show complete words."
+      },
+      "interval": {
+        "title": "Interval Tree",
+        "description": "Track interval ranges and subtree max endpoints to prune overlap searches."
       }
     },
     "controls": "Tree operations",
@@ -125,6 +148,23 @@
     "clear": "Clear tree",
     "order": "B-tree order",
     "orderHint": "Each node holds at most {{keys}} keys.",
+    "intervalStrategy": "Balancing strategy",
+    "intervalStrategies": {
+      "avl": "AVL (balanced)",
+      "red-black": "Red-black (balanced)",
+      "unbalanced": "Unbalanced BST"
+    },
+    "overlapSearch": "Overlap search",
+    "intervals": "Intervals",
+    "interval": "Interval",
+    "intervalsPlaceholder": "15, 20\n10, 30",
+    "intervalPlaceholder": "15, 20",
+    "intervalsHelp": "Enter up to {{count}} intervals, one start,end pair per line.",
+    "overlapResults": "Overlap results",
+    "intervalQueryModes": {
+      "all": "All overlaps",
+      "first": "First overlap"
+    },
     "playback": "Playback",
     "scrubber": "Playback position",
     "speed": {
@@ -136,6 +176,9 @@
     "stage": "Tree canvas",
     "stageAria": "{{name}} with {{count}} nodes",
     "trieStageAria": "Trie with {{nodes}} nodes and {{words}} words",
+    "intervalStageAria": "Interval tree with {{count}} nodes and maximum endpoint {{max}}",
+    "maxEndpoint": "max endpoint",
+    "intervalMaxLabel": "max = {{value}}",
     "status": "Current step",
     "idle": "Insert a value or load the sample to begin.",
     "height": "Height",
@@ -167,6 +210,9 @@
       "wordTooLong": "“{{value}}” is longer than {{count}} characters.",
       "tooManyValues": "Enter at most {{count}} values at a time.",
       "singleValue": "Search and delete take one value at a time.",
+      "singleInterval": "Search and delete take one interval at a time.",
+      "invalidIntervalFormat": "“{{value}}” must contain exactly two endpoints, start,end.",
+      "invalidIntervalRange": "“{{value}}” must have a start endpoint no greater than its end.",
       "notFound": "{{value}} is not in the tree."
     }
   }

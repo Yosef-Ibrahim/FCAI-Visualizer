@@ -151,6 +151,15 @@
         "O(L) 查找"
       ]
     },
+    "interval-tree": {
+      "title": "区间树",
+      "description": "存储区间，并通过子树最大终点追踪重叠查询。",
+      "tags": [
+        "范围搜索",
+        "最大终点",
+        "AVL / 红黑树 / BST"
+      ]
+    },
     "lossless-compression": {
       "title": "无损压缩",
       "description": "压缩数据时不丢失信息，并精确还原原始输入。",

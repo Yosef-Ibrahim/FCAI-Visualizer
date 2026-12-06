@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react';
 import AdvancedCodeWorkbench from '@/components/shared/AdvancedCodeWorkbench';
+import { useT } from '@/hooks/useT';
 import SuffixRail from './SuffixRail.jsx';
 import SuffixStage from './SuffixStage.jsx';
 
@@ -43,8 +45,55 @@ export default function SuffixShell({
   onSpeedChange,
   onToggleCode,
 }) {
+  const t = useT('suffix');
+  const pageRef = useRef(null);
+  const [codeWidth, setCodeWidth] = useState(360);
+  const [maxCodeWidth, setMaxCodeWidth] = useState(720);
+  const displayedCodeWidth = Math.min(codeWidth, maxCodeWidth);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return undefined;
+
+    const updateMaxWidth = () => {
+      setMaxCodeWidth(Math.max(280, Math.min(720, page.clientWidth - 508)));
+    };
+    updateMaxWidth();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', updateMaxWidth);
+      return () => window.removeEventListener('resize', updateMaxWidth);
+    }
+    const observer = new ResizeObserver(updateMaxWidth);
+    observer.observe(page);
+    return () => observer.disconnect();
+  }, []);
+
+  const resizeCodePanel = (event) => {
+    const page = pageRef.current;
+    if (!page) return;
+    const bounds = page.getBoundingClientRect();
+    const isRtl = window.getComputedStyle(page).direction === 'rtl';
+    const width = isRtl ? event.clientX - bounds.left : bounds.right - event.clientX;
+    setCodeWidth(Math.max(280, Math.min(maxCodeWidth, Math.round(width))));
+  };
+
+  const handleResizeKeyDown = (event) => {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    const isRtl = window.getComputedStyle(pageRef.current).direction === 'rtl';
+    const growsPanel = isRtl ? event.key === 'ArrowRight' : event.key === 'ArrowLeft';
+    setCodeWidth((width) => Math.max(
+      280,
+      Math.min(maxCodeWidth, width + (growsPanel ? 24 : -24)),
+    ));
+  };
+
   return (
-    <div className={`suffix-page${codeOpen ? '' : ' is-code-closed'}`}>
+    <div
+      ref={pageRef}
+      className={`suffix-page${codeOpen ? '' : ' is-code-closed'}`}
+      style={{ '--suffix-code-width': `${displayedCodeWidth}px` }}
+    >
       <SuffixRail
         structure={structure}
         section={section}
@@ -93,12 +142,44 @@ export default function SuffixShell({
       />
 
       {codeOpen && (
-        <AdvancedCodeWorkbench
-          structure={codeStructure}
-          activeStep={step}
-          executionSteps={steps}
-          stepIndex={stepIdx}
-        />
+        <>
+          <div
+            className="suffix-code-resize"
+            role="separator"
+            aria-label={t('common.resizeCodePanel')}
+            aria-orientation="vertical"
+            aria-valuemin={280}
+            aria-valuemax={maxCodeWidth}
+            aria-valuenow={displayedCodeWidth}
+            tabIndex={0}
+            onPointerDown={(event) => {
+              if (event.button !== 0) return;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                resizeCodePanel(event);
+              }
+            }}
+            onPointerUp={(event) => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              }
+            }}
+            onPointerCancel={(event) => {
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              }
+            }}
+            onKeyDown={handleResizeKeyDown}
+          />
+          <AdvancedCodeWorkbench
+            structure={codeStructure}
+            activeStep={step}
+            executionSteps={steps}
+            stepIndex={stepIdx}
+          />
+        </>
       )}
     </div>
   );
