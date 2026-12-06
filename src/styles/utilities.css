@@ -1,0 +1,12 @@
+/* Cross-cutting utilities.
+ *
+ * `@utility` is reserved for visual behaviour that plain utilities cannot
+ * express. Every entry must be feature-agnostic: no `.sched-*`, `.practice-*`,
+ * `.cx-*` and friends are allowed to appear here.
+ *
+ * Conversion phases register their entries next to this header:
+ *   P2  scrollbar-app
+ *   P3  stage-card, toolbar
+ */
+
+/* (no utilities registered yet) */

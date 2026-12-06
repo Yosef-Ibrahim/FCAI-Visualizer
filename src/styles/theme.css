@@ -1,0 +1,245 @@
+/* Design tokens.
+ *
+ * Two jobs only:
+ *   1. `@theme inline` maps the runtime design variables onto Tailwind's
+ *      semantic token names so utilities such as `bg-surface` or `text-foreground`
+ *      resolve to the active theme.
+ *   2. The unlayered `:root` / `[data-theme="dark"]` blocks declare the runtime
+ *      values those utilities (and SVG/JS `var()` reads) resolve against.
+ *
+ * No selectors other than the token blocks may live here.
+ */
+
+/* Adapt shadcn's semantic tokens to the app's data-theme design variables. */
+@theme inline {
+  --font-sans: var(--font-body);
+  --font-display: var(--font-head);
+  --font-heading: var(--font-head);
+  --font-reading: var(--font-body);
+  --font-code: var(--font-mono);
+
+  --color-fcai-ink: var(--text);
+  --color-fcai-blue: var(--link-color);
+  --color-fcai-accent: var(--accent);
+  --color-fcai-mist: var(--surface2);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface2);
+  --color-surface-3: var(--surface3);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--accent-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--button-secondary-hover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-2: var(--accent2);
+  --color-accent-3: var(--accent3);
+  --color-accent-4: var(--accent4);
+  --color-destructive: var(--destructive-text);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--accent3);
+  --color-warning: var(--warning-text);
+  --color-info: var(--info);
+  --color-focus-ring: var(--focus-ring);
+  --color-link: var(--link-color);
+  --color-text-muted: var(--text-muted);
+  --color-text-subtle: var(--text-subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-input-background: var(--input-bg);
+  --color-ring: var(--ring);
+  --color-highlight: var(--highlight);
+  --color-highlight-ink: var(--highlight-ink);
+  --color-accent-glow: var(--accent-glow);
+  --color-accent-border: var(--accent-border);
+  --color-sidebar-muted: var(--sidebar-text-muted);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  --shadow-soft: var(--shadow-sm);
+  --shadow-panel: var(--shadow);
+
+  --radius-sm: var(--app-radius-sm);
+  --radius-md: var(--app-radius-md);
+  --radius-lg: var(--app-radius-lg);
+  --radius-xl: var(--app-radius-lg);
+  --radius-2xl: var(--app-radius-lg);
+  --radius-3xl: var(--app-radius-lg);
+  --radius-4xl: var(--app-radius-lg);
+}
+
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-ink);
+  --secondary: var(--button-secondary);
+  --secondary-foreground: var(--text);
+  --muted: var(--surface2);
+  --muted-foreground: var(--text-muted);
+  --accent-foreground: var(--accent-ink);
+  --destructive: var(--accent2);
+  --destructive-foreground: var(--destructive-ink);
+  --input: var(--input-border);
+  --ring: var(--focus-ring);
+  --sidebar: var(--sidebar-bg);
+  --sidebar-foreground: var(--sidebar-text);
+  --sidebar-primary: var(--accent);
+  --sidebar-primary-foreground: var(--accent-ink);
+  --sidebar-accent: var(--surface2);
+  --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--focus-ring);
+
+  /* Match the app's 10px, 14px, and 20px control/surface radii. */
+  --app-radius-sm: var(--radius-sm);
+  --app-radius-md: var(--radius);
+  --app-radius-lg: var(--radius-lg);
+  --radius-md: var(--radius);
+}
+
+/* Cool White #D7E8FA / Charcoal #292B38 / Lime #5DF9C0 / Ocean #3B1EFF.
+ * Lime is a fill color and a dark-theme text color only: it never lands as
+ * text on a light surface (1.4:1 against white). */
+:root {
+  font-family: "Inter", "Segoe UI", sans-serif;
+  color-scheme: light;
+  --bg: #d7e8fa;
+  --surface: #ffffff;
+  --surface2: #e4effc;
+  --surface3: #bbd5f3;
+  --border: #b9cfea;
+  --text: #292b38;
+  --text-muted: #4c5364;
+  --text-subtle: #5b6273;
+  --accent: #3b1eff;
+  --accent-hover: #2e10d6;
+  --accent-ink: #ffffff;
+  --accent2: #94102a;
+  --accent3: #04543e;
+  --accent4: #5a3bff;
+  --highlight: #5df9c0;
+  --highlight-ink: #292b38;
+  --destructive-text: #94102a;
+  --destructive-ink: #ffffff;
+  --warning-text: #5f3e00;
+  --info: #4c5364;
+  --link-color: #2e10d6;
+  --focus-ring: #3b1eff;
+  --input-border: #7e92b2;
+  --button-secondary: #e4effc;
+  --button-secondary-hover: #d5e7fa;
+  --input-bg: #ffffff;
+  --sidebar-bg: #eaf2fd;
+  --sidebar-text: var(--text);
+  --sidebar-text-muted: var(--text-muted);
+  --accent-glow: rgba(59, 30, 255, 0.12);
+  --accent-border: #b9cfea;
+  --chart-1: #3b1eff;
+  --chart-2: #00b383;
+  --chart-3: #4c5364;
+  --chart-4: #5df9c0;
+  --chart-5: #7a7bff;
+  --chart-6: #0a6b52;
+  --chart-7: #94102a;
+  --chart-8: #7e92b2;
+  --text-main: var(--text);
+  --bg-main: var(--bg);
+  --bg-panel: var(--surface);
+  --bg-alt: var(--surface2);
+  --card-bg: var(--surface);
+  --border-color: var(--border);
+  --font-mono: "JetBrains Mono", Consolas, monospace;
+  --font-head: "Manrope", "Segoe UI", sans-serif;
+  --font-body: "Inter", "Segoe UI", sans-serif;
+  --sidebar-w: 276px;
+  --header-h: 72px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 20px;
+  --shadow: 0 12px 30px rgba(41, 43, 56, 0.08);
+  --shadow-sm: 0 2px 8px rgba(41, 43, 56, 0.05);
+  --transition-speed: 0.25s;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14161f;
+  --surface: #1b1e29;
+  --surface2: #191c26;
+  --surface3: #262a38;
+  --border: #343a4c;
+  --text: #d7e8fa;
+  --text-muted: #a9b8ce;
+  --text-subtle: #93a2b8;
+  --accent: #8b7bff;
+  --accent-hover: #a79bff;
+  --accent-ink: #14161f;
+  --accent2: #e5808c;
+  --accent3: #5df9c0;
+  --accent4: #8dffe0;
+  --highlight: #5df9c0;
+  --highlight-ink: #14161f;
+  --destructive-text: #e5808c;
+  --destructive-ink: #14161f;
+  --warning-text: #f2c078;
+  --info: #a9b8ce;
+  --link-color: #a9a0ff;
+  --focus-ring: #5df9c0;
+  --input-border: #6e7a95;
+  --button-secondary: #262a38;
+  --button-secondary-hover: #2e3342;
+  --input-bg: #171a23;
+  --sidebar-bg: #10121a;
+  --accent-glow: rgba(139, 123, 255, 0.16);
+  --accent-border: rgba(139, 123, 255, 0.3);
+  --chart-1: #8b7bff;
+  --chart-2: #5df9c0;
+  --chart-3: #a9b8ce;
+  --chart-4: #c2c9ff;
+  --chart-5: #e5808c;
+  --chart-6: #0a6b52;
+  --chart-7: #4c5364;
+  --chart-8: #7e92b2;
+  --text-main: var(--text);
+  --bg-main: var(--bg);
+  --bg-panel: var(--surface);
+  --bg-alt: var(--surface2);
+  --card-bg: var(--surface);
+  --border-color: var(--border);
+  --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
+  --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* The header uses a compact height below the `sm` breakpoint. Kept next to the
+ * token it overrides: the two blocks are unlayered, so source order decides. */
+@media (max-width: 640px) {
+  :root { --header-h: 66px; }
+}

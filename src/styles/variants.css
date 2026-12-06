@@ -1,0 +1,11 @@
+/* Custom variants.
+ *
+ * `dark` keys the theme off `data-theme` instead of a media query, so the
+ * runtime switcher and the print stylesheet both stay deterministic:
+ *   dark:bg-surface  ->  [data-theme="dark"] :where(.dark\:bg-surface)
+ *
+ * Domains added by later conversion phases (is-active, hocus, theme-light)
+ * belong here as well; every variant in this file must be selector-only.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));

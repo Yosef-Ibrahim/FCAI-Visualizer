@@ -1,0 +1,21 @@
+/* Base layer.
+ *
+ * Only what Preflight does not already cover. Element defaults that Preflight
+ * resets must stay deleted: no `margin: 0`, `box-sizing`, `font: inherit`,
+ * `a { color }`, `canvas { display }` or `button { color: inherit }` here.
+ *
+ * `@media print` and the `@supports` fallbacks join this file in the globals
+ * phase; nothing else may be added later.
+ */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
