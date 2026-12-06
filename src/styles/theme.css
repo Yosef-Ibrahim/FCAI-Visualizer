@@ -246,3 +246,23 @@
 @media (max-width: 640px) {
   :root { --header-h: 66px; }
 }
+
+/* ── Component keyframes ─────────────────────────────────────────────────────
+ * Features style their markup with utilities and reach these through arbitrary
+ * `animate-[<name> …]` values, so the keyframes outlive the per-feature blocks
+ * that used to own them. */
+
+@keyframes cmp-demo-bar-run {
+  from { opacity: .68; transform: scaleY(.62); }
+  to { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes cmp-demo-meter-run {
+  from { transform: scaleX(.4); }
+  to { transform: scaleX(.86); }
+}
+
+@keyframes cmp-demo-pulse {
+  0%, 100% { opacity: .52; transform: scale(.82); }
+  50% { opacity: 1; transform: scale(1.2); }
+}

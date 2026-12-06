@@ -10,6 +10,7 @@ import CompareSearchingChart from '../scenes/CompareSearchingChart.jsx';
 import CompareGraphScene from '../scenes/CompareGraphScene.jsx';
 import CompareTreeScene from '../scenes/CompareTreeScene.jsx';
 import CompareDsScene from '../scenes/CompareDsScene.jsx';
+import { EYEBROW_CLASS, NOTE_CLASS } from '../compareStyles.js';
 
 /**
  * One side of the comparison: scene, narration, result, complexity and code.
@@ -85,14 +86,16 @@ export default function ComparePanel({ run, tick, side }) {
           ];
 
   return (
-    <section className="cmp-panel" aria-label={t('panel.aria.panel', { side, name: algorithmName })}>
-      <header className="cmp-panel-heading">
-        <div><span className="cmp-eyebrow">{t('setup.algorithmSide', { side })}</span><h2>{algorithmName}</h2></div>
-        <span className={`cmp-badge${done ? ' cmp-done' : ''}`}>
+    <section className="min-w-0 overflow-hidden rounded-[14px] border border-border bg-surface" aria-label={t('panel.aria.panel', { side, name: algorithmName })}>
+      <header className="flex items-center justify-between gap-3 p-[18px]">
+        <div><span className={EYEBROW_CLASS}>{t('setup.algorithmSide', { side })}</span><h2 className="mt-[5px] text-xl">{algorithmName}</h2></div>
+        <span
+          className={`rounded-[20px] border border-border bg-background px-2.5 py-1.5 text-xs whitespace-nowrap${done ? ' text-accent-3' : ''}`}
+        >
           {done ? t('panel.badge.finished') : tick === 0 ? t('panel.badge.ready') : t('panel.badge.inProgress')}
         </span>
       </header>
-      <div className="cmp-canvas-wrap">
+      <div className="h-[360px] overflow-auto border-y border-border bg-background max-[600px]:h-[300px]">
         {isSorting ? (
           <SortingCompareChart
             steps={run.steps}
@@ -117,25 +120,43 @@ export default function ComparePanel({ run, tick, side }) {
           <CompareTreeScene step={step} type={run.algorithm.id} ariaLabel={sceneLabel} />
         ) : null}
       </div>
-      <div className="cmp-panel-body">
-        <div className="cmp-progress-label">
+      <div>
+        <div className="flex justify-between text-xs">
           <span>{t('panel.recordedSteps')}</span>
           <strong>{formatNumber(Math.min(tick, run.steps.length), locale)} / {formatNumber(run.steps.length, locale)}</strong>
         </div>
-        <progress max={run.steps.length} value={Math.min(tick, run.steps.length)} aria-label={t('panel.aria.progress', { name: algorithmName })} />
-        <p className="cmp-narration" aria-live="polite">{message || t('panel.narrationStart')}</p>
-        {done && <p className="cmp-result">{t('panel.resultLabel')}{result}</p>}
-        <dl className="cmp-complexity">
-          {metrics.map((metric) => <div key={metric.labelKey}><dt>{t(metric.labelKey)}</dt><dd>{metric.value}</dd></div>)}
+        <progress
+          className="my-2 h-2 w-full accent-[var(--accent)]"
+          max={run.steps.length}
+          value={Math.min(tick, run.steps.length)}
+          aria-label={t('panel.aria.progress', { name: algorithmName })}
+        />
+        <p
+          className="my-3 min-h-12 text-sm leading-[1.6]"
+          aria-live="polite"
+        >
+          {message || t('panel.narrationStart')}
+        </p>
+        {done && <p className="font-mono text-xs [overflow-wrap:anywhere]">{t('panel.resultLabel')}{result}</p>}
+        <dl className="m-0 grid grid-cols-3 gap-2">
+          {metrics.map((metric) => (
+            <div key={metric.labelKey} className="rounded-[8px] bg-background p-2.5">
+              <dt className="text-[11px] text-muted-foreground">{t(metric.labelKey)}</dt>
+              <dd className="mt-1.5 font-mono text-[13px]">{metric.value}</dd>
+            </div>
+          ))}
         </dl>
-        <p className="cmp-note">
+        <p className={NOTE_CLASS}>
           {complexity?.note
             ? t(`algorithms:${run.algorithm.id}.complexityNote`, { defaultValue: complexity.note })
             : ''}
         </p>
-        {snippet && <details><summary>{t('panel.viewCode')}</summary>
-          <CodePanel codeSnippet={Array.isArray(snippet) ? snippet.join('\n') : snippet} activeLine={step?.codeLines?.js ?? step?.codeLine ?? -1} />
-        </details>}
+        {snippet && (
+          <details className="mt-4">
+            <summary className="cursor-pointer text-[13px]">{t('panel.viewCode')}</summary>
+            <CodePanel codeSnippet={Array.isArray(snippet) ? snippet.join('\n') : snippet} activeLine={step?.codeLines?.js ?? step?.codeLine ?? -1} />
+          </details>
+        )}
       </div>
     </section>
   );

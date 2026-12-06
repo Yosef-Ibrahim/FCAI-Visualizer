@@ -9,6 +9,7 @@ import CompareSetup from './components/CompareSetup.jsx';
 import ComparePlayback from './components/ComparePlayback.jsx';
 import ComparePanel from './components/ComparePanel.jsx';
 import { graphSummary, operationSummary } from './utils/parsing.js';
+import { EYEBROW_CLASS, SHARED_INPUT_CLASS } from './compareStyles.js';
 
 export default function ComparePage() {
   const compare = useCompare();
@@ -23,12 +24,12 @@ export default function ComparePage() {
   const { session } = compare;
 
   return (
-    <div className="page cmp-page">
-      <header className="page__header cmp-page-header">
-        <div className="cmp-header-copy">
-          <span className="cmp-eyebrow">{t('page.eyebrow')}</span>
+    <div className="page mx-auto flex w-full max-w-[1600px] flex-col p-6 text-foreground max-[600px]:p-3">
+      <header className="page__header mb-6 grid grid-cols-[minmax(0,1fr)_minmax(250px,360px)] items-center gap-[clamp(20px,4vw,48px)] max-[800px]:grid-cols-1 max-[800px]:gap-4">
+        <div className="min-w-0">
+          <span className={EYEBROW_CLASS}>{t('page.eyebrow')}</span>
           <h1>{t('page.title')}</h1>
-          <p className="page__subtitle">{t('page.subtitle')}</p>
+          <p className="page__subtitle max-w-[660px]">{t('page.subtitle')}</p>
         </div>
         <CompareHero />
       </header>
@@ -69,13 +70,13 @@ export default function ComparePage() {
       />
 
       {session && compare.isSearching && (
-        <div className="cmp-shared-input" role="status">
+        <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.searchingFor', { target: formatNumber(session[0].target, locale) })}</strong>
           <p>{t('status.sortedArray', { values: session[0].input.join(', ') })}</p>
         </div>
       )}
       {session && compare.isGraph && (
-        <div className="cmp-shared-input" role="status">
+        <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.graph')}</strong>
           <p>{graphSummary(session[0].input)}</p>
           <p>{t('status.edges', {
@@ -86,23 +87,28 @@ export default function ComparePage() {
         </div>
       )}
       {session && compare.isOperations && (
-        <div className="cmp-shared-input" role="status">
+        <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.operations')}</strong>
           <p>{operationSummary(session[0].input)}</p>
         </div>
       )}
       {session && compare.isTrees && (
-        <div className="cmp-shared-input" role="status">
+        <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.insertionOrder')}</strong>
           <p>{session[0].input.join(' → ')}</p>
         </div>
       )}
 
       {session
-        ? <div className="cmp-panels">{session.map((run, index) => (
+        ? <div className="grid grid-cols-2 gap-5 max-[900px]:grid-cols-1">{session.map((run, index) => (
             <ComparePanel key={`${compare.groupKey}-${index}`} run={run} tick={compare.tick} side={index === 0 ? 'A' : 'B'} />
           ))}</div>
-        : <div className="cmp-empty"><h2>{t('empty.title')}</h2><p>{t('empty.body')}</p></div>}
+        : (
+          <div className="rounded-[14px] border border-border bg-surface px-6 py-12 text-center text-muted-foreground">
+            <h2 className="text-xl text-foreground">{t('empty.title')}</h2>
+            <p>{t('empty.body')}</p>
+          </div>
+        )}
     </div>
   );
 }
