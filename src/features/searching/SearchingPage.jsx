@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { getAlgorithmsByCategory } from '@/application/AlgorithmRegistry';
+import { LinearSearch, BinarySearch, JumpSearch } from '@/application/algorithms/searching';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import SearchingControls from './components/SearchingControls.jsx';
@@ -17,9 +17,9 @@ import { hasTranslation } from '@/i18n/exists';
 const SEARCH_KEYS = ['linear-search', 'binary-search', 'jump-search'];
 
 const searchAlgorithms = Object.fromEntries(
-  getAlgorithmsByCategory('searching')
-    .filter((a) => SEARCH_KEYS.includes(a.id))
-    .map((a) => [a.id, a]),
+  [new LinearSearch(), new BinarySearch(), new JumpSearch()]
+    .filter((algorithm) => SEARCH_KEYS.includes(algorithm.id))
+    .map((algorithm) => [algorithm.id, algorithm]),
 );
 
 /**
