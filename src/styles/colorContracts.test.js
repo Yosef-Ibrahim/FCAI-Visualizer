@@ -76,7 +76,28 @@ describe('theme color contracts', () => {
   it('pairs filled primary and destructive controls with accessible foregrounds', () => {
     for (const theme of [light, dark]) {
       expectContrast(color(theme, 'accent-ink'), color(theme, 'accent'), 4.5);
+      expectContrast(color(theme, 'accent-ink'), color(theme, 'accent-hover'), 4.5);
       expectContrast(color(theme, 'destructive-ink'), color(theme, 'destructive-text'), 4.5);
+    }
+  });
+
+  it('keeps the primary accent readable as text on app surfaces', () => {
+    for (const theme of [light, dark]) {
+      for (const surface of ['surface', 'surface2']) {
+        expectContrast(color(theme, 'accent'), color(theme, surface), 4.5);
+      }
+    }
+  });
+
+  it('reserves the lime highlight for fills and dark-theme text', () => {
+    for (const theme of [light, dark]) {
+      expectContrast(color(theme, 'highlight-ink'), color(theme, 'highlight'), 4.5);
+    }
+    for (const theme of ['surface', 'surface2']) {
+      expectContrast(color(dark, 'highlight'), color(dark, theme), 4.5);
+    }
+    for (const theme of ['surface', 'surface2']) {
+      expect(contrast(color(light, 'highlight'), color(light, theme))).toBeLessThan(3);
     }
   });
 
@@ -84,5 +105,14 @@ describe('theme color contracts', () => {
     for (const theme of [light, dark]) {
       expectContrast(color(theme, 'input-border'), color(theme, 'input-bg'), 3);
     }
+  });
+
+  // The language menu overrides the focused row to a tinted fill, but shadcn's
+  // `focus:**:text-accent-foreground` variant keeps forcing the primary ink on
+  // the row's descendants, which is white in the light theme.
+  it('resets the language menu row ink so it never lands white on the tint', () => {
+    expect(stylesheet).toMatch(
+      /\.lang-switcher-content \[data-slot="select-item"\]:focus:not\(\[data-state="checked"\]\) \*\s*\{\s*color: var\(--text\);/,
+    );
   });
 });
