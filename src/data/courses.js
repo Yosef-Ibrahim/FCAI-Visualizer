@@ -2,9 +2,11 @@ import {
   Binary,
   Compass,
   Cpu,
+  Database,
   FileArchive,
   GitBranch,
   Grid3x3,
+  HardDrive,
   Hash,
   Image,
   Layers3,
@@ -237,6 +239,26 @@ export const informationTheoryCourse = {
   ],
 };
 
+export const fileManagementCourse = {
+  id: 'file-management',
+  heroArt: 'file-management',
+  title: 'File Management & Processing',
+  eyebrow: 'Storage course',
+  description: 'Trace physical byte serialization, inline AVAIL LIST space reclamation, primary and secondary inverted-list indexing, and late vs. early binding on one unified canvas.',
+  icon: HardDrive,
+  color: 'teal',
+  lessonCount: 1,
+  topics: [
+    {
+      id: 'workbench',
+      title: 'Unified File Workbench',
+      description: 'Inspect entry-sequenced data slots, inline * AVAIL tombstones, physical byte tape, primary index binary search, and linked secondary inverted lists together.',
+      icon: Database,
+      tags: ['Byte tape', '* AVAIL LIST', 'Primary & Secondary'],
+    },
+  ],
+};
+
 /** Course catalog in display order (home + sidebar derive from this array). */
 export const COURSES = Object.freeze([
   dataStructureCourse,
@@ -244,4 +266,5 @@ export const COURSES = Object.freeze([
   algorithmDesignCourse,
   operatingSystemsCourse,
   informationTheoryCourse,
+  fileManagementCourse,
 ]);

@@ -99,6 +99,8 @@ describe('route table', () => {
     expect(titleOf('/data-structures/singly-ll')).toBe('dataStructures:types.singly.label');
     expect(titleOf('/practice')).toBe('routes.practice');
     expect(titleOf('/compare')).toBe('routes.compare');
+    expect(titleOf('/courses/file-management')).toBe('routes.file-management');
+    expect(titleOf('/courses/file-management/workbench')).toBe('catalog:topic.workbench.title');
   });
 
   it('joins every catalog course and topic to a route', () => {

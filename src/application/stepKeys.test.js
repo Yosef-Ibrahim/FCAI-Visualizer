@@ -20,6 +20,20 @@ import {
 import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie.js';
 import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray.js';
 import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree.js';
+import {
+  coalesceAvail,
+  compactFile,
+  createInitialFileState,
+  deleteRecord,
+  insertRecord,
+  rebuildSecondaryIndex,
+  searchPrimaryKey,
+  searchSecondaryKey,
+  sequentialScan,
+  setBinding,
+  setRemainderPolicy,
+  updateRecord,
+} from '../features/file-management/engine/index.js';
 
 // `npm run i18n:check` compares the locale bundles with each other. It does
 // not check the other direction: that the keys the code actually emits exist
@@ -45,7 +59,7 @@ const compressionSteps = () => [
 beforeAll(async () => {
   // The locale bundles are loaded lazily by i18next — wait for them, otherwise
   // every lookup would fall back to the raw key.
-  await i18n.loadNamespaces(['steps', 'catalog', 'hashing', 'suffix', 'dp', 'greedy', 'scheduling']);
+  await i18n.loadNamespaces(['steps', 'catalog', 'hashing', 'suffix', 'dp', 'greedy', 'scheduling', 'fileManagement']);
 });
 
 describe('translation keys used by the algorithms', () => {
@@ -117,6 +131,70 @@ describe('translation keys used by the algorithms', () => {
     }
 
     expect(missing).toEqual([]);
+  });
+
+  it('resolves every key emitted by the file-management engine', () => {
+    const fileSteps = [];
+    let state = createInitialFileState({ binding: 'late' });
+
+    const del1 = deleteRecord(state, 1);
+    fileSteps.push(...del1.steps);
+    state = del1.state;
+
+    const del2 = deleteRecord(state, 2);
+    fileSteps.push(...del2.steps);
+    state = del2.state;
+
+    const insExt = insertRecord(state, { pk: 'RCA1', composer: 'BACH', title: 'Air' });
+    fileSteps.push(...insExt.steps);
+
+    const insSliver = insertRecord(state, { pk: 'SLIV1', composer: 'BEETHOVEN', title: 'Symphony No.9' });
+    fileSteps.push(...insSliver.steps);
+
+    const insInt = insertRecord(setRemainderPolicy(state, 'internal').state, { pk: 'INT1', composer: 'BACH', title: 'Air' });
+    fileSteps.push(...insInt.steps);
+
+    const insEof = insertRecord(createInitialFileState(), { pk: 'EOF1', composer: 'MOZART', title: 'Requiem' });
+    fileSteps.push(...insEof.steps);
+
+    const updInPlace = updateRecord(createInitialFileState(), 1, { composer: 'BEETHOVEN', title: 'No. 5' });
+    fileSteps.push(...updInPlace.steps);
+
+    const updReloc = updateRecord(createInitialFileState(), 1, { composer: 'BEETHOVEN', title: 'Symphony No. 9 in D minor Op. 125' });
+    fileSteps.push(...updReloc.steps);
+
+    fileSteps.push(...searchPrimaryKey(state, 'WAR23699').steps);
+    fileSteps.push(...searchPrimaryKey(state, 'MISSING').steps);
+    fileSteps.push(...searchSecondaryKey(state, 'BEETHOVEN').steps);
+    fileSteps.push(...searchSecondaryKey(state, 'UNKNOWN').steps);
+    fileSteps.push(...sequentialScan(state).steps);
+
+    const coal = coalesceAvail(state);
+    fileSteps.push(...coal.steps);
+    fileSteps.push(...coalesceAvail(createInitialFileState()).steps);
+    fileSteps.push(...compactFile(coal.state).steps);
+    fileSteps.push(...rebuildSecondaryIndex(state).steps);
+
+    const earlyState = deleteRecord(setBinding(createInitialFileState(), 'early').state, 0).state;
+    fileSteps.push(...searchSecondaryKey(earlyState, 'BEETHOVEN').steps);
+    fileSteps.push(...compactFile(earlyState).steps);
+
+    const missing = [];
+    const uninterpolated = [];
+    for (const step of fileSteps) {
+      if (step.msgKey) {
+        const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+        if (resolved === step.msgKey) missing.push(step.msgKey);
+        if (resolved.includes('{{')) uninterpolated.push(`${step.msgKey}: ${resolved}`);
+      }
+      if (step.tagKey) {
+        const tag = i18n.t(step.tagKey);
+        if (tag === step.tagKey) missing.push(step.tagKey);
+      }
+    }
+
+    expect(missing).toEqual([]);
+    expect(uninterpolated).toEqual([]);
   });
 
   it('interpolates the parameters a step carries', () => {
