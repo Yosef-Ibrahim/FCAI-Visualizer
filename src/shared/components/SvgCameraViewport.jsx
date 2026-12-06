@@ -4,6 +4,22 @@ import { Maximize2, Minus, Plus } from 'lucide-react';
 const MIN_ZOOM = 0.25;
 const MAX_ZOOM = 3.5;
 
+// Controls sit bottom-right by default. A stage that wants them elsewhere sets
+// --cam-controls-top / --cam-controls-bottom / --cam-controls-right on an
+// ancestor, so the placement stays a utility contract instead of a CSS rule.
+const CONTROL_PLACEMENT_CLASS = [
+  'absolute z-[3] flex gap-[5px] rounded-[10px] border border-border p-1',
+  'bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] backdrop-blur-[4px]',
+  'right-[var(--cam-controls-right,12px)] top-[var(--cam-controls-top,auto)]',
+  'bottom-[var(--cam-controls-bottom,12px)]',
+].join(' ');
+
+const CONTROL_BUTTON_CLASS = [
+  'grid size-8 cursor-pointer place-items-center rounded-[7px] border border-transparent',
+  'bg-transparent text-foreground',
+  'hover:border-border hover:bg-surface-2 hover:text-accent',
+].join(' ');
+
 function clampZoom(value) {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
@@ -100,7 +116,7 @@ export default function SvgCameraViewport({
 
   const handlePointerDown = useCallback((event) => {
     if (event.button !== undefined && event.button !== 0 && event.button !== 1) return;
-    if (event.target.closest('.svg-cam-controls')) return;
+    if (event.target.closest('[data-slot="svg-cam-controls"]')) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -147,7 +163,16 @@ export default function SvgCameraViewport({
   return (
     <div
       ref={containerRef}
-      className={`svg-cam-viewport ltr-keep${isDragging ? ' is-dragging' : ''}${className ? ` ${className}` : ''}`}
+      className={[
+        'relative h-full w-full min-h-[360px] max-[640px]:min-h-[300px] overflow-hidden',
+        'touch-none select-none rounded-[14px] border border-border bg-surface',
+        'bg-[length:22px_22px]',
+        '[background-image:radial-gradient(circle_at_1px_1px,color-mix(in_srgb,var(--border)_70%,transparent)_1px,transparent_0)]',
+        'focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-2',
+        isDragging ? 'cursor-grabbing' : 'cursor-grab',
+        'ltr-keep',
+        className,
+      ].join(' ')}
       tabIndex={0}
       role="region"
       aria-label={ariaLabel}
@@ -160,7 +185,7 @@ export default function SvgCameraViewport({
       onKeyDown={handleKeyDown}
     >
       <svg
-        className="svg-cam-canvas"
+        className="block h-full w-full"
         role="img"
         aria-label={ariaLabel}
       >
@@ -169,10 +194,10 @@ export default function SvgCameraViewport({
         </g>
       </svg>
 
-      <div className="svg-cam-controls" aria-label="Viewport zoom controls">
+      <div className={CONTROL_PLACEMENT_CLASS} data-slot="svg-cam-controls" aria-label="Viewport zoom controls">
         <button
           type="button"
-          className="svg-cam-btn"
+          className={CONTROL_BUTTON_CLASS}
           onClick={() => zoomAtCenter(1.2)}
           title="Zoom in (+)"
           aria-label="Zoom in"
@@ -181,7 +206,7 @@ export default function SvgCameraViewport({
         </button>
         <button
           type="button"
-          className="svg-cam-btn"
+          className={CONTROL_BUTTON_CLASS}
           onClick={() => zoomAtCenter(0.82)}
           title="Zoom out (-)"
           aria-label="Zoom out"
@@ -190,7 +215,7 @@ export default function SvgCameraViewport({
         </button>
         <button
           type="button"
-          className="svg-cam-btn"
+          className={CONTROL_BUTTON_CLASS}
           onClick={resetCamera}
           title="Fit to view (0)"
           aria-label="Reset camera"

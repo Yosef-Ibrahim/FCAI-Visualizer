@@ -56,7 +56,7 @@ export default function HashStage({
 
       <ProbePath probePath={step?.probePath ?? []} />
 
-      <div className="hx-stage__scene ltr-keep">
+      <div className="hx-stage__scene ltr-keep [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]">
         {strategy === 'chaining'
           ? <ChainView buckets={buckets} step={step} />
           : <SlotTable buckets={buckets} step={step} />}

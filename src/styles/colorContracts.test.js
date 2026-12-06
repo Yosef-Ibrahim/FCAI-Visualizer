@@ -4,7 +4,10 @@ import { describe, expect, it } from 'vitest';
 // `theme.css` owns the token map and the runtime palettes; `tailwind.css` is the
 // entry that composes the partials and keeps the remaining app styles.
 const tokens = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
-const stylesheet = readFileSync(new URL('./tailwind.css', import.meta.url), 'utf8');
+const languageSwitcher = readFileSync(
+  new URL('../shared/layout/LanguageSwitcher.jsx', import.meta.url),
+  'utf8',
+);
 
 // `theme.css` declares `:root` more than once: the shadcn token map, the runtime
 // palette every contrast check reads, and the compact-header override. Pick the
@@ -116,12 +119,12 @@ describe('theme color contracts', () => {
     }
   });
 
-  // The language menu overrides the focused row to a tinted fill, but shadcn's
+  // The language menu tints the focused row, but shadcn's
   // `focus:**:text-accent-foreground` variant keeps forcing the primary ink on
   // the row's descendants, which is white in the light theme.
   it('resets the language menu row ink so it never lands white on the tint', () => {
-    expect(stylesheet).toMatch(
-      /\.lang-switcher-content \[data-slot="select-item"\]:focus:not\(\[data-state="checked"\]\) \*\s*\{\s*color: var\(--text\);/,
+    expect(languageSwitcher).toContain(
+      '[&:is(:hover,:focus):not([data-state=checked])_*]:text-foreground',
     );
   });
 });

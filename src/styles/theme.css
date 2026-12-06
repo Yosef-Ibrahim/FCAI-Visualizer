@@ -46,6 +46,7 @@
   --color-accent-2: var(--accent2);
   --color-accent-3: var(--accent3);
   --color-accent-4: var(--accent4);
+  --color-accent-ink: var(--accent-ink);
   --color-destructive: var(--destructive-text);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--accent3);

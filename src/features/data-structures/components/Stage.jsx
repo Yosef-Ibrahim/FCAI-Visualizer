@@ -42,7 +42,7 @@ export default function Stage({
         </Button>
       </div>
 
-      <div className="dsx-stage__scene">
+      <div className="dsx-stage__scene [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]">
         {structureId === 'array' && (
           <ArrayScene
             values={values}

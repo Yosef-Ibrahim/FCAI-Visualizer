@@ -12,6 +12,12 @@ const SPEEDS = [
   { value: '2', labelKey: 'fast' },
 ];
 
+const SPEED_ITEM_CLASS = [
+  'data-[state=on]:border-accent data-[state=on]:bg-accent data-[state=on]:text-accent-ink',
+  'data-[state=on]:hover:bg-[color-mix(in_srgb,var(--accent)_88%,var(--text))]',
+  'data-[state=on]:hover:text-accent-ink',
+].join(' ');
+
 /**
  * Playback and speed controls shared by visualizer stages.
  *
@@ -48,8 +54,12 @@ export default function PlaybackDock({
   const sliderIndex = Math.min(Math.max(0, stepIndex), sliderMax);
 
   return (
-    <div className="playback-dock" role="group" aria-label={t(`${namespace}.playback`)}>
-      <div className="playback-dock__buttons">
+    <div
+      className="flex flex-wrap items-center gap-2.5 rounded-[12px] border border-border bg-surface px-3 py-2.5"
+      role="group"
+      aria-label={t(`${namespace}.playback`)}
+    >
+      <div className="flex items-center gap-1.5">
         <Button
           type="button"
           variant="outline"
@@ -68,7 +78,7 @@ export default function PlaybackDock({
           aria-label={isPlaying ? t('actions.pause') : t('actions.play')}
         >
           {isPlaying ? <Pause /> : <Play />}
-          <span className="playback-dock__label">
+          <span className="ms-0.5 max-[480px]:hidden">
             {isPlaying ? t('actions.pause') : t('actions.play')}
           </span>
         </Button>
@@ -94,7 +104,7 @@ export default function PlaybackDock({
         </Button>
       </div>
 
-      <div className="playback-dock__scrubber">
+      <div className="flex flex-[1_1_180px] min-w-[140px] items-center gap-2.5">
         <Slider
           className="min-w-0 flex-1"
           min={0}
@@ -108,7 +118,10 @@ export default function PlaybackDock({
           }}
           aria-label={t(`${namespace}.scrubber`)}
         />
-        <span className="playback-dock__count" aria-hidden="true">
+        <span
+          className="shrink-0 font-mono text-[11px] tabular-nums text-text-subtle"
+          aria-hidden="true"
+        >
           {hasSteps ? `${stepIndex + 1} / ${totalSteps}` : `0 / 0`}
         </span>
       </div>
@@ -124,7 +137,7 @@ export default function PlaybackDock({
         aria-label={t(`${namespace}.speed.label`)}
       >
         {SPEEDS.map((item) => (
-          <ToggleGroupItem key={item.value} value={item.value}>
+          <ToggleGroupItem key={item.value} value={item.value} className={SPEED_ITEM_CLASS}>
             {t(`${namespace}.speed.${item.labelKey}`)}
           </ToggleGroupItem>
         ))}

@@ -23,6 +23,33 @@ const CONTRIBUTION_CARDS = [
   { id: 'pull', icon: BookOpen, href: CONTRIBUTING_URL },
 ];
 
+// Each creator carries an accent token; the avatar derives its own tint and ink
+// from it instead of naming five separate avatar classes.
+const AVATAR_TONE = {
+  accent: '[--person-accent:var(--accent)]',
+  accent2: '[--person-accent:var(--accent2)]',
+  accent3: '[--person-accent:var(--accent3)]',
+  accent4: '[--person-accent:var(--accent4)]',
+};
+
+const AVATAR_CLASS = [
+  'grid size-[52px] shrink-0 place-items-center rounded-[14px]',
+  'font-mono text-base font-extrabold',
+  'bg-[color-mix(in_srgb,var(--person-accent)_16%,var(--surface))]',
+  'text-[var(--person-accent)]',
+].join(' ');
+
+const PERSON_LINK_CLASS = [
+  'inline-flex min-h-8 items-center gap-1.5 rounded-[9px] border border-border bg-surface px-2.5',
+  'text-xs font-bold text-text-muted',
+  'transition-[border-color,background-color,color] duration-150 motion-reduce:transition-none',
+  'hover:border-accent hover:bg-[color-mix(in_srgb,var(--accent)_9%,var(--surface))] hover:text-accent',
+].join(' ');
+
+const EYEBROW_CLASS = 'mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.14em] text-accent';
+
+const CARD_CLASS = 'flex min-w-0 flex-col rounded-[var(--radius)] border border-border bg-surface';
+
 function LinkedinIcon() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -43,13 +70,27 @@ export default function About() {
   const t = useT();
 
   return (
-    <div className="about-page page animate-in">
-      <section className="about-hero" aria-labelledby="about-hero-title">
-        <p className="about-eyebrow">{t('about:eyebrow')}</p>
-        <h1 id="about-hero-title" className="about-title">{t('about:title')}</h1>
-        <p className="about-tagline">{t('about:tagline')}</p>
-        <div className="about-hero-actions">
-          <Button asChild size="lg" className="about-btn-primary">
+    <div className="page animate-in mx-auto flex w-full max-w-[1120px] flex-col gap-[clamp(22px,4vw,38px)] max-[640px]:gap-[22px]">
+      <section
+        className={[
+          'rounded-[var(--radius-lg)] border border-border bg-surface',
+          'p-[clamp(26px,4.5vw,52px)]',
+          '[background-image:radial-gradient(circle_at_10%_0%,color-mix(in_srgb,var(--accent)_15%,transparent),transparent_55%)]',
+        ].join(' ')}
+        aria-labelledby="about-hero-title"
+      >
+        <p className={`m-0 ${EYEBROW_CLASS}`}>{t('about:eyebrow')}</p>
+        <h1
+          id="about-hero-title"
+          className="m-0 font-display text-[clamp(30px,5vw,50px)] font-extrabold leading-[1.05] tracking-[-0.02em] text-foreground"
+        >
+          {t('about:title')}
+        </h1>
+        <p className="mt-3.5 mb-0 max-w-[62ch] text-[clamp(14px,1.6vw,16px)] leading-[1.65] text-text-muted">
+          {t('about:tagline')}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <Button asChild size="lg" className="text-primary-foreground">
             <a href={LIVE_URL} target="_blank" rel="noopener noreferrer">
               <Globe aria-hidden="true" />
               {t('about:liveSite')}
@@ -66,33 +107,42 @@ export default function About() {
         </div>
       </section>
 
-      <section className="about-section" aria-labelledby="about-team-title">
-        <header className="about-section-head">
-          <p className="about-eyebrow">{t('about:team.eyebrow')}</p>
-          <h2 id="about-team-title">{t('about:team.title')}</h2>
-          <p className="about-section-sub">{t('about:team.subtitle')}</p>
+      <section className="flex flex-col gap-4" aria-labelledby="about-team-title">
+        <header>
+          <p className={`m-0 ${EYEBROW_CLASS}`}>{t('about:team.eyebrow')}</p>
+          <h2
+            id="about-team-title"
+            className="m-0 font-display text-[clamp(22px,3vw,30px)] font-extrabold leading-[1.2] text-foreground"
+          >
+            {t('about:team.title')}
+          </h2>
+          <p className="mt-2 mb-0 max-w-[64ch] text-sm leading-[1.6] text-text-muted">
+            {t('about:team.subtitle')}
+          </p>
         </header>
 
-        <div className="about-team-grid">
+        <div className="grid gap-3.5 [grid-template-columns:repeat(auto-fit,minmax(240px,1fr))]">
           {CREATORS.map((creator) => (
-            <article key={creator.id} className="about-person">
-              <header className="about-person-head">
+            <article key={creator.id} className={`${CARD_CLASS} gap-4 p-[18px] shadow-soft`}>
+              <header className="flex items-center gap-3">
                 <span
-                  className={`about-avatar about-avatar--${creator.accent}`}
+                  className={`${AVATAR_CLASS} ${AVATAR_TONE[creator.accent] ?? AVATAR_TONE.accent}`}
                   aria-hidden="true"
                 >
                   {creator.initials}
                 </span>
-                <div className="about-person-copy">
-                  <h3>{creator.name}</h3>
-                  <Badge variant="outline" className="about-role">{t(creator.roleKey)}</Badge>
+                <div className="min-w-0">
+                  <h3 className="m-0 font-display text-[16px] font-[750] leading-[1.3] text-foreground">
+                    {creator.name}
+                  </h3>
+                  <Badge variant="outline" className="mt-1">{t(creator.roleKey)}</Badge>
                 </div>
               </header>
 
-              <div className="about-person-links">
+              <div className="mt-auto flex flex-wrap gap-1.5">
                 {creator.linkedin && (
                   <a
-                    className="about-person-link"
+                    className={PERSON_LINK_CLASS}
                     href={creator.linkedin}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -104,7 +154,7 @@ export default function About() {
                 )}
                 {creator.github && (
                   <a
-                    className="about-person-link"
+                    className={PERSON_LINK_CLASS}
                     href={creator.github}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -116,7 +166,7 @@ export default function About() {
                 )}
                 {creator.email && (
                   <a
-                    className="about-person-link"
+                    className={PERSON_LINK_CLASS}
                     href={`mailto:${creator.email}`}
                     aria-label={t('about:team.emailLabel', { name: creator.name })}
                   >
@@ -130,23 +180,37 @@ export default function About() {
         </div>
       </section>
 
-      <section className="about-section" aria-labelledby="about-contribute-title">
-        <header className="about-section-head">
-          <p className="about-eyebrow">{t('about:contribute.eyebrow')}</p>
-          <h2 id="about-contribute-title">{t('about:contribute.title')}</h2>
-          <p className="about-section-sub">{t('about:contribute.subtitle')}</p>
+      <section className="flex flex-col gap-4" aria-labelledby="about-contribute-title">
+        <header>
+          <p className={`m-0 ${EYEBROW_CLASS}`}>{t('about:contribute.eyebrow')}</p>
+          <h2
+            id="about-contribute-title"
+            className="m-0 font-display text-[clamp(22px,3vw,30px)] font-extrabold leading-[1.2] text-foreground"
+          >
+            {t('about:contribute.title')}
+          </h2>
+          <p className="mt-2 mb-0 max-w-[64ch] text-sm leading-[1.6] text-text-muted">
+            {t('about:contribute.subtitle')}
+          </p>
         </header>
 
-        <div className="about-contribute-grid">
+        <div className="grid grid-cols-3 gap-3.5 max-[900px]:grid-cols-1">
           {CONTRIBUTION_CARDS.map(({ id, icon: Icon, href }) => (
-            <article key={id} className="about-contribute-card">
-              <span className="about-contribute-icon" aria-hidden="true">
+            <article key={id} className={`${CARD_CLASS} gap-2.5 p-5`}>
+              <span
+                className="grid size-10 place-items-center rounded-[12px] bg-[color-mix(in_srgb,var(--accent)_13%,var(--surface))] text-accent"
+                aria-hidden="true"
+              >
                 <Icon size={18} />
               </span>
-              <h3>{t(`about:contribute.${id}Title`)}</h3>
-              <p>{t(`about:contribute.${id}Body`)}</p>
+              <h3 className="m-0 font-display text-[15px] font-[750] leading-[1.35] text-foreground">
+                {t(`about:contribute.${id}Title`)}
+              </h3>
+              <p className="m-0 text-[13px] leading-[1.6] text-text-muted">
+                {t(`about:contribute.${id}Body`)}
+              </p>
               <a
-                className="about-contribute-action"
+                className="mt-auto inline-flex items-center gap-1.5 pt-1.5 text-[12.5px] font-[750] text-accent hover:underline hover:underline-offset-[3px]"
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -159,13 +223,28 @@ export default function About() {
         </div>
       </section>
 
-      <section className="about-contact" aria-labelledby="about-contact-title">
-        <div className="about-contact-copy">
-          <p className="about-eyebrow">{t('about:contact.eyebrow')}</p>
-          <h2 id="about-contact-title">{t('about:contact.title')}</h2>
-          <p>{t('about:contact.body')}</p>
+      <section
+        className={[
+          'flex flex-wrap items-center justify-between gap-[18px]',
+          'rounded-[var(--radius-lg)] border border-border p-[clamp(20px,3vw,32px)]',
+          'bg-[color-mix(in_srgb,var(--accent)_8%,var(--surface))]',
+          'max-[640px]:flex-col max-[640px]:items-start',
+        ].join(' ')}
+        aria-labelledby="about-contact-title"
+      >
+        <div>
+          <p className={`m-0 ${EYEBROW_CLASS}`}>{t('about:contact.eyebrow')}</p>
+          <h2
+            id="about-contact-title"
+            className="m-0 font-display text-[clamp(20px,2.6vw,26px)] font-extrabold leading-[1.2] text-foreground"
+          >
+            {t('about:contact.title')}
+          </h2>
+          <p className="mt-2 mb-0 max-w-[60ch] text-sm leading-[1.6] text-text-muted">
+            {t('about:contact.body')}
+          </p>
         </div>
-        <Button asChild size="lg" className="about-btn-primary">
+        <Button asChild size="lg" className="text-primary-foreground">
           <a href={`mailto:${CONTACT_EMAIL}`}>
             <Mail aria-hidden="true" />
             {t('about:contact.action')}
@@ -173,8 +252,11 @@ export default function About() {
         </Button>
       </section>
 
-      <footer className="about-footer">
-        <Link className="about-back-link" to="/">
+      <footer className="border-t border-border pt-1">
+        <Link
+          className="inline-flex items-center gap-1.5 py-2 text-[13px] font-[650] text-text-muted transition-colors duration-150 motion-reduce:transition-none hover:text-accent"
+          to="/"
+        >
           <ArrowLeft size={15} className="rtl-flip" aria-hidden="true" />
           {t('about:footer.backHome')}
         </Link>

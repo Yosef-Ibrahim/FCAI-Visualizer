@@ -46,7 +46,7 @@ export default function GraphStage({
         </Button>
       </div>
 
-      <div className="gx-stage__scene">
+      <div className="gx-stage__scene [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]">
         <GraphScene
           graph={graph}
           step={step}
