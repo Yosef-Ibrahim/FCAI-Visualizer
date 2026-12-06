@@ -1,6 +1,7 @@
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { Analytics } from '@vercel/analytics/react';
+import { Skeleton } from './components/ui/skeleton.jsx';
 import Layout from './shared/layout/Layout';
 import { LocaleProvider } from './i18n/LocaleProvider';
 import { ROUTES } from './app/routes.js';
@@ -12,7 +13,32 @@ const ROUTE_COMPONENTS = new Map(
 );
 
 function RouteFallback() {
-  return <div className="page" aria-busy="true" />;
+  return (
+    <main className="page space-y-6" aria-busy="true">
+      <div aria-hidden="true" className="space-y-3">
+        <Skeleton className="h-3 w-24" />
+        <Skeleton className="h-9 w-2/5 max-w-96" />
+        <Skeleton className="h-4 w-3/5 max-w-2xl" />
+      </div>
+
+      <div aria-hidden="true" className="flex flex-wrap gap-3">
+        <Skeleton className="h-10 w-32" />
+        <Skeleton className="h-10 w-28" />
+        <Skeleton className="h-10 w-36" />
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]"
+      >
+        <Skeleton className="min-h-[24rem] w-full rounded-2xl" />
+        <div className="space-y-4">
+          <Skeleton className="h-40 w-full rounded-2xl" />
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        </div>
+      </div>
+    </main>
+  );
 }
 
 export default function App() {

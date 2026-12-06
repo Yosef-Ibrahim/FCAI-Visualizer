@@ -1,12 +1,20 @@
 // @ts-check
 
-import { useEffect, useMemo } from 'react';
+import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { getAlgorithmsByCategory } from '@/application/AlgorithmRegistry';
+import {
+  BubbleSort,
+  SelectionSort,
+  InsertionSort,
+  MergeSort,
+  QuickSort,
+  HeapSort,
+  CountingSort,
+  RadixSort,
+} from '@/application/algorithms/sorting';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import SortingControlBar from './components/SortingControlBar.jsx';
-import SortingVisualizerChart from './components/SortingVisualizerChart.jsx';
 import SortingCodeBlock from './components/SortingCodeBlock.jsx';
 import { useT } from '@/hooks/useT';
 import { useSortingEngine } from '@/hooks/useSortingEngine';
@@ -20,12 +28,18 @@ import { hasTranslation } from '@/i18n/exists';
 
 /** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
 
-const SORTING_KEYS = ['bubble', 'selection', 'insertion', 'merge', 'quick', 'heap', 'counting', 'radix'];
-
+const SortingVisualizerChart = lazy(() => import('./components/SortingVisualizerChart.jsx'));
 const sortingAlgorithms = Object.fromEntries(
-  getAlgorithmsByCategory('sorting')
-    .filter((a) => SORTING_KEYS.includes(a.id))
-    .map((a) => [a.id, a]),
+  [
+    new BubbleSort(),
+    new SelectionSort(),
+    new InsertionSort(),
+    new MergeSort(),
+    new QuickSort(),
+    new HeapSort(),
+    new CountingSort(),
+    new RadixSort(),
+  ].map((algorithm) => [algorithm.id, algorithm]),
 );
 const CODE_LANGS = Object.freeze(['js', 'python', 'cpp', 'java', 'csharp']);
 
@@ -173,14 +187,16 @@ export default function Sorting() {
 
       <div className="flex flex-1 flex-col gap-4 min-h-0 xl:flex-row">
         <div className="flex flex-1 flex-col min-w-0 min-h-0">
-          <SortingVisualizerChart
-            initialArray={initialArray}
-            elementIds={elementIds}
-            strategyName={strategyName}
-            speedMs={speedMs}
-            stepIndex={stepIndex}
-            steps={steps}
-          />
+          <Suspense fallback={<div className="min-h-[320px] flex-1" aria-busy="true" />}>
+            <SortingVisualizerChart
+              initialArray={initialArray}
+              elementIds={elementIds}
+              strategyName={strategyName}
+              speedMs={speedMs}
+              stepIndex={stepIndex}
+              steps={steps}
+            />
+          </Suspense>
         </div>
 
         <aside className="grid w-full shrink-0 grid-cols-1 gap-4 md:grid-cols-2 xl:flex xl:w-[380px] xl:flex-col">
