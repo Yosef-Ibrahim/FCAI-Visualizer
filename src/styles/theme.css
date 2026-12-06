@@ -12,7 +12,9 @@
 
 /* Adapt shadcn's semantic tokens to the app's data-theme design variables. */
 @theme inline {
-  --font-sans: var(--font-body);
+  /* --font-locale is set inline on <html> by LocaleProvider from the active
+   * locale's meta.fontFamily; falls back to the Latin-centric stack. */
+  --font-sans: var(--font-locale, var(--font-body));
   --font-display: var(--font-head);
   --font-heading: var(--font-head);
   --font-reading: var(--font-body);

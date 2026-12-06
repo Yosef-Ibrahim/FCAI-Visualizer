@@ -9,3 +9,7 @@
  */
 
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light-only tweaks. `data-theme` is always set explicitly by the theme store,
+ * so this never has to guess at an unthemed document. */
+@custom-variant theme-light (&:where([data-theme="light"] *));

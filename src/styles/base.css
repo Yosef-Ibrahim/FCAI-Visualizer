@@ -4,18 +4,52 @@
  * resets must stay deleted: no `margin: 0`, `box-sizing`, `font: inherit`,
  * `a { color }`, `canvas { display }` or `button { color: inherit }` here.
  *
- * `@media print` and the `@supports` fallbacks join this file in the globals
- * phase; nothing else may be added later.
+ * The document-level defaults (background, text colour, font, scroll smoothing,
+ * selection tint) are utilities on <html>/<body> in index.html; this file holds
+ * the two things markup cannot reach: the UA-painted <select> popup and the
+ * default border/outline colour for elements without a utility.
  */
 
 @layer base {
+  /* Default border and focus-ring colour, so utilities only override on demand. */
   * {
-    @apply border-border outline-ring/50;
+    border-color: var(--border);
+    outline-color: var(--ring);
   }
-  body {
-    @apply bg-background text-foreground;
+
+  /* Native <select> popups are painted by the OS; match the app surfaces. */
+  select option {
+    background-color: var(--surface);
+    color: var(--text);
   }
-  html {
-    @apply font-sans;
+
+  select option:checked,
+  select option:hover {
+    background-color: var(--surface3);
+    color: var(--text);
+  }
+
+  select option:disabled {
+    color: var(--text-muted);
+  }
+
+  /* Transitional, retired in P4.10: every scroll container should carry the
+   * `scrollbar-app` utility instead of inheriting a global scrollbar skin. */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: --alpha(var(--color-text-muted) / 34%);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: --alpha(var(--color-accent) / 60%);
   }
 }
