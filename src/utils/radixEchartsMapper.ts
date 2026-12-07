@@ -26,7 +26,7 @@ import {
  * @returns {string}
  */
 function formatRichDigitLabel(num: number | null | undefined, digitPlace: number): string {
-  const str = String(Math.max(0, Math.trunc(num)));
+  const str = String(Math.max(0, Math.trunc(num ?? 0)));
   const placeIndexFromRight = Math.round(Math.log10(Math.max(1, digitPlace)));
   const targetIdx = str.length - 1 - placeIndexFromRight;
 
@@ -53,7 +53,7 @@ export function mapRadixArrayOption(step: SortingStep | null | undefined, option
   const animDuration = computeAnimationDuration(speedMs);
   const fonts = resolveChartFontSizes(viewportMode);
 
-  const rawArr = step?.arr ?? initialArray;
+  const rawArr = step?.arr ?? initialArray ?? [];
   const digitPlace = step?.digitPlace ?? 1;
   const activeIdx = step?.activeIndex ?? -1;
   const sortedSet = new Set(step?.sorted ?? []);
@@ -89,7 +89,7 @@ export function mapRadixArrayOption(step: SortingStep | null | undefined, option
     animation: true,
     animationDuration: 200,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -213,7 +213,7 @@ export function mapRadixBucketsOption(step: SortingStep | null | undefined, opti
     animation: true,
     animationDuration: 180,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },

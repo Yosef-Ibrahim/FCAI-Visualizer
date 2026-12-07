@@ -7,7 +7,7 @@ function DirectionProvider({
   children
 }: React.HTMLAttributes<HTMLElement> & { dir?: "ltr" | "rtl"; direction?: "ltr" | "rtl" }) {
   return (
-    <Direction.DirectionProvider dir={direction ?? dir}>
+    <Direction.DirectionProvider dir={direction ?? dir ?? "ltr"}>
       {children}
     </Direction.DirectionProvider>
   )

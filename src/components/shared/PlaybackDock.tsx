@@ -18,22 +18,23 @@ const SPEED_ITEM_CLASS = [
   'data-[state=on]:hover:text-accent-ink',
 ].join(' ');
 
+export interface PlaybackDockProps {
+  stepIndex: number;
+  totalSteps: number;
+  isPlaying: boolean;
+  speed: number;
+  onToggle: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSeek: (index: number) => void;
+  onReset: () => void;
+  onSpeedChange: (speed: number) => void;
+  /** Translation namespace prefix (defaults to the data-structure visualizer). */
+  namespace?: string;
+}
+
 /**
  * Playback and speed controls shared by visualizer stages.
- *
- * @param {{
- *   stepIndex: number,
- *   totalSteps: number,
- *   isPlaying: boolean,
- *   speed: number,
- *   onToggle: () => void,
- *   onPrev: () => void,
- *   onNext: () => void,
- *   onSeek: (index: number) => void,
- *   onReset: () => void,
- *   onSpeedChange: (speed: number) => void,
- *   namespace?: string Translation namespace prefix (defaults to the data-structure visualizer).
- * }} props
  */
 export default function PlaybackDock({
   stepIndex,
@@ -47,7 +48,7 @@ export default function PlaybackDock({
   onReset,
   onSpeedChange,
   namespace = 'dataStructures:visualizer',
-}) {
+}: PlaybackDockProps) {
   const t = useT();
   const hasSteps = totalSteps > 0;
   const sliderMax = Math.max(0, totalSteps - 1);

@@ -163,14 +163,14 @@ export function buildHeapTreeOption(step: SortingStep | null | undefined, speedM
     animation: true,
     animationDuration: 220,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'item',
       backgroundColor: palette.tooltipBg,
       borderColor: palette.tooltipBorder,
       textStyle: { color: palette.text },
       formatter: (params: { dataType?: string; data?: { id?: string; value?: number; nodeIndex?: number; depth?: number } }) => {
-        if (params.dataType === 'node') {
+        if (params.dataType === 'node' && params.data) {
           return `Index [${params.data.id}]: <b>${params.data.value}</b>${params.data.id === '0' ? ' (Max Root)' : ''}`;
         }
         return '';
@@ -257,7 +257,7 @@ export function buildHeapArrayOption(step: SortingStep | null | undefined, speed
     animation: true,
     animationDuration: 220,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },

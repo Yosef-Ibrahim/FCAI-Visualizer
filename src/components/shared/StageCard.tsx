@@ -34,7 +34,26 @@ const RAIL_ITEM_CLASS = 'flex items-center gap-1.5 text-[11px] text-text-subtle'
  *   as?: 'section' | 'div',
  * } & Omit<React.ComponentPropsWithoutRef<'section'>, 'children'>} props
  */
-export interface StageCardProps { as?: import("react").ElementType; eyebrow?: import("react").ReactNode; title?: import("react").ReactNode; subtitle?: import("react").ReactNode; description?: import("react").ReactNode; label?: import("react").ReactNode; heading?: import("react").ReactNode; headerExtra?: import("react").ReactNode; narration?: import("react").ReactNode; rail?: import("react").ReactNode; actions?: import("react").ReactNode; status?: import("react").ReactNode; headerRight?: import("react").ReactNode; children?: import("react").ReactNode; className?: string; [key: string]: unknown; }
+export interface StageCardProps {
+  as?: import('react').ElementType;
+  eyebrow?: import('react').ReactNode;
+  title?: import('react').ReactNode;
+  subtitle?: import('react').ReactNode;
+  description?: import('react').ReactNode;
+  label?: import('react').ReactNode;
+  heading?: import('react').ReactNode;
+  headerExtra?: import('react').ReactNode;
+  narration?: import('react').ReactNode;
+  rail?: import('react').ReactNode;
+  actions?: import('react').ReactNode;
+  status?: import('react').ReactNode;
+  headerRight?: import('react').ReactNode;
+  children?: import('react').ReactNode;
+  className?: string;
+  sceneClassName?: string;
+  labelClassName?: string;
+  [key: string]: unknown;
+}
 export default function StageCard({
   label,
   actions,
@@ -62,12 +81,15 @@ export default function StageCard({
   );
 }
 
+export interface StageLegendItemProps {
+  tone?: string;
+  children: import('react').ReactNode;
+}
+
 /**
  * One legend entry in a {StageCard} rail.
- *
- * @param {{ tone?: string, children: React.ReactNode }} props
  */
-export function StageLegendItem({ tone = 'bg-accent', children }) {
+export function StageLegendItem({ tone = 'bg-accent', children }: StageLegendItemProps) {
   return (
     <span className={RAIL_ITEM_CLASS}>
       <span aria-hidden="true" className={cn('size-2 rounded-full', tone)} />

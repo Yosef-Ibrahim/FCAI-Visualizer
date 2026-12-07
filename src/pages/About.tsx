@@ -126,7 +126,7 @@ export default function About() {
             <article key={creator.id} className={`${CARD_CLASS} gap-4 p-[18px] shadow-soft`}>
               <header className="flex items-center gap-3">
                 <span
-                  className={`${AVATAR_CLASS} ${AVATAR_TONE[creator.accent] ?? AVATAR_TONE.accent}`}
+                  className={`${AVATAR_CLASS} ${AVATAR_TONE[creator.accent as keyof typeof AVATAR_TONE] ?? AVATAR_TONE.accent}`}
                   aria-hidden="true"
                 >
                   {creator.initials}

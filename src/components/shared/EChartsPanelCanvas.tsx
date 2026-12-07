@@ -1,30 +1,30 @@
-// @ts-check
-
 import { useEffect, useRef } from 'react';
+import type { ReactElement } from 'react';
 import * as echarts from 'echarts';
+import type { ECharts, EChartsCoreOption } from 'echarts';
 
-/**
- * @typedef {Object} EChartsPanelCanvasProps
- * @property {import('echarts').EChartsCoreOption} option ECharts option object.
- * @property {string} ariaLabel Accessible label for the chart region.
- * @property {boolean} [notMerge] Whether to replace the entire ECharts option instead of merging.
- * @property {string} [className] Optional container height/layout classes.
- */
+export interface EChartsPanelCanvasProps {
+  /** ECharts option object. */
+  option: EChartsCoreOption;
+  /** Accessible label for the chart region. */
+  ariaLabel: string;
+  /** Whether to replace the entire ECharts option instead of merging. */
+  notMerge?: boolean;
+  /** Optional container height/layout classes. */
+  className?: string;
+}
 
 /**
  * Reusable Apache ECharts container with ResizeObserver and lifecycle cleanup.
- *
- * @param {EChartsPanelCanvasProps} props
- * @returns {import('react').ReactElement}
  */
 export default function EChartsPanelCanvas({
   option,
   ariaLabel,
   notMerge = true,
   className = 'h-48 w-full',
-}) {
-  const containerRef = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const chartRef = useRef(/** @type {import('echarts').ECharts | null} */ (null));
+}: EChartsPanelCanvasProps): ReactElement {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const chartRef = useRef<ECharts | null>(null);
 
   useEffect(() => {
     const el = containerRef.current;

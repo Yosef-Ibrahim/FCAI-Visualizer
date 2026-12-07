@@ -464,7 +464,7 @@ export function getTreeCode(type: string) {
   return (TREE_CODE as Record<string, typeof TREE_CODE[keyof typeof TREE_CODE] | undefined>)[type] ?? TREE_CODE.bst;
 }
 
-export function getTreeStep(event, type, action = 'insert') {
+export function getTreeStep(event: { operation?: string } | null | undefined, type: string, action = 'insert') {
   const tree = getTreeCode(type);
   const operation = event?.operation?.toLowerCase() ?? '';
   let helper = action === 'delete' ? 'delete' : 'insert';
@@ -508,13 +508,13 @@ export function getTreeStep(event, type, action = 'insert') {
           : 'start';
   }
 
-  if (!tree[helper]) {
+  if (!(helper in tree)) {
     helper = type === 'rbt' ? 'insert' : 'search';
     semantic = 'start';
   }
   return { helper, semantic };
 }
 
-export function getTreeCodeLine(code, semantic, lang) {
+export function getTreeCodeLine(code: { semantic?: Record<string, Record<string, number>> } | null | undefined, semantic: string, lang: string): number {
   return code?.semantic?.[semantic]?.[lang] ?? -1;
 }

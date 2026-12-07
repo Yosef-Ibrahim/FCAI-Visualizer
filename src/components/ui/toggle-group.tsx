@@ -6,7 +6,14 @@ import { ToggleGroup as ToggleGroupPrimitive } from "radix-ui"
 
 import { toggleVariants } from "@/components/ui/toggle"
 
-const ToggleGroupContext = React.createContext({
+interface ToggleGroupContextValue {
+  size?: "default" | "sm" | "lg" | null;
+  variant?: "default" | "outline" | null;
+  spacing?: number;
+  orientation?: "horizontal" | "vertical";
+}
+
+const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
   size: "default",
   variant: "default",
   spacing: 2,

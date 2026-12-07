@@ -183,7 +183,7 @@ export function mapSortingStepToEChartsOption(step: SortingStep | null | undefin
   const animDuration = computeAnimationDuration(speedMs);
   const fonts = resolveChartFontSizes(viewportMode);
 
-  const rawArr = step && Array.isArray(step.arr) ? step.arr : initialArray;
+  const rawArr = step && Array.isArray(step.arr) ? step.arr : (initialArray ?? []);
   const values = rawArr.map((v: number) => (v === null || v === undefined ? 0 : Number(v)));
   const maxVal = Math.max(1, ...values);
   const showLabels = values.length <= 32;
@@ -208,7 +208,7 @@ export function mapSortingStepToEChartsOption(step: SortingStep | null | undefin
     animation: true,
     animationDuration: 220,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicInOut',
+    animationEasingUpdate: 'cubicInOut' as const,
     tooltip: {
       trigger: 'item',
       backgroundColor: palette.tooltipBg,

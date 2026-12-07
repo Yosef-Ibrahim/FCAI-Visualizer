@@ -58,9 +58,9 @@ export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 
                   size="xs"
                   className={tabClassName}
                   onClick={() => setLang(key)}
-                  title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
+                  title={t('codePanel.viewIn', { lang: LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key })}
                 >
-                  {LANG_LABELS[key]}
+                  {LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key}
                 </Button>
               ))}
             </div>

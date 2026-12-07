@@ -30,16 +30,42 @@ const SELECT_CLASS = [
   'text-[11px] text-foreground focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-2',
 ].join(' ');
 
-export default function AdvancedCodeWorkbench({ structure, activeStep, executionSteps, stepIndex = -1 }) {
+interface CodeTrace {
+  functionKey?: string;
+  stepId?: string;
+}
+
+interface WorkbenchStep {
+  codeTrace?: CodeTrace;
+  msg?: string;
+  explanation?: string;
+}
+
+interface ManualHelperSelection {
+  executionSteps: unknown;
+  stepIndex: number;
+  stepId?: string;
+  helper: string;
+}
+
+export interface AdvancedCodeWorkbenchProps {
+  structure: keyof typeof ADVANCED_STRUCTURE_CODE;
+  activeStep?: WorkbenchStep | null;
+  executionSteps?: unknown;
+  stepIndex?: number;
+}
+
+export default function AdvancedCodeWorkbench({ structure, activeStep, executionSteps, stepIndex = -1 }: AdvancedCodeWorkbenchProps) {
   const t = useT();
   const data = ADVANCED_STRUCTURE_CODE[structure];
   const trace = activeStep?.codeTrace;
-  const tracedHelper = data.helpers[trace?.functionKey] ? trace.functionKey : data.defaultHelper;
+  const tracedHelper = (trace?.functionKey && data.helpers[trace.functionKey]) ? trace.functionKey : data.defaultHelper;
   const [mode, setMode] = useState('visualizer');
-  const [language, setLanguage] = useState('js');
-  const [manualSelection, setManualSelection] = useState(null);
+  const [language, setLanguage] = useState<'js' | 'python' | 'cpp' | 'java' | 'csharp'>('js');
+  const [manualSelection, setManualSelection] = useState<ManualHelperSelection | null>(null);
   const [copyStatus, setCopyStatus] = useState('');
-  const helper = manualSelection?.executionSteps === executionSteps
+  const helper = manualSelection !== null
+    && manualSelection.executionSteps === executionSteps
     && manualSelection.stepIndex === stepIndex
     && manualSelection.stepId === trace?.stepId
     ? manualSelection.helper
@@ -52,10 +78,10 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
   const activeLine = useMemo(() => {
     if (mode === 'implementation') {
       const functionStart = data.implementationLineMap[language]?.[helper] ?? -1;
-      const semanticOffset = selectedHelper.lineByStep[language]?.[trace?.stepId] ?? 0;
+      const semanticOffset = trace?.stepId ? (selectedHelper.lineByStep[language]?.[trace.stepId] ?? 0) : 0;
       return functionStart < 0 ? -1 : functionStart + semanticOffset;
     }
-    return selectedHelper.lineByStep[language]?.[trace?.stepId] ?? -1;
+    return trace?.stepId ? (selectedHelper.lineByStep[language]?.[trace.stepId] ?? -1) : -1;
   }, [data.implementationLineMap, helper, language, mode, selectedHelper, trace?.stepId]);
   const lines = source.split('\n');
 
@@ -124,7 +150,7 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
               className={BUTTON_CLASS}
               aria-pressed={language === key}
               onClick={() => {
-                setLanguage(key);
+                setLanguage(key as 'js' | 'python' | 'cpp' | 'java' | 'csharp');
                 setCopyStatus('');
               }}
             >
@@ -152,7 +178,7 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
         aria-label={`${t('codePanel.title')} ${language}`}
       >
         <code className="block min-w-max">
-          {lines.map((line, index) => (
+          {lines.map((line: string, index: number) => (
             <span
               className={[
                 'grid grid-cols-[38px_minmax(0,1fr)] whitespace-pre pe-3.5',

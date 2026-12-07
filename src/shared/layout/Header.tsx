@@ -23,13 +23,18 @@ const CONTROL_CLASS = [
 ].join(' ');
 
 /** Localized page title from the route table; falls back to the 404 title. */
-function resolveTitle(pathname, t) {
+function resolveTitle(pathname: string, t: (key: string) => string): string {
   const { route, params } = matchRoute(pathname);
   const key = resolveRouteTitleKey(route, params);
   return t(key ?? 'notFound.title');
 }
 
-export default function Header({ theme, onToggleTheme }) {
+export interface HeaderProps {
+  theme: string;
+  onToggleTheme: () => void;
+}
+
+export default function Header({ theme, onToggleTheme }: HeaderProps) {
   const location = useLocation();
   const t = useT();
   const title = resolveTitle(location.pathname, t);

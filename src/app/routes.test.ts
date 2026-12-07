@@ -14,26 +14,24 @@ import { COURSES } from '../data/courses';
 
 const NAMESPACES = ['common', 'catalog', 'trees', 'algorithms', 'dataStructures', 'home', 'about'];
 
-/** @type {Record<string, unknown>} */
-const EN = Object.fromEntries(NAMESPACES.map((ns) => [
+const EN: Record<string, unknown> = Object.fromEntries(NAMESPACES.map((ns) => [
   ns,
   JSON.parse(readFileSync(new URL(`../i18n/locales/en/${ns}.json`, import.meta.url), 'utf8')),
 ]));
 
-/** @param {string} key */
-function hasEnglishKey(key) {
+function hasEnglishKey(key: string): boolean {
   const separator = key.indexOf(':');
   const namespace = separator === -1 ? 'common' : key.slice(0, separator);
   const path = separator === -1 ? key : key.slice(separator + 1);
-  let node = EN[namespace];
+  let node: unknown = EN[namespace];
   for (const part of path.split('.')) {
     if (!node || typeof node !== 'object' || !(part in node)) return false;
-    node = /** @type {Record<string, unknown>} */ (node)[part];
+    node = (node as Record<string, unknown>)[part];
   }
   return true;
 }
 
-const titleOf = (pathname) => {
+const titleOf = (pathname: string) => {
   const { route, params } = matchRoute(pathname);
   return resolveRouteTitleKey(route, params);
 };

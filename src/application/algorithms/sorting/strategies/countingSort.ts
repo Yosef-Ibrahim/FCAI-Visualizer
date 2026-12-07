@@ -177,8 +177,8 @@ export function countingSortStrategy(input: readonly number[]): SortingStep[] {
 
   steps.push({
     multiArray: true,
-    arr: [.../** @type {number[]} */ (output)],
-    array: [.../** @type {number[]} */ (output)],
+    arr: [...(output as number[])],
+    array: [...(output as number[])],
     origArr: [...orig],
     countArr: [...count],
     countArray: [...count],

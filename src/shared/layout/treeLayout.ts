@@ -16,7 +16,7 @@ export interface TreeLayoutInputEdge {
 export interface ComputeTreeLayoutOptions {
   nodes: TreeLayoutInputNode[];
   edges?: TreeLayoutInputEdge[];
-  rootId: TreeNodeId;
+  rootId?: TreeNodeId | null;
   nodeSize?: number;
   nodeWidths?: Map<TreeNodeId, number> | null;
   gap?: number;
@@ -185,11 +185,17 @@ export function computeTreeLayout({
   };
 }
 
+export interface BinarySnapshotNode {
+  value: string | number;
+  left?: BinarySnapshotNode | null;
+  right?: BinarySnapshotNode | null;
+}
+
 /** Project a binary snapshot into the generic layout input. */
-export function binaryLayoutInput(root, { prefix = 'n' } = {}) {
-  const nodes = [];
-  const edges = [];
-  const walk = (node, parentId = null, side = null) => {
+export function binaryLayoutInput(root: BinarySnapshotNode | null | undefined, { prefix = 'n' } = {}) {
+  const nodes: Array<{ id: string; left: string | null; right: string | null }> = [];
+  const edges: Array<{ from: string; to: string; side: 'left' | 'right' | null }> = [];
+  const walk = (node: BinarySnapshotNode | null | undefined, parentId: string | null = null, side: 'left' | 'right' | null = null): string | null => {
     if (!node) return null;
     const id = `${prefix}${node.value}`;
     nodes.push({ id, left: null, right: null });

@@ -11,6 +11,15 @@ const CELL_CLASS = [
 
 const CHAR_CLASS = 'mt-0.5 text-sm leading-[1.2] font-bold text-foreground';
 
+export interface IndexedTextStripProps {
+  text?: string;
+  activeStart?: number;
+  activeEnd?: number;
+  cursorIndex?: number;
+  matchRanges?: Array<[number, number]>;
+  ariaLabel?: string;
+}
+
 export default function IndexedTextStrip({
   text = '',
   activeStart = -1,
@@ -18,10 +27,10 @@ export default function IndexedTextStrip({
   cursorIndex = -1,
   matchRanges = [],
   ariaLabel = 'Indexed input string',
-}) {
+}: IndexedTextStripProps) {
   const chars = Array.from(text);
 
-  const isInMatch = (idx) => matchRanges.some(([start, end]) => idx >= start && idx < end);
+  const isInMatch = (idx: number) => matchRanges.some(([start, end]) => idx >= start && idx < end);
 
   return (
     <div

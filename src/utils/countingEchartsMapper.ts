@@ -42,7 +42,7 @@ function buildPanelBarOption(
     animation: true,
     animationDuration: 200,
     animationDurationUpdate: animDuration,
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
@@ -104,7 +104,7 @@ export function mapCountingInputOption(step: SortingStep | null | undefined, opt
   const animDuration = computeAnimationDuration(speedMs);
   const fonts = resolveChartFontSizes(viewportMode);
 
-  const origArr = step?.origArr ?? initialArray;
+  const origArr = step?.origArr ?? initialArray ?? [];
   const activeIdx = step?.activeIndex ?? step?.activeOrig ?? -1;
 
   const seriesData = origArr.map((val: number | null, idx: number) => ({
@@ -133,7 +133,7 @@ export function mapCountingInputOption(step: SortingStep | null | undefined, opt
  * @returns {EChartsCoreOption}
  */
 export function mapCountingFrequencyOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}) {
-  const { initialArray, speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
+  const { initialArray = [], speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);
   const fonts = resolveChartFontSizes(viewportMode);
@@ -178,7 +178,7 @@ export function mapCountingFrequencyOption(step: SortingStep | null | undefined,
  * @returns {EChartsCoreOption}
  */
 export function mapCountingOutputOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}) {
-  const { initialArray, speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
+  const { initialArray = [], speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);
   const fonts = resolveChartFontSizes(viewportMode);

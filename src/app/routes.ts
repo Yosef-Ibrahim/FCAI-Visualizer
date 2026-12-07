@@ -30,11 +30,9 @@ import { COMPARE_ROUTES } from '../features/compare/routes';
 import { HOME_ROUTES } from '../features/home/routes';
 import { COURSES } from '../data/courses';
 
-/** @typedef {import('./routeUtils').RouteEntry} RouteEntry */
-/** @typedef {import('./routeUtils').NavMeta} NavMeta */
+import type { NavMeta, RouteEntry } from './routeUtils';
 
-/** @type {RouteEntry[]} */
-const COURSE_HOME_ROUTES = [
+const COURSE_HOME_ROUTES: RouteEntry[] = [
   {
     id: 'course-data-structure',
     path: '/courses/data-structure',
@@ -157,17 +155,14 @@ const FALLBACK_ROUTES = [
 /**
  * Normalize a feature table path to the absolute form the router and matcher
  * use. Smoke/sample paths are already absolute.
- * @param {RouteEntry} route
- * @returns {RouteEntry}
  */
-function normalize(route) {
+function normalize(route: RouteEntry): RouteEntry {
   if (route.path === '*') return route;
   const path = route.path.startsWith('/') ? route.path : `/${route.path}`;
   return { ...route, path };
 }
 
-/** @type {readonly RouteEntry[]} */
-export const ROUTES = Object.freeze([
+export const ROUTES: readonly RouteEntry[] = Object.freeze(([
   ...HOME_ROUTES,
   ...COURSE_HOME_ROUTES,
   ...DS_ROUTES,
@@ -185,20 +180,14 @@ export const ROUTES = Object.freeze([
   ...COMPARE_ROUTES,
   ...ABOUT_ROUTES,
   ...FALLBACK_ROUTES,
-].map(normalize));
+] as RouteEntry[]).map(normalize));
 
-/**
- * @param {string} pattern
- * @param {string} pathname
- * @returns {Record<string, string> | null}
- */
-function matchPattern(pattern, pathname) {
+function matchPattern(pattern: string, pathname: string): Record<string, string> | null {
   const segments = pattern.replace(/\/+$/, '').split('/').filter(Boolean);
   const parts = pathname.replace(/\/+$/, '').split('/').filter(Boolean);
   if (segments.length !== parts.length) return null;
 
-  /** @type {Record<string, string>} */
-  const params = {};
+  const params: Record<string, string> = {};
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index];
     if (segment.startsWith(':')) {
@@ -213,25 +202,18 @@ function matchPattern(pattern, pathname) {
 /**
  * First matching route, in table order (static routes precede dynamic ones and
  * the catch-all is last).
- * @param {string} pathname
- * @returns {{ route: RouteEntry, params: Record<string, string> }}
  */
-export function matchRoute(pathname) {
+export function matchRoute(pathname: string): { route: RouteEntry; params: Record<string, string> } {
   for (const route of ROUTES) {
     if (route.path === '*') continue;
     const params = matchPattern(route.path, pathname);
     if (params) return { route, params };
   }
-  const fallback = /** @type {RouteEntry} */ (ROUTES[ROUTES.length - 1]);
+  const fallback = ROUTES[ROUTES.length - 1];
   return { route: fallback, params: {} };
 }
 
-/**
- * @param {RouteEntry} route
- * @param {Record<string, string>} params
- * @returns {string | null}
- */
-export function resolveRouteTitleKey(route, params) {
+export function resolveRouteTitleKey(route: RouteEntry, params: Record<string, string>): string | null {
   if (typeof route.titleKey === 'function') return route.titleKey(params);
   return route.titleKey ?? null;
 }
@@ -239,11 +221,9 @@ export function resolveRouteTitleKey(route, params) {
 /**
  * One URL per route for the layout smoke check; param routes contribute their
  * explicit smoke paths (or one sample).
- * @returns {string[]}
  */
-export function smokeRouteList() {
-  /** @type {string[]} */
-  const urls = [];
+export function smokeRouteList(): string[] {
+  const urls: string[] = [];
   for (const route of ROUTES) {
     if (route.path === '*') continue;
     if (route.smokePaths?.length) {
@@ -264,30 +244,21 @@ export function smokeRouteList() {
 }
 
 /** Sidebar entries in display order. */
-export function navRoutes() {
+export function navRoutes(): Array<RouteEntry & { nav: NavMeta }> {
   return ROUTES
-    .filter((route) => route.nav)
+    .filter((route): route is RouteEntry & { nav: NavMeta } => Boolean(route.nav))
     .sort((left, right) => (
-      /** @type {NavMeta} */ (left.nav).group === /** @type {NavMeta} */ (right.nav).group
-        ? /** @type {NavMeta} */ (left.nav).order - /** @type {NavMeta} */ (right.nav).order
+      left.nav.group === right.nav.group
+        ? left.nav.order - right.nav.order
         : 0
     ));
 }
 
-/**
- * @param {string} courseId
- * @returns {RouteEntry | undefined}
- */
-export function courseHomeRoute(courseId) {
+export function courseHomeRoute(courseId: string): RouteEntry | undefined {
   return ROUTES.find((route) => route.nav?.course === courseId && route.nav.heading);
 }
 
-/**
- * @param {string} courseId
- * @param {string} topicId
- * @returns {string}
- */
-export function topicRoute(courseId, topicId) {
+export function topicRoute(courseId: string, topicId: string): string {
   const route = ROUTES.find((entry) => (
     entry.nav?.course === courseId
     && entry.nav.topic === topicId
@@ -296,19 +267,11 @@ export function topicRoute(courseId, topicId) {
   return route?.path ?? '#';
 }
 
-/**
- * @param {string} courseId
- * @returns {string}
- */
-export function courseRoute(courseId) {
+export function courseRoute(courseId: string): string {
   return courseHomeRoute(courseId)?.path ?? '#';
 }
 
-/**
- * @param {string} toolId
- * @returns {string}
- */
-export function toolRoute(toolId) {
+export function toolRoute(toolId: string): string {
   const route = ROUTES.find((entry) => entry.nav?.group === 'tools' && entry.nav.topic === toolId);
   return route?.path ?? '#';
 }

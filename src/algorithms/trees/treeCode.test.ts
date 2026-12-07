@@ -48,9 +48,9 @@ describe('tree code walkthroughs', () => {
     const AVL = new Function(`${getTreeImplementation('avl', 'js')}; return AVLTree;`)();
     const avl = new AVL();
     values.forEach(value => avl.insert(value));
-    const checkAVL = node => {
+    const checkAVL = (node: { left?: unknown; right?: unknown; height: number } | null): number => {
       if (!node) return -1;
-      const left = checkAVL(node.left), right = checkAVL(node.right);
+      const left = checkAVL(node.left as { left?: unknown; right?: unknown; height: number } | null), right = checkAVL(node.right as { left?: unknown; right?: unknown; height: number } | null);
       expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
       expect(node.height).toBe(1 + Math.max(left, right));
       return node.height;
@@ -60,7 +60,8 @@ describe('tree code walkthroughs', () => {
     const RBT = new Function(`${getTreeImplementation('rbt', 'js')}; return RedBlackTree;`)();
     const rbt = new RBT();
     values.forEach(value => rbt.insert(value));
-    const checkRedBlack = node => {
+    interface RbtTestNode { red?: boolean; left?: RbtTestNode | null; right?: RbtTestNode | null; }
+    const checkRedBlack = (node: RbtTestNode | null | undefined): number => {
       if (!node) return 1;
       if (node.red) {
         expect(node.left?.red ?? false).toBe(false);
@@ -112,7 +113,7 @@ describe('tree code walkthroughs', () => {
     for (const [event, type, action, helper, semantic] of cases) {
       const trace = getTreeStep(event as Record<string, unknown>, String(type), String(action));
       expect(trace).toEqual({ helper, semantic });
-      expect(getTreeCodeLine((getTreeCode(String(type)) as Record<string, unknown>)[String(helper)], String(semantic), 'js')).toBeGreaterThanOrEqual(0);
+      expect(getTreeCodeLine((getTreeCode(String(type)) as Record<string, { semantic?: Record<string, Record<string, number>> }>)[String(helper)], String(semantic), 'js')).toBeGreaterThanOrEqual(0);
     }
 
     expect(getTreeCode('avl').delete.cpp.join('\n')).toContain('updateHeight(node)');

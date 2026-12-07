@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { BinarySnapshotNode } from './treeLayout';
 import {
   TREE_CAMERA_ORIGIN,
   binaryLayoutInput,
@@ -23,9 +24,9 @@ function binaryFixture() {
   };
 }
 
-function layoutFor(root) {
+function layoutFor(root: BinarySnapshotNode | null) {
   const input = binaryLayoutInput(root);
-  return { input, layout: computeTreeLayout({ ...input, nodeSize: NODE_SIZE }) };
+  return { input, layout: computeTreeLayout({ ...input, rootId: input.rootId ?? undefined, nodeSize: NODE_SIZE }) };
 }
 
 describe('computeTreeLayout', () => {
@@ -41,24 +42,24 @@ describe('computeTreeLayout', () => {
       seen.add(`${x},${y}`);
     });
 
-    expect(layout.positions.get('n8').y).toBe(0);
-    expect(layout.positions.get('n4').y).toBe(78);
-    expect(layout.positions.get('n2').y).toBe(156);
+    expect(layout.positions.get('n8')!.y).toBe(0);
+    expect(layout.positions.get('n4')!.y).toBe(78);
+    expect(layout.positions.get('n2')!.y).toBe(156);
   });
 
   it('keeps every left child left of its parent and every right child right of it', () => {
     const fixture = binaryFixture();
     const { layout } = layoutFor(fixture);
 
-    const check = (node, id) => {
+    const check = (node: BinarySnapshotNode | null | undefined, id: string) => {
       if (!node) return;
-      const parent = layout.positions.get(id);
+      const parent = layout.positions.get(id)!;
       if (node.left) {
-        expect(layout.positions.get(`n${node.left.value}`).x).toBeLessThan(parent.x);
+        expect(layout.positions.get(`n${node.left.value}`)!.x).toBeLessThan(parent.x);
         check(node.left, `n${node.left.value}`);
       }
       if (node.right) {
-        expect(layout.positions.get(`n${node.right.value}`).x).toBeGreaterThan(parent.x);
+        expect(layout.positions.get(`n${node.right.value}`)!.x).toBeGreaterThan(parent.x);
         check(node.right, `n${node.right.value}`);
       }
     };
@@ -68,15 +69,15 @@ describe('computeTreeLayout', () => {
   it('places a parent between its two children', () => {
     const { layout } = layoutFor(binaryFixture());
 
-    const parent = layout.positions.get('n8');
-    const left = layout.positions.get('n4');
-    const right = layout.positions.get('n12');
+    const parent = layout.positions.get('n8')!;
+    const left = layout.positions.get('n4')!;
+    const right = layout.positions.get('n12')!;
     expect(left.x).toBeLessThan(parent.x);
     expect(parent.x).toBeLessThan(right.x);
 
-    const inner = layout.positions.get('n4');
-    expect(layout.positions.get('n2').x).toBeLessThan(inner.x);
-    expect(inner.x).toBeLessThan(layout.positions.get('n6').x);
+    const inner = layout.positions.get('n4')!;
+    expect(layout.positions.get('n2')!.x).toBeLessThan(inner.x);
+    expect(inner.x).toBeLessThan(layout.positions.get('n6')!.x);
   });
 
   it('never overlaps nodes on the same level at the requested node size', () => {
@@ -98,7 +99,7 @@ describe('computeTreeLayout', () => {
     const chain = { value: 1, left: null, right: { value: 2, left: null, right: { value: 3, left: null, right: { value: 4, left: null, right: null } } } };
     const { layout } = layoutFor(chain);
 
-    const xs = ['n1', 'n2', 'n3', 'n4'].map((id) => layout.positions.get(id).x);
+    const xs = ['n1', 'n2', 'n3', 'n4'].map((id) => layout.positions.get(id)!.x);
     expect(xs).toEqual([...xs].sort((a, b) => a - b));
     expect(layout.bounds.width).toBeGreaterThan(0);
     expect(layout.bounds.height).toBe(3 * 78 + NODE_SIZE);
@@ -112,8 +113,8 @@ describe('computeTreeLayout', () => {
       { id: 'c', children: [] },
     ];
     const layout = computeTreeLayout({ nodes, rootId: 'root', nodeSize: NODE_SIZE });
-    const root = layout.positions.get('root');
-    const children = ['a', 'b', 'c'].map((id) => layout.positions.get(id));
+    const root = layout.positions.get('root')!;
+    const children = ['a', 'b', 'c'].map((id) => layout.positions.get(id)!);
 
     expect(children[0].x).toBeLessThan(children[1].x);
     expect(children[1].x).toBeLessThan(children[2].x);
@@ -136,12 +137,12 @@ describe('computeTreeLayout', () => {
       nodeSize: NODE_SIZE,
     });
 
-    expect(leftLayout.positions.get('left').x).toBeLessThan(leftLayout.positions.get('p').x);
-    expect(rightLayout.positions.get('right').x).toBeGreaterThan(rightLayout.positions.get('p').x);
+    expect(leftLayout.positions.get('left')!.x).toBeLessThan(leftLayout.positions.get('p')!.x);
+    expect(rightLayout.positions.get('right')!.x).toBeGreaterThan(rightLayout.positions.get('p')!.x);
   });
 
   it('returns empty bounds for a missing root', () => {
-    const layout = computeTreeLayout({ nodes: [], rootId: null });
+    const layout = computeTreeLayout({ nodes: [], rootId: undefined });
     expect(layout.positions.size).toBe(0);
     expect(layout.bounds).toEqual({ minX: 0, maxX: 0, minY: 0, maxY: 0, width: 0, height: 0 });
   });

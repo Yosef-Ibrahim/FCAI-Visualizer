@@ -37,7 +37,7 @@ describe('Data Structure Abstract Factory', () => {
       const engine = item.createEngine() as Record<string, unknown>;
       expect(item.hasEngine).toBe(true);
       expect(engine.kind).toBe(kind);
-      expect(Object.keys(engine.commands).length).toBeGreaterThan(0);
+      expect(Object.keys(engine.commands as Record<string, unknown>).length).toBeGreaterThan(0);
       expect(engine.constructor).toBe(Object);
     }
   });
@@ -104,7 +104,7 @@ describe('Data Structure Abstract Factory', () => {
 
 describe('operation template', () => {
   it('runs hooks in the fixed order', () => {
-    const calls = [];
+    const calls: string[] = [];
     const result = runOperationTemplate(
       {
         validate: () => { calls.push('validate'); return true; },

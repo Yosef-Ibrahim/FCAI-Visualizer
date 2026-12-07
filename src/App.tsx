@@ -1,4 +1,5 @@
 import { Suspense, lazy } from 'react';
+import type { ComponentType } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router';
 import { Analytics } from '@vercel/analytics/react';
 import { Skeleton } from './components/ui/skeleton';
@@ -8,8 +9,8 @@ import { ROUTES } from './app/routes';
 
 const ROUTE_COMPONENTS = new Map(
   ROUTES
-    .filter((route) => route.load)
-    .map((route) => [route.id, lazy(route.load)]),
+    .filter((route): route is typeof route & { load: NonNullable<typeof route.load> } => Boolean(route.load))
+    .map((route) => [route.id, lazy(route.load as () => Promise<{ default: ComponentType<Record<string, unknown>> }>)]),
 );
 
 function RouteFallback() {

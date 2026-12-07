@@ -1,44 +1,52 @@
-// @ts-check
+import type { ComponentType } from 'react';
 
-/** @typedef {'workspace' | 'courses' | 'tools'} NavGroup */
+export type NavGroup = 'workspace' | 'courses' | 'tools';
 
-/**
- * @typedef {Object} NavMeta
- * @property {NavGroup} group
- * @property {string} [course] Course id from `src/data/courses.js`.
- * @property {string} [topic] Topic id from `src/data/courses.js`.
- * @property {boolean} [heading] Marks the course overview link.
- * @property {string} labelKey
- * @property {any} icon Lucide icon component.
- * @property {number} order
- */
+export interface NavMeta {
+  group: NavGroup;
+  /** Course id from `src/data/courses.ts`. */
+  course?: string;
+  /** Topic id from `src/data/courses.ts`. */
+  topic?: string;
+  /** Marks the course overview link. */
+  heading?: boolean;
+  labelKey: string;
+  /** Lucide icon component. */
+  icon: ComponentType<{ size?: number; className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+  order: number;
+}
 
-/**
- * @typedef {Object} RouteEntry
- * @property {string} id Stable unique id.
- * @property {string} path Route path, with or without a leading slash.
- * @property {() => Promise<any>} [load] Lazy component loader.
- * @property {{ [key: string]: string }} [props] Props passed to the page.
- * @property {string | ((params: Record<string, string>) => string | null)} [titleKey]
- *   Header i18n key, or a function that maps matched params to a key.
- * @property {NavMeta} [nav] Sidebar placement.
- * @property {boolean} [legacy] Legacy alias kept for deep links.
- * @property {Record<string, string>} [samples] Values for `:params` in the smoke list.
- * @property {string[]} [smokePaths] Explicit extra smoke URLs for param routes.
- */
+export interface RouteEntry {
+  /** Stable unique id. */
+  id: string;
+  /** Route path, with or without a leading slash. */
+  path: string;
+  /** Whether this entry is the index route. */
+  index?: boolean;
+  /** Lazy component loader. */
+  load?: () => Promise<{ default: ComponentType<never> }>;
+  /** Props passed to the page. */
+  props?: Record<string, string>;
+  /** Header i18n key, or a function that maps matched params to a key. */
+  titleKey?: string | ((params: Record<string, string>) => string | null);
+  /** Sidebar placement. */
+  nav?: NavMeta;
+  /** Legacy alias kept for deep links. */
+  legacy?: boolean;
+  /** Values for `:params` in the smoke list. */
+  samples?: Record<string, string>;
+  /** Explicit extra smoke URLs for param routes. */
+  smokePaths?: string[];
+}
 
 /**
  * Build a title resolver that only accepts known algorithm slugs, so an
  * unknown slug keeps the 404 title (matching the pre-route-table Header).
- * @param {string[]} slugs
- * @returns {(params: Record<string, string>) => string | null}
  */
-export function algorithmTitleKey(slugs) {
+export function algorithmTitleKey(slugs: string[]): (params: Record<string, string>) => string | null {
   const known = new Set(slugs);
-  return (params) => {
+  return (params: Record<string, string>) => {
     const slug = params.algo;
     return slug && known.has(slug) ? `algorithms:${slug}.name` : null;
   };
 }
-
-export {};

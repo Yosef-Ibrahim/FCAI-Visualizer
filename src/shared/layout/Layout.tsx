@@ -28,7 +28,15 @@ const CONTENT_CLASS = [
   'theme-light:[background-size:24px_24px]',
 ].join(' ');
 
-function LayoutFrame({ locale, isRTL, theme, toggleTheme, sidebarCollapsed }) {
+interface LayoutFrameProps {
+  locale: string;
+  isRTL: boolean;
+  theme: string;
+  toggleTheme: () => void;
+  sidebarCollapsed: boolean;
+}
+
+function LayoutFrame({ locale, isRTL, theme, toggleTheme, sidebarCollapsed }: LayoutFrameProps) {
   const { isMobile, setOpen } = useSidebar();
   const t = useT();
 

@@ -1,3 +1,4 @@
+import type { KeyboardEvent, PointerEvent, ReactNode, WheelEvent } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 
@@ -20,7 +21,7 @@ const CONTROL_BUTTON_CLASS = [
   'hover:border-border hover:bg-surface-2 hover:text-accent',
 ].join(' ');
 
-function clampZoom(value) {
+function clampZoom(value: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, value));
 }
 
@@ -29,15 +30,31 @@ function clampZoom(value) {
  * Supports mouse drag, single-finger touch drag, wheel zoom, zoom buttons,
  * double-click reset, keyboard +/-/0, and automatic fit-on-resize via ResizeObserver.
  */
+interface DragState {
+  pointerId: number;
+  startX: number;
+  startY: number;
+  originX: number;
+  originY: number;
+}
+
+export interface SvgCameraViewportProps {
+  contentWidth: number;
+  contentHeight: number;
+  ariaLabel: string;
+  className?: string;
+  children: ReactNode;
+}
+
 export default function SvgCameraViewport({
   contentWidth,
   contentHeight,
   ariaLabel,
   className = '',
   children,
-}) {
-  const containerRef = useRef(null);
-  const dragRef = useRef(null);
+}: SvgCameraViewportProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const dragRef = useRef<DragState | null>(null);
   const [camera, setCamera] = useState({ x: 0, y: 0, scale: 1 });
   const [isDragging, setIsDragging] = useState(false);
 
@@ -78,7 +95,7 @@ export default function SvgCameraViewport({
     };
   }, [computeFit]);
 
-  const zoomAtCenter = useCallback((factor) => {
+  const zoomAtCenter = useCallback((factor: number) => {
     const el = containerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -95,7 +112,7 @@ export default function SvgCameraViewport({
     });
   }, []);
 
-  const handleWheel = useCallback((event) => {
+  const handleWheel = useCallback((event: WheelEvent<HTMLDivElement>) => {
     const el = containerRef.current;
     if (!el) return;
     event.preventDefault();
@@ -114,9 +131,9 @@ export default function SvgCameraViewport({
     });
   }, []);
 
-  const handlePointerDown = useCallback((event) => {
+  const handlePointerDown = useCallback((event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== undefined && event.button !== 0 && event.button !== 1) return;
-    if (event.target.closest('[data-slot="svg-cam-controls"]')) return;
+    if ((event.target as Element | null)?.closest('[data-slot="svg-cam-controls"]')) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
@@ -128,7 +145,7 @@ export default function SvgCameraViewport({
     setIsDragging(true);
   }, [camera.x, camera.y]);
 
-  const handlePointerMove = useCallback((event) => {
+  const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     const dx = event.clientX - drag.startX;
@@ -140,14 +157,14 @@ export default function SvgCameraViewport({
     }));
   }, []);
 
-  const handlePointerUp = useCallback((event) => {
+  const handlePointerUp = useCallback((event: PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     setIsDragging(false);
   }, []);
 
-  const handleKeyDown = useCallback((event) => {
+  const handleKeyDown = useCallback((event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === '+' || event.key === '=') {
       event.preventDefault();
       zoomAtCenter(1.18);

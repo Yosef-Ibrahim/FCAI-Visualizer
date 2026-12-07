@@ -24,10 +24,10 @@ const CASES = [
   { name: 'one repeated value', input: [7, 7, 7] },
 ];
 
-const sortedCopy = (values) => [...values].sort((a, b) => a - b);
+const sortedCopy = (values: number[]) => [...values].sort((a, b) => a - b);
 
 /** The array the visualizer ends on: `arr`, or `outputArr` for counting sort. */
-const finalArrayOf = (steps) => {
+const finalArrayOf = (steps: Array<{ arr?: number[]; outputArr?: number[] }>) => {
   const last = steps[steps.length - 1];
   return last.arr ?? last.outputArr ?? [];
 };

@@ -62,7 +62,16 @@ const SECTION_TITLE_CLASS = [
   'text-[color-mix(in_srgb,var(--text-muted)_82%,var(--text))] first:mt-[5px]',
 ].join(' ');
 
-function SidebarLink({ to, label, icon: Icon, onNavigate, end = false, topic = false }) {
+interface SidebarLinkProps {
+  to: string;
+  label: string;
+  icon: import('react').ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+  onNavigate: () => void;
+  end?: boolean;
+  topic?: boolean;
+}
+
+function SidebarLink({ to, label, icon: Icon, onNavigate, end = false, topic = false }: SidebarLinkProps) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton asChild className={topic ? `${ROW_CLASS} ${TOPIC_ROW_CLASS}` : `${ROW_CLASS} min-h-[39px]`}>
@@ -152,7 +161,7 @@ export default function Sidebar() {
             <SidebarGroupLabel className={SECTION_TITLE_CLASS}>{t('nav.courses')}</SidebarGroupLabel>
             <SidebarGroupContent>
               {COURSE_SECTIONS.map(({ course, heading, topics }) => {
-                if (!heading) return null;
+                if (!heading?.nav) return null;
                 const HeadingIcon = heading.nav.icon;
                 return (
                   <div className="my-1 mb-2" key={course.id}>

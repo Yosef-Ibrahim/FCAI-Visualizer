@@ -12,7 +12,7 @@ const languageSwitcher = readFileSync(
 // `theme.css` declares `:root` more than once: the shadcn token map, the runtime
 // palette every contrast check reads, and the compact-header override. Pick the
 // block that actually declares the palette.
-function themeBlock(selector, marker) {
+function themeBlock(selector: string, marker?: string) {
   const needle = `${selector} {`;
   let selectorIndex = tokens.indexOf(needle);
   while (selectorIndex >= 0) {
@@ -25,7 +25,7 @@ function themeBlock(selector, marker) {
   throw new Error(`Missing theme selector: ${selector}`);
 }
 
-function color(block, name) {
+function color(block: string, name: string): string {
   const declaration = block.match(
     new RegExp(`(?:^|\\n)\\s*--${name}:\\s*(#[\\da-f]{6})\\b`, 'i'),
   );
@@ -33,20 +33,20 @@ function color(block, name) {
   return declaration[1];
 }
 
-function luminance(hex) {
-  const channels = hex.slice(1).match(/.{2}/g).map((channel) => parseInt(channel, 16) / 255);
+function luminance(hex: string): number {
+  const channels = (hex.slice(1).match(/.{2}/g) ?? []).map((channel) => parseInt(channel, 16) / 255);
   const linear = channels.map((channel) => (
     channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
   ));
   return linear.reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
 }
 
-function contrast(foreground, background) {
+function contrast(foreground: string, background: string): number {
   const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
   return (values[0] + 0.05) / (values[1] + 0.05);
 }
 
-function expectContrast(foreground, background, minimum) {
+function expectContrast(foreground: string, background: string, minimum: number): void {
   expect(contrast(foreground, background)).toBeGreaterThanOrEqual(minimum);
 }
 

@@ -125,7 +125,7 @@ describe('every registered algorithm honours the Step contract', () => {
 
       steps.forEach((step, index) => {
         languages.forEach((language) => {
-          const line = step.codeLines?.[language];
+          const line = (step.codeLines as Record<string, number> | undefined)?.[language];
           if (typeof line !== 'number' || line < 0) return;
 
           expect(
@@ -143,7 +143,7 @@ describe('every registered algorithm honours the Step contract', () => {
 // JavaScript snippet, so it can point past the end of a shorter snippet.
 describe('known limitations', () => {
   it.fails('the fallback code line exists in every snippet', () => {
-    const outOfRange = [];
+    const outOfRange: string[] = [];
 
     for (const algorithm of algorithms) {
       const snippets = algorithm.codeSnippets ?? {};
@@ -154,7 +154,7 @@ describe('known limitations', () => {
 
       steps.forEach((step, index) => {
         languages.forEach((language) => {
-          if (step.codeLines?.[language] !== undefined) return;
+          if ((step.codeLines as Record<string, number> | undefined)?.[language] !== undefined) return;
 
           const line = step.codeLine;
           if (typeof line !== 'number' || line < 0) return;

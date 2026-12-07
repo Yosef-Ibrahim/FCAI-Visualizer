@@ -14,15 +14,15 @@ export interface StepParams {
 }
 
 export class Step {
-  arr: number[] | undefined;
-  compare: number[] | null;
-  swap: number[] | null;
-  sorted: number[] | null;
-  current: number | number[] | null;
-  found: number | number[] | boolean | null;
-  msg: string;
-  codeLine: number;
-  codeLines: CodeLinesMap | null;
+  arr?: number[];
+  compare?: number[] | null;
+  swap?: number[] | null;
+  sorted?: number[] | null;
+  current?: number | number[] | null;
+  found?: number | number[] | boolean | null;
+  msg?: string;
+  codeLine?: number;
+  codeLines?: CodeLinesMap | null;
   [key: string]: unknown;
 
   constructor({

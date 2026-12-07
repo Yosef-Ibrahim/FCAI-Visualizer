@@ -1,3 +1,4 @@
+import type { Step } from '../../domain/algorithms/Step';
 // ─────────────────────────────────────────────────────────────────────────────
 // Searching Step Generators
 // Each function returns a `steps` array. Every step object contains:
@@ -21,10 +22,10 @@
  * Linear Search — O(n)
  * Scans every element from index 0 to n-1.
  */
-export function genLinearSearchSteps(arr, target) {
+export function genLinearSearchSteps(arr: number[], target: number): Step[] {
   const a = [...arr];
   const n = a.length;
-  const steps = [];
+  const steps: Step[] = [];
   const scanned: number[] = [];
 
   steps.push({
@@ -83,10 +84,10 @@ export function genLinearSearchSteps(arr, target) {
  * Binary Search — O(log n)
  * Array MUST be sorted. Halves the search space each iteration.
  */
-export function genBinarySearchSteps(arr, target) {
+export function genBinarySearchSteps(arr: number[], target: number): Step[] {
   const a = [...arr].sort((x, y) => x - y); // ensure sorted
   const n = a.length;
-  const steps = [];
+  const steps: Step[] = [];
   const scanned: number[] = [];
 
   steps.push({
@@ -180,11 +181,11 @@ export function genBinarySearchSteps(arr, target) {
  * Jump Search — O(√n)
  * Array MUST be sorted. Jumps in blocks of √n, then linear-scans backward.
  */
-export function genJumpSearchSteps(arr, target) {
+export function genJumpSearchSteps(arr: number[], target: number): Step[] {
   const a = [...arr].sort((x, y) => x - y); // ensure sorted
   const n = a.length;
   const step = Math.floor(Math.sqrt(n));
-  const steps = [];
+  const steps: Step[] = [];
   const scanned: number[] = [];
 
   steps.push({

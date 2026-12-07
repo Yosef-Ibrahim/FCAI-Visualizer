@@ -13,7 +13,7 @@ export function useSidebarMediaQuery() {
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mediaQuery = window.matchMedia(SIDEBAR_MEDIA_QUERY);
-    const handleChange = (event) => setSidebarCollapsed(event.matches);
+    const handleChange = (event: MediaQueryListEvent) => setSidebarCollapsed(event.matches);
     mediaQuery.addEventListener('change', handleChange);
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [setSidebarCollapsed]);

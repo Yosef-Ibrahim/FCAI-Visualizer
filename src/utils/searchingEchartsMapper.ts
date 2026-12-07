@@ -160,11 +160,11 @@ export function mapSearchingStepToEChartsOption(step: SearchingStep | null | und
 
   const palette = resolveSearchingPalette(theme);
   const fonts = resolveChartFontSizes(viewportMode);
-  const rawArr = step && Array.isArray(step.arr) ? step.arr : initialArray;
+  const rawArr = step && Array.isArray(step.arr) ? step.arr : (initialArray ?? []);
   const values = rawArr.map((value: number) => Number(value) || 0);
   const maxVal = Math.max(1, ...values);
   const showLabels = values.length <= 32;
-  const pointers = buildSearchingPointers(step, strategyName, palette);
+  const pointers = buildSearchingPointers(step, strategyName ?? '', palette);
   const hasBlock =
     strategyName === 'jump-search' &&
     step &&
@@ -205,7 +205,7 @@ export function mapSearchingStepToEChartsOption(step: SearchingStep | null | und
     animation: true,
     animationDuration: 180,
     animationDurationUpdate: computeAnimationDuration(speedMs),
-    animationEasingUpdate: 'cubicOut',
+    animationEasingUpdate: 'cubicOut' as const,
     tooltip: {
       trigger: 'item',
       backgroundColor: palette.tooltipBg,

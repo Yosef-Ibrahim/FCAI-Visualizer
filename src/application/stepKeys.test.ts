@@ -199,7 +199,8 @@ describe('translation keys used by the algorithms', () => {
 
   it('interpolates the parameters a step carries', () => {
     const algorithm = getAllAlgorithms().find((candidate) => candidate.id === 'bubble');
-    const step = algorithm.generateSteps(algorithm.getDefaultInput())[0];
+    expect(algorithm).toBeDefined();
+    const step = algorithm!.generateSteps(algorithm!.getDefaultInput())[0];
 
     const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
 
