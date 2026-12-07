@@ -75,4 +75,4 @@
 ## Phase 6: Strictness Lock-In
 - [x] Task 40: Audit and resolve `// TODO: Define strict type` markers and verify zero `any` usages in `src/`
 - [x] Task 41a: Convert `src/styles/colorContracts.test.js` → `.ts`, lock `allowJs: false`, enable `alwaysStrict`, `strictBindCallApply`, `strictFunctionTypes`, `useUnknownInCatchVariables`, `noImplicitThis`, and clear all strict errors across core/shared/app/UI layers (`npm run verify` green)
-- [ ] Task 41b: Convert remaining JSDoc tags and resolve `strictNullChecks` + `noImplicitAny` diagnostics across `src/features/*` and `src/components/scheduling/*` (4,289 errors in 308 files), then flip `"strict": true` in `tsconfig.json`
+- [x] Task 41b: Convert remaining JSDoc tags and resolve `strictNullChecks` + `noImplicitAny` diagnostics across `src/features/*` and `src/components/scheduling/*`, then flip `"strict": true` in `tsconfig.json`

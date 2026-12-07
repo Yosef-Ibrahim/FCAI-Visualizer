@@ -16,16 +16,30 @@ import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
-import { preview } from 'vite';
+import { createServer, preview } from 'vite';
 import { chromium } from 'playwright';
-import { smokeRouteList } from '../src/app/routes.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.SMOKE_PORT || 4173);
 
 // Derived from the single route table so a new page cannot be missed. Param
 // routes contribute one sample (or their explicit extra URLs).
-const ROUTES = smokeRouteList();
+async function loadSmokeRoutes() {
+  const loader = await createServer({
+    root,
+    logLevel: 'error',
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+  });
+  try {
+    const routesMod = await loader.ssrLoadModule('/src/app/routes.ts');
+    return routesMod.smokeRouteList();
+  } finally {
+    await loader.close();
+  }
+}
+
+const ROUTES = await loadSmokeRoutes();
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
