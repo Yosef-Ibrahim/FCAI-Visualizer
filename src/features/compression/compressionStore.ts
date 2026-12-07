@@ -227,8 +227,9 @@ export interface CompressionStoreState {
   algoId: string;
   input: Record<string, unknown>;
   params: Record<string, unknown>;
-  result: { originalBits?: number; compressedBits?: number; frequencies?: Record<string, number>; entropy?: number; sampleCount?: number; blockCount?: number; metrics?: Record<string, number>; summary?: Record<string, unknown>; table?: Record<string, string>; [key: string]: unknown } | null;
-  decoded: { text?: string; tokens?: unknown[]; samples?: number[]; length?: number; [key: string]: unknown } | null;
+  summary?: { originalBits?: number; compressedBits?: number; entropy?: number; sampleCount?: number; blockCount?: number; [key: string]: unknown } | null;
+  result: { codebook?: Record<string, string>; payload?: { frequencies?: Record<string, number>; [key: string]: unknown }; retainedCoefficients?: number; originalBits?: number; compressedBits?: number; frequencies?: Record<string, number>; entropy?: number; sampleCount?: number; blockCount?: number; metrics?: Record<string, number>; summary?: Record<string, unknown>; table?: Record<string, string>; codes?: Record<string, string>; [key: string]: unknown } | null;
+  decoded: { text?: string; steps?: Array<Record<string, unknown>>; tokens?: unknown[]; samples?: number[]; length?: number; [key: string]: unknown } | null;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;

@@ -65,8 +65,8 @@ const startInputs = initialInputs();
 
 export interface SchedulingStoreState {
   algoId: string;
-  inputsByAlgo: Record<string, Record<string, unknown>>;
-  draftsByAlgo: Record<string, Record<string, unknown>>;
+  inputsByAlgo: Record<string, { processes: Array<Record<string, unknown>>; [key: string]: unknown }>;
+  draftsByAlgo: Record<string, { rows: Array<Record<string, unknown>>; processes?: Array<Record<string, unknown>>; [key: string]: unknown }>;
   stepsByAlgo: Record<string, Array<Record<string, unknown>>>;
   processCount: number;
   processCounts: readonly number[];
@@ -80,7 +80,7 @@ export interface SchedulingStoreState {
   selectedPid: string | null;
   lang: string;
   infoTab: string;
-  threeDNotice: string | null;
+  threeDNotice: string | { key: string; retry?: boolean; [key: string]: unknown } | null;
   setAlgo: (id: string) => void;
   setProcessCount: (count: number) => void;
   randomize: (count?: number) => void;
@@ -104,7 +104,7 @@ export interface SchedulingStoreState {
   setLang: (lang: string) => void;
   setInfoTab: (tab: string) => void;
   setViewMode: (mode: string) => void;
-  setThreeDNotice: (notice: string | null) => void;
+  setThreeDNotice: (notice: string | { key: string; retry?: boolean; [key: string]: unknown } | null) => void;
   [key: string]: unknown;
 }
 
@@ -208,7 +208,7 @@ export const useSchedulingStore = create<SchedulingStoreState>((set, get) => {
         set({ inputError: { key: 'errors.maxProcesses' } });
         return;
       }
-      const lastArrival = Number.parseInt(draft.rows[draft.rows.length - 1]?.arrival ?? '0', 10);
+      const lastArrival = Number.parseInt(String(draft.rows[draft.rows.length - 1]?.arrival ?? '0'), 10);
       const newRow = {
         pid: nextPid(draft.rows),
         arrival: String((Number.isFinite(lastArrival) ? lastArrival : 0) + 1),

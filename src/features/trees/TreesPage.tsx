@@ -65,14 +65,14 @@ export default function TreesPage({ fixedType }) {
   const displayed = useMemo(
     () => (type === 'trie'
       ? (stepTree ?? committed)
-      : { root: stepTree ?? committed?.root ?? null }),
+      : { root: stepTree ?? (committed as { root?: unknown } | null)?.root ?? null }),
     [type, stepTree, committed],
   );
   const layout = useMemo(() => layoutFor(type, displayed), [type, displayed]);
   const stats = useMemo(() => statsFor(type, displayed, traversal), [type, displayed, traversal]);
 
   const hasTree = type === 'trie'
-    ? (committed?.words?.length ?? 0) > 0
+    ? ((committed as { words?: string[] } | null)?.words?.length ?? 0) > 0
     : statsFor(type, committed, traversal).count > 0;
   const isInterval = type === 'interval';
   const isBinary = type !== 'btree' && type !== 'trie' && !isInterval;

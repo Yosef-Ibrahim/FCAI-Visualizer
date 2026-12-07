@@ -21,7 +21,7 @@ describe('Interval Tree store integration', () => {
     store.run();
 
     const result = useTreesStore.getState();
-    expect(countNodes(result.tree.root)).toBe(2);
+    expect(countNodes((result.tree as { root: unknown }).root)).toBe(2);
     expect(result.notice).toBeNull();
     expect(result.steps.some((step) => step.kind === 'duplicate')).toBe(true);
     expect(validateTree(result.tree)).toEqual([]);
@@ -37,7 +37,7 @@ describe('Interval Tree store integration', () => {
     useTreesStore.getState().setIntervalStrategy('red-black');
     const rebuilt = useTreesStore.getState();
     expect(rebuilt.intervalStrategy).toBe('red-black');
-    expect(rebuilt.tree.strategy).toBe('red-black');
+    expect((rebuilt.tree as { strategy: string }).strategy).toBe('red-black');
     expect(inOrder(rebuilt.tree)).toEqual(intervalsBeforeSwitch);
     expect(validateTree(rebuilt.tree)).toEqual([]);
 
@@ -47,7 +47,7 @@ describe('Interval Tree store integration', () => {
     rebuilt.run();
 
     const query = useTreesStore.getState();
-    expect(query.steps.at(-1).roles.matched).toHaveLength(3);
+    expect((query.steps.at(-1)?.roles as { matched?: unknown[] })?.matched).toHaveLength(3);
     expect(query.lastOp).toBe('search');
   });
 

@@ -40,7 +40,7 @@ describe('tree code alignment', () => {
       ];
       for (const [operation, step] of traces) {
         const trace = binaryCodeTrace(type, operation, step);
-        const helper = getTreeCode(type)[trace.helper];
+        const helper = (getTreeCode(String(type)) as Record<string, unknown>)[trace.helper];
         expect(helper, `${type}/${operation}: helper ${trace.helper}`).toBeTruthy();
         for (const lang of TREE_CODE_LANGUAGES) {
           const line = getTreeCodeLine(helper, trace.semantic, lang);
@@ -74,10 +74,10 @@ describe('tree code alignment', () => {
 
   it('resolves the implementation start of every helper it offers', () => {
     for (const [type] of BINARY) {
-      for (const helper of Object.keys(getTreeCode(type))) {
+      for (const helper of Object.keys(getTreeCode(String(type)))) {
         for (const lang of TREE_CODE_LANGUAGES) {
-          const source = getTreeImplementation(type, lang);
-          const start = getTreeImplementationLine(type, helper, lang);
+          const source = getTreeImplementation(String(type), lang);
+          const start = getTreeImplementationLine(String(type), helper, lang);
           expect(start, `${type}/${helper}/${lang}`).toBeGreaterThanOrEqual(0);
           expect(start).toBeLessThan(linesOf(source).length);
         }

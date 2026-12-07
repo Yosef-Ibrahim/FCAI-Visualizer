@@ -33,7 +33,7 @@ export default function DistanceTable({ step }) {
           <li key={id} className={GX_STRIP_CHIP_CLASS}>
             <span className={`${GX_DISTANCE_NODE_CLASS} ltr-keep`}>{id}</span>
             <span className={`${GX_DISTANCE_VALUE_CLASS} ltr-keep`}>
-              {Number.isFinite(value) ? value : '∞'}
+              {Number.isFinite(value) ? String(value) : '∞'}
             </span>
           </li>
         ))}

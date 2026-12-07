@@ -59,7 +59,7 @@ function fillRect(data, width, x0, y0, x1, y1, value) {
  * @param {{ size?: number, seed?: number }} [options]
  * @returns {{ width: number, height: number, data: Uint8Array, preset: string, seed: number }}
  */
-export function makeTestImage(preset = 'gradient', { size = IMAGE_LIMITS.maxSize, seed = 1337 } = {}) {
+export function makeTestImage(preset = 'gradient', { size = IMAGE_LIMITS.maxSize, seed = 1337 }: { size?: number; seed?: number } = {}) {
   assertPreset(preset);
   assertSize(size);
   const rng = createRng(seed);

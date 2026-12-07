@@ -92,9 +92,9 @@ export function applyAlgorithmAnswer(score, isCorrect, questionId) {
  */
 export function collectAchievements(scores, algorithms, existing = []) {
   const achievements = new Set(existing);
-  const totalCorrect = Object.values(scores).reduce((sum, score) => sum + (score.correct ?? 0), 0);
+  const totalCorrect = (Object.values(scores) as Array<{ correct: number; total: number; xp?: number; bestStreak?: number }>).reduce((sum, score) => sum + (score.correct ?? 0), 0);
   if (totalCorrect >= 1) achievements.add('first-correct');
   if (totalCorrect >= 100) achievements.add('century');
-  if (Object.values(algorithms).some((item) => (item.bestStreak ?? 0) >= 10)) achievements.add('streak-10');
+  if ((Object.values(algorithms) as Array<{ bestStreak?: number; total?: number; correct?: number }>).some((item) => (item.bestStreak ?? 0) >= 10)) achievements.add('streak-10');
   return [...achievements];
 }

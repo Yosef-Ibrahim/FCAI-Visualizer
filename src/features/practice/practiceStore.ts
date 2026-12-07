@@ -88,7 +88,7 @@ export interface PracticeStoreState {
   filter: string;
   topic: string | null;
   level: string;
-  length: number;
+  length: number | 'all';
   showTrace: boolean;
   resetArmed: boolean;
   savedLoading: boolean;
@@ -104,10 +104,10 @@ export interface PracticeStoreState {
   answers: Array<Record<string, unknown>>;
   score: { correct: number; total: number };
   streak: number;
-  progress: { saved?: Array<{ id: string; topic: string; [key: string]: unknown }>; byTopic?: Record<string, { attempts?: number; correct?: number; [key: string]: unknown }>; scores?: Record<string, { total: number; correct: number; xp: number; [key: string]: unknown }>; history?: Array<Record<string, unknown>>; topics?: Record<string, { attempts?: number; correct?: number; bestStreak?: number; mastered?: boolean; [key: string]: unknown }>; [key: string]: unknown };
+  progress: { saved?: Array<{ id: string; topic: string; [key: string]: unknown }>; byTopic?: Record<string, { attempts?: number; correct?: number; [key: string]: unknown }>; scores?: Record<string, { total: number; correct: number; xp: number; [key: string]: unknown }>; history?: Array<Record<string, unknown>>; algorithms?: Record<string, { total: number; correct: number; [key: string]: unknown }>; topics?: Record<string, { attempts?: number; correct?: number; bestStreak?: number; mastered?: boolean; [key: string]: unknown }>; [key: string]: unknown };
   setFilter: (filter: string) => void;
   setLevel: (level: string) => void;
-  setLength: (length: number) => void;
+  setLength: (length: number | 'all') => void;
   toggleTrace: () => void;
   setResetArmed: (resetArmed: boolean) => void;
   openTopic: (topic: string) => void;
@@ -186,7 +186,7 @@ export const usePracticeStore = create<PracticeStoreState>((set, get) => ({
       pool = selectSessionQuestions(bank, {
         limit: length === 'all' ? Infinity : Number(length),
         difficulty: level,
-        seenIds,
+        seenIds: seenIds as Iterable<string>,
       });
     }
 
@@ -264,7 +264,7 @@ export const usePracticeStore = create<PracticeStoreState>((set, get) => ({
     };
     writeProgress(next);
     set({
-      progress: next,
+      progress: next as PracticeStoreState["progress"],
       savedQuestions: exists
         ? savedQuestions.filter((entry) => !(entry.id === question.id && entry.topic === question.topic))
         : savedQuestions,

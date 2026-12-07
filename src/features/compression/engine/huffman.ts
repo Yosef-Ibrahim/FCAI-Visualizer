@@ -200,7 +200,7 @@ function validateCodebook(codebook) {
   if (!codebook || typeof codebook !== 'object' || Array.isArray(codebook)) {
     throw new TypeError('Provide a Huffman codebook object.');
   }
-  const entries = Object.entries(codebook);
+  const entries = Object.entries(codebook) as Array<[string, string]>;
   if (entries.length > 256) throw new RangeError('A Huffman codebook cannot contain more than 256 symbols.');
   for (const [symbol, code] of entries) {
     if (Array.from(symbol).length !== 1 || typeof code !== 'string' || !/^[01]+$/.test(code)) {

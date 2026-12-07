@@ -7,6 +7,7 @@
 import { TEXT_LIMITS, WAVEFORM_LIMITS, LOSSY_LIMITS, IMAGE_LIMITS } from '../engine/limits';
 
 export class CompressionInputError extends Error {
+  key: string;
   /**
    * @param {string} key Translation key under `compression:errors`.
    * @param {string} [detail]
@@ -71,7 +72,7 @@ export function parseFrequencyJson(value) {
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || Object.keys(parsed).length === 0) {
     throw new CompressionInputError('frequenciesInvalid');
   }
-  const entries = Object.entries(parsed);
+  const entries = Object.entries(parsed) as Array<[string, number]>;
   if (!entries.every(([symbol]) => Array.from(symbol).length === 1)) {
     throw new CompressionInputError('frequenciesSymbols');
   }

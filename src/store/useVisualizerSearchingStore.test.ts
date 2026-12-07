@@ -18,7 +18,7 @@ const SCOPE = [1, 3, 5, 7, 9];
  *
  * @param {Partial<ReturnType<typeof useVisualizerSearchingStore.getState>>} patch
  */
-function seedStore(patch = {}) {
+function seedStore(patch: { strategyName?: 'linear-search' | 'binary-search' | 'jump-search'; initialArray?: number[]; target?: string } = {}) {
   const strategyName = patch.strategyName ?? 'linear-search';
   const initialArray = patch.initialArray ?? [...SCOPE];
   const target = patch.target ?? '5';

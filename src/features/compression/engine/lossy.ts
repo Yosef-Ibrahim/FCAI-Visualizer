@@ -49,7 +49,7 @@ function quantize(value, stepSize) {
   return Math.sign(value) * quantizedMagnitude;
 }
 
-export function calculateDistortion(original, reconstructed, peakValue) {
+export function calculateDistortion(original: number[], reconstructed: number[], peakValue = 255) {
   if (!Array.isArray(original) || !Array.isArray(reconstructed) || original.length !== reconstructed.length || original.length === 0) {
     throw new TypeError('Distortion metrics require equally sized, non-empty arrays.');
   }
@@ -200,7 +200,7 @@ export function compressDCT(inputBlock, stepSize = 8) {
   }));
   // The quantization steps share one immutable final matrix for the UI history.
   for (const step of steps) {
-    if (step.type === 'dctQuantize') step.quantizedCoefficients = quantizedCoefficients;
+    if (step.type === 'dctQuantize') (step as Record<string, unknown>).quantizedCoefficients = quantizedCoefficients;
   }
   const reconstructed = inverseDCT(quantizedCoefficients);
   const originalFlat = block.flat();

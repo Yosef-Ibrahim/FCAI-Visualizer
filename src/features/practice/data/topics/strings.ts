@@ -88,8 +88,9 @@ function countPrefix(root, prefix) {
     current = current.children[char];
     if (!current) return 0;
   }
-  const collect = (node) => (node.terminal ? 1 : 0)
-    + Object.values(node.children).reduce((sum, child) => sum + collect(child), 0);
+  interface SimpleTrieNode { terminal?: boolean; children: Record<string, SimpleTrieNode>; }
+  const collect = (node: SimpleTrieNode): number => (node.terminal ? 1 : 0)
+    + Object.values(node.children).reduce((sum: number, child: SimpleTrieNode) => sum + collect(child), 0);
   return collect(current);
 }
 

@@ -16,7 +16,7 @@ import { adjacency, makeStep, resolveStart, sortedNeighbours } from './steps';
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function dfs(input, options = {}) {
+export function dfs(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
 
@@ -33,7 +33,7 @@ export function dfs(input, options = {}) {
   /** @type {Map<number, number>} */
   const finish = new Map();
   /** @type {Record<string, EdgeType>} */
-  const edgeTypes = {};
+  const edgeTypes: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {};
   let time = 0;
 
   /**

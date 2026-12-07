@@ -19,7 +19,7 @@ export function createTree() {
 function cloneNode(node) {
   const children = {};
   Object.keys(node.children).forEach((character) => {
-    children[character] = cloneNode(node.children[character]);
+    children[character] = cloneNode(node.children[String(character)]);
   });
   return {
     id: node.id,
@@ -50,7 +50,7 @@ export function getSnapshot(tree) {
       depth,
     });
     childKeys(node).forEach((character) => {
-      const child = node.children[character];
+      const child = node.children[String(character)];
       edges.push({ id: `${node.id}:${child.id}`, fromId: node.id, toId: child.id });
       walk(child, depth + 1);
     });
@@ -118,7 +118,7 @@ export function insert(tree, word) {
   emit(steps, work, 'start', word, { focusPath });
   for (const character of characters) {
     prefix += character;
-    let child = node.children[character];
+    let child = node.children[String(character)];
     const created = !child;
     if (!child) {
       child = {
@@ -128,7 +128,7 @@ export function insert(tree, word) {
         terminal: false,
         children: {},
       };
-      node.children[character] = child;
+      node.children[String(character)] = child;
     }
 
     focusPath.push(child.id);
@@ -172,7 +172,7 @@ export function search(tree, word) {
   validateWord(word);
   let node = tree.root;
   for (const character of Array.from(word)) {
-    node = node.children[character];
+    node = node.children[String(character)];
     if (!node) return false;
   }
   return node.terminal;
@@ -188,7 +188,7 @@ export function searchWithSteps(tree, word) {
   emit(steps, tree, 'searchStart', word, { operation: 'search', focusPath });
   for (const character of Array.from(word)) {
     prefix += character;
-    const child = node.children[character];
+    const child = node.children[String(character)];
     if (!child) {
       emit(steps, tree, 'notFound', word, {
         operation: 'search',
@@ -234,7 +234,7 @@ export function remove(tree, word) {
   emit(steps, work, 'deleteStart', word, { operation: 'delete', focusPath });
   for (const character of characters) {
     prefix += character;
-    const child = node.children[character];
+    const child = node.children[String(character)];
     if (!child) {
       emit(steps, work, 'notFound', word, {
         operation: 'delete',
@@ -307,7 +307,7 @@ export function startsWith(tree, prefix) {
   validateWord(prefix, true);
   let node = tree.root;
   for (const character of Array.from(prefix)) {
-    node = node.children[character];
+    node = node.children[String(character)];
     if (!node) return false;
   }
   return true;

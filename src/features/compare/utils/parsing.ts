@@ -9,7 +9,7 @@
  * @param {Record<string, string | number> | null} [params]
  */
 export function i18nError(key, params = null) {
-  const error = new Error(key);
+  const error: Error & { i18nKey?: string; i18nParams?: Record<string, unknown> } = new Error(key);
   error.i18nKey = key;
   error.i18nParams = params;
   return error;
@@ -121,7 +121,7 @@ export function randomDistinctValues(count) {
  * @param {{ max: number, errorKey: string, maxValue?: number, valueKey?: string }} limits
  * @returns {number[]}
  */
-export function parseValues(text, { max, errorKey, maxValue = 99, valueKey }) {
+export function parseValues(text, { max, errorKey, maxValue = 99, valueKey }: { max: number; errorKey: string; maxValue?: number; valueKey?: string }) {
   const parts = text.split(',').map((value) => value.trim());
   if (parts.some((value) => !/^\d+$/.test(value)) || parts.length === 0 || parts.length > max) {
     throw i18nError(errorKey);

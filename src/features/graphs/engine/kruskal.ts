@@ -17,7 +17,7 @@ import { makeStep } from './steps';
  */
 export function createUnionFind(nodes) {
   const parent = new Map(nodes.map((node) => [node, node]));
-  const rank = new Map(nodes.map((node) => [node, 0]));
+  const rank = new Map<number, number>(nodes.map((node) => [node, 0]));
 
   /** @param {number} node */
   function find(node) {

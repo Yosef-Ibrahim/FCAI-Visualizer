@@ -106,9 +106,10 @@ function initialFamily() {
 
 export interface AlgorithmDesignStoreState {
   family: string;
+  inputByAlgo?: Record<string, { capacity?: number; amount?: number; [key: string]: unknown }>;
   algoId: string;
   formByAlgo: Record<string, Record<string, string>>;
-  steps: Array<{ phase?: string; kind?: string; recurrenceText?: string; summary?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; [key: string]: unknown }; rowLabels?: unknown[]; colLabels?: unknown[]; dp?: { phase?: string; recurrenceText?: string; summary?: string; [key: string]: unknown }; greedy?: { kind?: string; phase?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; totalWeight?: number; maxCapacity?: number; usedCoins?: number; target?: number; [key: string]: unknown }; [key: string]: unknown }; result?: Record<string, unknown>; optimalComparison?: Record<string, unknown>; [key: string]: unknown }>;
+  steps: Array<{ msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; phase?: string; kind?: string; recurrenceText?: string; summary?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; [key: string]: unknown }; rowLabels?: unknown[]; colLabels?: unknown[]; dp?: { phase?: string; recurrenceText?: string; summary?: string; [key: string]: unknown }; greedy?: { kind?: string; phase?: string; optimalComparison?: { greedyCount?: number; optimalCount?: number; isOptimal?: boolean; [key: string]: unknown }; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; totalWeight?: number; maxCapacity?: number; usedCoins?: number; target?: number; [key: string]: unknown }; [key: string]: unknown }; result?: Record<string, unknown>; optimalComparison?: { greedyCount?: number; optimalCount?: number; isOptimal?: boolean; [key: string]: unknown }; [key: string]: unknown }>;
   stepIdx: number;
   playing: boolean;
   speed: number;
@@ -121,7 +122,7 @@ export interface AlgorithmDesignStoreState {
   setFormField: (field: string, value: string) => void;
   applyForm: () => boolean;
   resetDefaults: () => void;
-  loadCoinPreset: (preset: string) => void;
+  loadCoinPreset: (preset: string | { coins: readonly number[]; amount: number }) => void;
   togglePlay: () => void;
   prev: () => void;
   next: () => void;
@@ -199,7 +200,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
     try {
       const steps = FAMILY_STRATEGIES[state.family][state.algoId].generateSteps(parsed.input);
       set({
-        inputByAlgo: { ...state.inputByAlgo, [state.algoId]: parsed.input },
+        inputByAlgo: { ...((state.inputByAlgo ?? {}) as Record<string, { capacity?: number; amount?: number; [key: string]: unknown }>), [state.algoId]: parsed.input },
         steps,
         stepIdx: 0,
         playing: false,
@@ -219,7 +220,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
     const strategy = FAMILY_STRATEGIES[state.family][state.algoId];
     const input = /** @type {Record<string, any>} */ (strategy.defaultInput());
     set({
-      inputByAlgo: { ...state.inputByAlgo, [state.algoId]: input },
+      inputByAlgo: { ...((state.inputByAlgo ?? {}) as Record<string, { capacity?: number; amount?: number; [key: string]: unknown }>), [state.algoId]: input },
       formByAlgo: { ...state.formByAlgo, [state.algoId]: formFromInput(state.algoId, input) },
       steps: /** @type {Step[]} */ (strategy.generateSteps(input)),
       stepIdx: 0,
@@ -236,9 +237,9 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
    */
   loadCoinPreset: (preset) => {
     const state = get();
-    const input = { coins: [...preset.coins], amount: preset.amount };
+    const input = { coins: [...(typeof preset === "string" ? [] : preset.coins)], amount: (typeof preset === "string" ? 0 : preset.amount) };
     const next = {
-      inputByAlgo: { ...state.inputByAlgo, 'greedy-coin-change': input },
+      inputByAlgo: { ...((state.inputByAlgo ?? {}) as Record<string, { capacity?: number; amount?: number; [key: string]: unknown }>), 'greedy-coin-change': input },
       formByAlgo: {
         ...state.formByAlgo,
         'greedy-coin-change': formFromInput('greedy-coin-change', input),

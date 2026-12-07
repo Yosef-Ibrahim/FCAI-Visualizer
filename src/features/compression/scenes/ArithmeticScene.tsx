@@ -115,7 +115,7 @@ export default function ArithmeticScene({ result, step, text }) {
             key={`${symbol}-${index}`}
             className={`cx-message-symbol${index === step?.index ? ' is-active' : ''}${index < (step?.index ?? -1) ? ' is-done' : ''}`}
           >
-            {symbol === ' ' ? '␠' : symbol}
+            {symbol === ' ' ? '␠' : String(symbol)}
           </span>
         ))}
       </div>

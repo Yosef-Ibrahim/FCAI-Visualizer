@@ -13,7 +13,7 @@ import { adjacency, makeStep, resolveStart, sortedNeighbours } from './steps';
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function bfs(input, options = {}) {
+export function bfs(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
   /** @type {GraphStep[]} */

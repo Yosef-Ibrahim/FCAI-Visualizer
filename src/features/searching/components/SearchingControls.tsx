@@ -126,7 +126,7 @@ export default function SearchingControls({
     () =>
       Object.entries(algorithms).map(([key, data]) => ({
         id: key,
-        label: t(`algorithms:${key}.name`, { defaultValue: data.name }),
+        label: t(`algorithms:${key}.name`, { defaultValue: (data as { name?: string }).name }),
       })),
     [algorithms, t],
   );

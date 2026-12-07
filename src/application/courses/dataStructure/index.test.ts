@@ -46,29 +46,30 @@ describe('Data Structure Abstract Factory', () => {
     expect((dataStructureCourseFactory.createItem('doubly-ll').createEngine() as { variant: string }).variant).toBe('doubly');
     expect((dataStructureCourseFactory.createItem('circular-ll').createEngine() as { variant: string }).variant).toBe('circular');
     expect((dataStructureCourseFactory.createItem('ordered-ll').createEngine() as { variant: string }).variant).toBe('ordered');
-    expect(dataStructureCourseFactory.createItem('linkedlist').createEngine().variant).toBe('singly');
+    expect((dataStructureCourseFactory.createItem('linkedlist').createEngine() as { variant: string }).variant).toBe('singly');
   });
 
   it('shares one functional engine family across the four list variants', () => {
     const engines = ['singly-ll', 'doubly-ll', 'circular-ll', 'ordered-ll']
-      .map((id) => dataStructureCourseFactory.createItem(id).createEngine());
+      .map((id) => dataStructureCourseFactory.createItem(id).createEngine()) as Array<{ kind: string; variant: string }>;
 
     expect(engines.every((engine) => engine.kind === 'linked-list')).toBe(true);
     expect(new Set(engines.map((engine) => engine.variant))).toEqual(new Set(['singly', 'doubly', 'circular', 'ordered']));
   });
 
   it('exposes hashing as a functional table engine', () => {
-    const engine = dataStructureCourseFactory.createItem('hashing').createEngine();
-    expect(engine.kind).toBe('hashing');
+    const engine = dataStructureCourseFactory.createItem('hashing').createEngine() as { kind: string; strategies: string[]; createTable: (c: number, s: string) => unknown; commands: { insert: (t: unknown, p: { key: number }) => { ok: boolean; table: { buckets: Array<{ key?: number | null; chain?: number[]; [key: string]: unknown }> }; steps: unknown[] }; search: (t: unknown, p: { key: number }) => { found: boolean }; resize: (t: unknown) => { table: { capacity: number } } } };
+    const hashEngine = engine as unknown as { kind: string; strategies: string[]; createTable: (c: number, s: string) => unknown; commands: { insert: (t: unknown, p: { key: number }) => { ok: boolean; table: { buckets: Array<{ key?: number | null; chain?: number[]; [key: string]: unknown }> }; steps: unknown[] }; search: (t: unknown, p: { key: number }) => { found: boolean }; resize: (t: unknown) => { table: { capacity: number } } } };
+    expect(hashEngine.kind).toBe('hashing');
     expect(engine.constructor).toBe(Object);
-    expect(engine.strategies).toEqual(['chaining', 'linear', 'quadratic', 'double']);
+    expect(hashEngine.strategies).toEqual(['chaining', 'linear', 'quadratic', 'double']);
 
-    const empty = engine.createTable(7, 'linear');
-    const inserted = engine.commands.insert(empty, { key: 10 });
+    const empty = hashEngine.createTable(7, 'linear');
+    const inserted = hashEngine.commands.insert(empty, { key: 10 });
     expect(inserted.table.buckets[3].key).toBe(10);
     expect(inserted.steps.length).toBeGreaterThan(0);
-    expect(engine.commands.search(inserted.table, { key: 10 }).found).toBe(true);
-    expect(engine.commands.resize(inserted.table).table.capacity).toBe(17);
+    expect(hashEngine.commands.search(inserted.table, { key: 10 }).found).toBe(true);
+    expect(hashEngine.commands.resize(inserted.table).table.capacity).toBe(17);
   });
 
   it('returns informational items for topics without engines', () => {

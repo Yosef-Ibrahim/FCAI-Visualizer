@@ -108,7 +108,7 @@ export function buildSecondaryStructures(slots, binding = 'late') {
  * }} [options]
  * @returns {FileSystemState}
  */
-export function createInitialFileState(options = {}) {
+export function createInitialFileState(options: { fieldMode?: string; fitStrategy?: string; remainderPolicy?: string; binding?: string } = {}) {
   const fieldMode = options.fieldMode ?? 'delimiter';
   const fitStrategy = options.fitStrategy ?? 'first-fit';
   const remainderPolicy = options.remainderPolicy ?? 'external';

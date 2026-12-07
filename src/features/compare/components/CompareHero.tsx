@@ -78,7 +78,7 @@ const VS_CLASS = [
 /**
  * @param {{ label: string, bars: number[], chartClass: string, barAnimation: string, fillClass?: string }} props
  */
-function DemoChart({ label, bars, chartClass, barAnimation, fillClass }) {
+function DemoChart({ label, bars, chartClass, barAnimation, fillClass }: { label: string; bars: number[]; chartClass: string; barAnimation: string; fillClass?: string }) {
   return (
     <div className={`${CHART_CLASS} ${chartClass}`}>
       <div className={HEAD_CLASS}>

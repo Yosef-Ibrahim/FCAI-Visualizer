@@ -1,4 +1,4 @@
-export interface DsCommandResult<T = { values: number[]; capacity?: number; [key: string]: unknown }> { state: T; steps: Array<Record<string, unknown>>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
+export interface DsCommandResult<T = { values: Array<number | string>; capacity?: number; [key: string]: unknown }> { state: T; steps: Array<{ msg: string; state: T; [key: string]: unknown }>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
 // @ts-check
 
 import { failure, makeStep, normalizeValue, snapshot } from './trace';
@@ -66,7 +66,7 @@ export const queueCode = {
  * @param {QueueState} state
  * @param {{ value?: unknown }} command
  */
-export function enqueue(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function enqueue(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -233,10 +233,10 @@ export function peek(state): DsCommandResult {
  * @param {QueueState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(QUEUE_CAPACITY, Number(command.count) || 5));
   const random = command.random ?? Math.random;
-  const values = Array.from({ length: count }, () => String(Math.floor(random() * 90) + 10));
+  const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));
   return {
     state: { values },
     steps: [
@@ -256,7 +256,7 @@ export function randomFill(state, command: { value?: unknown; index?: unknown; [
 /**
  * Removes every queued value.
  */
-export function clear(): DsCommandResult {
+export function clear(_state?: unknown): DsCommandResult {
   return {
     state: { values: [] },
     steps: [

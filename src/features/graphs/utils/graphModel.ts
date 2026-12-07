@@ -52,7 +52,7 @@ export function clampCount(count) {
  * @param {{ directed?: boolean }} [options]
  * @returns {GraphModel}
  */
-export function createGraph(count = DEFAULT_NODE_COUNT, options = {}) {
+export function createGraph(count = DEFAULT_NODE_COUNT, options: { directed?: boolean; [key: string]: unknown } = {}) {
   return {
     nodes: layoutNodes(count),
     edges: [],
@@ -177,8 +177,8 @@ export function adjacencyList(graph) {
   /** @type {Map<number, { to: number, weight: number }[]>} */
   const adjacency = new Map(graph.nodes.map((node) => [node.id, []]));
   for (const edge of graph.edges) {
-    const from = adjacency.get(edge.from);
-    const to = adjacency.get(edge.to);
+    const from = adjacency.get(edge.from) as Array<{ to: number; weight: number }>;
+    const to = adjacency.get(edge.to) as Array<{ to: number; weight: number }>;
     if (!from || !to) continue;
     from.push({ to: edge.to, weight: edge.weight });
     if (!graph.directed) to.push({ to: edge.from, weight: edge.weight });

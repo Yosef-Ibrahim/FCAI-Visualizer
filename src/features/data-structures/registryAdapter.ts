@@ -98,7 +98,7 @@ function registryMessage(structureId, variant, command, state, step) {
  *   generateSteps: (input: { op: string, value?: number, index?: number }[]) => Record<string, unknown>[],
  * }}
  */
-export function createDataStructureAlgorithm(rawId, variant) {
+export function createDataStructureAlgorithm(rawId: string, variant?: string) {
   const { spec, id, variant: activeVariant, algorithmId } = getStructureSpec(rawId, variant);
   const snippets = codeSnippets[algorithmId] ?? {};
   const resolvedVariant = activeVariant ?? 'singly';

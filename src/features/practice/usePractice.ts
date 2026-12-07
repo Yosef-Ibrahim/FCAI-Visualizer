@@ -96,7 +96,7 @@ export function usePractice() {
     accuracy: accuracyOf(topicScore),
     visibleTopics,
     stats: statsOf(state.progress),
-    currentSaved: current ? state.isSaved(current.id, current.topic) : false,
+    currentSaved: current ? state.isSaved(String(current.id), String(current.topic)) : false,
     handleReset,
   };
 }

@@ -1,3 +1,4 @@
+interface SuffixTrieNode { id: number; char: string; depth: number; suffixIndex: number | null; children: Map<string, SuffixTrieNode>; }
 // ── Suffix Trie engine (pure JS, immutable step snapshots) ──────────────────
 import {
   SENTINEL,
@@ -14,13 +15,13 @@ function createNode(id, char, depth) {
     char,
     depth,
     suffixIndex: null,
-    children: new Map<string, Record<string, unknown>>(),
+    children: new Map<string, SuffixTrieNode>(),
   };
 }
 
 function snapshotTree(node) {
   const children = Array.from(node.children.values())
-    .sort((a, b) => compareChar(a.char, b.char))
+    .sort((a: { char: string }, b: { char: string }) => compareChar(a.char, b.char))
     .map(snapshotTree);
   return {
     id: node.id,

@@ -104,7 +104,7 @@ export default function SortingControlBar({
     () =>
       Object.entries(algorithms).map(([key, data]) => ({
         id: /** @type {SortingStrategyKey} */ (key),
-        label: t(`algorithms:${key}.name`, { defaultValue: data.name }),
+        label: t(`algorithms:${key}.name`, { defaultValue: (data as { name?: string }).name }),
       })),
     [algorithms, t],
   );

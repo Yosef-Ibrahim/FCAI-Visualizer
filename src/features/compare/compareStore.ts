@@ -104,8 +104,9 @@ export interface CompareStoreState {
   playing: boolean;
   speed: number;
   tick: number;
-  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; target?: number | null; [key: string]: unknown }> | null;
-  error: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; input?: { nodes?: unknown[]; edges?: unknown[]; start?: unknown; join?: (sep?: string) => string; [key: string]: unknown }; target?: number | null; [key: string]: unknown }> | null;
+  graphStart?: string;
+  error: { key?: string; params?: Record<string, unknown>; msg?: string; message?: string; [key: string]: unknown } | null;
   invalidate: () => void;
   setGroup: (groupKey: string) => void;
   setAlgorithm: (side: 'A' | 'B', id: string) => void;
@@ -169,7 +170,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
           if (!steps.length) throw i18nError('errors.noSteps', { name: algorithm.name });
           return { algorithm, steps, input: inputCopy, target: null };
         });
-        set({ session: runs });
+        set({ session: runs as unknown as CompareStoreState["session"] });
         return;
       }
 
@@ -182,7 +183,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
           if (!steps.length) throw i18nError('errors.noSteps', { name: algorithm.name });
           return { algorithm, steps, input, target: null };
         });
-        set({ session: runs });
+        set({ session: runs as unknown as CompareStoreState["session"] });
         return;
       }
 
@@ -191,7 +192,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
           max: 10, errorKey: 'errors.treeRange', maxValue: 99, valueKey: 'errors.treeValues',
         });
         const runs = pair.map((id) => generateRun(id, [...values]));
-        set({ session: runs });
+        set({ session: runs as unknown as CompareStoreState["session"] });
         return;
       }
 
@@ -207,7 +208,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
         searchTarget,
         [...sharedInput],
       ));
-      set({ session: runs });
+      set({ session: runs as unknown as CompareStoreState["session"] });
     } catch (problem) {
       set({ error: errorPayload(problem) });
     }

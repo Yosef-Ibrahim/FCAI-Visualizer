@@ -348,7 +348,7 @@ export function setFieldMode(state, nextMode) {
     return { state, steps: [] };
   }
 
-  const deletedByOldOffset = new Map(
+  const deletedByOldOffset = new Map<number, { id: number; [key: string]: unknown }>(
     state.slots.filter((slot) => slot.deleted).map((slot) => [slot.offset, slot]),
   );
   const headSlot = deletedByOldOffset.get(state.availHeader) ?? null;
@@ -372,7 +372,7 @@ export function setFieldMode(state, nextMode) {
     return { ...slot, nextAvail };
   });
 
-  const availHeader = headSlot ? (newOffsetById.get(headSlot.id) ?? -1) : -1;
+  const availHeader = headSlot ? (newOffsetById.get((headSlot as { id: number }).id) ?? -1) : -1;
   const finalCompiled = compileSlotsAndTape(remappedSlots, nextMode);
 
   // Update Early-Bound label offsets; preserve Late-Binding PK refs (including any stale entries)

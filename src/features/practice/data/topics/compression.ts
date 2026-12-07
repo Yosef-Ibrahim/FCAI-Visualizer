@@ -69,14 +69,14 @@ const COMPRESSION_CONCEPTS = [
 ];
 
 function huffman(frequencies: Record<string, number>) {
-  const nodes = Object.entries(frequencies).map(([symbol, weight]) => ({ symbol, weight, left: null, right: null }));
+  const nodes = (Object.entries(frequencies) as Array<[string, number]>).map(([symbol, weight]) => ({ symbol, weight, left: null, right: null }));
   while (nodes.length > 1) {
     nodes.sort((a, b) => a.weight - b.weight || String(a.symbol).localeCompare(String(b.symbol)));
     const left = nodes.shift();
     const right = nodes.shift();
     nodes.push({ symbol: null, weight: left.weight + right.weight, left, right });
   }
-  const lengths = {};
+  const lengths: Record<string, number> = {};
   const walk = (node, depth) => {
     if (!node) return;
     if (node.symbol !== null) {
@@ -92,7 +92,7 @@ function huffman(frequencies: Record<string, number>) {
 
 function entropy(frequencies, total) {
   return Number(
-    Object.values(frequencies).reduce((sum, weight) => {
+    (Object.values(frequencies) as number[]).reduce((sum, weight) => {
       const probability = weight / total;
       return sum - probability * Math.log2(probability);
     }, 0).toFixed(2),
@@ -147,8 +147,8 @@ export function buildCompressionQuestions() {
     for (const symbol of symbols) frequencies[symbol] = randInt(rand, 1, 12);
     const lengths = huffman(frequencies);
     const target = symbols[randInt(rand, 0, symbols.length - 1)];
-    const total = Object.entries(frequencies).reduce((sum, [symbol, weight]) => sum + weight * lengths[symbol], 0);
-    const description = Object.entries(frequencies).map(([symbol, weight]) => `${symbol}:${weight}`).join(', ');
+    const total = (Object.entries(frequencies) as Array<[string, number]>).reduce((sum, [symbol, weight]) => sum + weight * lengths[symbol], 0);
+    const description = (Object.entries(frequencies) as Array<[string, number]>).map(([symbol, weight]) => `${symbol}:${weight}`).join(', ');
     qs.push(mcq({
       id: `comp-huffman-length-${i}`,
       topic: TOPIC,
@@ -164,7 +164,7 @@ export function buildCompressionQuestions() {
       difficulty: 'hard',
       question: `Frequencies ${description} are Huffman-coded. What is the total number of bits for all symbols?`,
       correct: `${total}`,
-      distractors: [`${total + 2}`, `${Math.max(0, total - 2)}`, `${Object.values(frequencies).reduce((sum, weight) => sum + weight, 0) * 2}`],
+      distractors: [`${total + 2}`, `${Math.max(0, total - 2)}`, `${(Object.values(frequencies) as number[]).reduce((sum, weight) => sum + weight, 0) * 2}`],
       explanation: `Σ frequency × code length = ${total} bits.`,
     }, rand));
   }
@@ -189,13 +189,13 @@ export function buildCompressionQuestions() {
     const symbols = ['A', 'B', 'C', 'D'].slice(0, randInt(rand, 2, 4));
     const frequencies = {};
     for (const symbol of symbols) frequencies[symbol] = randInt(rand, 1, 10);
-    const total = Object.values(frequencies).reduce((sum, weight) => sum + weight, 0);
+    const total = (Object.values(frequencies) as number[]).reduce((sum, weight) => sum + weight, 0);
     const value = entropy(frequencies, total);
     qs.push(mcq({
       id: `comp-entropy-${i}`,
       topic: TOPIC,
       difficulty: 'hard',
-      question: `A source emits frequencies ${Object.entries(frequencies).map(([symbol, weight]) => `${symbol}:${weight}`).join(', ')}. What is its entropy in bits per symbol (2 decimals)?`,
+      question: `A source emits frequencies ${(Object.entries(frequencies) as Array<[string, number]>).map(([symbol, weight]) => `${symbol}:${weight}`).join(', ')}. What is its entropy in bits per symbol (2 decimals)?`,
       correct: `${value}`,
       distractors: [`${Number((value + 0.5).toFixed(2))}`, `${Number(Math.max(0, value - 0.5).toFixed(2))}`, `${Number(Math.log2(total).toFixed(2))}`],
       explanation: `H = −Σ p log₂ p = ${value} bits per symbol.`,

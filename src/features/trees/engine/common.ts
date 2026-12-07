@@ -1,3 +1,13 @@
+export interface BinaryTreeNode {
+  value: number;
+  left: BinaryTreeNode | null;
+  right: BinaryTreeNode | null;
+  height?: number;
+  color?: string;
+  parent?: BinaryTreeNode | null;
+  [key: string]: unknown;
+}
+
 // Shared helpers for the functional tree engines.
 // A tree value is a plain, immutable object: `{ root }` for the binary trees,
 // `{ root, nextId, order }` for the B-Tree and `{ root, nextId, words }` for
@@ -33,7 +43,7 @@ export function snapshotTree(tree) {
  */
 export function cloneNode(node, withParent = false) {
   if (!node) return null;
-  const copy = { value: node.value, left: null, right: null };
+  const copy: BinaryTreeNode = { value: node.value, left: null, right: null };
   if (typeof node.height === 'number') copy.height = node.height;
   if (node.color) copy.color = node.color;
   if (withParent) copy.parent = null;

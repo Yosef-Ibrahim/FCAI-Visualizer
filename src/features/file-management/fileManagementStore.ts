@@ -125,16 +125,16 @@ function commitResult(set, result, op, extra = {}) {
 
 export interface FileManagementStoreState {
   railTab: string;
-  secondaryView: 'linked' | 'flat';
-  fieldMode: string;
-  fitStrategy: string;
-  remainderPolicy: string;
-  binding: string;
-  fileState: Record<string, unknown>;
+  secondaryView: string;
+  fieldMode?: string;
+  fitStrategy?: string;
+  remainderPolicy?: string;
+  binding?: string;
+  fileState: { slots: Array<{ id?: number; status?: string; record?: { pk?: string | number; composer?: string; [key: string]: unknown }; [key: string]: unknown }>; metrics: { liveCount: number; deletedCount: number; totalBytes: number; [key: string]: unknown }; [key: string]: unknown };
   selectedRowIdx: number;
   draftInsert: Record<string, string>;
   draftUpdate: Record<string, string>;
-  draftSearchPk: string;
+  draftSearchPk: string | number;
   draftSearchSec: string;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
@@ -145,7 +145,7 @@ export interface FileManagementStoreState {
   codeOpen: boolean;
   notice: { type?: string; key?: string; params?: Record<string, unknown>; msg?: string } | null;
   setRailTab: (railTab: string) => void;
-  setSecondaryView: (secondaryView: 'linked' | 'flat') => void;
+  setSecondaryView: (secondaryView: string) => void;
   setInsertDraft: (field: string, value: string) => void;
   setUpdateDraft: (field: string, value: string) => void;
   setSearchPkDraft: (draftSearchPk: string) => void;
@@ -166,7 +166,7 @@ export interface FileManagementStoreState {
   runCoalesce: () => void;
   runCompact: () => void;
   runRebuildSec: () => void;
-  resetFile: () => void;
+  resetFile?: () => void;
   togglePlay: () => void;
   next: () => void;
   prev: () => void;

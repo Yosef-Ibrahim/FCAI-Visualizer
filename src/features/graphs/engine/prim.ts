@@ -16,7 +16,7 @@ import { adjacency, makeStep, resolveStart } from './steps';
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function prim(input, options = {}) {
+export function prim(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
   /** @type {GraphStep[]} */
@@ -47,7 +47,7 @@ export function prim(input, options = {}) {
     let bestWeight = Infinity;
 
     for (const node of [...visited].sort((a, b) => a - b)) {
-      for (const { to, weight } of graph.get(node) ?? []) {
+      for (const { to, weight } of (graph.get(node) as Array<{ to: number; weight: number }> | undefined) ?? []) {
         if (visited.has(to) || weight >= bestWeight) continue;
         bestWeight = weight;
         best = { from: node, to, weight };

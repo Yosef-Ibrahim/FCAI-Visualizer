@@ -110,9 +110,9 @@ describe('tree code walkthroughs', () => {
     ];
 
     for (const [event, type, action, helper, semantic] of cases) {
-      const trace = getTreeStep(event, type, action);
+      const trace = getTreeStep(event as Record<string, unknown>, String(type), String(action));
       expect(trace).toEqual({ helper, semantic });
-      expect(getTreeCodeLine(getTreeCode(type)[helper], semantic, 'js')).toBeGreaterThanOrEqual(0);
+      expect(getTreeCodeLine((getTreeCode(String(type)) as Record<string, unknown>)[String(helper)], String(semantic), 'js')).toBeGreaterThanOrEqual(0);
     }
 
     expect(getTreeCode('avl').delete.cpp.join('\n')).toContain('updateHeight(node)');

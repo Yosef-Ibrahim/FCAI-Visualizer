@@ -46,7 +46,6 @@ export class Algorithm {
     throw new Error('Implement explanation getter');
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   generateSteps(_input?: unknown): unknown[] {
     throw new Error('Implement generateSteps(input)');
   }

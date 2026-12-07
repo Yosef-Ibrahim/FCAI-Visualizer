@@ -105,7 +105,7 @@ export default function Lz77Scene({ text, result, step, window }) {
             <g key={`${symbol}-${index}`} className={classes} transform={`translate(${x} ${y})`}>
               <rect width={CELL_W - 2} height={CELL_H - 3} rx={3} />
               <text x={(CELL_W - 2) / 2} y={(CELL_H - 3) / 2} textAnchor="middle" dy="0.35em">
-                {symbol === ' ' ? '␠' : symbol}
+                {symbol === ' ' ? '␠' : String(symbol)}
               </text>
             </g>
           );

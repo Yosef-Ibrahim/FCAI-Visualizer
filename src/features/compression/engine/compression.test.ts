@@ -53,7 +53,7 @@ describe('Huffman coding', () => {
       expect(code).toMatch(/^[01]+$/);
       codes.forEach((other) => {
         if (code === other) return;
-        expect(other.startsWith(code)).toBe(false);
+        expect(String(other).startsWith(String(code))).toBe(false);
       });
     });
   });

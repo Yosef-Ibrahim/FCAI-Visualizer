@@ -95,7 +95,7 @@ export default function CameraRig({
   }, [centerX, halfSpanX, halfDepth, halfHeight, size.width, size.height]);
 
   useEffect(() => {
-    camera.position.set(.../** @type {[number, number, number]} */ (framing.position));
+    camera.position.set(...(framing.position as [number, number, number]));
     if (controlsRef.current) {
       controlsRef.current.target.set(.../** @type {[number, number, number]} */ (framing.target));
       controlsRef.current.update();

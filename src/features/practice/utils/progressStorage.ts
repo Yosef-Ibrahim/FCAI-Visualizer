@@ -1,3 +1,4 @@
+export interface StorageLike { getItem: (key: string) => string | null; setItem: (key: string, value: string) => void; removeItem: (key: string) => void; }
 // @ts-check
 
 // Persistence adapter for training progress. The key, the saved shape and the
@@ -61,8 +62,7 @@ export function normalizeProgress(value) {
   };
 }
 
-/** @param {Storage | undefined} storage */
-export function readProgress(storage = globalThis.localStorage) {
+export function readProgress(storage: StorageLike | undefined = globalThis.localStorage) {
   if (!storage) return createDefaultProgress();
   try {
     const stored = storage.getItem(STORAGE_KEY);
@@ -73,8 +73,7 @@ export function readProgress(storage = globalThis.localStorage) {
   }
 }
 
-/** @param {any} progress @param {Storage | undefined} storage */
-export function writeProgress(progress, storage = globalThis.localStorage) {
+export function writeProgress(progress: unknown, storage: StorageLike | undefined = globalThis.localStorage) {
   if (!storage) return;
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(progress));
@@ -83,8 +82,7 @@ export function writeProgress(progress, storage = globalThis.localStorage) {
   }
 }
 
-/** @param {Storage | undefined} storage */
-export function clearProgress(storage = globalThis.localStorage) {
+export function clearProgress(storage: StorageLike | undefined = globalThis.localStorage) {
   if (!storage) return;
   try {
     storage.removeItem(STORAGE_KEY);

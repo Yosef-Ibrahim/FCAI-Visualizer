@@ -95,7 +95,7 @@ export default function SchedulingPage() {
   const codeByLang = useMemo(() => {
     if (!metadata?.codeSnippets) return null;
     return Object.fromEntries(
-      Object.entries(metadata.codeSnippets).map(([key, lines]) => [key, lines.join('\n')]),
+      Object.entries(metadata.codeSnippets).map(([key, lines]) => [key, (Array.isArray(lines) ? lines.join('\n') : String(lines ?? ""))]),
     );
   }, [metadata]);
 

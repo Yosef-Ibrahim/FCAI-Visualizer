@@ -116,12 +116,12 @@ const INITIAL = {
 
 export interface GraphsStoreState {
   algo: string;
-  graph: Record<string, unknown>;
+  graph: { nodes: Array<{ id: number; x?: number; y?: number; [key: string]: unknown }>; edges: Array<{ from: number; to: number; weight: number; [key: string]: unknown }>; directed: boolean; [key: string]: unknown };
   nodeCount: number;
   weight: number;
   start: number;
   pendingSource: number | null;
-  steps: Array<Record<string, unknown>>;
+  steps: Array<{ order?: number[]; visited?: number[]; distances?: Record<string, number>; frontier?: unknown[]; mstEdges?: unknown[]; [key: string]: unknown }>;
   stepIdx: number;
   playing: boolean;
   speed: number;
@@ -133,30 +133,30 @@ export interface GraphsStoreState {
   setWeight: (weight: number) => void;
   setStart: (start: number) => void;
   setDirected: (directed: boolean) => void;
-  toggleEdge: (from: number, to: number) => void;
-  clickNode: (nodeId: number) => void;
-  loadPreset: (preset: string) => void;
-  randomize: () => void;
-  clearEdges: () => void;
+  toggleEdge?: (from: number, to: number) => void;
+  clickNode?: (nodeId: number) => void;
+  loadPreset?: (preset: string) => void;
+  randomize?: () => void;
+  clearEdges?: () => void;
   run: () => void;
-  play: () => void;
-  pause: () => void;
+  play?: () => void;
+  pause?: () => void;
   togglePlay: () => void;
-  nextStep: () => void;
-  prevStep: () => void;
+  nextStep?: () => void;
+  prevStep?: () => void;
   seek: (idx: number) => void;
   resetPlayback: () => void;
   setSpeed: (speed: number) => void;
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
-  initialize: (algo?: string) => void;
+  initialize?: (algo?: string) => void;
   clearAllEdges: (...args: unknown[]) => unknown;
   clearSelection: (...args: unknown[]) => unknown;
   createNewGraph: (...args: unknown[]) => unknown;
   next: (...args: unknown[]) => unknown;
   prev: (...args: unknown[]) => unknown;
   resetAll: (...args: unknown[]) => unknown;
-  selectNode: (...args: unknown[]) => unknown;
+  selectNode: (id: number) => void;
   [key: string]: unknown;
 }
 

@@ -23,11 +23,11 @@
  */
 export function adjacency(input) {
   /** @type {Map<number, { to: number, weight: number }[]>} */
-  const map = new Map(input.nodes.map((node) => [node, []]));
+  const map = new Map<number, Array<{ to: number; weight: number }>>(input.nodes.map((node: number) => [node, []]));
   for (const [from, to, rawWeight] of input.edges) {
     const weight = typeof rawWeight === 'number' && Number.isFinite(rawWeight) ? rawWeight : 1;
-    const source = map.get(from);
-    const target = map.get(to);
+    const source = map.get(from) as Array<{ to: number; weight: number }>;
+    const target = map.get(to) as Array<{ to: number; weight: number }>;
     if (!source || !target) continue;
     source.push({ to, weight });
     if (!input.directed) target.push({ to: from, weight });

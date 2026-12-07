@@ -400,7 +400,7 @@ function buildAvlQuestions(rand) {
   });
 
   // Rotation cases, generated so each one really triggers a rotation.
-  const rotationCases = [
+  const rotationCases: Array<{ values: number[]; expected: string; generatedKey?: string }> = [
     { values: [30, 20, 10], expected: 'LL' },
     { values: [100, 200, 300], expected: 'RR' },
     { values: [30, 10, 20], expected: 'LR' },
@@ -494,7 +494,7 @@ function buildRedBlackQuestions(rand) {
   }
 
   uniqueSizes(rand, 60, 6, 4000).forEach((size, i) => {
-    const bound = Math.ceil(2 * Math.log2(size + 1));
+    const nSize = Number(size); const bound = Math.ceil(2 * Math.log2(nSize + 1));
     qs.push(mcq({
       id: `rb-height-${i}`,
       topic: TOPIC,
@@ -502,8 +502,8 @@ function buildRedBlackQuestions(rand) {
       difficulty: 'hard',
       question: `What is the maximum height of a red-black tree with ${size} internal nodes?`,
       correct: `${bound}`,
-      distractors: [Math.ceil(Math.log2(size + 1)), bound + 1, Math.ceil(size / 2)],
-      explanation: `Height ≤ 2 log₂(n + 1) = 2 log₂(${size + 1}) ≈ ${bound}.`,
+      distractors: [Math.ceil(Math.log2(Number(size) + 1)), bound + 1, Math.ceil(Number(size) / 2)],
+      explanation: `Height ≤ 2 log₂(n + 1) = 2 log₂(${Number(size) + 1}) ≈ ${bound}.`,
     }, rand));
   });
 
@@ -514,14 +514,14 @@ function buildRedBlackQuestions(rand) {
       subtopic: 'red-black',
       difficulty: 'easy',
       question: `A red-black tree has ${size} internal nodes. How many NIL leaves (external nodes) does it have?`,
-      correct: `${size + 1}`,
-      distractors: [`${size}`, `${size - 1}`, `${size * 2}`],
+      correct: `${Number(size) + 1}`,
+      distractors: [`${size}`, `${Number(size) - 1}`, `${Number(size) * 2}`],
       explanation: 'Every binary tree with n internal nodes has n + 1 external leaves.',
     }, rand));
   });
 
   uniqueSizes(rand, 50, 3, 3000).forEach((size, i) => {
-    const blackHeight = Math.floor(Math.log2(size + 1));
+    const blackHeight = Math.floor(Math.log2(Number(size) + 1));
     qs.push(mcq({
       id: `rb-black-height-${i}`,
       topic: TOPIC,
@@ -529,7 +529,7 @@ function buildRedBlackQuestions(rand) {
       difficulty: 'medium',
       question: `A red-black tree contains ${size} internal nodes. What is the smallest possible black-height of its root?`,
       correct: `${blackHeight}`,
-      distractors: [blackHeight + 1, Math.max(0, blackHeight - 1), Math.ceil(Math.log2(size + 1))],
+      distractors: [blackHeight + 1, Math.max(0, blackHeight - 1), Math.ceil(Math.log2(Number(size) + 1))],
       explanation: `A black tree of black-height bh has between 2^bh − 1 and 2^(2bh) − 1 nodes, so bh = ⌊log₂(n + 1)⌋ = ${blackHeight}.`,
     }, rand));
   });

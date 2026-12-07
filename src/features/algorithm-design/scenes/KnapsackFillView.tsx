@@ -28,7 +28,7 @@ export default function KnapsackFillView({ greedy }) {
   if (!greedy || greedy.kind !== 'fractional-knapsack') return null;
 
   const { items = [], activeIndex, accepted = [], rejected = [], metrics = {} } = greedy;
-  const acceptedMap = new Map(accepted.map((entry) => [entry.index, entry]));
+  const acceptedMap = new Map<number, { fraction: number; takenValue: number; [key: string]: unknown }>(accepted.map((entry) => [entry.index, entry]));
   const rejectedSet = new Set(rejected);
   const capacity = metrics.capacity || 1;
   const usedWeight = metrics.usedWeight ?? 0;

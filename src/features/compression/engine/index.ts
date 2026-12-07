@@ -130,10 +130,10 @@ export const ALGORITHMS = {
     scene: 'lz77',
     inputKind: 'lz77',
     limits: { text: LZ77_LIMITS.maxInputLength, window: LZ77_LIMITS.maxWindowSize },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressLZ77(input.text, {
-        searchBufferSize: input.search,
-        lookaheadBufferSize: input.lookahead,
+        searchBufferSize: Number(input.search),
+        lookaheadBufferSize: Number(input.lookahead),
       });
       return { result, steps: result.steps };
     },
@@ -152,7 +152,7 @@ export const ALGORITHMS = {
     scene: 'dictionary',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressLZ78(input.text);
       return { result, steps: result.steps };
     },
@@ -168,7 +168,7 @@ export const ALGORITHMS = {
     scene: 'dictionary',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressLZW(input.text);
       return { result, steps: result.steps };
     },
@@ -189,7 +189,7 @@ export const ALGORITHMS = {
     scene: 'huffman',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressHuffman(input.text);
       return { result, steps: result.steps };
     },
@@ -210,7 +210,7 @@ export const ALGORITHMS = {
     scene: 'huffman',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength, threshold: 1 },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressModifiedHuffman(input.text, Number(input.threshold));
       return { result, steps: result.steps };
     },
@@ -231,7 +231,7 @@ export const ALGORITHMS = {
     scene: 'huffman',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
-    run: (input) => {
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
       const result = compressAdaptiveHuffman(input.text);
       return { result, steps: result.steps };
     },
@@ -247,8 +247,8 @@ export const ALGORITHMS = {
     scene: 'arithmetic',
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
-    run: (input) => {
-      const result = compressArithmetic(input.text, input.frequencies);
+    run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
+      const result = compressArithmetic(String(input.text), input.frequencies as Record<string, number> | undefined);
       return { result, steps: result.steps };
     },
     decode: (payload) => decompressArithmetic(payload),

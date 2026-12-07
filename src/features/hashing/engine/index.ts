@@ -111,7 +111,7 @@ function validate(table: HashTableState, rawKey: unknown): { ok: true; value: nu
  */
 export function insert(table: HashTableState, rawKey: unknown): HashOperationResult {
   const parsed = validate(table, rawKey);
-  if (!parsed.ok) return parsed as { ok: true; value: number };
+  if (!parsed.ok) return parsed as unknown as HashOperationResult;
   return table.strategy === 'chaining'
     ? (chainInsert(table, parsed.value) as HashOperationResult)
     : (openInsert(table, parsed.value) as HashOperationResult);
@@ -126,7 +126,7 @@ export function insert(table: HashTableState, rawKey: unknown): HashOperationRes
  */
 export function search(table: HashTableState, rawKey: unknown): HashOperationResult {
   const parsed = validate(table, rawKey);
-  if (!parsed.ok) return parsed as { ok: true; value: number };
+  if (!parsed.ok) return parsed as unknown as HashOperationResult;
   return table.strategy === 'chaining'
     ? (chainSearch(table, parsed.value) as HashOperationResult)
     : (openSearch(table, parsed.value) as HashOperationResult);
@@ -141,7 +141,7 @@ export function search(table: HashTableState, rawKey: unknown): HashOperationRes
  */
 export function remove(table: HashTableState, rawKey: unknown): HashOperationResult {
   const parsed = validate(table, rawKey);
-  if (!parsed.ok) return parsed as { ok: true; value: number };
+  if (!parsed.ok) return parsed as unknown as HashOperationResult;
   return table.strategy === 'chaining'
     ? (chainRemove(table, parsed.value) as HashOperationResult)
     : (openRemove(table, parsed.value) as HashOperationResult);
@@ -301,8 +301,8 @@ export function loadSample(table) {
     if (result.steps.length === 0) continue;
     current = result.table;
     const lastStep = result.steps[result.steps.length - 1];
-    collisions = lastStep.metrics.collisions;
-    probes = lastStep.metrics.probes;
+    collisions = (lastStep.metrics as { collisions: number; probes: number }).collisions;
+    probes = (lastStep.metrics as { collisions: number; probes: number }).probes;
     allSteps.push(lastStep);
   }
 
@@ -353,7 +353,7 @@ export function clear(table) {
  * @param {{ strategy?: string, capacity?: number }} [options]
  * @returns {HashTableState}
  */
-export function resetTable(table, options = {}) {
+export function resetTable(table: HashTableState, options: { capacity?: number; strategy?: string } = {}) {
   return createTable(options.capacity ?? table.capacity, options.strategy ?? table.strategy);
 }
 

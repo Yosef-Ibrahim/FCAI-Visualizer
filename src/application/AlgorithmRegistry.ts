@@ -21,6 +21,7 @@ export interface RegisteredAlgorithm {
   readonly explanation?: AlgorithmExplanation;
   generateSteps(input?: unknown): Step[] | Record<string, unknown>[];
   getDefaultInput(...args: unknown[]): unknown;
+  [key: string]: unknown;
 }
 
 const _registry = new Map<string, RegisteredAlgorithm>();

@@ -50,7 +50,7 @@ function makeDistribution(frequencies) {
   if (!frequencies || typeof frequencies !== 'object' || Array.isArray(frequencies)) {
     throw new TypeError('Arithmetic data must include a symbol-frequency table.');
   }
-  const entries = Object.entries(frequencies);
+  const entries = Object.entries(frequencies) as Array<[string, number]>;
   if (entries.length === 0 || entries.length > 256) {
     throw new RangeError('The frequency table must contain between 1 and 256 symbols.');
   }
@@ -59,7 +59,7 @@ function makeDistribution(frequencies) {
       if (Array.from(symbol).length !== 1 || !Number.isSafeInteger(frequency) || frequency < 1) {
         throw new TypeError('Each arithmetic frequency must be a positive integer for one symbol.');
       }
-      return [symbol, frequency];
+      return [symbol, frequency] as [string, number];
     })
     .sort(([left], [right]) => left.codePointAt(0) - right.codePointAt(0));
   const total = sorted.reduce((sum, [, frequency]) => sum + frequency, 0);
@@ -80,7 +80,7 @@ function lookupInterval(intervals, symbol) {
   return interval;
 }
 
-export function compressArithmetic(text, modelFrequencies) {
+export function compressArithmetic(text: string, modelFrequencies?: Record<string, number>) {
   const symbols = toSymbols(text);
   if (symbols.length === 0) throw new RangeError('Enter at least one character to compress.');
   const frequencies = modelFrequencies ?? {};

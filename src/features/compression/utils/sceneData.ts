@@ -36,7 +36,7 @@ export function bitTail(bits, max = 96) {
  * @returns {Array<{ symbol: string, frequency: number, start: number, end: number }>}
  */
 export function cumulativeIntervals(frequencies) {
-  const entries = Object.entries(frequencies)
+  const entries = (Object.entries(frequencies) as Array<[string, number]>)
     .filter(([, frequency]) => Number.isFinite(frequency) && frequency > 0)
     .sort(([left], [right]) => left.codePointAt(0) - right.codePointAt(0));
   const total = entries.reduce((sum, [, frequency]) => sum + frequency, 0) || 1;

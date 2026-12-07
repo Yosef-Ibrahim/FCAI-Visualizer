@@ -1,4 +1,4 @@
-export interface DsCommandResult<T = { values: number[]; capacity?: number; [key: string]: unknown }> { state: T; steps: Array<Record<string, unknown>>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
+export interface DsCommandResult<T = { values: Array<number | string>; capacity?: number; [key: string]: unknown }> { state: T; steps: Array<{ msg: string; state: T; [key: string]: unknown }>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
 // @ts-check
 
 import { failure, makeStep, normalizeIndex, normalizeValue, snapshot } from './trace';
@@ -107,7 +107,7 @@ export const arrayCode = {
  * @param {ArrayState} state
  * @param {{ value?: unknown, index?: unknown }} command
  */
-export function insert(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function insert(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -180,7 +180,7 @@ export function insert(state, command: { value?: unknown; index?: unknown; [key:
  * @param {ArrayState} state
  * @param {{ index?: unknown }} command
  */
-export function remove(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function remove(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The array is empty');
@@ -255,7 +255,7 @@ export function remove(state, command: { value?: unknown; index?: unknown; [key:
  * @param {ArrayState} state
  * @param {{ value?: unknown, index?: unknown }} command
  */
-export function update(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function update(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -320,7 +320,7 @@ export function update(state, command: { value?: unknown; index?: unknown; [key:
  * @param {ArrayState} state
  * @param {{ value?: unknown }} command
  */
-export function search(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function search(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -364,10 +364,10 @@ export function search(state, command: { value?: unknown; index?: unknown; [key:
  * @param {ArrayState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(50, Number(command.count) || 8));
   const random = command.random ?? Math.random;
-  const values = Array.from({ length: count }, () => String(Math.floor(random() * 90) + 10));
+  const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));
   return {
     state: { values },
     steps: [
@@ -386,7 +386,7 @@ export function randomFill(state, command: { value?: unknown; index?: unknown; [
 /**
  * Removes every value.
  */
-export function clear(): DsCommandResult {
+export function clear(_state?: unknown): DsCommandResult {
   return {
     state: { values: [] },
     steps: [
@@ -402,7 +402,7 @@ export function clear(): DsCommandResult {
 }
 
 // The UI names the operation `remove`; the snippet keeps the textbook name.
-arrayCode.remove = arrayCode.delete;
+(arrayCode as Record<string, unknown>).remove = arrayCode.delete;
 
 export const arrayCommands = Object.freeze({
   insert,

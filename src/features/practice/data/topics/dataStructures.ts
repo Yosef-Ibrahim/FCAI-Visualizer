@@ -292,7 +292,7 @@ function buildStacks(rand) {
       difficulty: 'medium',
       question: `Evaluate the postfix expression "${expression}". What is the result?`,
       correct: `${value}`,
-      distractors: [value + 1, value - 2, -value],
+      distractors: [Number(value) + 1, Number(value) - 2, -Number(value)],
       explanation: `Operands are pushed and each operator applies to the two most recent values, giving ${value}.`,
     });
   });

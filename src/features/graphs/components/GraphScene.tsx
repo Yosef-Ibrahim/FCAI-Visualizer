@@ -43,7 +43,7 @@ export default function GraphScene({
   pendingSource = null,
   onNodeClick,
   interactive = true,
-}) {
+}: { graph: { nodes: Array<{ id: number; x?: number; y?: number; [key: string]: unknown }>; edges: Array<{ from: number; to: number; weight?: number; [key: string]: unknown }>; directed?: boolean; [key: string]: unknown }; step?: { graph?: { visited?: number[]; frontier?: number[]; current?: number | null; activeEdge?: [number, number] | null; mstEdges?: Array<{ from: number; to: number }>; pathEdges?: Array<{ from: number; to: number }>; distances?: Record<string, number | string>; [key: string]: unknown }; [key: string]: unknown } | null; pendingSource?: number | null; onNodeClick?: (id: number) => void; interactive?: boolean }) {
   const t = useT('graphs');
   const nodes = graph.nodes;
   const payload = step?.graph ?? {};
@@ -144,7 +144,7 @@ export default function GraphScene({
           const isVisited = visited.has(node.id);
           const isCurrent = current === node.id;
           const isPending = pendingSource === node.id;
-          const isMst = mstKeys.size > 0 && [...mstKeys].some((key) => key.split('-').includes(String(node.id)));
+          const isMst = mstKeys.size > 0 && [...mstKeys].some((key) => String(key).split('-').includes(String(node.id)));
           const distance = distances[String(node.id)];
 
           return (
@@ -173,7 +173,7 @@ export default function GraphScene({
             >
               <circle className={nodeCircleClass({ visited: isVisited, mst: isMst, pending: isPending, current: isCurrent })} cx={node.x} cy={node.y} r={NODE_R} />
               <text className={GX_NODE_LABEL_CLASS} x={node.x} y={node.y + 5} textAnchor="middle">
-                {node.label}
+                {String(node.label)}
               </text>
               {distance !== undefined && (
                 <g>

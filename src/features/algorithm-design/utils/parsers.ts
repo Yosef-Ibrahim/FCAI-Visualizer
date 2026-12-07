@@ -41,7 +41,7 @@ export function formatCoinsText(coins) {
  * @param {{ maxItems?: number, integerWeights?: boolean }} [options]
  * @returns {ParsedItem[] | null}
  */
-export function parseItemsText(raw, options = {}) {
+export function parseItemsText(raw, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
   const { maxItems = 6, integerWeights = true } = options;
   const parts = String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length === 0 || parts.length > maxItems) return null;
@@ -71,7 +71,7 @@ export function parseItemsText(raw, options = {}) {
  * @param {{ maxCoins?: number }} [options]
  * @returns {number[] | null}
  */
-export function parseCoinsText(raw, options = {}) {
+export function parseCoinsText(raw, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
   const { maxCoins = 6 } = options;
   const parts = String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length === 0 || parts.length > maxCoins) return null;

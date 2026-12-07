@@ -9,9 +9,9 @@ import {
 } from './progressStorage';
 
 function memoryStorage(initial = {}) {
-  const data = new Map(Object.entries(initial));
+  const data = new Map<string, string>(Object.entries(initial) as Array<[string, string]>);
   return {
-    getItem: (key) => (data.has(key) ? data.get(key) : null),
+    getItem: (key: string): string | null => (data.has(key) ? String(data.get(key)) : null),
     setItem: (key, value) => data.set(key, String(value)),
     removeItem: (key) => data.delete(key),
     data,
@@ -75,7 +75,7 @@ describe('progress storage', () => {
     const progress = createDefaultProgress();
     progress.scores.sorting = { ...progress.scores.sorting, total: 4, correct: 3, xp: 30 };
     writeProgress(progress, storage);
-    expect(JSON.parse(storage.getItem(STORAGE_KEY)).scores.sorting.total).toBe(4);
+    expect(JSON.parse(storage.getItem(STORAGE_KEY) ?? "{}").scores.sorting.total).toBe(4);
     clearProgress(storage);
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });

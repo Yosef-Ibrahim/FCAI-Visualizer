@@ -21,7 +21,7 @@ export function originalTextBits(text) {
  * @param {Record<string, number>} frequencies
  */
 export function entropyOf(frequencies) {
-  const counts = Object.values(frequencies).filter((count) => count > 0);
+  const counts = (Object.values(frequencies) as number[]).filter((count) => count > 0);
   const total = counts.reduce((sum, count) => sum + count, 0);
   if (!total) return 0;
   return counts.reduce((entropy, count) => {

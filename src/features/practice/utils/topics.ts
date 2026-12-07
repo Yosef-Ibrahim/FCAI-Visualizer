@@ -62,7 +62,7 @@ export function accuracyOf(score) {
 
 /** @param {any} progress */
 export function statsOf(progress) {
-  const allTopics = Object.values(progress.scores ?? {});
+  const allTopics = (Object.values(progress.scores ?? {}) as Array<{ total?: number; correct?: number; bestStreak?: number; streak?: number; xp?: number }>);
   const totalQuestions = allTopics.reduce((sum, score) => sum + (score.total ?? 0), 0);
   const totalCorrect = allTopics.reduce((sum, score) => sum + (score.correct ?? 0), 0);
   return {

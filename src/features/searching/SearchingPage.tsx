@@ -110,7 +110,7 @@ export default function Searching() {
     ? t(`algorithms:${algo}.complexityNote`, { defaultValue: complexity?.note || '' })
     : (complexity?.note || '');
 
-  const rawBody = metadata?.explanation?.body ?? '';
+  const rawBody = typeof metadata?.explanation === 'string' ? metadata.explanation : (metadata?.explanation?.body ?? '');
   const firstParagraphMatch = rawBody.match(/<p>(.*?)<\/p>/i);
   const cleanBody = (firstParagraphMatch ? firstParagraphMatch[1] : rawBody)
     .replace(/<[^>]*>/g, ' ')
@@ -210,7 +210,7 @@ export default function Searching() {
                     {t('panel.complexity.average')}
                   </span>
                   <Badge variant="secondary" className="justify-self-end font-mono">
-                    {complexity.avg ?? complexity.average ?? '—'}
+                    {String(complexity.avg ?? complexity.average ?? '—')}
                   </Badge>
 
                   <span className="font-medium text-muted-foreground">
@@ -229,7 +229,7 @@ export default function Searching() {
                 </div>
                 {complexityNote && (
                   <p className="mt-2.5 text-xs leading-relaxed text-muted-foreground">
-                    {complexityNote}
+                    {String(complexityNote)}
                   </p>
                 )}
               </CardContent>

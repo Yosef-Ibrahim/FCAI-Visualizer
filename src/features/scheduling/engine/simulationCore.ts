@@ -549,6 +549,7 @@ export function generateRandomWorkload(algoId = 'fcfs', count = 4, options: Reco
  *   formulaHint?: string,
  * }} spec
  */
+export interface SchedStepSpec { msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; codeLines?: Record<string, number>; time?: number; phase?: string; runningPid?: string | null; activeQueueLevel?: number | null; readyQueues?: unknown[]; gantt?: unknown[]; simProcs?: unknown; busyTime?: number; contextSwitches?: number; highlightPid?: string | null; formulaHint?: string; [key: string]: unknown }
 export function createSchedStep({
   msg = '',
   msgKey,
@@ -565,7 +566,7 @@ export function createSchedStep({
   contextSwitches,
   highlightPid = null,
   formulaHint = '',
-}) {
+}: SchedStepSpec) {
   const metrics = computeMetrics(simProcs, time, busyTime, contextSwitches);
   return new Step({
     msg,
@@ -638,8 +639,8 @@ export function runSimulation(rawInput, strategy) {
     running: null,
     runningLevel: 0,
     queues: strategy.createQueues(),
-    push: (() => {}) as (spec: Record<string, unknown>) => void,
-    completeRunning: (() => {}) as (p: Record<string, unknown>) => void,
+    push: (() => {}) as (spec: { msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; codeLines?: Record<string, number>; phase?: string; [key: string]: unknown }) => void,
+    completeRunning: (() => {}) as (p: { pid: string; arrival: number; burst: number; remaining: number; start: number | null; finishTime: number; completion: number | null; turnaround: number; waiting: number; response: number; state: string; [key: string]: unknown }) => void,
   };
 
   const readyQueues = () => strategy.readyQueues(ctx);
@@ -766,7 +767,8 @@ export function runSimulation(rawInput, strategy) {
     busyTime: ctx.busyTime,
     contextSwitches: ctx.contextSwitches,
   });
-  const m = doneStep.sched.metrics;
+  const doneSched = doneStep.sched as { metrics: Record<string, number>; formulaHint?: string };
+  const m = doneSched.metrics;
   doneStep.msg = `${strategy.summaryLabel} complete: Avg Wait=${formatMetric(m.avgWaiting)}, Avg TAT=${formatMetric(m.avgTurnaround)}, Avg Response=${formatMetric(m.avgResponse)}, CPU Util=${formatMetric(m.cpuUtilization)}%.`;
   doneStep.msgParams = {
     avgWaiting: formatMetric(m.avgWaiting),
@@ -774,7 +776,7 @@ export function runSimulation(rawInput, strategy) {
     avgResponse: formatMetric(m.avgResponse),
     cpuUtilization: formatMetric(m.cpuUtilization),
   };
-  doneStep.sched.formulaHint = buildSummaryFormula(m);
+  doneSched.formulaHint = buildSummaryFormula(m);
   ctx.steps.push(doneStep);
 
   return ctx.steps;

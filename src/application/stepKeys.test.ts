@@ -70,7 +70,7 @@ describe('translation keys used by the algorithms', () => {
       for (const step of algorithm.generateSteps(algorithm.getDefaultInput())) {
         if (!step.msgKey) continue;
 
-        const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+        const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
         if (resolved === step.msgKey) missing.push(`${algorithm.id}: ${step.msgKey}`);
       }
     }
@@ -84,7 +84,7 @@ describe('translation keys used by the algorithms', () => {
     for (const step of compressionSteps()) {
       if (!step.msgKey) continue;
 
-      const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+      const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
       if (resolved === step.msgKey) missing.push(step.msgKey);
     }
 
@@ -126,7 +126,7 @@ describe('translation keys used by the algorithms', () => {
 
     for (const step of allSteps) {
       if (!step.msgKey) continue;
-      const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+      const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
       if (resolved === step.msgKey) missing.push(step.msgKey);
     }
 
@@ -183,9 +183,9 @@ describe('translation keys used by the algorithms', () => {
     const uninterpolated = [];
     for (const step of fileSteps) {
       if (step.msgKey) {
-        const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+        const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
         if (resolved === step.msgKey) missing.push(step.msgKey);
-        if (resolved.includes('{{')) uninterpolated.push(`${step.msgKey}: ${resolved}`);
+        if (String(resolved).includes('{{')) uninterpolated.push(`${step.msgKey}: ${resolved}`);
       }
       if (step.tagKey) {
         const tag = i18n.t(step.tagKey);
@@ -201,7 +201,7 @@ describe('translation keys used by the algorithms', () => {
     const algorithm = getAllAlgorithms().find((candidate) => candidate.id === 'bubble');
     const step = algorithm.generateSteps(algorithm.getDefaultInput())[0];
 
-    const resolved = i18n.t(step.msgKey, step.msgParams ?? {});
+    const resolved = String(i18n.t(String(step.msgKey), (step.msgParams ?? {}) as Record<string, unknown>));
 
     expect(resolved).not.toContain('{{');
   });

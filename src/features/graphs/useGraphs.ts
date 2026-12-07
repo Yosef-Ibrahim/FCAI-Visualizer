@@ -12,7 +12,7 @@ import { SPEED_DELAYS, useGraphsStore } from './graphsStore';
  * @param {{ algo?: string }} route
  * @returns {{ basePath: string, goToAlgo: (algo: string) => void }}
  */
-export function useGraphs(route = {}) {
+export function useGraphs(route: { algo?: string } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const mounted = useRef(false);

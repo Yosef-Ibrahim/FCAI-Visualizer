@@ -104,12 +104,12 @@ function dfs(adj, start) {
 }
 
 function dijkstra(vertices, edges, start) {
-  const adjacency = new Map(vertices.map((vertex) => [vertex, []]));
+  const adjacency = new Map<string, Array<[string, number]>>(vertices.map((vertex: string) => [vertex, []]));
   for (const [a, b, weight] of edges) {
     adjacency.get(a).push([b, weight]);
     adjacency.get(b).push([a, weight]);
   }
-  const dist = new Map(vertices.map((vertex) => [vertex, Infinity]));
+  const dist = new Map<string, number>(vertices.map((vertex) => [vertex, Infinity]));
   const settled = new Set();
   dist.set(start, 0);
   while (settled.size < vertices.length) {

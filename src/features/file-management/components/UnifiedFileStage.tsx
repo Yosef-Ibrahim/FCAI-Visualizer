@@ -366,9 +366,9 @@ function UnifiedXarrowsLayer({
             key={`${arrow.key}-${anchorKey}`}
             start={arrow.start}
             end={arrow.end}
-            startAnchor={geom.startAnchor}
-            endAnchor={geom.endAnchor}
-            path={geom.path}
+            startAnchor={geom.startAnchor as never}
+            endAnchor={geom.endAnchor as never}
+            path={geom.path as "smooth" | "grid" | "straight"}
             gridRadius={geom.gridRadius}
             curveness={geom.curveness}
             _cpx1Offset={geom.cpx1}

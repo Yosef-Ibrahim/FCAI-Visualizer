@@ -42,7 +42,7 @@ export default function GraphsPage() {
   const codeByLang = useMemo(() => {
     const snippets = codeSnippets[algo] ?? {};
     return Object.fromEntries(
-      Object.entries(snippets).map(([language, lines]) => [language, lines.join('\n')]),
+      Object.entries(snippets as Record<string, string[]>).map(([language, lines]) => [language, lines.join('\n')]),
     );
   }, [algo]);
 

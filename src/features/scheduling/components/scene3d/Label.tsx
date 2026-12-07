@@ -90,7 +90,7 @@ export default function Label({
     if (!sprite) return;
     sprite.getWorldPosition(worldPosition);
     const distance = camera.position.distanceTo(worldPosition);
-    const visibleHeight = 2 * distance * Math.tan((camera.fov * Math.PI) / 360);
+    const visibleHeight = 2 * distance * Math.tan((((camera as { fov?: number }).fov ?? 50) * Math.PI) / 360);
     const height = THREE.MathUtils.clamp(
       (visibleHeight / Math.max(size.height, 1)) * pixels * glyphScale,
       minSize,

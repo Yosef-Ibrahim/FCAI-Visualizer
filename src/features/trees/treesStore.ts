@@ -74,7 +74,7 @@ function emptyTree(type, order, intervalStrategy = 'avl') {
   return ENGINES[type].createTree();
 }
 
-function error(key: string, params?: Record<string, unknown>) {
+function error(key: string, params?: Record<string, unknown>): TreeParseResult {
   return { error: { key, params } };
 }
 
@@ -235,7 +235,7 @@ export interface TreesStoreState {
   clearTree: (...args: unknown[]) => unknown;
   next: (...args: unknown[]) => unknown;
   prev: (...args: unknown[]) => unknown;
-  runOrdered: (...args: unknown[]) => unknown;
+  runOrdered: (direction: string) => void;
   runSample: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
@@ -310,10 +310,10 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
     if (!intervalTreeEngine.INTERVAL_STRATEGIES.includes(strategy)) return;
     const { type, tree } = get();
     if (type !== 'interval' || strategy === get().intervalStrategy) return;
-    let rebuilt = intervalTreeEngine.createTree(strategy);
+    let rebuilt: unknown = intervalTreeEngine.createTree(strategy);
     const steps = [];
     for (const interval of intervalTreeEngine.inOrder(tree)) {
-      const result = intervalTreeEngine.insert(rebuilt, interval, strategy);
+      const result: { tree?: unknown; steps: Array<Record<string, unknown>>; deleted?: boolean; found?: boolean; matches?: unknown[]; [key: string]: unknown } = intervalTreeEngine.insert(rebuilt, interval, strategy);
       rebuilt = result.tree;
       steps.push(...result.steps);
     }
@@ -346,7 +346,7 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
         let nextTree = tree;
         const steps = [];
         for (const interval of parsed.intervals) {
-          const result = intervalTreeEngine.insert(nextTree, interval, intervalStrategy);
+          const result: { tree?: unknown; steps: Array<Record<string, unknown>>; deleted?: boolean; found?: boolean; matches?: unknown[]; [key: string]: unknown } = intervalTreeEngine.insert(nextTree, interval, intervalStrategy);
           nextTree = result.tree;
           steps.push(...result.steps);
         }
@@ -360,7 +360,7 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
         });
         return;
       }
-      const result = operation === 'search'
+      const result: { tree?: unknown; steps: Array<Record<string, unknown>>; found?: boolean; deleted?: boolean; matches?: unknown[]; [key: string]: unknown } = operation === 'search'
         ? intervalTreeEngine.searchOverlaps(tree, parsed.intervals[0], intervalQueryMode)
         : intervalTreeEngine.remove(tree, parsed.intervals[0], intervalStrategy);
       set({
@@ -402,7 +402,7 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
       set({ notice: parsed.error });
       return;
     }
-    const result = operation === 'search'
+    const result: { tree?: unknown; steps: Array<Record<string, unknown>>; found?: boolean; deleted?: boolean; matches?: unknown[]; [key: string]: unknown } = operation === 'search'
       ? searchOne(type, tree, parsed.value)
       : type === 'btree'
         ? deleteOne('btree', tree, parsed.value)
@@ -427,8 +427,8 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
       let tree = intervalTreeEngine.createTree(intervalStrategy);
       const steps = [];
       for (const interval of SAMPLE_INTERVALS) {
-        const result = intervalTreeEngine.insert(tree, interval, intervalStrategy);
-        tree = result.tree;
+        const result: { tree?: unknown; steps: Array<Record<string, unknown>>; deleted?: boolean; found?: boolean; matches?: unknown[]; [key: string]: unknown } = intervalTreeEngine.insert(tree, interval, intervalStrategy);
+        tree = result.tree as typeof tree;
         steps.push(...result.steps);
       }
       set({

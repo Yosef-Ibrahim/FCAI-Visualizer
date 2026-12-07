@@ -200,7 +200,7 @@ export interface DataStructuresStoreState {
   randomFill: (...args: unknown[]) => unknown;
   reset: (...args: unknown[]) => unknown;
   resetAll: (...args: unknown[]) => unknown;
-  selectStructure: (...args: unknown[]) => unknown;
+  selectStructure: (structureId: string) => void;
   toggleCode: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }

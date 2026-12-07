@@ -42,7 +42,7 @@ export default function HashingPage() {
 
   const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
   const buckets = step ? step.buckets : snapshotBuckets(table);
-  const metrics: { loadFactor?: number; effectiveLoad?: number; [key: string]: unknown } = step ? step.metrics : getMetrics(table);
+  const metrics = (step ? step.metrics : getMetrics(table)) as { loadFactor?: number; effectiveLoad?: number; [key: string]: unknown };
   const formula = step ? step.formula : formatHashFormula(strategy, null, table.capacity, 0);
 
   const codeByLang = useMemo(

@@ -34,7 +34,7 @@ function expectValidTree(tree) {
   function visit(node, depth, min = -Infinity, max = Infinity, isRoot = false) {
     expect(node.keys.length).toBeLessThanOrEqual(maxKeys);
     if (!isRoot) expect(node.keys.length).toBeGreaterThanOrEqual(minKeys);
-    expect(node.keys).toEqual([...node.keys].sort((a, b) => a - b));
+    expect(node.keys).toEqual([...node.keys].sort((a: number, b: number) => a - b));
     node.keys.forEach((key) => {
       expect(key).toBeGreaterThan(min);
       expect(key).toBeLessThan(max);
@@ -117,7 +117,7 @@ describe('B-Tree engine (Ord = 3)', () => {
         expectValidTree(tree);
       });
 
-      expect(getInOrder(tree.root)).toEqual([...values].sort((a, b) => a - b));
+      expect(getInOrder(tree.root)).toEqual([...values].sort((a: number, b: number) => a - b));
       values.forEach((value) => expect(search(tree, value).found).toBe(true));
       [...values].forEach((value) => {
         const result = remove(tree, value);
@@ -270,7 +270,7 @@ describe('B-Tree engine (Ord = 3)', () => {
       }
 
       expectValidTree(tree);
-      expect(getInOrder(tree.root)).toEqual([...expected].sort((a, b) => a - b));
+      expect(getInOrder(tree.root)).toEqual([...expected].sort((a: number, b: number) => a - b));
       const searched = random() % 80;
       expect(search(tree, searched).found).toBe(expected.has(searched));
       expect(countKeys(tree.root)).toBe(expected.size);

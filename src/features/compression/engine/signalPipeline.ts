@@ -42,7 +42,7 @@ function validateSamples(samples) {
  *   chunks: number,
  * }}
  */
-export function compressSignalSeries(kind, samples, options = {}) {
+export function compressSignalSeries(kind, samples, options: { stepSize?: number; coefficients?: number[] } = {}) {
   const input = validateSamples(samples);
   const stepSize = options.stepSize ?? 1;
   const coefficients = kind === 'linear' ? (options.coefficients ?? [0.75, -0.25]) : undefined;
@@ -91,8 +91,8 @@ export function compressSignalSeries(kind, samples, options = {}) {
     quantizedResiduals.push(...result.quantizedResiduals.slice(prefix.length));
 
     for (const step of result.steps) {
-      if (step.type === 'complete' || typeof step.index !== 'number' || step.index < prefix.length) continue;
-      const globalIndex = start + step.index - prefix.length;
+      const stepObj = step as Record<string, unknown>; if (stepObj.type === 'complete' || typeof stepObj.index !== 'number' || stepObj.index < prefix.length) continue;
+      const globalIndex = start + (stepObj.index as number) - prefix.length;
       steps.push({
         ...step,
         index: globalIndex,
