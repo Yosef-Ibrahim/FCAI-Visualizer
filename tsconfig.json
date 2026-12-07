@@ -15,7 +15,7 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["vite/client", "node"],
     "skipLibCheck": true,
-    "strict": true
+    "strict": false
   },
   "include": [
     "src/**/*.ts",

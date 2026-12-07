@@ -5,8 +5,8 @@ export interface StepParams {
   compare?: number[] | null;
   swap?: number[] | null;
   sorted?: number[] | null;
-  current?: number | null;
-  found?: number | null;
+  current?: number | number[] | null;
+  found?: number | number[] | boolean | null;
   msg?: string | null;
   codeLine?: number | null;
   codeLines?: CodeLinesMap | null;
@@ -18,8 +18,8 @@ export class Step {
   compare: number[] | null;
   swap: number[] | null;
   sorted: number[] | null;
-  current: number | null;
-  found: number | null;
+  current: number | number[] | null;
+  found: number | number[] | boolean | null;
   msg: string;
   codeLine: number;
   codeLines: CodeLinesMap | null;

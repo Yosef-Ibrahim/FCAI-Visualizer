@@ -11,7 +11,9 @@ export interface AlgorithmComplexity {
   [key: string]: unknown;
 }
 
-export type CodeSnippets = Record<string, string>;
+export type CodeSnippets = Record<string, string | string[]>;
+
+export type AlgorithmExplanation = string | Record<string, unknown>;
 
 export class Algorithm {
   constructor() {
@@ -40,7 +42,7 @@ export class Algorithm {
     throw new Error('Implement codeSnippets getter');
   }
 
-  get explanation(): string {
+  get explanation(): AlgorithmExplanation {
     throw new Error('Implement explanation getter');
   }
 

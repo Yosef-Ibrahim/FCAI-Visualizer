@@ -4,7 +4,7 @@ import type { AdvancedStructureKey } from './advancedStructureCode';
 import { getTreeImplementation, TREE_IMPLEMENTATION_LANGUAGES } from './treeImplementations';
 import type { TreeType } from './treeImplementations';
 import type { ListingLanguage } from './listingFragments';
-import { getTreeCode, TREE_CODE_LANGUAGES } from '../algorithms/trees/treeCode.js';
+import { getTreeCode, TREE_CODE_LANGUAGES } from '../algorithms/trees/treeCode';
 
 const LANGUAGES: readonly ListingLanguage[] = ['js', 'python', 'cpp', 'csharp', 'java'];
 const TARGETS: readonly AdvancedStructureKey[] = [
