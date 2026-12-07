@@ -21,7 +21,7 @@ export const HASH_OPS = Object.freeze(['insert', 'search', 'delete', 'rehash']);
  * @param {number} n
  * @returns {boolean}
  */
-export function isPrime(n) {
+export function isPrime(n: number): boolean {
   if (!Number.isInteger(n) || n < 2) return false;
   if (n === 2) return true;
   if (n % 2 === 0) return false;
@@ -35,7 +35,7 @@ export function isPrime(n) {
  * @param {number} m
  * @returns {number}
  */
-export function prevPrime(m) {
+export function prevPrime(m: number): number {
   for (let candidate = Math.floor(m) - 1; candidate >= 2; candidate -= 1) {
     if (isPrime(candidate)) return candidate;
   }
@@ -46,7 +46,7 @@ export function prevPrime(m) {
  * @param {number} n
  * @returns {number}
  */
-export function nextPrime(n) {
+export function nextPrime(n: number): number {
   let candidate = Math.max(2, Math.ceil(n));
   while (!isPrime(candidate)) {
     candidate += 1;
@@ -58,7 +58,7 @@ export function nextPrime(n) {
  * @param {number} capacity
  * @returns {number}
  */
-export function getNextRehashCapacity(capacity) {
+export function getNextRehashCapacity(capacity: number): number {
   if (capacity >= MAX_REHASH_CAPACITY) return MAX_REHASH_CAPACITY;
   const candidate = nextPrime(capacity * 2);
   return candidate > MAX_REHASH_CAPACITY ? MAX_REHASH_CAPACITY : candidate;
@@ -71,7 +71,7 @@ export function getNextRehashCapacity(capacity) {
  * @param {number} m
  * @returns {number}
  */
-export function hash1(key, m) {
+export function hash1(key: number, m: number): number {
   const result = ((key % m) + m) % m;
   return result === 0 ? 0 : result;
 }
@@ -83,7 +83,7 @@ export function hash1(key, m) {
  * @param {number} m
  * @returns {number}
  */
-export function hash2(key, m) {
+export function hash2(key: number, m: number): number {
   const r = prevPrime(m);
   const mod = ((key % r) + r) % r;
   return r - (mod === 0 ? 0 : mod);
@@ -98,7 +98,7 @@ export function hash2(key, m) {
  * @param {number} [step]
  * @returns {number}
  */
-export function probeIndex(strategy, key, m, step = 0) {
+export function probeIndex(strategy: string, key: number, m: number, step = 0): number {
   const base = hash1(key, m);
   if (strategy === 'chaining' || step === 0) return base;
   if (strategy === 'linear') return (base + step) % m;
@@ -119,7 +119,7 @@ export function probeIndex(strategy, key, m, step = 0) {
  * @param {number} [step]
  * @returns {string}
  */
-export function formatHashFormula(strategy, key, m, step = 0) {
+export function formatHashFormula(strategy: string, key: number | null, m: number, step = 0): string {
   if (key === null || key === undefined) {
     if (strategy === 'double') {
       const r = prevPrime(m);
@@ -164,7 +164,7 @@ export function formatHashFormula(strategy, key, m, step = 0) {
  * @param {unknown} raw
  * @returns {{ ok: true, value: number } | { ok: false, errorKey: string }}
  */
-export function parseHashKey(raw) {
+export function parseHashKey(raw: unknown): { ok: true; value: number } | { ok: false; errorKey: string } {
   if (raw === null || raw === undefined || typeof raw === 'boolean') {
     return { ok: false, errorKey: 'hashing:errors.invalidKey' };
   }

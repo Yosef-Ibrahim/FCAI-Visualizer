@@ -1,3 +1,4 @@
+import type { HashTableState } from './table';
 // @ts-check
 
 // ── Separate chaining ───────────────────────────────────────────────────────
@@ -17,7 +18,7 @@ import { cloneTable, makeStep } from './table';
  * @param {number} key
  * @returns {{ ok: true, inserted: boolean, duplicate: boolean, index: number, steps: HashStep[], table: HashTableState }}
  */
-export function chainInsert(table, key) {
+export function chainInsert(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const idx = hash1(key, m);
@@ -43,7 +44,7 @@ export function chainInsert(table, key) {
     marker: 'compute',
   }));
 
-  const chain = /** @type {{ chain: number[] }} */ (next.buckets[idx]).chain;
+  const chain = (next.buckets[idx].chain ??= []);
   for (let c = 0; c < chain.length; c += 1) {
     probes += 1;
     if (chain[c] === key) {
@@ -116,7 +117,7 @@ export function chainInsert(table, key) {
  * @param {number} key
  * @returns {{ ok: true, found: boolean, index: number, chainIndex?: number, steps: HashStep[], table: HashTableState }}
  */
-export function chainSearch(table, key) {
+export function chainSearch(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const idx = hash1(key, m);
@@ -142,7 +143,7 @@ export function chainSearch(table, key) {
     marker: 'compute',
   }));
 
-  const chain = /** @type {{ chain: number[] }} */ (next.buckets[idx]).chain;
+  const chain = (next.buckets[idx].chain ??= []);
   for (let c = 0; c < chain.length; c += 1) {
     probes += 1;
     if (chain[c] === key) {
@@ -209,7 +210,7 @@ export function chainSearch(table, key) {
  * @param {number} key
  * @returns {{ ok: true, deleted: boolean, index: number, steps: HashStep[], table: HashTableState }}
  */
-export function chainRemove(table, key) {
+export function chainRemove(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const idx = hash1(key, m);
@@ -235,7 +236,7 @@ export function chainRemove(table, key) {
     marker: 'compute',
   }));
 
-  const chain = /** @type {{ chain: number[] }} */ (next.buckets[idx]).chain;
+  const chain = (next.buckets[idx].chain ??= []);
   for (let c = 0; c < chain.length; c += 1) {
     probes += 1;
     if (chain[c] === key) {

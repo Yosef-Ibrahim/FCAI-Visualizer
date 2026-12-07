@@ -14,7 +14,7 @@ import { SPEED_DELAYS, useHashingStore } from './hashingStore';
  */
 export function useHashing() {
   /** @type {import('react').MutableRefObject<number | null>} */
-  const timerRef = useRef(null);
+  const timerRef = useRef<number | null>(null);
   const playing = useHashingStore((state) => state.playing);
   const stepIdx = useHashingStore((state) => state.stepIdx);
   const steps = useHashingStore((state) => state.steps);
@@ -29,7 +29,7 @@ export function useHashing() {
 
     const reducedMotion = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delay = reducedMotion ? 0 : (SPEED_DELAYS[speed] ?? SPEED_DELAYS[1]);
+    const delay = reducedMotion ? 0 : ((SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[1]);
 
     timerRef.current = window.setTimeout(() => {
       const state = useHashingStore.getState();

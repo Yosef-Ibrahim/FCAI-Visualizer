@@ -31,15 +31,22 @@ import {
  *   metrics: import('../engine/table').HashMetrics,
  * }} props
  */
+export interface HashingHeaderProps {
+  strategy: string;
+  onStrategyChange: (strategy: string) => void;
+  tableSize: number;
+  onTableSizeChange: (size: number) => void;
+  metrics: { count?: number; capacity?: number; loadFactor?: number; effectiveLoad?: number; tombstones?: number; [key: string]: unknown };
+}
 export default function HashingHeader({
   strategy,
   onStrategyChange,
   tableSize,
   onTableSizeChange,
   metrics,
-}) {
+}: HashingHeaderProps) {
   const t = useT('hashing');
-  const isHighLoad = metrics.loadFactor >= 0.7 || metrics.effectiveLoad >= 0.7;
+  const isHighLoad = (metrics.loadFactor ?? 0) >= 0.7 || (metrics.effectiveLoad ?? 0) >= 0.7;
   const isRehashed = !HASH_TABLE_SIZES.includes(tableSize);
 
   return (
@@ -102,7 +109,7 @@ export default function HashingHeader({
           <Badge variant="secondary">
             <span>{t('telemetry.occupancy')}</span>
             <span className={VIZ_STAT_VALUE_CLASS}>
-              {metrics.size} / {metrics.capacity}
+              {String(metrics.size ?? 0)} / {metrics.capacity}
             </span>
           </Badge>
           <Badge
@@ -110,15 +117,15 @@ export default function HashingHeader({
             title={isHighLoad ? t('telemetry.loadWarning') : undefined}
           >
             <span>{t('telemetry.loadFactor')}</span>
-            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.loadFactor.toFixed(2)}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{(metrics.loadFactor ?? 0).toFixed(2)}</span>
           </Badge>
           <Badge variant="secondary">
             <span>{t('telemetry.tombstones')}</span>
-            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.tombstones}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{String(metrics.tombstones ?? 0)}</span>
           </Badge>
           <Badge variant="secondary">
             <span>{t('telemetry.collisions')}</span>
-            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.collisions}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{String(metrics.collisions ?? 0)}</span>
           </Badge>
         </div>
 

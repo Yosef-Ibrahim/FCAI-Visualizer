@@ -28,7 +28,7 @@ const PAD_X = 20;
  * @param {number} count
  * @returns {number}
  */
-function columnsFor(count) {
+function columnsFor(count: number): number {
   return Math.max(1, Math.min(7, Math.ceil(Math.sqrt(count))));
 }
 
@@ -38,7 +38,7 @@ function columnsFor(count) {
  * @param {number} padTop
  * @returns {{ row: number, col: number, x: number, y: number }}
  */
-function slotPosition(index, columns, padTop) {
+function slotPosition(index: number, columns: number, padTop: number) {
   const row = Math.floor(index / columns);
   const col = index % columns;
   return {
@@ -60,7 +60,7 @@ function slotPosition(index, columns, padTop) {
  * @param {number} padTop
  * @returns {{ d: string, midX: number, midY: number }}
  */
-function arcGeometry(fromIndex, toIndex, hop, columns, padTop) {
+function arcGeometry(fromIndex: number, toIndex: number, hop: number, columns: number, padTop: number) {
   const from = slotPosition(fromIndex, columns, padTop);
   const to = slotPosition(toIndex, columns, padTop);
   const ax = from.x + SLOT_W / 2;
@@ -84,7 +84,11 @@ function arcGeometry(fromIndex, toIndex, hop, columns, padTop) {
  *   step: import('../engine/table').HashStep | null,
  * }} props
  */
-export default function SlotTable({ buckets, step }) {
+export interface SlotTableProps {
+  buckets: Array<{ index: number; state?: string; key?: number | null; chain?: number[] }>;
+  step?: { probePath?: number[]; bucketIndex?: number | null; targetIndex?: number | null; kind?: string } | null;
+}
+export default function SlotTable({ buckets, step }: SlotTableProps) {
   const t = useT('hashing');
   const probePath = step?.probePath ?? [];
   const columns = columnsFor(buckets.length);
@@ -94,7 +98,7 @@ export default function SlotTable({ buckets, step }) {
   const kind = step?.kind ?? '';
 
   /** @type {Map<number, number>} */
-  const visitedOrder = new Map();
+  const visitedOrder = new Map<number, number>();
   probePath.forEach((slotIndex, order) => {
     if (!visitedOrder.has(slotIndex)) visitedOrder.set(slotIndex, order + 1);
   });

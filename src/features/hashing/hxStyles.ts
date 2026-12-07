@@ -238,7 +238,7 @@ export const HX_CODE_DRAWER_EXTRA_CLASS = 'z-[110]';
  * @param {string} key
  * @returns {string}
  */
-export function swatchClass(key) {
+export function swatchClass(key: string): string {
   if (key === 'occupied') return HX_SWATCH_OCCUPIED_CLASS;
   if (key === 'deleted') return HX_SWATCH_DELETED_CLASS;
   if (key === 'active') return HX_SWATCH_ACTIVE_CLASS;
@@ -257,7 +257,7 @@ export function swatchClass(key) {
  * @param {{ isActive: boolean, kind: string, isRemembered: boolean, isVisited: boolean, isDeleted: boolean }} state
  * @returns {string}
  */
-export function slotBoxClass(state) {
+export function slotBoxClass(state: { isActive: boolean; kind: string; isRemembered: boolean; isVisited: boolean; isDeleted: boolean }): string {
   const status = slotStatus(state);
 
   if (state.isDeleted) {
@@ -281,7 +281,7 @@ export function slotBoxClass(state) {
  * @param {{ isActive: boolean, kind: string, isRemembered: boolean, isVisited: boolean }} state
  * @returns {string}
  */
-function slotStatus(state) {
+function slotStatus(state: { isActive: boolean; kind: string; isRemembered: boolean; isVisited: boolean }): string {
   if (state.isActive) {
     if (state.kind === 'delete') return 'deleted-action';
     if (state.kind === 'collision' || state.kind === 'cycle' || state.kind === 'full') return 'collision';
@@ -298,7 +298,7 @@ function slotStatus(state) {
  * @param {{ isActive: boolean, kind: string }} state
  * @returns {string}
  */
-export function chainNodeClass(state) {
+export function chainNodeClass(state: { isActive: boolean; kind: string }): string {
   if (!state.isActive) return HX_CHAIN_NODE_CLASS;
   if (state.kind === 'insert' || state.kind === 'found' || state.kind === 'rehash-move') {
     return HX_CHAIN_NODE_SUCCESS_CLASS;

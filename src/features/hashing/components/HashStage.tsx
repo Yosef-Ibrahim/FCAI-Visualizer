@@ -34,6 +34,14 @@ import SlotTable from './SlotTable';
  *   onOpenCode: () => void,
  * }} props
  */
+export interface HashStageProps {
+  strategy: string;
+  buckets: Array<import('../engine/table').Bucket>;
+  metrics: { count?: number; capacity?: number; loadFactor?: number; effectiveLoad?: number; tombstones?: number; [key: string]: unknown };
+  formula: string;
+  step?: Record<string, unknown> | null;
+  onOpenCode: () => void;
+}
 export default function HashStage({
   strategy,
   buckets,
@@ -41,7 +49,7 @@ export default function HashStage({
   formula,
   step,
   onOpenCode,
-}) {
+}: HashStageProps) {
   const t = useT('hashing');
   const narration = step ? stepText(step) : t('playback.idleMessage');
 
@@ -62,7 +70,7 @@ export default function HashStage({
         </div>
         <div className={HX_TELEMETRY_METRIC_CLASS}>
           <span className={HX_TELEMETRY_KEY_CLASS}>{t('telemetry.probes')}</span>
-          <strong className="ltr-keep">{metrics.probes}</strong>
+          <strong className="ltr-keep">{String(metrics.probes ?? 0)}</strong>
         </div>
         <div className={HX_TELEMETRY_METRIC_CLASS}>
           <span className={HX_TELEMETRY_KEY_CLASS}>{t('telemetry.tombstones')}</span>
@@ -70,7 +78,7 @@ export default function HashStage({
         </div>
       </div>
 
-      <ProbePath probePath={step?.probePath ?? []} />
+      <ProbePath probePath={(step?.probePath as number[] | undefined) ?? []} />
 
       <div className={`${HX_SCENE_CLASS} ltr-keep [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]`}>
         {strategy === 'chaining'

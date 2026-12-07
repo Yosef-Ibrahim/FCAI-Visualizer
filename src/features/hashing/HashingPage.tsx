@@ -46,12 +46,12 @@ export default function HashingPage() {
   const formula = step ? step.formula : formatHashFormula(strategy, null, table.capacity, 0);
 
   const codeByLang = useMemo(
-    () => getHashCodeByLang(strategy, step?.op ?? lastOp),
+    () => getHashCodeByLang(strategy, String(step?.op ?? lastOp)),
     [strategy, step?.op, lastOp],
   );
   const effectiveLang = CODE_LANGS.includes(lang) ? lang : 'js';
-  const activeLine = step?.codeLines?.[effectiveLang] ?? -1;
-  const highLoad = metrics.loadFactor >= 0.7 || metrics.effectiveLoad >= 0.7;
+  const activeLine = (step?.codeLines as Record<string, number> | undefined)?.[effectiveLang] ?? -1;
+  const highLoad = (metrics.loadFactor ?? 0) >= 0.7 || (metrics.effectiveLoad ?? 0) >= 0.7;
 
   return (
     <div className={VIZ_PAGE_CLASS}>
@@ -93,9 +93,9 @@ export default function HashingPage() {
 
         <HashStage
           strategy={strategy}
-          buckets={buckets}
+          buckets={buckets as import('./engine/table').Bucket[]}
           metrics={metrics}
-          formula={formula}
+          formula={String(formula ?? '')}
           step={step}
           onOpenCode={() => useHashingStore.getState().setCodeOpen(true)}
         />

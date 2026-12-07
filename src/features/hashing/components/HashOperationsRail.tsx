@@ -35,6 +35,18 @@ import {
  *   highLoad: boolean,
  * }} props
  */
+export interface HashOperationsRailProps {
+  operation: string;
+  onOperationChange: (op: string) => void;
+  draft: string;
+  onDraftChange: (value: string) => void;
+  onRun: () => void;
+  onRehash: () => void;
+  onSample: () => void;
+  onClear: () => void;
+  notice?: { type?: string; key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  highLoad: boolean;
+}
 export default function HashOperationsRail({
   operation,
   onOperationChange,
@@ -46,7 +58,7 @@ export default function HashOperationsRail({
   onClear,
   notice,
   highLoad,
-}) {
+}: HashOperationsRailProps) {
   const t = useT('hashing');
   const [confirmClear, setConfirmClear] = useState(false);
 
@@ -97,7 +109,7 @@ export default function HashOperationsRail({
 
         {notice?.type === 'error' && (
           <p className={`${VIZ_NOTICE_CLASS} ${VIZ_NOTICE_ERROR_CLASS}`} role="alert">
-            {t(notice.key.replace(/^hashing:/, ''))}
+            {t((notice.key ?? '').replace(/^hashing:/, ''))}
           </p>
         )}
       </form>

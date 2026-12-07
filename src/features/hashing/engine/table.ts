@@ -121,7 +121,7 @@ export function createTable(size = DEFAULT_TABLE_SIZE, strategy = 'linear'): Has
  * @param {HashTableState} table
  * @returns {HashTableState}
  */
-export function cloneTable(table) {
+export function cloneTable(table: HashTableState): HashTableState {
   return {
     strategy: table.strategy,
     capacity: table.capacity,
@@ -138,7 +138,7 @@ export function cloneTable(table) {
  * @param {HashTableState} table
  * @returns {StepSnapshotBucket[]}
  */
-export function snapshotBuckets(table) {
+export function snapshotBuckets(table: HashTableState): Bucket[] {
   if (table.strategy === 'chaining') {
     return table.buckets.map((bucket) => {
       const chain = [...(/** @type {ChainBucket} */ (bucket).chain ?? [])];
@@ -157,7 +157,7 @@ export function snapshotBuckets(table) {
       index: open.index,
       state: open.state,
       key: open.state === SLOT_STATE.OCCUPIED ? open.key : null,
-      chain: open.state === SLOT_STATE.OCCUPIED && open.key !== null ? [open.key] : [],
+      chain: open.state === SLOT_STATE.OCCUPIED && open.key != null ? [open.key] : [],
     };
   });
 }
@@ -166,7 +166,7 @@ export function snapshotBuckets(table) {
  * @param {HashTableState} table
  * @returns {number}
  */
-export function tableSize(table) {
+export function tableSize(table: HashTableState): number {
   if (table.strategy === 'chaining') {
     return table.buckets.reduce(
       (sum, bucket) => sum + (/** @type {ChainBucket} */ (bucket).chain ?? []).length,
@@ -183,7 +183,7 @@ export function tableSize(table) {
  * @param {HashTableState} table
  * @returns {number}
  */
-export function tombstoneCount(table) {
+export function tombstoneCount(table: HashTableState): number {
   if (table.strategy === 'chaining') return 0;
   return table.buckets.reduce(
     (sum, bucket) => sum + (/** @type {OpenBucket} */ (bucket).state === SLOT_STATE.DELETED ? 1 : 0),
@@ -197,7 +197,7 @@ export function tombstoneCount(table) {
  * @param {number} [probes]
  * @returns {HashMetrics}
  */
-export function getMetrics(table, collisions = 0, probes = 0) {
+export function getMetrics(table: HashTableState, collisions = 0, probes = 0) {
   const size = tableSize(table);
   const tombstones = tombstoneCount(table);
   return {
@@ -217,7 +217,7 @@ export function getMetrics(table, collisions = 0, probes = 0) {
  * @param {HashTableState} table
  * @returns {{ strategy: string, capacity: number, buckets: StepSnapshotBucket[], metrics: HashMetrics }}
  */
-export function getState(table) {
+export function getState(table: HashTableState) {
   return {
     strategy: table.strategy,
     capacity: table.capacity,
@@ -246,7 +246,24 @@ export function getState(table) {
  * @param {string} context.marker Semantic listing marker for `codeLines`.
  * @returns {HashStep}
  */
-export function makeStep(table, context) {
+export interface MakeStepContext {
+  kind: string;
+  phase?: string;
+  op: string;
+  key?: number | null;
+  formula?: string;
+  bucketIndex?: number | null;
+  probePath?: number[];
+  targetIndex?: number | null;
+  activeChainIndex?: number | null;
+  msgKey: string;
+  msgParams?: Record<string, string | number>;
+  marker: string;
+  collisions?: number;
+  probes?: number;
+  [key: string]: unknown;
+}
+export function makeStep(table: HashTableState, context: MakeStepContext): HashStep {
   const {
     kind,
     phase,

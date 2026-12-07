@@ -51,7 +51,7 @@ function readStoredCodeLang() {
 /**
  * @param {string} lang
  */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string): void {
   if (!VALID_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -353,7 +353,7 @@ export const useHashingStore = create<HashingStoreState>((set, get) => ({
  * @param {HashingStore} state
  * @returns {{ buckets: import('./engine/table').StepSnapshotBucket[], metrics: import('./engine/table').HashMetrics, step: HashStep | null, formula: string, capacity: number }}
  */
-export function selectViewState(state) {
+export function selectViewState(state: HashingStoreState) {
   const step = state.stepIdx >= 0 && state.steps[state.stepIdx] ? state.steps[state.stepIdx] : null;
   if (step) {
     return {
@@ -361,7 +361,7 @@ export function selectViewState(state) {
       metrics: step.metrics,
       step,
       formula: step.formula,
-      capacity: step.metrics.capacity,
+      capacity: (step.metrics as { capacity?: number } | undefined)?.capacity,
     };
   }
   return {

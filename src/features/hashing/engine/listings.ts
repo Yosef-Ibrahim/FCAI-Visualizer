@@ -28,9 +28,10 @@ const line = (text: string, tag?: string) => ({ text, tag });
  * @param {ListingLine[]} items
  * @returns {CompiledListing}
  */
-function compile(items) {
-  /** @type {string[]} */
-  const lines = [];
+interface ListingLine { text: string; tag?: string }
+interface CompiledListing { lines: string[]; marks: Record<string, number> }
+function compile(items: ListingLine[]): CompiledListing {
+  const lines: string[] = [];
   /** @type {Record<string, number>} */
   const marks: Record<string, number> = {};
   items.forEach((item, index) => {
@@ -62,7 +63,7 @@ function cppSlotPrelude() {
  * @param {Lang} lang
  * @returns {ListingLine}
  */
-function probeFormula(strategy, lang) {
+function probeFormula(strategy: string, lang: string) {
   const expression = strategy === 'linear'
     ? 'i'
     : strategy === 'quadratic'
@@ -82,7 +83,7 @@ function probeFormula(strategy, lang) {
  * @param {Lang} lang
  * @returns {ListingLine}
  */
-function setupLine(strategy, lang) {
+function setupLine(strategy: string, lang: string) {
   const isDouble = strategy === 'double';
   if (lang === 'js') {
     return isDouble
@@ -103,7 +104,7 @@ function setupLine(strategy, lang) {
  * @param {string} strategy
  * @returns {Record<string, Record<Lang, CompiledListing>>}
  */
-function buildOpenAddressing(strategy) {
+function buildOpenAddressing(strategy: string) {
   const insertJs = compile([
     line('function insert(table, key, m, R) {'),
     line('  const h1 = ((key % m) + m) % m;', 'compute'),
@@ -461,7 +462,7 @@ const CHAINING = {
  * @param {Record<string, Record<Lang, CompiledListing>>} built
  * @returns {{ snippets: Record<string, Record<Lang, string[]>>, marks: Record<string, Record<Lang, Record<string, number>>> }}
  */
-function splitBuilt(built) {
+function splitBuilt(built: Record<string, Record<string, CompiledListing>>) {
   /** @type {Record<string, Record<Lang, string[]>>} */
   const snippets: Record<string, Record<string, string[]>> = {};
   /** @type {Record<string, Record<Lang, Record<string, number>>>} */
@@ -477,7 +478,7 @@ function splitBuilt(built) {
   return { snippets, marks };
 }
 
-function buildStrategy(strategy) {
+function buildStrategy(strategy: string) {
   return splitBuilt(strategy === 'chaining' ? CHAINING : buildOpenAddressing(strategy));
 }
 
@@ -510,10 +511,10 @@ export const HASH_CODE_MARKS = Object.freeze({
  * @param {string} marker
  * @returns {{ js: number, python: number, cpp: number }}
  */
-export function codeLinesFor(strategy, op, marker) {
+export function codeLinesFor(strategy: string, op: string, marker: string) {
   const safeStrategy = HASH_STRATEGIES.includes(strategy) ? strategy : 'linear';
   const safeOp = HASH_OPS.includes(op) ? op : 'insert';
-  const perLang = HASH_CODE_MARKS[safeStrategy][safeOp];
+  const perLang = (HASH_CODE_MARKS as Record<string, Record<string, Record<string, Record<string, number>>>>)[safeStrategy][safeOp];
   return {
     js: perLang.js[marker] ?? 0,
     python: perLang.python[marker] ?? 0,
@@ -528,10 +529,10 @@ export function codeLinesFor(strategy, op, marker) {
  * @param {string} op
  * @returns {{ js: string, python: string, cpp: string }}
  */
-export function getHashCodeByLang(strategy, op) {
+export function getHashCodeByLang(strategy: string, op: string) {
   const safeStrategy = HASH_STRATEGIES.includes(strategy) ? strategy : 'linear';
   const safeOp = HASH_OPS.includes(op) ? op : 'insert';
-  const entry = HASH_CODE_SNIPPETS[safeStrategy][safeOp];
+  const entry = (HASH_CODE_SNIPPETS as Record<string, Record<string, Record<string, string[]>>>)[safeStrategy][safeOp];
   return {
     js: entry.js.join('\n'),
     python: entry.python.join('\n'),

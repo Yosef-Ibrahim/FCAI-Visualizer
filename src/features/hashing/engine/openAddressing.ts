@@ -1,3 +1,4 @@
+import type { HashTableState } from './table';
 // @ts-check
 
 // ── Open addressing ─────────────────────────────────────────────────────────
@@ -46,7 +47,7 @@ import { cloneTable, makeStep } from './table';
  * @param {(visit: ProbeVisit) => ({ kind: string, index?: number, reused?: boolean } | null | undefined)} visit
  * @returns {ProbeOutcome}
  */
-export function walkProbes(table, key, visit) {
+export function walkProbes(table: HashTableState, key: number, visit: (ctx: { i: number; idx: number; formula: string; probePath: number[]; probes: number }) => { kind: string; index?: number; reused?: boolean; [key: string]: unknown } | null | undefined): { ended: string; cycleIndex?: number; probePath: number[]; probes: number; kind?: string; index?: number; reused?: boolean } {
   const m = table.capacity;
   /** @type {Set<number>} */
   const visited = new Set();
@@ -81,7 +82,7 @@ export function walkProbes(table, key, visit) {
  * @param {number} index
  * @returns {OpenBucket}
  */
-function slotAt(table, index) {
+function slotAt(table: HashTableState, index: number) {
   return /** @type {OpenBucket} */ (table.buckets[index]);
 }
 
@@ -90,7 +91,7 @@ function slotAt(table, index) {
  * @param {number} key
  * @returns {{ ok: true, inserted: boolean, duplicate: boolean, index: number, reusedTombstone?: boolean, steps: HashStep[], table: HashTableState } | { ok: false, inserted: false, reason: string, errorKey: string, steps: HashStep[], table: HashTableState }}
  */
-export function openInsert(table, key) {
+export function openInsert(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const h1Val = hash1(key, m);
@@ -119,7 +120,7 @@ export function openInsert(table, key) {
     const slot = slotAt(next, idx);
 
     if (slot.state === SLOT_STATE.OCCUPIED) {
-      if (slot.key === key) {
+      if ((slot.key ?? 0) === key) {
         steps.push(makeStep(next, {
           kind: 'duplicate',
           phase: 'done',
@@ -151,9 +152,9 @@ export function openInsert(table, key) {
         targetIndex: firstTombstone !== -1 ? firstTombstone : null,
         collisions,
         probes,
-        msg: `Collision at slot ${idx} (occupied by ${slot.key}); probing next index.`,
+        msg: `Collision at slot ${idx} (occupied by ${(slot.key ?? 0)}); probing next index.`,
         msgKey: 'hashing:steps.probeCollision',
-        msgParams: { index: idx, existing: slot.key, step: probes },
+        msgParams: { index: idx, existing: (slot.key ?? 0), step: probes },
         marker: 'collision',
       }));
       return null;
@@ -326,7 +327,7 @@ export function openInsert(table, key) {
  * @param {number} key
  * @returns {{ ok: true, found: boolean, index: number, steps: HashStep[], table: HashTableState }}
  */
-export function openSearch(table, key) {
+export function openSearch(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const h1Val = hash1(key, m);
@@ -391,7 +392,7 @@ export function openSearch(table, key) {
       return null;
     }
 
-    if (slot.key === key) {
+    if ((slot.key ?? 0) === key) {
       steps.push(makeStep(next, {
         kind: 'found',
         phase: 'done',
@@ -422,9 +423,9 @@ export function openSearch(table, key) {
       probePath,
       collisions,
       probes,
-      msg: `Slot ${idx} holds ${slot.key} ≠ ${key}; continue probing.`,
+      msg: `Slot ${idx} holds ${(slot.key ?? 0)} ≠ ${key}; continue probing.`,
       msgKey: 'hashing:steps.searchMismatch',
-      msgParams: { index: idx, existing: slot.key, key },
+      msgParams: { index: idx, existing: (slot.key ?? 0), key },
       marker: 'probe',
     }));
     return null;
@@ -453,7 +454,7 @@ export function openSearch(table, key) {
       ? `Probe sequence repeated slot ${walk.cycleIndex}; key ${key} is not in the table.`
       : `Probed all ${m} slots; key ${key} is not in the table.`,
     msgKey: isCycle ? 'hashing:steps.searchCycleStop' : 'hashing:steps.searchExhausted',
-    msgParams: isCycle ? { key, index: walk.cycleIndex } : { key, capacity: m },
+    msgParams: isCycle ? { key, index: walk.cycleIndex ?? 0 } : { key, capacity: m },
     marker: 'exhausted',
   }));
 
@@ -465,7 +466,7 @@ export function openSearch(table, key) {
  * @param {number} key
  * @returns {{ ok: true, deleted: boolean, index: number, steps: HashStep[], table: HashTableState }}
  */
-export function openRemove(table, key) {
+export function openRemove(table: HashTableState, key: number) {
   const next = cloneTable(table);
   const m = next.capacity;
   const h1Val = hash1(key, m);
@@ -530,7 +531,7 @@ export function openRemove(table, key) {
       return null;
     }
 
-    if (slot.key === key) {
+    if ((slot.key ?? 0) === key) {
       next.buckets[idx] = { index: idx, state: SLOT_STATE.DELETED, key: null };
       steps.push(makeStep(next, {
         kind: 'delete',
@@ -562,9 +563,9 @@ export function openRemove(table, key) {
       probePath,
       collisions,
       probes,
-      msg: `Slot ${idx} holds ${slot.key} ≠ ${key}; continue probing.`,
+      msg: `Slot ${idx} holds ${(slot.key ?? 0)} ≠ ${key}; continue probing.`,
       msgKey: 'hashing:steps.searchMismatch',
-      msgParams: { index: idx, existing: slot.key, key },
+      msgParams: { index: idx, existing: (slot.key ?? 0), key },
       marker: 'probe',
     }));
     return null;
@@ -608,7 +609,7 @@ export function openRemove(table, key) {
  * @param {number} key
  * @returns {{ placed: boolean, index: number, probes: number, probePath: number[], stepIndex: number }}
  */
-export function placeOpen(table, key) {
+export function placeOpen(table: HashTableState, key: number) {
   const walk = walkProbes(table, key, ({ idx }) => {
     const slot = slotAt(table, idx);
     if (slot.state === SLOT_STATE.EMPTY) {

@@ -28,7 +28,7 @@ import {
   search,
 } from './index';
 
-function assertStepContract(steps, expectedStrategy) {
+function assertStepContract(steps: Array<Record<string, unknown>>, expectedStrategy: string) {
   expect(steps.length).toBeGreaterThan(0);
   for (const step of steps) {
     expect(step.kind).toBeTypeOf('string');
@@ -48,11 +48,14 @@ function assertStepContract(steps, expectedStrategy) {
       probes: expect.any(Number),
     });
 
-    const strategy = expectedStrategy ?? step.strategy;
-    const op = HASH_OPS.includes(step.op) ? step.op : 'insert';
+    const strategy = String(expectedStrategy ?? step.strategy);
+    const stepOp = String(step.op ?? '');
+    const op = HASH_OPS.includes(stepOp) ? stepOp : 'insert';
+    const snippetsMap = HASH_CODE_SNIPPETS as Record<string, Record<string, Record<string, string[]>>>;
+    const codeLines = step.codeLines as Record<string, number>;
     for (const lang of ['js', 'python', 'cpp']) {
-      const snippet = HASH_CODE_SNIPPETS[strategy][op][lang];
-      const line = step.codeLines[lang];
+      const snippet = snippetsMap[strategy][op][lang];
+      const line = codeLines[lang];
       expect(Number.isInteger(line)).toBe(true);
       expect(line).toBeGreaterThanOrEqual(0);
       expect(line).toBeLessThan(snippet.length);
@@ -123,7 +126,7 @@ describe('HashTable math & key validation helpers', () => {
     for (const bad of ['', '   ', null, undefined, NaN, Infinity, -Infinity, 3.14, '3.14', '12px', 'abc', true, false, {}]) {
       const res = parseHashKey(bad);
       expect(res.ok).toBe(false);
-      expect(res.errorKey).toMatch(/^hashing:errors\./);
+      if (!res.ok) expect(res.errorKey).toMatch(/^hashing:errors\./);
     }
   });
 });
@@ -162,7 +165,7 @@ describe('HASH_CODE_SNIPPETS coverage', () => {
   it('provides distinct JS, Python, and idiomatic C++ snippets for every strategy and op', () => {
     for (const strategy of HASH_STRATEGIES) {
       for (const op of HASH_OPS) {
-        const entry = HASH_CODE_SNIPPETS[strategy][op];
+        const entry = (HASH_CODE_SNIPPETS as Record<string, Record<string, Record<string, string[]>>>)[strategy][op];
         expect(entry).toBeDefined();
         expect(entry.js.length).toBeGreaterThan(3);
         expect(entry.python.length).toBeGreaterThan(3);
@@ -190,7 +193,7 @@ describe('HASH_CODE_SNIPPETS coverage', () => {
   it('declares the C++ slot enum once per open-addressing listing', () => {
     for (const strategy of ['linear', 'quadratic', 'double']) {
       for (const op of HASH_OPS) {
-        const cpp = HASH_CODE_SNIPPETS[strategy][op].cpp.join('\n');
+        const cpp = (HASH_CODE_SNIPPETS as Record<string, Record<string, Record<string, string[]>>>)[strategy][op].cpp.join('\n');
         expect(cpp.split(CPP_SLOT_ENUM)).toHaveLength(2);
       }
     }
@@ -201,7 +204,7 @@ describe('HASH_CODE_SNIPPETS coverage', () => {
     const quadratic = HASH_CODE_SNIPPETS.quadratic.insert.js;
     const double = HASH_CODE_SNIPPETS.double.insert.js;
 
-    const differing = (a, b) => a.reduce((count, text, index) => count + (text === b[index] ? 0 : 1), 0);
+    const differing = (a: string[], b: string[]) => a.reduce((count, text, index) => count + (text === b[index] ? 0 : 1), 0);
 
     // Linear vs quadratic differ only in the probe formula line.
     expect(differing(linear, quadratic)).toBe(1);
@@ -240,7 +243,7 @@ describe('HashTable — Separate Chaining', () => {
     expect(dup.ok).toBe(true);
     expect(dup.inserted).toBe(false);
     expect(dup.duplicate).toBe(true);
-    expect(dup.steps.at(-1).kind).toBe('duplicate');
+    expect(dup.steps.at(-1)?.kind).toBe('duplicate');
     assertStepContract(dup.steps, 'chaining');
 
     const found = search(table, -4);
@@ -280,7 +283,7 @@ describe('HashTable — Open Addressing (Linear, Quadratic, Double)', () => {
     const del = remove(table, 14);
     table = del.table;
     expect(del.ok && del.deleted).toBe(true);
-    expect(del.steps.at(-1).kind).toBe('delete');
+    expect(del.steps.at(-1)?.kind).toBe('delete');
     expect(getState(table).buckets[1].state).toBe(SLOT_STATE.DELETED);
     expect(getMetrics(table).tombstones).toBe(1);
     expect(getMetrics(table).size).toBe(2);
@@ -341,7 +344,7 @@ describe('HashTable — Open Addressing (Linear, Quadratic, Double)', () => {
     expect(fullRes.ok).toBe(false);
     expect(fullRes.reason).toBe('full');
     expect(fullRes.errorKey).toBe('hashing:errors.tableFull');
-    expect(fullRes.steps.at(-1).kind).toBe('full');
+    expect(fullRes.steps.at(-1)?.kind).toBe('full');
     assertStepContract(fullRes.steps, 'linear');
   });
 
@@ -364,7 +367,7 @@ describe('HashTable — Open Addressing (Linear, Quadratic, Double)', () => {
     expect(cycleRes.ok).toBe(false);
     expect(cycleRes.reason).toBe('cycle');
     expect(cycleRes.errorKey).toBe('hashing:errors.probeCycle');
-    expect(cycleRes.steps.at(-1).kind).toBe('cycle');
+    expect(cycleRes.steps.at(-1)?.kind).toBe('cycle');
     assertStepContract(cycleRes.steps, 'quadratic');
 
     const searchRes = search(table, 28);

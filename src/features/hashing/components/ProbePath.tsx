@@ -15,7 +15,8 @@ import {
  *
  * @param {{ probePath: number[] }} props
  */
-export default function ProbePath({ probePath }) {
+export interface ProbePathProps { probePath?: number[] }
+export default function ProbePath({ probePath }: ProbePathProps) {
   const t = useT('hashing');
   if (!probePath || probePath.length === 0) return null;
 

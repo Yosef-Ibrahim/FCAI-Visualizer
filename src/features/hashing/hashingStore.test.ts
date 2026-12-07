@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { useHashingStore } from './hashingStore';
 import { insert } from './engine/index';
 
-function seedWith(keys, strategy = 'linear', size = 7) {
+function seedWith(keys: number[], strategy = 'linear', size = 7) {
   const state = useHashingStore.getState();
   let table = state.table;
   for (const key of keys) {
@@ -58,7 +58,7 @@ describe('hashing store', () => {
     expect(state.steps).toEqual([]);
     expect(state.stepIdx).toBe(-1);
     expect(state.playing).toBe(false);
-    expect(state.table.buckets.every((bucket) => bucket.chain.length === 0)).toBe(true);
+    expect(state.table.buckets.every((bucket) => (bucket.chain ?? []).length === 0)).toBe(true);
   });
 
   it('resizes the table and resets playback', () => {
@@ -80,7 +80,7 @@ describe('hashing store', () => {
     const state = useHashingStore.getState();
     expect(state.table.capacity).toBe(17);
     expect(state.tableSize).toBe(17);
-    expect(state.steps.at(-1).kind).toBe('rehash-done');
+    expect(state.steps.at(-1)?.kind).toBe('rehash-done');
     expect(state.stepIdx).toBe(state.steps.length - 1);
     expect(state.playing).toBe(false);
     expect(state.lastOp).toBe('rehash');
@@ -88,12 +88,12 @@ describe('hashing store', () => {
 
   it('loads the sample and clears it', () => {
     useHashingStore.getState().runSample();
-    expect(useHashingStore.getState().steps.at(-1).kind).toBe('sample');
+    expect(useHashingStore.getState().steps.at(-1)?.kind).toBe('sample');
 
     useHashingStore.getState().clearTable();
     const state = useHashingStore.getState();
     expect(state.table.buckets.every((bucket) => bucket.state === 'EMPTY')).toBe(true);
-    expect(state.steps.at(-1).kind).toBe('clear');
+    expect(state.steps.at(-1)?.kind).toBe('clear');
   });
 
   it('controls playback inside the trace bounds', () => {

@@ -153,7 +153,7 @@ export function remove(table: HashTableState, rawKey: unknown): HashOperationRes
  * @param {HashTableState} table
  * @returns {number[]}
  */
-function activeKeys(table) {
+function activeKeys(table: HashTableState) {
   if (table.strategy === 'chaining') {
     return table.buckets.flatMap((bucket) => [...(/** @type {{ chain: number[] }} */ (bucket).chain ?? [])]);
   }
@@ -170,7 +170,7 @@ function activeKeys(table) {
  * @param {HashTableState} table
  * @returns {{ ok: true, oldCapacity: number, newCapacity: number, rehashedCount: number, purgedTombstones: number, steps: HashStep[], table: HashTableState, keys: number[] }}
  */
-export function resize(table) {
+export function resize(table: HashTableState) {
   const oldCapacity = table.capacity;
   const newCapacity = getNextRehashCapacity(oldCapacity);
   const purgedTombstones = tombstoneCount(table);
@@ -201,10 +201,12 @@ export function resize(table) {
     marker: 'start',
   }));
 
-  for (const key of keys) {
+  for (const rawKey of keys) {
+    if (rawKey === undefined || rawKey === null) continue;
+    const key: number = rawKey;
     if (next.strategy === 'chaining') {
       const idx = hash1(key, newCapacity);
-      const chain = /** @type {{ chain: number[] }} */ (next.buckets[idx]).chain;
+      const chain = (next.buckets[idx].chain ??= []);
       if (chain.length > 0) totalCollisions += 1;
       totalProbes += 1;
       chain.push(key);
@@ -287,7 +289,7 @@ export function resize(table) {
  * @param {HashTableState} table
  * @returns {{ ok: true, keys: number[], steps: HashStep[], table: HashTableState }}
  */
-export function loadSample(table) {
+export function loadSample(table: HashTableState) {
   const m = table.capacity;
   const keys = [10, 10 + m, 10 + 2 * m, 2, 2 + m];
   let current = createTable(m, table.strategy);
@@ -296,7 +298,9 @@ export function loadSample(table) {
   let collisions = 0;
   let probes = 0;
 
-  for (const key of keys) {
+  for (const rawKey of keys) {
+    if (rawKey === undefined || rawKey === null) continue;
+    const key: number = rawKey;
     const result = insert(current, key);
     if (result.steps.length === 0) continue;
     current = result.table;
@@ -329,7 +333,7 @@ export function loadSample(table) {
  * @param {HashTableState} table
  * @returns {{ ok: true, steps: HashStep[], table: HashTableState }}
  */
-export function clear(table) {
+export function clear(table: HashTableState) {
   const next = createTable(table.capacity, table.strategy);
   const step = makeStep(next, {
     kind: 'clear',
@@ -363,6 +367,6 @@ export function resetTable(table: HashTableState, options: { capacity?: number; 
  * @param {HashTableState} table
  * @returns {HashTableState}
  */
-export function copyTable(table) {
+export function copyTable(table: HashTableState) {
   return cloneTable(table);
 }
