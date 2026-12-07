@@ -115,7 +115,19 @@ const AVAIL_DASH = Object.freeze({ strokeLen: 5, nonStrokeLen: 3 });
  * @param {Required<import('../engine/encoding').FileSlot>[]} slots
  * @returns {{ arrows: UnifiedArrowSpec[], laneCount: number }}
  */
-function assignAvailLanes(availArrows, slots) {
+interface UnifiedArrow {
+  key: string;
+  start: string;
+  end: string;
+  kind: string;
+  tone?: string;
+  dashed?: boolean;
+  lane?: number;
+  fromOffset?: number;
+  toOffset?: number;
+  [key: string]: unknown;
+}
+function assignAvailLanes(availArrows: UnifiedArrow[], slots: Array<Required<import('../engine/encoding').FileSlot>>): { arrows: UnifiedArrow[]; laneCount: number } {
   if (!availArrows.length) return { arrows: [], laneCount: 0 };
 
   const rowByOffset = new Map<number, number>(slots.map((slot: { offset: number }, idx: number) => [slot.offset, idx]));
@@ -134,7 +146,7 @@ function assignAvailLanes(availArrows, slots) {
     .sort((a, b) => a.span - b.span || a.lo - b.lo);
 
   /** @type {Array<Array<{ lo: number, hi: number }>>} */
-  const lanes = [];
+  const lanes: Array<Array<{ lo: number; hi: number }>> = [];
   /** @type {Map<string, number>} */
   const laneByKey = new Map();
 
@@ -178,7 +190,7 @@ function assignAvailLanes(availArrows, slots) {
  * @param {boolean} isRTL
  * @param {boolean} isStacked
  */
-function arrowGeometry(arrow, isRTL, isStacked) {
+function arrowGeometry(arrow: UnifiedArrow, isRTL: boolean, isStacked: boolean) {
   const outerLeft = isRTL ? 'right' : 'left';
   const outerRight = isRTL ? 'left' : 'right';
   const outwardSign = isRTL ? 1 : -1;
@@ -299,6 +311,14 @@ function arrowGeometry(arrow, isRTL, isStacked) {
  *   syncToken: string,
  * }} props
  */
+interface UnifiedXarrowsLayerProps {
+  arrows: UnifiedArrow[];
+  scrollRootRef: import('react').RefObject<HTMLDivElement | null>;
+  innerRef: import('react').RefObject<HTMLDivElement | null>;
+  isRTL: boolean;
+  reduceMotion: boolean;
+  syncToken: string;
+}
 function UnifiedXarrowsLayer({
   arrows,
   scrollRootRef,
@@ -306,7 +326,7 @@ function UnifiedXarrowsLayer({
   isRTL,
   reduceMotion,
   syncToken,
-}) {
+}: UnifiedXarrowsLayerProps) {
   const updateXarrow = useXarrow();
   const [isStacked, setIsStacked] = useState(() => (
     typeof window !== 'undefined' && window.matchMedia?.('(max-width: 960px)').matches
@@ -315,7 +335,7 @@ function UnifiedXarrowsLayer({
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return undefined;
     const mq = window.matchMedia('(max-width: 960px)');
-    const onChange = (event) => {
+    const onChange = (event: MediaQueryListEvent) => {
       setIsStacked(event.matches);
       window.requestAnimationFrame(updateXarrow);
     };
@@ -373,7 +393,7 @@ function UnifiedXarrowsLayer({
             curveness={geom.curveness}
             _cpx1Offset={geom.cpx1}
             _cpx2Offset={geom.cpx2}
-            color={TONE_COLOR[arrow.tone]}
+            color={(TONE_COLOR as Record<string, string>)[arrow.tone ?? 'accent']}
             strokeWidth={geom.strokeWidth}
             headSize={geom.headSize}
             dashness={arrow.dashed ? AVAIL_DASH : false}
@@ -401,7 +421,7 @@ function UnifiedXarrowsLayer({
  * }} guards
  * @returns {UnifiedArrowSpec | null}
  */
-function toUnifiedArrow(item, guards) {
+function toUnifiedArrow(item: import('../engine/unifiedFileEngine').StepArrow, guards: { validPks: Set<string>; validOffsets: Set<number>; validSecKeys: Set<string>; validLabelIdxs: Set<number>; secondaryView: string }): UnifiedArrow | null {
   const { from, to, tone } = item;
   if (guards.secondaryView === 'flat' && (from.startsWith('lbl-') || to.startsWith('lbl-'))) {
     return null;
@@ -499,6 +519,19 @@ function toUnifiedArrow(item, guards) {
  *   onSelectByComposer: (composer: string) => void,
  * }} props
  */
+export interface UnifiedFileStageProps {
+  snapshot: import('../engine/presets').FileSystemState | import('../engine/unifiedFileEngine').FileStep;
+  step: import('../engine/unifiedFileEngine').FileStep | null;
+  fieldMode: string;
+  binding: string;
+  secondaryView: string;
+  selectedRowIdx: number | null;
+  speed: number;
+  onSecondaryViewChange: (view: string) => void;
+  onSelectRow: (idx: number) => void;
+  onSelectByPk: (pk: string) => void;
+  onSelectByComposer: (composer: string) => void;
+}
 export default function UnifiedFileStage({
   snapshot,
   step,
@@ -511,15 +544,15 @@ export default function UnifiedFileStage({
   onSelectRow,
   onSelectByPk,
   onSelectByComposer,
-}) {
+}: UnifiedFileStageProps) {
   const t = useT('fileManagement');
   const { isRTL } = useLocale();
   const reduceMotion = Boolean(useReducedMotion());
   const rowSpring = useMemo(() => rowTransition(speed, reduceMotion), [speed, reduceMotion]);
   const flipSpring = useMemo(() => odometerTransition(speed, reduceMotion), [speed, reduceMotion]);
 
-  const scrollRootRef = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const innerRef = useRef(/** @type {HTMLDivElement | null} */ (null));
+  const scrollRootRef = useRef<HTMLDivElement | null>(null);
+  const innerRef = useRef<HTMLDivElement | null>(null);
 
   const availChain = useMemo(() => getAvailChain(snapshot), [snapshot]);
 
@@ -623,7 +656,7 @@ export default function UnifiedFileStage({
         if (mapped) out.push(mapped);
       }
     } else {
-      const selected = snapshot.slots[selectedRowIdx];
+      const selected = selectedRowIdx !== null ? snapshot.slots[selectedRowIdx] : undefined;
       if (selected && !selected.deleted && guards.validPks.has(selected.pk)) {
         out.push({
           key: `idle-pi-df-${selected.pk}-${selected.offset}`,
@@ -881,7 +914,7 @@ export default function UnifiedFileStage({
                                 </span>
                               </button>
                               <div className={FMX_TAPE_CELLS_CLASS}>
-                                {cells.map((cell) => {
+                                {cells.map((cell: import('../engine/encoding').TapeByte) => {
                                   const ioRank = ioOrderMap.get(cell.offset);
                                   const isIo = ioRank !== undefined;
                                   const isSpace = cell.ch === ' ';

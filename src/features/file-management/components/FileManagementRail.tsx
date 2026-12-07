@@ -58,6 +58,30 @@ import {
  *   onRebuildSec: () => void,
  * }} props
  */
+export interface FileManagementRailProps {
+  railTab: string;
+  onRailTabChange: (tab: string) => void;
+  selectedRowIdx: number | null;
+  selectedSlot: import('../engine/encoding').FileSlot | null;
+  draftInsert: { pk: string; composer: string; title: string };
+  draftUpdate: { pk?: string; composer: string; title: string };
+  draftSearchPk: string;
+  draftSearchSec: string;
+  notice?: { type?: string; key?: string; msg?: string } | null;
+  onInsertDraftChange: (field: string, value: string) => void;
+  onUpdateDraftChange: (field: string, value: string) => void;
+  onSearchPkDraftChange: (value: string) => void;
+  onSearchSecDraftChange: (value: string) => void;
+  onInsert: () => void;
+  onUpdate: () => void;
+  onDeleteSelected: () => void;
+  onSearchPk: () => void;
+  onSearchSec: () => void;
+  onSeqScan: () => void;
+  onCoalesce: () => void;
+  onCompact: () => void;
+  onRebuildSec: () => void;
+}
 export default function FileManagementRail({
   railTab,
   onRailTabChange,
@@ -81,7 +105,7 @@ export default function FileManagementRail({
   onCoalesce,
   onCompact,
   onRebuildSec,
-}) {
+}: FileManagementRailProps) {
   const t = useT('fileManagement');
   const canMutateSelected = Boolean(selectedSlot && !selectedSlot.deleted);
 
@@ -262,7 +286,7 @@ export default function FileManagementRail({
         <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertDescription>
-            {t(notice.key.replace(/^fileManagement:/, ''))}
+            {t((notice.key ?? '').replace(/^fileManagement:/, ''))}
           </AlertDescription>
         </Alert>
       )}

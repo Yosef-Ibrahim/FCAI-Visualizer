@@ -425,8 +425,8 @@ const LISTINGS = Object.freeze({
  * @param {string} marker
  * @returns {{ cpp: number, python: number, js: number }}
  */
-export function codeLinesFor(op, marker) {
-  const entry = LISTINGS[op] ?? LISTINGS.insert;
+export function codeLinesFor(op: string, marker: string) {
+  const entry = (LISTINGS as Record<string, { cpp: string[]; python: string[]; js: string[]; markers: Record<string, number> }>)[op] ?? LISTINGS.insert;
   const raw = entry.markers[marker] ?? 0;
   return {
     cpp: Math.min(raw, entry.cpp.length - 1),
@@ -441,8 +441,8 @@ export function codeLinesFor(op, marker) {
  * @param {string} op
  * @returns {{ cpp: string, python: string, js: string }}
  */
-export function getFileCodeByLang(op) {
-  const entry = LISTINGS[op] ?? LISTINGS.insert;
+export function getFileCodeByLang(op: string) {
+  const entry = (LISTINGS as Record<string, { cpp: string[]; python: string[]; js: string[]; markers: Record<string, number> }>)[op] ?? LISTINGS.insert;
   return {
     cpp: entry.cpp.join('\n'),
     python: entry.python.join('\n'),
@@ -456,6 +456,6 @@ export function getFileCodeByLang(op) {
  * @param {string} op
  * @returns {OpListing}
  */
-export function getFileListing(op) {
-  return LISTINGS[op] ?? LISTINGS.insert;
+export function getFileListing(op: string) {
+  return (LISTINGS as Record<string, { cpp: string[]; python: string[]; js: string[]; markers: Record<string, number> }>)[op] ?? LISTINGS.insert;
 }

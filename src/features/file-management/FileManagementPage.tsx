@@ -42,7 +42,7 @@ export default function FileManagementPage() {
   const activeOp = step?.op ?? lastOp;
   const codeByLang = useMemo(() => getFileCodeByLang(activeOp), [activeOp]);
   const effectiveLang = FILE_CODE_LANGS.includes(lang) ? lang : 'cpp';
-  const activeLine = step?.codeLines?.[effectiveLang] ?? -1;
+  const activeLine = (step?.codeLines as Record<string, number> | undefined)?.[effectiveLang] ?? -1;
 
   const store = useFileManagementStore.getState;
 

@@ -6,6 +6,7 @@
 // are immediately visible on first load.
 
 import { compileSlotsAndTape } from './encoding';
+import type { FileMetrics, FileSlot, TapeByte } from './encoding';
 
 export const FIT_STRATEGIES = Object.freeze(['first-fit', 'best-fit', 'worst-fit']);
 export const REMAINDER_POLICIES = Object.freeze(['external', 'internal']);
@@ -19,26 +20,25 @@ export const IS321_PRESET_RECORDS = Object.freeze([
   Object.freeze({ id: 5, pk: 'COL31809', composer: 'DVORAK', title: 'New World' }),
 ]);
 
-/**
- * @typedef {{ pk: string, offset: number, slotId: number }} PrimaryIndexEntry
- * @typedef {{ secKey: string, headIdx: number, count: number }} SecondaryIndexRow
- * @typedef {{ idx: number, secKey: string, pk: string, ref: string, offset: number, next: number }} LabelListNode
- * @typedef {{
- *   fieldMode: string,
- *   fitStrategy: string,
- *   remainderPolicy: string,
- *   binding: string,
- *   availHeader: number,
- *   syncOk: boolean,
- *   nextSlotId: number,
- *   slots: Required<import('./encoding').FileSlot>[],
- *   tape: import('./encoding').TapeByte[],
- *   primaryIndex: PrimaryIndexEntry[],
- *   secIndexRows: SecondaryIndexRow[],
- *   labelList: LabelListNode[],
- *   metrics: import('./encoding').FileMetrics,
- * }} FileSystemState
- */
+export interface PrimaryIndexEntry { pk: string; offset: number; slotId: number; }
+export interface SecondaryIndexRow { secKey: string; headIdx: number; count: number; }
+export interface LabelListNode { idx: number; secKey: string; pk: string; ref: string; offset: number; next: number; }
+export interface FileSystemState {
+  fieldMode: string;
+  fitStrategy: string;
+  remainderPolicy: string;
+  binding: string;
+  availHeader: number;
+  syncOk: boolean;
+  nextSlotId: number;
+  slots: Required<FileSlot>[];
+  tape: TapeByte[];
+  primaryIndex: PrimaryIndexEntry[];
+  secIndexRows: SecondaryIndexRow[];
+  labelList: LabelListNode[];
+  metrics: FileMetrics;
+  [key: string]: unknown;
+}
 
 /**
  * Build the sorted Primary Index (`PK -> ByteOffset`) from live slots.
@@ -46,7 +46,7 @@ export const IS321_PRESET_RECORDS = Object.freeze([
  * @param {Required<import('./encoding').FileSlot>[]} slots
  * @returns {PrimaryIndexEntry[]}
  */
-export function buildPrimaryIndex(slots) {
+export function buildPrimaryIndex(slots: Required<FileSlot>[]): PrimaryIndexEntry[] {
   return slots
     .filter((slot) => !slot.deleted)
     .map((slot) => ({ pk: slot.pk, offset: slot.offset, slotId: slot.id }))
@@ -61,7 +61,7 @@ export function buildPrimaryIndex(slots) {
  * @param {string} binding
  * @returns {{ secIndexRows: SecondaryIndexRow[], labelList: LabelListNode[] }}
  */
-export function buildSecondaryStructures(slots, binding = 'late') {
+export function buildSecondaryStructures(slots: Required<FileSlot>[], binding: string = 'late'): { secIndexRows: SecondaryIndexRow[]; labelList: LabelListNode[] } {
   const entries = slots
     .filter((slot) => !slot.deleted)
     .map((slot) => ({

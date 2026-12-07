@@ -26,6 +26,14 @@ import {
  *   onLangChange: (lang: string) => void,
  * }} props
  */
+export interface FileManagementCodeDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  codeByLang: Record<string, string>;
+  activeLine: number;
+  lang: string;
+  onLangChange: (lang: string) => void;
+}
 export default function FileManagementCodeDrawer({
   open,
   onOpenChange,
@@ -33,7 +41,7 @@ export default function FileManagementCodeDrawer({
   activeLine,
   lang,
   onLangChange,
-}) {
+}: FileManagementCodeDrawerProps) {
   const t = useT('fileManagement');
   const viewport = useViewportMode();
   const side = viewport === 'mobile' ? 'bottom' : 'right';

@@ -42,7 +42,7 @@ function readStoredCodeLang() {
 /**
  * @param {string} lang
  */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string) {
   if (!VALID_STORAGE_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -55,7 +55,7 @@ function persistCodeLang(lang) {
  * @param {import('./engine/presets').FileSystemState} fileState
  * @param {number} rowIdx
  */
-function draftsForSlot(fileState, rowIdx) {
+function draftsForSlot(fileState: import('./engine/presets').FileSystemState, rowIdx: number) {
   const slot = fileState.slots[rowIdx];
   if (!slot || slot.deleted) return null;
   return {
@@ -102,7 +102,7 @@ function createSeedSlice() {
  * @param {string} op
  * @param {Record<string, unknown>} [extra]
  */
-function commitResult(set, result, op, extra = {}) {
+function commitResult(set: (patch: Partial<FileManagementStoreState>) => void, result: import('./engine/unifiedFileEngine').CommandResult, op: string, extra: Partial<FileManagementStoreState> = {}) {
   if (result.errorKey) {
     set({
       playing: false,
@@ -130,13 +130,13 @@ export interface FileManagementStoreState {
   fitStrategy?: string;
   remainderPolicy?: string;
   binding?: string;
-  fileState: { slots: Array<{ id?: number; status?: string; record?: { pk?: string | number; composer?: string; [key: string]: unknown }; [key: string]: unknown }>; metrics: { liveCount: number; deletedCount: number; totalBytes: number; [key: string]: unknown }; [key: string]: unknown };
+  fileState: import('./engine/presets').FileSystemState;
   selectedRowIdx: number;
-  draftInsert: Record<string, string>;
-  draftUpdate: Record<string, string>;
-  draftSearchPk: string | number;
+  draftInsert: { pk: string; composer: string; title: string };
+  draftUpdate: { pk?: string; composer: string; title: string };
+  draftSearchPk: string;
   draftSearchSec: string;
-  steps: Array<Record<string, unknown>>;
+  steps: Array<import('./engine/unifiedFileEngine').FileStep>;
   stepIdx: number;
   playing: boolean;
   speed: number;
@@ -220,7 +220,7 @@ export const useFileManagementStore = create<FileManagementStoreState>((set, get
     if (idx !== -1) {
       get().selectRow(idx);
     } else {
-      set({ draftSearchPk: pk, notice: null });
+      set({ draftSearchPk: String(pk), notice: null });
     }
   },
 

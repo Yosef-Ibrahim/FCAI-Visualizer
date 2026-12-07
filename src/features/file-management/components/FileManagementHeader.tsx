@@ -43,6 +43,19 @@ import {
  *   onResetPreset: () => void,
  * }} props
  */
+export interface FileManagementHeaderProps {
+  fieldMode: string;
+  fitStrategy: string;
+  remainderPolicy: string;
+  binding: string;
+  metrics: import('../engine/encoding').FileMetrics;
+  onFieldModeChange: (mode: string) => void;
+  onFitStrategyChange: (fit: string) => void;
+  onRemainderPolicyChange: (policy: string) => void;
+  onBindingChange: (binding: string) => void;
+  onOpenCode: () => void;
+  onResetPreset: () => void;
+}
 export default function FileManagementHeader({
   fieldMode,
   fitStrategy,
@@ -55,7 +68,7 @@ export default function FileManagementHeader({
   onBindingChange,
   onOpenCode,
   onResetPreset,
-}) {
+}: FileManagementHeaderProps) {
   const t = useT('fileManagement');
 
   return (

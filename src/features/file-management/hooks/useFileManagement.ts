@@ -9,7 +9,7 @@ import { SPEED_DELAYS, useFileManagementStore } from '../fileManagementStore';
 
 export function useFileManagement() {
   /** @type {import('react').MutableRefObject<number | null>} */
-  const timerRef = useRef(null);
+  const timerRef = useRef<number | null>(null);
   const playing = useFileManagementStore((state) => state.playing);
   const stepIdx = useFileManagementStore((state) => state.stepIdx);
   const steps = useFileManagementStore((state) => state.steps);
@@ -24,7 +24,7 @@ export function useFileManagement() {
 
     const reducedMotion = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delay = reducedMotion ? 0 : (SPEED_DELAYS[speed] ?? SPEED_DELAYS[1]);
+    const delay = reducedMotion ? 0 : ((SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[1]);
 
     timerRef.current = window.setTimeout(() => {
       const state = useFileManagementStore.getState();

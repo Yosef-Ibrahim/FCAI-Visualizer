@@ -21,7 +21,7 @@ import {
   updateRecord,
 } from './index';
 
-function assertStepContract(steps) {
+function assertStepContract(steps: import('./unifiedFileEngine').FileStep[]) {
   expect(steps.length).toBeGreaterThan(0);
   for (const step of steps) {
     expect(typeof step.msgKey).toBe('string');
@@ -32,10 +32,10 @@ function assertStepContract(steps) {
 
     const listing = getFileListing(step.op);
     for (const lang of FILE_CODE_LANGS) {
-      const line = step.codeLines[lang];
+      const line = (step.codeLines as Record<string, number>)[lang];
       expect(Number.isInteger(line)).toBe(true);
       expect(line).toBeGreaterThanOrEqual(0);
-      expect(line).toBeLessThan(listing[lang].length);
+      expect(line).toBeLessThan((listing as unknown as Record<string, string[]>)[lang].length);
     }
   }
 }

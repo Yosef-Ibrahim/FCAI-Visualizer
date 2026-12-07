@@ -14,31 +14,29 @@ export const FIXED_WIDTHS = Object.freeze({
 
 const KEYWORD_PREFIXES = Object.freeze(['pk=', 'comp=', 'title=']);
 
-/**
- * @typedef {'data' | 'delim' | 'prefix' | 'pad' | 'key' | 'star'} ByteTokenKind
- * @typedef {{ ch: string, kind: ByteTokenKind }} EncodedToken
- * @typedef {{ offset: number, ch: string, kind: ByteTokenKind, slotId: number, slotIndex: number }} TapeByte
- * @typedef {{
- *   id: number,
- *   pk: string,
- *   composer: string,
- *   title: string,
- *   deleted: boolean,
- *   nextAvail: number,
- *   lockedSize: number,
- *   offset?: number,
- *   size?: number,
- *   rawSize?: number,
- *   internalWaste?: number,
- * }} FileSlot
- * @typedef {{
- *   liveCount: number,
- *   deletedCount: number,
- *   freeBytes: number,
- *   internalWaste: number,
- *   totalBytes: number,
- * }} FileMetrics
- */
+export type ByteTokenKind = 'data' | 'delim' | 'prefix' | 'pad' | 'key' | 'star';
+export interface EncodedToken { ch: string; kind: ByteTokenKind; }
+export interface TapeByte { offset: number; ch: string; kind: ByteTokenKind; slotId: number; slotIndex: number; }
+export interface FileSlot {
+  id: number;
+  pk: string;
+  composer: string;
+  title: string;
+  deleted: boolean;
+  nextAvail: number;
+  lockedSize: number;
+  offset?: number;
+  size?: number;
+  rawSize?: number;
+  internalWaste?: number;
+}
+export interface FileMetrics {
+  liveCount: number;
+  deletedCount: number;
+  freeBytes: number;
+  internalWaste: number;
+  totalBytes: number;
+}
 
 /**
  * Format the inline AVAIL tombstone written into a deleted slot's leading bytes.
@@ -47,7 +45,7 @@ const KEYWORD_PREFIXES = Object.freeze(['pk=', 'comp=', 'title=']);
  * @param {number} size
  * @returns {string}
  */
-export function formatTombstone(nextAvail, size) {
+export function formatTombstone(nextAvail: number, size: number) {
   return `*${nextAvail}|${size}|`;
 }
 
@@ -60,7 +58,7 @@ export function formatTombstone(nextAvail, size) {
  * @param {number} size
  * @returns {number}
  */
-export function minTombstoneLength(nextAvail, size) {
+export function minTombstoneLength(nextAvail: number, size: number) {
   return formatTombstone(nextAvail, size).length;
 }
 
@@ -71,7 +69,7 @@ export function minTombstoneLength(nextAvail, size) {
  * @param {number} length
  * @returns {number[]}
  */
-export function byteRangeOffsets(startOffset, length) {
+export function byteRangeOffsets(startOffset: number, length: number) {
   const count = Math.max(0, length);
   /** @type {number[]} */
   const out = [];
@@ -88,11 +86,11 @@ export function byteRangeOffsets(startOffset, length) {
  * @param {string} fieldMode
  * @returns {EncodedToken[]}
  */
-export function encodeRecordTokens(record, fieldMode = 'delimiter') {
+export function encodeRecordTokens(record: { pk?: string; composer?: string; title?: string }, fieldMode: string = 'delimiter'): EncodedToken[] {
   const values = [record.pk ?? '', record.composer ?? '', record.title ?? ''];
   const widths = [FIXED_WIDTHS.pk, FIXED_WIDTHS.composer, FIXED_WIDTHS.title];
   /** @type {EncodedToken[]} */
-  const tokens = [];
+  const tokens: EncodedToken[] = [];
 
   values.forEach((raw, idx) => {
     const str = String(raw);
@@ -128,10 +126,10 @@ export function encodeRecordTokens(record, fieldMode = 'delimiter') {
  * @param {string} fieldMode
  * @returns {{ slots: Required<FileSlot>[], tape: TapeByte[], metrics: FileMetrics }}
  */
-export function compileSlotsAndTape(slots, fieldMode = 'delimiter') {
+export function compileSlotsAndTape(slots: FileSlot[], fieldMode: string = 'delimiter'): { slots: Required<FileSlot>[]; tape: TapeByte[]; metrics: FileMetrics } {
   let cursor = 0;
   /** @type {TapeByte[]} */
-  const tape = [];
+  const tape: TapeByte[] = [];
   let liveCount = 0;
   let deletedCount = 0;
   let freeBytes = 0;
@@ -140,7 +138,7 @@ export function compileSlotsAndTape(slots, fieldMode = 'delimiter') {
   const compiledSlots = slots.map((slot, slotIndex) => {
     const offset = cursor;
     /** @type {EncodedToken[]} */
-    let tokens = [];
+    let tokens: EncodedToken[] = [];
     let rawSize;
     let waste = 0;
 

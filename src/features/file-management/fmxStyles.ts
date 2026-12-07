@@ -311,8 +311,8 @@ const BCELL_IO = [
 
 /** I/O wins over the field background, never over its border/text colour. */
 export function fmxBcellClass({ kind = 'plain', isIo = false } = {}) {
-  const skin = BCELL_SKINS[kind] ?? BCELL_SKINS.plain;
-  const bg = isIo ? BCELL_IO : (BCELL_BACKGROUNDS[kind] ?? BCELL_BACKGROUNDS.plain);
+  const skin = (BCELL_SKINS as Record<string, string>)[kind] ?? BCELL_SKINS.plain;
+  const bg = isIo ? BCELL_IO : ((BCELL_BACKGROUNDS as Record<string, string>)[kind] ?? BCELL_BACKGROUNDS.plain);
   return [BCELL_BASE, MONO, skin, bg].join(' ');
 }
 

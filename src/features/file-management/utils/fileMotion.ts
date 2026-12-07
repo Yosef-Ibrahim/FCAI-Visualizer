@@ -11,8 +11,8 @@ const SPEED_SCALE = Object.freeze({ 0.5: 0.65, 1: 1, 2: 1.75 });
  * @param {number} [speed]
  * @returns {number}
  */
-export function speedScale(speed = 1) {
-  return SPEED_SCALE[speed] ?? 1;
+export function speedScale(speed: number = 1) {
+  return (SPEED_SCALE as Record<number, number>)[speed] ?? 1;
 }
 
 export const ROW_ENTER = Object.freeze({ opacity: 0, x: -10 });
@@ -25,7 +25,7 @@ export const ROW_EXIT = Object.freeze({ opacity: 0, x: 10 });
  * @param {number} speed
  * @param {boolean} reduceMotion
  */
-export function rowTransition(speed, reduceMotion) {
+export function rowTransition(speed: number, reduceMotion: boolean) {
   if (reduceMotion) return { duration: 0 };
   const scale = speedScale(speed);
   return {
@@ -46,7 +46,7 @@ export const ODOMETER_EXIT = Object.freeze({ opacity: 0, y: 9, scale: 0.94 });
  * @param {number} speed
  * @param {boolean} reduceMotion
  */
-export function odometerTransition(speed, reduceMotion) {
+export function odometerTransition(speed: number, reduceMotion: boolean) {
   if (reduceMotion) return { duration: 0 };
   const scale = speedScale(speed);
   return {
@@ -63,7 +63,7 @@ export function odometerTransition(speed, reduceMotion) {
  * @param {number} speed
  * @param {boolean} reduceMotion
  */
-export function arrowDrawTransition(hopIndex, speed, reduceMotion) {
+export function arrowDrawTransition(hopIndex: number, speed: number, reduceMotion: boolean) {
   if (reduceMotion) return { duration: 0 };
   const scale = speedScale(speed);
   return {
@@ -86,7 +86,7 @@ export function arrowDrawTransition(hopIndex, speed, reduceMotion) {
  * @param {number} speed
  * @param {boolean} reduceMotion
  */
-export function byteSweepTransition(ioRank, speed, reduceMotion) {
+export function byteSweepTransition(ioRank: number, speed: number, reduceMotion: boolean) {
   if (reduceMotion) return { duration: 0 };
   const scale = speedScale(speed);
   return {

@@ -14,6 +14,9 @@ import {
   minTombstoneLength,
 } from './encoding';
 import { codeLinesFor } from './listings';
+import type { FileMetrics, FileSlot, TapeByte } from './encoding';
+import type { FileSystemState, LabelListNode, PrimaryIndexEntry, SecondaryIndexRow } from './presets';
+export type { FileMetrics, FileSlot, TapeByte, FileSystemState, LabelListNode, PrimaryIndexEntry, SecondaryIndexRow };
 import {
   BINDING_MODES,
   FIT_STRATEGIES,
@@ -28,7 +31,7 @@ import {
  * @typedef {import('./presets').SecondaryIndexRow} SecondaryIndexRow
  * @typedef {import('./presets').LabelListNode} LabelListNode
  * @typedef {import('./encoding').FileSlot} FileSlot
- * @typedef {{ from: string, to: string, tone: 'coral' | 'accent' | 'cobalt' | 'sage' }} StepArrow
+ * @typedef {{ from: string, to: string, tone: 'coral' as const | 'accent' | 'cobalt' | 'sage' }} StepArrow
  * @typedef {{ lo: number, mid: number, hi: number }} BinarySearchWindow
  * @typedef {{
  *   op: string,
@@ -64,7 +67,37 @@ import {
  * @param {FileSlot[]} slots
  * @returns {FileSlot[]}
  */
-function cloneSlots(slots) {
+export interface StepArrow { from: string; to: string; tone: string; }
+export interface BinarySearchWindow { lo: number; mid: number; hi: number; }
+export interface FileStep {
+  op: string;
+  codeLines: { cpp: number; python: number; js: number };
+  tagKey: string;
+  msgKey: string;
+  msgParams: Record<string, string | number>;
+  msg: string;
+  ramBuffer: string;
+  syncOk: boolean;
+  availHeader: number;
+  slots: Required<FileSlot>[];
+  tape: TapeByte[];
+  primaryIndex: PrimaryIndexEntry[];
+  secIndexRows: SecondaryIndexRow[];
+  labelList: LabelListNode[];
+  metrics: FileMetrics;
+  hlSlotOffsets: number[];
+  hlPks: string[];
+  hlSecKeys: string[];
+  hlLabelIdxs: number[];
+  staleLabelIdxs: number[];
+  binarySearch: BinarySearchWindow | null;
+  ioOffsets: number[];
+  arrows: StepArrow[];
+  [key: string]: unknown;
+}
+export interface CommandResult { state: FileSystemState; steps: FileStep[]; errorKey?: string; }
+
+function cloneSlots<T extends FileSlot>(slots: T[]): T[] {
   return slots.map((slot) => ({ ...slot }));
 }
 
@@ -75,7 +108,7 @@ function cloneSlots(slots) {
  * @param {LabelListNode[]} labelList
  * @returns {{ secIndexRows: SecondaryIndexRow[], labelList: LabelListNode[] }}
  */
-function cloneSecondary(secIndexRows, labelList) {
+function cloneSecondary(secIndexRows: SecondaryIndexRow[], labelList: LabelListNode[]) {
   return {
     secIndexRows: secIndexRows.map((row) => ({ ...row })),
     labelList: labelList.map((node) => ({ ...node })),
@@ -93,7 +126,7 @@ function cloneSecondary(secIndexRows, labelList) {
  * @param {string} fitStrategy
  * @returns {{ slots: Required<FileSlot>[], availHeader: number }}
  */
-function reorderAvailChain(slots, headOffset, fitStrategy) {
+function reorderAvailChain(slots: Required<FileSlot>[], headOffset: number, fitStrategy: string) {
   const nextSlots = slots.map((slot) => ({ ...slot }));
   const deleted = nextSlots.filter((slot) => slot.deleted);
   if (deleted.length === 0) {
@@ -148,7 +181,19 @@ function reorderAvailChain(slots, headOffset, fitStrategy) {
  * }} patch
  * @returns {FileSystemState}
  */
-function compileState(base, patch) {
+interface CompileStatePatch {
+  fieldMode?: string;
+  fitStrategy?: string;
+  remainderPolicy?: string;
+  binding?: string;
+  availHeader: number;
+  syncOk?: boolean;
+  nextSlotId?: number;
+  slots: FileSlot[];
+  secIndexRows?: SecondaryIndexRow[];
+  labelList?: LabelListNode[];
+}
+function compileState(base: FileSystemState, patch: CompileStatePatch): FileSystemState {
   const fieldMode = patch.fieldMode ?? base.fieldMode;
   const fitStrategy = patch.fitStrategy ?? base.fitStrategy;
   const remainderPolicy = patch.remainderPolicy ?? base.remainderPolicy;
@@ -204,7 +249,7 @@ function compileState(base, patch) {
  * }} details
  * @returns {FileStep}
  */
-function makeStep(state, details) {
+function makeStep(state: FileSystemState, details: Partial<FileStep> & { op: string; marker: string; tagKey: string; msgKey: string; msg: string }): FileStep {
   return {
     op: details.op,
     codeLines: codeLinesFor(details.op, details.marker),
@@ -240,7 +285,7 @@ function makeStep(state, details) {
  * @param {{ secKey: string, pk: string, offset: number, binding: string }} entry
  * @returns {{ secIndexRows: SecondaryIndexRow[], labelList: LabelListNode[], newIdx: number }}
  */
-function prependSecondaryEntry(secRows, labels, { secKey, pk, offset, binding }) {
+function prependSecondaryEntry(secRows: SecondaryIndexRow[], labels: LabelListNode[], { secKey, pk, offset, binding }: { secKey: string; pk: string; offset: number; binding: string }) {
   const { secIndexRows, labelList } = cloneSecondary(secRows, labels);
   const newIdx = labelList.length;
   const existing = secIndexRows.find((row) => row.secKey === secKey);
@@ -274,7 +319,7 @@ function prependSecondaryEntry(secRows, labels, { secKey, pk, offset, binding })
  * @param {string} pkToRemove
  * @returns {{ secIndexRows: SecondaryIndexRow[], labelList: LabelListNode[] }}
  */
-function purgePkFromSecondary(labels, pkToRemove) {
+function purgePkFromSecondary(labels: LabelListNode[], pkToRemove: string) {
   const remaining = labels
     .filter((node) => node.pk !== pkToRemove)
     .map((node, idx) => ({ ...node, idx, next: -1 }));
@@ -304,7 +349,7 @@ function purgePkFromSecondary(labels, pkToRemove) {
  * @param {string} binding
  * @returns {LabelListNode[]}
  */
-function updateLabelOffsetForPk(labels, pk, newOffset, binding) {
+function updateLabelOffsetForPk(labels: LabelListNode[], pk: string, newOffset: number, binding: string) {
   return labels.map((node) => (
     node.pk === pk
       ? { ...node, offset: newOffset, ref: binding === 'late' ? node.pk : `@${newOffset}` }
@@ -318,7 +363,8 @@ function updateLabelOffsetForPk(labels, pk, newOffset, binding) {
  * @param {{ availHeader: number, slots: Required<FileSlot>[] }} snapshot
  * @returns {{ offset: number, size: number }[]}
  */
-export function getAvailChain(snapshot) {
+export function getAvailChain(snapshot: { slots?: Required<FileSlot>[]; availHeader?: number } | null | undefined) {
+  if (!snapshot?.slots) return [];
   /** @type {{ offset: number, size: number }[]} */
   const chain = [];
   let cur = snapshot.availHeader;
@@ -343,7 +389,7 @@ export function getAvailChain(snapshot) {
  * @param {string} nextMode
  * @returns {CommandResult}
  */
-export function setFieldMode(state, nextMode) {
+export function setFieldMode(state: FileSystemState, nextMode: string): CommandResult {
   if (!FIELD_MODES.includes(nextMode) || nextMode === state.fieldMode) {
     return { state, steps: [] };
   }
@@ -407,7 +453,7 @@ export function setFieldMode(state, nextMode) {
  * @param {string} nextFit
  * @returns {CommandResult}
  */
-export function setFitStrategy(state, nextFit) {
+export function setFitStrategy(state: FileSystemState, nextFit: string): CommandResult {
   if (!FIT_STRATEGIES.includes(nextFit) || nextFit === state.fitStrategy) {
     return { state, steps: [] };
   }
@@ -427,7 +473,7 @@ export function setFitStrategy(state, nextFit) {
  * @param {string} nextPolicy
  * @returns {CommandResult}
  */
-export function setRemainderPolicy(state, nextPolicy) {
+export function setRemainderPolicy(state: FileSystemState, nextPolicy: string): CommandResult {
   if (!REMAINDER_POLICIES.includes(nextPolicy) || nextPolicy === state.remainderPolicy) {
     return { state, steps: [] };
   }
@@ -444,7 +490,7 @@ export function setRemainderPolicy(state, nextPolicy) {
  * @param {string} nextBinding
  * @returns {CommandResult}
  */
-export function setBinding(state, nextBinding) {
+export function setBinding(state: FileSystemState, nextBinding: string): CommandResult {
   if (!BINDING_MODES.includes(nextBinding) || nextBinding === state.binding) {
     return { state, steps: [] };
   }
@@ -470,7 +516,7 @@ export function setBinding(state, nextBinding) {
  * @param {number} slotIndex
  * @returns {CommandResult}
  */
-export function deleteRecord(state, slotIndex) {
+export function deleteRecord(state: FileSystemState, slotIndex: number): CommandResult {
   const target = state.slots[slotIndex];
   if (!target || target.deleted) {
     return { state, steps: [], errorKey: 'fileManagement:errors.selectLiveRow' };
@@ -491,7 +537,7 @@ export function deleteRecord(state, slotIndex) {
     hlSlotOffsets: [target.offset],
     hlPks: [pk],
     ioOffsets: byteRangeOffsets(target.offset, target.size),
-    arrows: [{ from: `pi-${pk}`, to: `df-${target.offset}`, tone: 'accent' }],
+    arrows: [{ from: `pi-${pk}`, to: `df-${target.offset}`, tone: 'accent' as const }],
   }));
 
   // Step 2: Write tombstone in-place & push onto AVAIL LIST (index temporarily DIRTY)
@@ -585,7 +631,7 @@ export function deleteRecord(state, slotIndex) {
  * @param {{ pk: string, composer: string, title: string }} payload
  * @returns {CommandResult}
  */
-export function insertRecord(state, payload) {
+export function insertRecord(state: FileSystemState, payload: { pk?: string; composer?: string; title?: string }): CommandResult {
   const pk = String(payload.pk ?? '').trim().toUpperCase();
   const composer = String(payload.composer ?? '').trim().toUpperCase();
   const title = String(payload.title ?? '').trim() || 'Untitled';
@@ -647,7 +693,7 @@ export function insertRecord(state, payload) {
         ? `AVAIL slot at offset ${slot.offset} has ${slot.size}B >= ${needed}B — reclaim this * slot.`
         : `AVAIL slot at offset ${slot.offset} has ${slot.size}B < ${needed}B — follow next pointer (${slot.nextAvail}).`,
       ramBuffer: `${pk} (${needed}B)`,
-      hlSlotOffsets: [slot.offset],
+      hlSlotOffsets: [slot.offset ?? 0],
       ioOffsets: byteRangeOffsets(slot.offset, minTombstoneLength(slot.nextAvail, slot.size)),
     }));
     if (fits) {
@@ -658,7 +704,7 @@ export function insertRecord(state, payload) {
     cur = slot.nextAvail;
   }
 
-  let workingSlots = cloneSlots(state.slots);
+  let workingSlots: FileSlot[] = cloneSlots(state.slots);
   let nextAvailHeader = state.availHeader;
   let nextSlotId = state.nextSlotId;
   let insertedOffset;
@@ -833,13 +879,13 @@ export function insertRecord(state, payload) {
 
   /** @type {StepArrow[]} */
   const finalArrows = [
-    { from: `sec-${composer}`, to: `lbl-${newIdx}`, tone: 'cobalt' },
+    { from: `sec-${composer}`, to: `lbl-${newIdx}`, tone: 'cobalt' as const },
     {
       from: `lbl-${newIdx}`,
       to: state.binding === 'late' ? `pi-${pk}` : `df-${insertedOffset}`,
-      tone: 'cobalt',
+      tone: 'cobalt' as const,
     },
-    { from: `pi-${pk}`, to: `df-${insertedOffset}`, tone: 'accent' },
+    { from: `pi-${pk}`, to: `df-${insertedOffset}`, tone: 'accent' as const },
   ];
 
   steps.push(makeStep(finalState, {
@@ -875,7 +921,7 @@ export function insertRecord(state, payload) {
  * @param {{ composer: string, title: string }} payload
  * @returns {CommandResult}
  */
-export function updateRecord(state, slotIndex, payload) {
+export function updateRecord(state: FileSystemState, slotIndex: number, payload: { pk?: string; composer?: string; title?: string }): CommandResult {
   const target = state.slots[slotIndex];
   if (!target || target.deleted) {
     return { state, steps: [], errorKey: 'fileManagement:errors.selectLiveRow' };
@@ -907,7 +953,7 @@ export function updateRecord(state, slotIndex, payload) {
   }));
 
   if (newSize <= target.size) {
-    const workingSlots = cloneSlots(state.slots);
+    const workingSlots: FileSlot[] = cloneSlots(state.slots);
     workingSlots[slotIndex] = {
       ...workingSlots[slotIndex],
       composer: nextComposer,
@@ -950,7 +996,7 @@ export function updateRecord(state, slotIndex, payload) {
       hlPks: [pk],
       hlSecKeys: composerChanged ? [nextComposer] : [],
       ioOffsets: byteRangeOffsets(target.offset, target.size),
-      arrows: [{ from: `pi-${pk}`, to: `df-${target.offset}`, tone: 'sage' }],
+      arrows: [{ from: `pi-${pk}`, to: `df-${target.offset}`, tone: 'sage' as const }],
     }));
 
     return { state: finalState, steps };
@@ -958,7 +1004,7 @@ export function updateRecord(state, slotIndex, payload) {
 
   // Record grew: mark old slot deleted onto AVAIL, then allocate via AVAIL or EOF
   const oldOffset = target.offset;
-  let workingSlots = cloneSlots(state.slots);
+  let workingSlots: FileSlot[] = cloneSlots(state.slots);
   workingSlots[slotIndex] = {
     ...workingSlots[slotIndex],
     deleted: true,
@@ -1105,7 +1151,7 @@ export function updateRecord(state, slotIndex, payload) {
     hlPks: [pk],
     hlSecKeys: [nextComposer],
     ioOffsets: byteRangeOffsets(newOffset, newSize),
-    arrows: [{ from: `pi-${pk}`, to: `df-${newOffset}`, tone: 'sage' }],
+    arrows: [{ from: `pi-${pk}`, to: `df-${newOffset}`, tone: 'sage' as const }],
   }));
 
   return { state: finalState, steps };
@@ -1119,7 +1165,7 @@ export function updateRecord(state, slotIndex, payload) {
  * @param {string} rawPk
  * @returns {CommandResult}
  */
-export function searchPrimaryKey(state, rawPk) {
+export function searchPrimaryKey(state: FileSystemState, rawPk: string): CommandResult {
   const pk = String(rawPk ?? '').trim().toUpperCase();
   if (!pk) {
     return { state, steps: [], errorKey: 'fileManagement:errors.emptySearchPk' };
@@ -1161,7 +1207,7 @@ export function searchPrimaryKey(state, rawPk) {
         hlPks: [pk],
         hlSlotOffsets: [entry.offset],
         ioOffsets: slot ? byteRangeOffsets(slot.offset, slot.size) : [],
-        arrows: [{ from: `pi-${pk}`, to: `df-${entry.offset}`, tone: 'sage' }],
+        arrows: [{ from: `pi-${pk}`, to: `df-${entry.offset}`, tone: 'sage' as const }],
       }));
       return { state, steps };
     }
@@ -1207,7 +1253,7 @@ export function searchPrimaryKey(state, rawPk) {
  * @param {string} rawComposer
  * @returns {CommandResult}
  */
-export function searchSecondaryKey(state, rawComposer) {
+export function searchSecondaryKey(state: FileSystemState, rawComposer: string): CommandResult {
   const composer = String(rawComposer ?? '').trim().toUpperCase();
   if (!composer) {
     return { state, steps: [], errorKey: 'fileManagement:errors.emptySearchSec' };
@@ -1243,13 +1289,13 @@ export function searchSecondaryKey(state, rawComposer) {
     const visitedIdxs = chainNodes.map((item) => item.idx);
     /** @type {StepArrow[]} */
     const walkArrows = [
-      { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' },
+      { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' as const },
     ];
     for (let i = 0; i + 1 < chainNodes.length; i += 1) {
       walkArrows.push({
         from: `lbl-${chainNodes[i].idx}`,
         to: `lbl-${chainNodes[i + 1].idx}`,
-        tone: 'cobalt',
+        tone: 'cobalt' as const,
       });
     }
 
@@ -1286,7 +1332,7 @@ export function searchSecondaryKey(state, rawComposer) {
 
     /** @type {StepArrow[]} */
     const verifyArrows = [
-      { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' },
+      { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' as const },
       ...liveNodes.map((node) => ({
         from: `lbl-${node.idx}`,
         to: `pi-${node.pk}`,
@@ -1343,7 +1389,7 @@ export function searchSecondaryKey(state, rawComposer) {
       hlLabelIdxs: allLabelIdxs,
       hlPks: liveNodes.map((node) => node.pk),
       staleLabelIdxs: staleNodes.map((node) => node.idx),
-      hlSlotOffsets: liveOffsets,
+      hlSlotOffsets: liveOffsets.filter((o): o is number => o !== undefined),
       ioOffsets,
       arrows: seekArrows,
     }));
@@ -1355,13 +1401,13 @@ export function searchSecondaryKey(state, rawComposer) {
   const matchedSlots = chainNodes
     .map((node) => ({ node, slot: state.slots.find((item) => item.offset === node.offset && !item.deleted) }))
     .filter((pair) => Boolean(pair.slot));
-  const offsets = matchedSlots.map((pair) => /** @type {Required<FileSlot>} */ (pair.slot).offset);
+  const offsets = matchedSlots.map((pair) => pair.slot!.offset);
   const ioOffsets = matchedSlots.flatMap((pair) => (
-    pair.slot ? byteRangeOffsets(pair.slot.offset, pair.slot.size) : []
+    pair.slot ? byteRangeOffsets(pair.slot!.offset, pair.slot.size) : []
   ));
   /** @type {StepArrow[]} */
   const directArrows = [
-    { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' },
+    { from: `sec-${composer}`, to: `lbl-${secRow.headIdx}`, tone: 'cobalt' as const },
     ...matchedSlots.map((pair) => ({
       from: `lbl-${pair.node.idx}`,
       to: `df-${pair.slot?.offset}`,
@@ -1392,7 +1438,7 @@ export function searchSecondaryKey(state, rawComposer) {
  * @param {FileSystemState} state
  * @returns {CommandResult}
  */
-export function sequentialScan(state) {
+export function sequentialScan(state: FileSystemState): CommandResult {
   let reads = 0;
   let skipped = 0;
   const steps = state.slots.map((slot) => {
@@ -1406,7 +1452,7 @@ export function sequentialScan(state) {
         msgKey: 'fileManagement:steps.scanSkip',
         msgParams: { offset: slot.offset, size: slot.size, reads, skipped },
         msg: `I/O #${reads}: offset ${slot.offset} starts with '*' (${slot.size}B) — skipped deleted AVAIL slot.`,
-        hlSlotOffsets: [slot.offset],
+        hlSlotOffsets: [slot.offset ?? 0],
         ioOffsets: byteRangeOffsets(slot.offset, 1),
       });
     }
@@ -1417,7 +1463,7 @@ export function sequentialScan(state) {
       msgKey: 'fileManagement:steps.scanRead',
       msgParams: { pk: slot.pk, offset: slot.offset, size: slot.size, reads },
       msg: `I/O #${reads}: read active record "${slot.pk}" at offset ${slot.offset} (${slot.size}B).`,
-      hlSlotOffsets: [slot.offset],
+      hlSlotOffsets: [slot.offset ?? 0],
       hlPks: [slot.pk],
       ioOffsets: byteRangeOffsets(slot.offset, slot.size),
     });
@@ -1433,10 +1479,10 @@ export function sequentialScan(state) {
  * @param {FileSystemState} state
  * @returns {CommandResult}
  */
-export function coalesceAvail(state) {
+export function coalesceAvail(state: FileSystemState): CommandResult {
   /** @type {FileStep[]} */
   const steps = [];
-  const workingSlots = cloneSlots(state.slots);
+  const workingSlots: FileSlot[] = cloneSlots(state.slots);
   let mergedCount = 0;
   const mergedOffsets = [];
 
@@ -1509,7 +1555,7 @@ export function coalesceAvail(state) {
  * @param {FileSystemState} state
  * @returns {CommandResult}
  */
-export function compactFile(state) {
+export function compactFile(state: FileSystemState): CommandResult {
   const before = makeStep(state, {
     op: 'compact',
     marker: 'start',
@@ -1578,7 +1624,7 @@ export function compactFile(state) {
  * @param {FileSystemState} state
  * @returns {CommandResult}
  */
-export function rebuildSecondaryIndex(state) {
+export function rebuildSecondaryIndex(state: FileSystemState): CommandResult {
   const staleBefore = state.labelList.filter(
     (node) => !state.primaryIndex.some((entry) => entry.pk === node.pk),
   ).length;
