@@ -9,6 +9,13 @@ import {
 } from '@/shared/motion/sceneMotion.js';
 import AccessibleOutline from '../components/AccessibleOutline.jsx';
 import { suffixTreeNodeLabel } from '../utils/outline.js';
+import {
+  EDGE_CLASSES,
+  VIEWPORT_SHELL_CLASS,
+  edgePillClass,
+  treeDotClass,
+  treeLeafClass,
+} from '../suffixStyles.js';
 
 export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, stats }) {
   const activePathSet = useMemo(() => new Set(step?.activePathNodeIds ?? []), [step]);
@@ -23,7 +30,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
   const transition = motionFor(speed, reduceMotion);
 
   return (
-    <div className="suffix-viewport-shell">
+    <div className={VIEWPORT_SHELL_CLASS}>
       <SvgCameraViewport
         contentWidth={layout.width}
         contentHeight={layout.height}
@@ -35,16 +42,16 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
             const isCreated = step?.createdNodeId === edge.toId || step?.splitNodeId === edge.toId;
             const isActive = activeEdgeSet.has(edge.id);
             const stateCls = isMatch
-              ? 'is-match'
+              ? 'match'
               : isCreated
-                ? 'is-created'
+                ? 'created'
                 : isActive
-                  ? 'is-active'
-                  : '';
+                  ? 'active'
+                  : 'idle';
             return (
               <g key={edge.id}>
                 <motion.line
-                  className={`suffix-svg-edge${stateCls ? ` ${stateCls}` : ''}`}
+                  className={EDGE_CLASSES[stateCls]}
                   initial={false}
                   animate={{
                     x1: edge.fromX,
@@ -55,7 +62,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
                   transition={transition}
                 />
                 <motion.g
-                  className={`suffix-edge-pill${stateCls ? ` ${stateCls}` : ''}`}
+                  className={edgePillClass(stateCls)}
                   initial={false}
                   animate={{ x: edge.midX, y: edge.midY }}
                   transition={transition}
@@ -76,14 +83,11 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
               const isActive = activePathSet.has(node.id);
 
               if (node.isLeaf) {
-                const cls = [
-                  'suffix-tree-leaf',
-                  isMatch ? 'is-match' : isCreated ? 'is-created' : '',
-                ].filter(Boolean).join(' ');
+                const state = isMatch ? 'match' : isCreated ? 'created' : 'idle';
                 return (
                   <motion.g
                     key={node.id}
-                    className={cls}
+                    className={treeLeafClass(state)}
                     initial={ENTER}
                     animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: node.x, y: node.y }}
                     exit={LEAVE}
@@ -97,16 +101,18 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
                 );
               }
 
-              const dotCls = [
-                'suffix-tree-dot',
-                node.isRoot ? 'is-root' : '',
-                isMatch ? 'is-match' : isSplit ? 'is-split' : isActive ? 'is-active' : '',
-              ].filter(Boolean).join(' ');
+              const state = isMatch
+                ? 'match'
+                : isSplit
+                  ? 'split'
+                  : isActive
+                    ? 'active'
+                    : 'plain';
 
               return (
                 <motion.g
                   key={node.id}
-                  className={dotCls}
+                  className={treeDotClass(state, node.isRoot)}
                   initial={ENTER}
                   animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: node.x, y: node.y }}
                   exit={LEAVE}

@@ -9,6 +9,13 @@ import {
 } from '@/shared/motion/sceneMotion.js';
 import AccessibleOutline from '../components/AccessibleOutline.jsx';
 import { trieNodeLabel } from '../utils/outline.js';
+import {
+  EDGE_CLASSES,
+  TRIE_LEAF_CLASS,
+  VIEWPORT_SHELL_CLASS,
+  trieBadgeClass,
+  trieNodeClass,
+} from '../suffixStyles.js';
 
 export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, stats }) {
   const activePathSet = useMemo(() => new Set(step?.activePathNodeIds ?? []), [step]);
@@ -23,7 +30,7 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
   const transition = motionFor(speed, reduceMotion);
 
   return (
-    <div className="suffix-viewport-shell">
+    <div className={VIEWPORT_SHELL_CLASS}>
       <SvgCameraViewport
         contentWidth={layout.width}
         contentHeight={layout.height}
@@ -34,14 +41,11 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
             const isMatchEdge = matchedSet.has(edge.fromId) && matchedSet.has(edge.toId);
             const isCreatedEdge = step?.createdNodeId === edge.toId;
             const isActiveEdge = activeEdgeSet.has(edge.id);
-            const cls = [
-              'suffix-svg-edge',
-              isMatchEdge ? 'is-match' : isCreatedEdge ? 'is-created' : isActiveEdge ? 'is-active' : '',
-            ].filter(Boolean).join(' ');
+            const state = isMatchEdge ? 'match' : isCreatedEdge ? 'created' : isActiveEdge ? 'active' : 'idle';
             return (
               <line
                 key={edge.id}
-                className={cls}
+                className={EDGE_CLASSES[state]}
                 x1={edge.fromX}
                 y1={edge.fromY}
                 x2={edge.toX}
@@ -55,12 +59,8 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
               const isMatch = matchedSet.has(node.id);
               const isCreated = step?.createdNodeId === node.id;
               const isActive = activePathSet.has(node.id);
-              const cls = [
-                'suffix-trie-node',
-                node.isRoot ? 'is-root' : '',
-                node.isLeaf ? 'is-leaf' : '',
-                isMatch ? 'is-match' : isCreated ? 'is-created' : isActive ? 'is-active' : '',
-              ].filter(Boolean).join(' ');
+              const state = isMatch ? 'match' : isCreated ? 'created' : isActive ? 'active' : node.isRoot ? 'root' : 'plain';
+              const cls = `${trieNodeClass(state)}${node.isLeaf ? ` ${TRIE_LEAF_CLASS}` : ''}`;
 
               return (
                 <motion.g
@@ -83,7 +83,7 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
                   <text y={0.5}>{node.isRoot ? '∅' : node.char}</text>
                   {node.isLeaf && (
                     <g
-                      className={`suffix-leaf-badge${isMatch ? ' is-match' : ''}`}
+                      className={trieBadgeClass(isMatch ? 'match' : 'idle')}
                       transform="translate(0, 27)"
                     >
                       <rect x={-13} y={-9} width={26} height={18} rx={6} />

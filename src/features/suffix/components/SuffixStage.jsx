@@ -6,6 +6,22 @@ import { useT } from '@/hooks/useT';
 import SuffixArrayScene from '../scenes/SuffixArrayScene.jsx';
 import SuffixTreeScene from '../scenes/SuffixTreeScene.jsx';
 import SuffixTrieScene from '../scenes/SuffixTrieScene.jsx';
+import {
+  CODE_TOGGLE_CLASS,
+  DOT_TONES,
+  LEGEND_CLASS,
+  LEGEND_ITEM_CLASS,
+  RIBBON_CLASS,
+  SPACE_PILL_CLASS,
+  STAGE_CLASS,
+  STAT_CLASS,
+  STAT_HIGHLIGHT_CLASS,
+  SWITCHER_CLASS,
+  SWITCHER_GROUP_CLASS,
+  SWITCH_LINK_CLASS,
+  SWITCH_LINK_CURRENT_CLASS,
+  TELEMETRY_CLASS,
+} from '../suffixStyles.js';
 
 const SWITCH_LINKS = Object.freeze([
   { structure: 'suffix-trie', path: '/courses/advanced-data-structure/suffix-trie', labelKey: 'common.linkTrie' },
@@ -69,7 +85,7 @@ export default function SuffixStage({
   const isTreeLike = structure !== 'suffix-array';
 
   return (
-    <section className="suffix-stage">
+    <section className={STAGE_CLASS}>
       <PlaybackDock
         namespace="suffix:visualizer"
         stepIndex={stepIdx}
@@ -84,12 +100,12 @@ export default function SuffixStage({
         onSpeedChange={onSpeedChange}
       />
 
-      <div className="suffix-ribbon">
-        <div className="suffix-telemetry" aria-live="polite">
+      <div className={RIBBON_CLASS}>
+        <div className={TELEMETRY_CLASS} aria-live="polite">
           {telemetry.map((item) => (
             <span
               key={item.labelKey}
-              className={`suffix-stat${item.isHighlight ? ' is-highlight' : ''}`}
+              className={item.isHighlight ? STAT_HIGHLIGHT_CLASS : STAT_CLASS}
             >
               <strong>{item.value}</strong>
               {t(item.labelKey)}
@@ -97,9 +113,9 @@ export default function SuffixStage({
           ))}
         </div>
 
-        <div className="suffix-switcher-group">
+        <div className={SWITCHER_GROUP_CLASS}>
           {spaceStats.ok && (
-            <span className="suffix-space-pill">
+            <span className={SPACE_PILL_CLASS}>
               {t('common.spaceComparison', {
                 trie: spaceStats.trieNodes,
                 tree: spaceStats.treeNodes,
@@ -107,14 +123,14 @@ export default function SuffixStage({
               })}
             </span>
           )}
-          <nav className="suffix-switcher" aria-label={t('common.switcherLabel')}>
+          <nav className={SWITCHER_CLASS} aria-label={t('common.switcherLabel')}>
             {SWITCH_LINKS.map((link) => {
               const current = link.structure === structure;
               return (
                 <Link
                   key={link.structure}
                   to={`${link.path}${query}`}
-                  className={`suffix-switch-link${current ? ' is-current' : ''}`}
+                  className={current ? SWITCH_LINK_CURRENT_CLASS : SWITCH_LINK_CLASS}
                   aria-current={current ? 'page' : undefined}
                 >
                   {t(link.labelKey)}
@@ -124,7 +140,7 @@ export default function SuffixStage({
           </nav>
           <button
             type="button"
-            className="suffix-btn suffix-btn-subtle suffix-code-toggle"
+            className={CODE_TOGGLE_CLASS}
             aria-expanded={codeOpen}
             onClick={onToggleCode}
           >
@@ -156,21 +172,21 @@ export default function SuffixStage({
       />
 
       {isTreeLike && (
-        <div className="suffix-legend">
-          <span className="suffix-legend-item">
-            <i className="suffix-dot is-active" />
+        <div className={LEGEND_CLASS}>
+          <span className={LEGEND_ITEM_CLASS}>
+            <i className={DOT_TONES.active} />
             {t('common.legendActive')}
           </span>
-          <span className="suffix-legend-item">
-            <i className="suffix-dot is-created" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <i className={DOT_TONES.created} />
             {t('common.legendCreated')}
           </span>
-          <span className="suffix-legend-item">
-            <i className="suffix-dot is-match" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <i className={DOT_TONES.match} />
             {t('common.legendMatch')}
           </span>
-          <span className="suffix-legend-item">
-            <i className="suffix-dot is-leaf" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <i className={DOT_TONES.leaf} />
             {t('common.legendLeaf')}
           </span>
         </div>

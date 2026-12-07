@@ -1,4 +1,22 @@
 import { useMemo } from 'react';
+import {
+  KASAI_PILL_CLASS,
+  LCP_MAX_CLASS,
+  LCP_VAL_CLASS,
+  PHASE_PILL_CLASS,
+  PREFIX_LCP_CLASS,
+  PREFIX_MATCH_CLASS,
+  PTR_CLASSES,
+  RANK_CELL_CLASS,
+  ROW_CLASSES,
+  ROW_OUT_OF_WINDOW_CLASS,
+  SA_STATUS_CLASS,
+  SA_VAL_CLASS,
+  SENTINEL_CLASS,
+  TABLE_CLASS,
+  TABLE_WRAP_CLASS,
+  TEXT_CELL_CLASS,
+} from '../suffixStyles.js';
 
 function renderSuffixText(suffixStr, highlightLen, highlightKind) {
   const chars = Array.from(suffixStr);
@@ -8,14 +26,14 @@ function renderSuffixText(suffixStr, highlightLen, highlightKind) {
   const body = hasSentinelAtTailEnd ? tail.slice(0, -1).join('') : tail.join('');
 
   return (
-    <span className="suffix-text-cell">
+    <span className={TEXT_CELL_CLASS}>
       {head.length > 0 && (
-        <span className={highlightKind === 'match' ? 'suffix-prefix-match' : 'suffix-prefix-lcp'}>
+        <span className={highlightKind === 'match' ? PREFIX_MATCH_CLASS : PREFIX_LCP_CLASS}>
           {head.join('')}
         </span>
       )}
       {body}
-      {hasSentinelAtTailEnd && <span className="suffix-sentinel-char">$</span>}
+      {hasSentinelAtTailEnd && <span className={SENTINEL_CLASS}>$</span>}
     </span>
   );
 }
@@ -51,10 +69,10 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
 
   return (
     <>
-      <div className="suffix-sa-status">
-        <span className="suffix-phase-pill">{t(phaseLabelKey(step?.phase))}</span>
+      <div className={SA_STATUS_CLASS}>
+        <span className={PHASE_PILL_CLASS}>{t(phaseLabelKey(step?.phase))}</span>
         {kasaiInfo && kasaiInfo.i >= 0 && (
-          <span className="suffix-kasai-pill ltr-keep">
+          <span className={`${KASAI_PILL_CLASS} ltr-keep`}>
             {t('array.kasaiState', {
               i: kasaiInfo.i,
               rank: kasaiInfo.r,
@@ -64,14 +82,14 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
           </span>
         )}
         {searchInfo && (
-          <span className="suffix-kasai-pill ltr-keep">
+          <span className={`${KASAI_PILL_CLASS} ltr-keep`}>
             {t('array.searchRange', { left: searchInfo.lo, right: searchInfo.hi })}
           </span>
         )}
       </div>
 
-      <div className="suffix-table-wrap ltr-keep">
-        <table className="suffix-sa-table" aria-label={t('array.tableLabel')}>
+      <div className={`${TABLE_WRAP_CLASS} ltr-keep`}>
+        <table className={TABLE_CLASS} aria-label={t('array.tableLabel')}>
           <thead>
             <tr>
               <th scope="col">{t('array.colRank')}</th>
@@ -94,9 +112,10 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
                 && searchInfo.bound !== 'done'
                 && (r < searchInfo.lo || r >= searchInfo.hi);
 
+              const rowState = isMatched ? 'matched' : isLcpPair ? 'lcpPair' : isActive ? 'active' : 'idle';
               const rowClasses = [
-                isMatched ? 'is-matched' : isLcpPair ? 'is-lcp-pair' : isActive ? 'is-active' : '',
-                isOutOfSearchWindow ? 'is-out-of-window' : '',
+                ROW_CLASSES[rowState],
+                isOutOfSearchWindow ? ROW_OUT_OF_WINDOW_CLASS : '',
               ].filter(Boolean).join(' ');
 
               const isLo = searchInfo && searchInfo.bound !== 'done' && r === searchInfo.lo;
@@ -121,19 +140,19 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
               return (
                 <tr key={`${r}-${suffixStart}`} className={rowClasses}>
                   <td>
-                    <span className="suffix-rank-cell">
+                    <span className={RANK_CELL_CLASS}>
                       <span>{r}</span>
-                      {isLo && <span className="suffix-ptr-pill is-lo">lo</span>}
-                      {isMid && <span className="suffix-ptr-pill is-mid">mid</span>}
+                      {isLo && <span className={PTR_CLASSES.lo}>lo</span>}
+                      {isMid && <span className={PTR_CLASSES.mid}>mid</span>}
                       {isHi && (
-                        <span className="suffix-ptr-pill is-hi">
+                        <span className={PTR_CLASSES.hi}>
                           {searchInfo.hi === order.length ? 'hi→' : 'hi'}
                         </span>
                       )}
                     </span>
                   </td>
-                  <td className="suffix-sa-val">{suffixStart}</td>
-                  <td className={`suffix-lcp-val${typeof lcpVal === 'number' && lcpVal > 0 && lcpVal === maxLcp ? ' is-max' : ''}`}>
+                  <td className={SA_VAL_CLASS}>{suffixStart}</td>
+                  <td className={typeof lcpVal === 'number' && lcpVal > 0 && lcpVal === maxLcp ? LCP_MAX_CLASS : LCP_VAL_CLASS}>
                     {lcpVal === null || lcpVal === undefined ? '—' : lcpVal}
                   </td>
                   <td>{renderSuffixText(suffixStr, highlightLen, highlightKind)}</td>
