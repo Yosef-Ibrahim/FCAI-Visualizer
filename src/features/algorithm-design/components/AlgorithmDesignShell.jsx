@@ -19,6 +19,45 @@ import { FAMILY_IDS, FAMILY_STRATEGIES } from '../engine/index.js';
 import { DEFAULT_ALGO_BY_FAMILY, DP_COIN_ROUTE } from '../routes.js';
 import { useAlgorithmDesign } from '../hooks/useAlgorithmDesign.js';
 import { useAlgorithmDesignStore } from '../store/algorithmDesignStore.js';
+import {
+  ALGO_DESC_ACTIVE_CLASS,
+  ALGO_DESC_CLASS,
+  ALGO_LIST_CLASS,
+  ALGO_TITLE_ACTIVE_CLASS,
+  ALGO_TITLE_CLASS,
+  CODE_DRAWER_CLASS,
+  CODE_TAB_ACCENT_CLASS,
+  CODE_TOGGLE_CLASS,
+  CODE_TOGGLE_LEFT_CLASS,
+  NARRATION_CLASS,
+  RAIL_CLASS,
+  RAIL_COPY_CLASS,
+  RAIL_TITLE_CLASS,
+  RELATED_LINKS_CLASS,
+  RELATED_LINK_CLASS,
+  RELATED_LINK_DESC_CLASS,
+  RELATED_LINK_TITLE_CLASS,
+  RELATED_STRIP_CLASS,
+  RELATED_TITLE_CLASS,
+  RESULT_CLASS,
+  RECURRENCE_CLASS,
+  SECTION_CLASS,
+  SECTION_TITLE_CLASS,
+  STAGE_CARD_CLASS,
+  STAGE_PANE_CLASS,
+  TELEMETRY_ALGO_CLASS,
+  TELEMETRY_BAR_CLASS,
+  TELEMETRY_ITEM_CLASS,
+  TELEMETRY_ITEM_WIDE_CLASS,
+  TELEMETRY_KEY_CLASS,
+  TELEMETRY_METRICS_CLASS,
+  TELEMETRY_PAIR_CLASS,
+  TELEMETRY_VAL_CLASS,
+  TRACEBACK_CLASS,
+  WORKBENCH_CLASS,
+  algoButtonClass,
+  phasePillClass,
+} from '../adxStyles.js';
 import AlgorithmForm from './AlgorithmForm.jsx';
 import DPMatrixView from '../scenes/DPMatrixView.jsx';
 import CoinChangeView from '../scenes/CoinChangeView.jsx';
@@ -122,16 +161,16 @@ export default function AlgorithmDesignShell({ family }) {
     && steps.some((step) => step.dp?.phase === 'traceback');
 
   return (
-    <div className="adx-workbench animate-in">
-      <aside className="adx-rail" aria-label={t('controls.parameters')}>
-        <header className="adx-rail-header">
-          <h1>{t('title')}</h1>
-          <p>{t('subtitle')}</p>
+    <div className={`${WORKBENCH_CLASS} animate-in`}>
+      <aside className={RAIL_CLASS} aria-label={t('controls.parameters')}>
+        <header>
+          <h1 className={RAIL_TITLE_CLASS}>{t('title')}</h1>
+          <p className={RAIL_COPY_CLASS}>{t('subtitle')}</p>
         </header>
 
-        <section className="adx-section">
-          <h2 className="adx-section-label">{t('controls.algorithm')}</h2>
-          <div className="adx-algo-list" role="tablist" aria-label={t('controls.algorithm')}>
+        <section className={SECTION_CLASS}>
+          <h2 className={SECTION_TITLE_CLASS}>{t('controls.algorithm')}</h2>
+          <div className={ALGO_LIST_CLASS} role="tablist" aria-label={t('controls.algorithm')}>
             {ids.map((id) => {
               const selected = id === algoId;
               return (
@@ -140,19 +179,23 @@ export default function AlgorithmDesignShell({ family }) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  className={`adx-algo-btn${selected ? ' is-active' : ''}`}
+                  className={algoButtonClass(selected)}
                   onClick={() => selectAlgo(id)}
                 >
-                  <span className="adx-algo-btn-title">{t(`algos.${id}.name`)}</span>
-                  <span className="adx-algo-btn-desc">{t(`algos.${id}.shortDesc`)}</span>
+                  <span className={selected ? ALGO_TITLE_ACTIVE_CLASS : ALGO_TITLE_CLASS}>
+                    {t(`algos.${id}.name`)}
+                  </span>
+                  <span className={selected ? ALGO_DESC_ACTIVE_CLASS : ALGO_DESC_CLASS}>
+                    {t(`algos.${id}.shortDesc`)}
+                  </span>
                 </button>
               );
             })}
           </div>
         </section>
 
-        <section className="adx-section">
-          <h2 className="adx-section-label">{t('controls.parameters')}</h2>
+        <section className={SECTION_CLASS}>
+          <h2 className={SECTION_TITLE_CLASS}>{t('controls.parameters')}</h2>
           <AlgorithmForm
             algoId={algoId}
             form={form}
@@ -168,7 +211,7 @@ export default function AlgorithmDesignShell({ family }) {
         {canJumpTraceback && (
           <Button
             type="button"
-            className="adx-traceback-btn"
+            className={TRACEBACK_CLASS}
             onClick={() => useAlgorithmDesignStore.getState().jumpToTraceback()}
           >
             <CornerUpLeft size={14} />
@@ -176,10 +219,10 @@ export default function AlgorithmDesignShell({ family }) {
           </Button>
         )}
 
-        <ComplexityPanel complexity={complexity} />
+        <ComplexityPanel complexity={complexity} compact />
       </aside>
 
-      <main className="adx-stage-pane">
+      <main className={STAGE_PANE_CLASS}>
         <PlaybackDock
           namespace={`${family}:visualizer`}
           stepIndex={safeIdx}
@@ -194,33 +237,33 @@ export default function AlgorithmDesignShell({ family }) {
           onSpeedChange={(next) => useAlgorithmDesignStore.getState().setSpeed(next)}
         />
 
-        <div className="adx-stage-card">
-          <div className="adx-telemetry-bar">
+        <div className={STAGE_CARD_CLASS}>
+          <div className={TELEMETRY_BAR_CLASS}>
             {family === 'dp' ? (
               <>
-                <div className="adx-telemetry-item">
-                  <span className="adx-telemetry-key">{t('telemetry.phase')}</span>
-                  <span className={`adx-phase-pill adx-phase-pill--${telemetry.phaseKey}`}>
+                <div className={TELEMETRY_ITEM_CLASS}>
+                  <span className={TELEMETRY_KEY_CLASS}>{t('telemetry.phase')}</span>
+                  <span className={phasePillClass(telemetry.phaseKey)}>
                     {t(`telemetry.phases.${telemetry.phaseKey}`)}
                   </span>
                 </div>
-                <div className="adx-telemetry-item adx-telemetry-item--recurrence">
-                  <span className="adx-telemetry-key">{t('telemetry.recurrence')}</span>
-                  <code className="adx-recurrence-code ltr-keep">{telemetry.recurrence}</code>
+                <div className={TELEMETRY_ITEM_WIDE_CLASS}>
+                  <span className={TELEMETRY_KEY_CLASS}>{t('telemetry.recurrence')}</span>
+                  <code className={`${RECURRENCE_CLASS} ltr-keep`}>{telemetry.recurrence}</code>
                 </div>
-                <div className="adx-telemetry-item">
-                  <span className="adx-telemetry-key">{t('telemetry.result')}</span>
-                  <span className="adx-result-val ltr-keep">{telemetry.result}</span>
+                <div className={TELEMETRY_ITEM_CLASS}>
+                  <span className={TELEMETRY_KEY_CLASS}>{t('telemetry.result')}</span>
+                  <span className={`${RESULT_CLASS} ltr-keep`}>{telemetry.result}</span>
                 </div>
               </>
             ) : (
               <>
-                <span className="adx-telemetry-algo">{t(`algos.${algoId}.name`)}</span>
-                <div className="adx-telemetry-metrics">
+                <span className={TELEMETRY_ALGO_CLASS}>{t(`algos.${algoId}.name`)}</span>
+                <div className={TELEMETRY_METRICS_CLASS}>
                   {(telemetry.pairs ?? []).map((item) => (
-                    <span key={item.label} className="adx-telemetry-pair">
-                      <span className="adx-telemetry-key">{item.label}:</span>
-                      <strong className="adx-telemetry-val ltr-keep">{item.value}</strong>
+                    <span key={item.label} className={TELEMETRY_PAIR_CLASS}>
+                      <span className={TELEMETRY_KEY_CLASS}>{item.label}:</span>
+                      <strong className={`${TELEMETRY_VAL_CLASS} ltr-keep`}>{item.value}</strong>
                     </span>
                   ))}
                 </div>
@@ -228,7 +271,7 @@ export default function AlgorithmDesignShell({ family }) {
             )}
           </div>
 
-          <div className="adx-narration" aria-live="polite">
+          <div className={NARRATION_CLASS} aria-live="polite">
             {stepText(currentStep)}
           </div>
 
@@ -247,27 +290,28 @@ export default function AlgorithmDesignShell({ family }) {
           )}
         </div>
 
-        <div className="adx-code-drawer">
+        <div className={CODE_DRAWER_CLASS}>
           <button
             type="button"
-            className="adx-code-toggle"
+            className={CODE_TOGGLE_CLASS}
             aria-expanded={codeOpen}
             aria-controls="adx-code-panel"
             onClick={() => useAlgorithmDesignStore.getState().setCodeOpen(!codeOpen)}
           >
-            <span className="adx-code-toggle-left">
+            <span className={CODE_TOGGLE_LEFT_CLASS}>
               <Code2 size={16} />
               {codeOpen ? t('controls.hideCode') : t('controls.showCode')}
             </span>
             {codeOpen ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
 
-          <div id="adx-code-panel" className="adx-code-panel-wrap" hidden={!codeOpen}>
+          <div id="adx-code-panel" hidden={!codeOpen}>
             {codeOpen && (
               <CodePanel
                 codeByLang={codeByLang}
                 activeLine={activeCodeLine}
                 lang={lang}
+                tabClassName={CODE_TAB_ACCENT_CLASS}
                 setLang={(next) => useAlgorithmDesignStore.getState().setLang(next)}
               />
             )}
@@ -275,35 +319,35 @@ export default function AlgorithmDesignShell({ family }) {
         </div>
 
         {family === 'greedy' && (
-          <section className="adx-related-strip" aria-label={t('related.title')}>
-            <h2 className="adx-related-title">{t('related.title')}</h2>
-            <div className="adx-related-links">
-              <Link className="adx-related-link" to="/courses/data-structure/graphs/dijkstra">
+          <section className={RELATED_STRIP_CLASS} aria-label={t('related.title')}>
+            <h2 className={RELATED_TITLE_CLASS}>{t('related.title')}</h2>
+            <div className={RELATED_LINKS_CLASS}>
+              <Link className={RELATED_LINK_CLASS} to="/courses/data-structure/graphs/dijkstra">
                 <div>
-                  <strong>{t('related.dijkstra')}</strong>
-                  <span>{t('related.dijkstraDesc')}</span>
+                  <strong className={RELATED_LINK_TITLE_CLASS}>{t('related.dijkstra')}</strong>
+                  <span className={RELATED_LINK_DESC_CLASS}>{t('related.dijkstraDesc')}</span>
                 </div>
                 <ArrowUpRight size={15} className="rtl-flip" />
               </Link>
-              <Link className="adx-related-link" to="/compare">
+              <Link className={RELATED_LINK_CLASS} to="/compare">
                 <div>
-                  <strong>{t('related.mstCompare')}</strong>
-                  <span>{t('related.mstCompareDesc')}</span>
+                  <strong className={RELATED_LINK_TITLE_CLASS}>{t('related.mstCompare')}</strong>
+                  <span className={RELATED_LINK_DESC_CLASS}>{t('related.mstCompareDesc')}</span>
                 </div>
                 <ArrowUpRight size={15} className="rtl-flip" />
               </Link>
-              <Link className="adx-related-link" to="/courses/information-theory-compression/lossless">
+              <Link className={RELATED_LINK_CLASS} to="/courses/information-theory-compression/lossless">
                 <div>
-                  <strong>{t('related.huffman')}</strong>
-                  <span>{t('related.huffmanDesc')}</span>
+                  <strong className={RELATED_LINK_TITLE_CLASS}>{t('related.huffman')}</strong>
+                  <span className={RELATED_LINK_DESC_CLASS}>{t('related.huffmanDesc')}</span>
                 </div>
                 <ArrowUpRight size={15} className="rtl-flip" />
               </Link>
               {algoId === 'greedy-coin-change' && (
-                <Link className="adx-related-link" to={DP_COIN_ROUTE}>
+                <Link className={RELATED_LINK_CLASS} to={DP_COIN_ROUTE}>
                   <div>
-                    <strong>{t('related.dpCoin')}</strong>
-                    <span>{t('related.dpCoinDesc')}</span>
+                    <strong className={RELATED_LINK_TITLE_CLASS}>{t('related.dpCoin')}</strong>
+                    <span className={RELATED_LINK_DESC_CLASS}>{t('related.dpCoinDesc')}</span>
                   </div>
                   <ArrowUpRight size={15} className="rtl-flip" />
                 </Link>

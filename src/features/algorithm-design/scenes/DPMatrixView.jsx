@@ -1,5 +1,21 @@
 import { useMemo } from 'react';
 import { useT } from '@/hooks/useT';
+import {
+  DP_CELL_DIR_ACTIVE_CLASS,
+  DP_CELL_DIR_CLASS,
+  INSPECT_READOUT_CLASS,
+  INSPECT_VAL_CLASS,
+  LEGEND_CLASS,
+  LEGEND_ITEM_CLASS,
+  MATRIX_FOOTER_CLASS,
+  MATRIX_GRID_CLASS,
+  MATRIX_SCROLL_CLASS,
+  MATRIX_SHELL_CLASS,
+  ROW_GROUP_CLASS,
+  dpDataCellClass,
+  dpHeaderCellClass,
+  swatchClass,
+} from '../adxStyles.js';
 
 function makeCellKey(r, c) {
   return `${r}:${c}`;
@@ -24,28 +40,32 @@ export default function DPMatrixView({ dp, onInspectCell, inspectedCell }) {
   const gridTemplateColumns = `minmax(${dims === 2 ? '104px' : '64px'}, auto) repeat(${colCount}, minmax(44px, 1fr))`;
 
   return (
-    <div className="dp-matrix-shell">
-      <div className="dp-matrix-scroll ltr-keep" dir="ltr">
+    <div className={MATRIX_SHELL_CLASS}>
+      <div className={`${MATRIX_SCROLL_CLASS} ltr-keep`} dir="ltr">
         <div
-          className={`dp-grid${dims === 1 ? ' dp-grid--1d' : ' dp-grid--2d'}`}
+          className={MATRIX_GRID_CLASS}
           role="grid"
           aria-label={t('title')}
           style={{ gridTemplateColumns }}
         >
           {/* Header row */}
-          <div className="dp-cell dp-cell--corner" role="columnheader" aria-hidden="true">
+          <div className={dpHeaderCellClass('corner')} role="columnheader" aria-hidden="true">
             {dims === 2 ? 'i \\ w' : 'idx'}
           </div>
           {colLabels.map((label, c) => (
-            <div key={`col-${c}`} className="dp-cell dp-cell--colhead" role="columnheader">
+            <div key={`col-${c}`} className={dpHeaderCellClass('colhead')} role="columnheader">
               {label}
             </div>
           ))}
 
           {/* Data rows */}
           {table.map((row, r) => (
-            <div key={`row-${r}`} className="dp-row-group" role="row">
-              <div className="dp-cell dp-cell--rowhead" role="rowheader" title={rowLabels[r] ?? ''}>
+            <div key={`row-${r}`} className={ROW_GROUP_CLASS} role="row">
+              <div
+                className={dpHeaderCellClass('rowhead')}
+                role="rowheader"
+                title={rowLabels[r] ?? ''}
+              >
                 {rowLabels[r] ?? r}
               </div>
               {row.map((val, c) => {
@@ -57,15 +77,7 @@ export default function DPMatrixView({ dp, onInspectCell, inspectedCell }) {
                 const isInf = val === '∞';
                 const dirGlyph = directions?.[r]?.[c] ?? null;
 
-                const classes = ['dp-cell', 'dp-cell--data'];
-                if (isEmpty) classes.push('is-empty');
-                if (isInf) classes.push('is-inf');
-                if (isTrace) classes.push('is-traceback');
-                if (isDep) classes.push('is-dependency');
-                if (isActive) classes.push('is-active');
-
                 const displayVal = isEmpty ? '·' : String(val);
-
                 const handleInspect = () => {
                   onInspectCell?.({
                     row: r,
@@ -76,20 +88,32 @@ export default function DPMatrixView({ dp, onInspectCell, inspectedCell }) {
                   });
                 };
 
+                // The legacy cascade let the last matching state win every
+                // shared property, so only the highest-priority paint is emitted.
+                let cellState = isEmpty ? 'empty' : isInf ? 'inf' : 'plain';
+                if (isTrace) cellState = 'traceback';
+                if (isDep) cellState = 'dependency';
+                if (isActive) cellState = 'active';
+
                 return (
                   <div
                     key={key}
                     role="gridcell"
                     tabIndex={0}
-                    className={classes.join(' ')}
+                    className={dpDataCellClass(cellState)}
                     aria-label={`${rowLabels[r] ?? r}, ${colLabels[c] ?? c}: ${displayVal}`}
                     aria-current={isActive ? 'step' : undefined}
                     onMouseEnter={handleInspect}
                     onFocus={handleInspect}
                   >
-                    <span className="dp-cell-val">{displayVal}</span>
+                    <span>{displayVal}</span>
                     {dirGlyph && (isTrace || isActive) && (
-                      <span className="dp-cell-dir" aria-hidden="true">{dirGlyph}</span>
+                      <span
+                        className={isActive ? DP_CELL_DIR_ACTIVE_CLASS : DP_CELL_DIR_CLASS}
+                        aria-hidden="true"
+                      >
+                        {dirGlyph}
+                      </span>
                     )}
                   </div>
                 );
@@ -99,29 +123,29 @@ export default function DPMatrixView({ dp, onInspectCell, inspectedCell }) {
         </div>
       </div>
 
-      <div className="dp-matrix-footer">
-        <div className="dp-legend" aria-label="Cell legend">
-          <span className="dp-legend-item">
-            <span className="dp-swatch dp-swatch--active" aria-hidden="true" />
+      <div className={MATRIX_FOOTER_CLASS}>
+        <div className={LEGEND_CLASS} aria-label="Cell legend">
+          <span className={LEGEND_ITEM_CLASS}>
+            <span className={swatchClass('active')} aria-hidden="true" />
             {t('telemetry.legend.active')}
           </span>
-          <span className="dp-legend-item">
-            <span className="dp-swatch dp-swatch--dep" aria-hidden="true" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <span className={swatchClass('dep')} aria-hidden="true" />
             {t('telemetry.legend.dependency')}
           </span>
-          <span className="dp-legend-item">
-            <span className="dp-swatch dp-swatch--trace" aria-hidden="true" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <span className={swatchClass('trace')} aria-hidden="true" />
             {t('telemetry.legend.traceback')}
           </span>
-          <span className="dp-legend-item">
-            <span className="dp-swatch dp-swatch--empty" aria-hidden="true" />
+          <span className={LEGEND_ITEM_CLASS}>
+            <span className={swatchClass('empty')} aria-hidden="true" />
             {t('telemetry.legend.empty')}
           </span>
         </div>
 
-        <div className="dp-inspect-readout">
-          <span className="dp-inspect-label">{t('telemetry.inspectCell')}:</span>
-          <span className="dp-inspect-val ltr-keep">
+        <div className={INSPECT_READOUT_CLASS}>
+          <span>{t('telemetry.inspectCell')}:</span>
+          <span className={`${INSPECT_VAL_CLASS} ltr-keep`}>
             {inspectedCell
               ? t('telemetry.cellInspect', {
                 row: inspectedCell.rowLabel,

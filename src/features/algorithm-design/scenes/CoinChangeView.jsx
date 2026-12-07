@@ -1,5 +1,36 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { useT } from '@/hooks/useT';
+import {
+  COIN_CARD_ACTIVE_CLASS,
+  COIN_CARD_CLASS,
+  COIN_CARD_PICKED_CLASS,
+  COIN_CARD_SKIPPED_CLASS,
+  COIN_DISC_CLASS,
+  COIN_GRID_CLASS,
+  COIN_META_CLASS,
+  COIN_META_PICKED_CLASS,
+  COIN_PILL_CLASS,
+  FILL_BAR_CLASS,
+  FILL_BLOCK_CLASS,
+  FILL_CAPTION_CLASS,
+  GREEDY_HEAD_CLASS,
+  GREEDY_HEAD_TITLE_CLASS,
+  GREEDY_STATS_CLASS,
+  GREEDY_STAT_STRONG_CLASS,
+  GREEDY_VIEW_CLASS,
+  PICKED_EMPTY_CLASS,
+  PICKED_LABEL_CLASS,
+  PICKED_PILLS_CLASS,
+  PICKED_STRIP_CLASS,
+  VERDICT_BODY_CLASS,
+  VERDICT_COL_CLASS,
+  VERDICT_COL_LABEL_CLASS,
+  VERDICT_COL_VAL_CLASS,
+  VERDICT_COMPARE_CLASS,
+  fillSegmentClass,
+  verdictClass,
+  verdictHeadClass,
+} from '../adxStyles.js';
 
 export default function CoinChangeView({ greedy }) {
   const t = useT('greedy');
@@ -51,24 +82,27 @@ export default function CoinChangeView({ greedy }) {
   }
 
   return (
-    <div className="greedy-view-wrap">
-      <div className="greedy-view-head">
-        <h3>{t('views.coin.title')}</h3>
-        <div className="greedy-inline-stats ltr-keep">
-          <span>{t('views.coin.target')}: <strong>{target}</strong></span>
-          <span>{t('views.coin.remaining')}: <strong>{remaining}</strong></span>
-          <span>{t('views.coin.coinsUsed')}: <strong>{metrics.coinCount ?? 0}</strong></span>
+    <div className={GREEDY_VIEW_CLASS}>
+      <div className={GREEDY_HEAD_CLASS}>
+        <h3 className={GREEDY_HEAD_TITLE_CLASS}>{t('views.coin.title')}</h3>
+        <div className={`${GREEDY_STATS_CLASS} ltr-keep`}>
+          <span>{t('views.coin.target')}: <strong className={GREEDY_STAT_STRONG_CLASS}>{target}</strong></span>
+          <span>{t('views.coin.remaining')}: <strong className={GREEDY_STAT_STRONG_CLASS}>{remaining}</strong></span>
+          <span>{t('views.coin.coinsUsed')}: <strong className={GREEDY_STAT_STRONG_CLASS}>{metrics.coinCount ?? 0}</strong></span>
         </div>
       </div>
 
       {/* Running remainder bar */}
-      <div className="greedy-fill-block">
-        <div className="greedy-fill-caption">
-          <span>{t('views.coin.covered')}: <strong className="ltr-keep">{covered} / {target}</strong></span>
+      <div className={FILL_BLOCK_CLASS}>
+        <div className={FILL_CAPTION_CLASS}>
+          <span>
+            {t('views.coin.covered')}:{' '}
+            <strong className="ltr-keep">{covered} / {target}</strong>
+          </span>
           <span className="ltr-keep">{pct}%</span>
         </div>
         <div
-          className="greedy-fill-bar ltr-keep"
+          className={`${FILL_BAR_CLASS} ltr-keep`}
           dir="ltr"
           role="progressbar"
           aria-valuenow={covered}
@@ -76,25 +110,28 @@ export default function CoinChangeView({ greedy }) {
           aria-valuemax={Math.max(1, target)}
           aria-label={t('views.coin.covered')}
         >
-          <div className="greedy-fill-seg greedy-fill-seg--accent3" style={{ width: `${pct}%` }} />
+          <div className={fillSegmentClass('accent3', false)} style={{ width: `${pct}%` }} />
         </div>
       </div>
 
       {/* Denomination cards */}
-      <div className="greedy-coin-grid ltr-keep" dir="ltr">
+      <div className={`${COIN_GRID_CLASS} ltr-keep`} dir="ltr">
         {items.map((coin, idx) => {
           const isActive = idx === activeIndex;
           const isSkipped = rejectedSet.has(idx);
           const hasPicked = coin.count > 0;
-          const classes = ['greedy-coin-card'];
-          if (hasPicked) classes.push('is-picked');
-          if (isSkipped) classes.push('is-skipped');
-          if (isActive) classes.push('is-active');
+
+          // Exclusive card paint: the legacy `.is-active` rule came last, so an
+          // active picked coin shows the active colours; opacity is additive.
+          let cardClass = COIN_CARD_CLASS;
+          if (hasPicked) cardClass = COIN_CARD_PICKED_CLASS;
+          if (isActive) cardClass = COIN_CARD_ACTIVE_CLASS;
+          if (isSkipped) cardClass = `${cardClass} ${COIN_CARD_SKIPPED_CLASS}`;
 
           return (
-            <div key={coin.value} className={classes.join(' ')}>
-              <span className="greedy-coin-disc">{coin.value}</span>
-              <span className="greedy-coin-meta">
+            <div key={coin.value} className={cardClass}>
+              <span className={COIN_DISC_CLASS}>{coin.value}</span>
+              <span className={hasPicked ? COIN_META_PICKED_CLASS : COIN_META_CLASS}>
                 {t('views.coin.countBadge', { count: coin.count })}
               </span>
             </div>
@@ -103,14 +140,14 @@ export default function CoinChangeView({ greedy }) {
       </div>
 
       {/* Picked sequence */}
-      <div className="greedy-picked-strip">
-        <span className="greedy-picked-label">{t('views.coin.pickedSequence')}:</span>
+      <div className={PICKED_STRIP_CLASS}>
+        <span className={PICKED_LABEL_CLASS}>{t('views.coin.pickedSequence')}:</span>
         {accepted.length === 0 ? (
-          <span className="greedy-picked-empty">{t('views.coin.emptyPicked')}</span>
+          <span className={PICKED_EMPTY_CLASS}>{t('views.coin.emptyPicked')}</span>
         ) : (
-          <div className="greedy-picked-pills ltr-keep" dir="ltr">
+          <div className={`${PICKED_PILLS_CLASS} ltr-keep`} dir="ltr">
             {accepted.map((val, i) => (
-              <span key={`${val}-${i}`} className="greedy-coin-pill">{val}</span>
+              <span key={`${val}-${i}`} className={COIN_PILL_CLASS}>{val}</span>
             ))}
           </div>
         )}
@@ -118,18 +155,18 @@ export default function CoinChangeView({ greedy }) {
 
       {/* Quiet side-by-side counterexample verdict ribbon */}
       {optimalComparison && (
-        <div className={`greedy-verdict greedy-verdict--${verdictTone}`} role="status">
-          <div className="greedy-verdict-head">
+        <div className={verdictClass(verdictTone)} role="status">
+          <div className={verdictHeadClass(verdictTone)}>
             {verdictTone === 'optimal'
               ? <CheckCircle2 size={17} />
               : <AlertTriangle size={17} />}
             <strong>{verdictTitle}</strong>
           </div>
-          <p className="greedy-verdict-body">{verdictBody}</p>
-          <div className="greedy-verdict-compare">
-            <div className="greedy-verdict-col">
-              <span className="greedy-verdict-col-label">{t('views.coin.greedyLabel')}</span>
-              <span className="greedy-verdict-col-val ltr-keep">
+          <p className={VERDICT_BODY_CLASS}>{verdictBody}</p>
+          <div className={VERDICT_COMPARE_CLASS}>
+            <div className={VERDICT_COL_CLASS}>
+              <span className={VERDICT_COL_LABEL_CLASS}>{t('views.coin.greedyLabel')}</span>
+              <span className={`${VERDICT_COL_VAL_CLASS} ltr-keep`}>
                 {optimalComparison.greedyReachable
                   ? t('views.coin.coinsSummary', {
                     count: optimalComparison.greedyCount,
@@ -138,9 +175,9 @@ export default function CoinChangeView({ greedy }) {
                   : t('views.coin.unreachedSummary', { remaining: optimalComparison.remaining })}
               </span>
             </div>
-            <div className="greedy-verdict-col">
-              <span className="greedy-verdict-col-label">{t('views.coin.dpOptLabel')}</span>
-              <span className="greedy-verdict-col-val ltr-keep">
+            <div className={VERDICT_COL_CLASS}>
+              <span className={VERDICT_COL_LABEL_CLASS}>{t('views.coin.dpOptLabel')}</span>
+              <span className={`${VERDICT_COL_VAL_CLASS} ltr-keep`}>
                 {optimalComparison.optimalReachable
                   ? t('views.coin.coinsSummary', {
                     count: optimalComparison.optimalCount,
