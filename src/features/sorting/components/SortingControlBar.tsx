@@ -73,6 +73,30 @@ import { stepText } from '@/i18n/stepText';
  * @param {SortingControlBarProps} props
  * @returns {import('react').ReactElement}
  */
+export interface SortingControlBarProps {
+  algorithms: Record<string, { id?: string; name?: string }>;
+  strategyName: string;
+  arraySize: number;
+  speedLevel: number;
+  isPlaying: boolean;
+  stepIndex: number;
+  totalSteps: number;
+  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { msg?: string; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
+  customInput: string;
+  minArraySize: number;
+  maxArraySize: number;
+  onStrategyChange: (algoId: string) => void;
+  onGenerateRandomArray: (size: number) => void;
+  onSetArray: (values: number[]) => void;
+  onArraySizeChange: (size: number) => void;
+  onSpeedChange: (speed: number) => void;
+  onCustomInputChange: (value: string) => void;
+  onTogglePlay: () => void;
+  onPrevStep: () => void;
+  onNextStep: () => void;
+  onReset: () => void;
+}
+
 export default function SortingControlBar({
   algorithms,
   strategyName,
@@ -95,7 +119,7 @@ export default function SortingControlBar({
   onPrevStep,
   onNextStep,
   onReset,
-}) {
+}: SortingControlBarProps) {
   const t = useT();
   const [inputError, setInputError] = useState(false);
 
@@ -111,7 +135,7 @@ export default function SortingControlBar({
 
   const handleApplyCustom = () => {
     const raw = customInput.trim();
-    const nums = raw.split(',').map((s) => Number.parseInt(s.trim(), 10));
+    const nums = raw.split(',').map((s: string) => Number.parseInt(s.trim(), 10));
     if (raw === '' || nums.some(Number.isNaN) || nums.length < 2) {
       setInputError(true);
       window.setTimeout(() => setInputError(false), 1200);
@@ -121,8 +145,7 @@ export default function SortingControlBar({
     onSetArray(nums);
   };
 
-  /** @param {import('react').KeyboardEvent<HTMLInputElement>} e */
-  const handleCustomKeyDown = (e) => {
+  const handleCustomKeyDown = (e: import('react').KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
       handleApplyCustom();
     }

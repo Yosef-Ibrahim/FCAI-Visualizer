@@ -2,11 +2,42 @@ import { formatDisplayMetric } from '../../features/scheduling/utils/format';
 import { getProcColorIndex } from '../../features/scheduling/utils/procColor';
 import { useT } from '../../hooks/useT';
 
-function normalizeState(rawState) {
+function normalizeState(rawState: unknown): 'new' | 'ready' | 'running' | 'done' {
   const s = String(rawState ?? 'new').toLowerCase();
   if (s === 'completed' || s === 'finished') return 'done';
   if (s === 'running' || s === 'ready' || s === 'done' || s === 'new') return s;
   return 'new';
+}
+
+export interface ProcessTraceRow {
+  pid: string;
+  state?: string;
+  arrival?: number;
+  burst?: number;
+  priority?: number;
+  queue?: number | null;
+  remaining?: number;
+  startTime?: number | null;
+  finishTime?: number | null;
+  turnaround?: number | null;
+  waiting?: number | null;
+  response?: number | null;
+}
+
+export interface ProcessTraceMetrics {
+  avgTurnaround?: number | null;
+  avgWaiting?: number | null;
+  avgResponse?: number | null;
+}
+
+export interface ProcessTraceTableProps {
+  processes?: ProcessTraceRow[];
+  highlightPid?: string | null;
+  runningPid?: string | null;
+  metrics?: ProcessTraceMetrics | null;
+  algoId?: string;
+  selectedPid?: string | null;
+  onSelectPid?: (pid: string | null) => void;
 }
 
 export default function ProcessTraceTable({
@@ -17,7 +48,7 @@ export default function ProcessTraceTable({
   algoId = 'fcfs',
   selectedPid = null,
   onSelectPid,
-}) {
+}: ProcessTraceTableProps) {
   const t = useT('scheduling');
   const showPriority = algoId === 'priority';
   const showQueue = algoId === 'mlq' || algoId === 'mlfq';

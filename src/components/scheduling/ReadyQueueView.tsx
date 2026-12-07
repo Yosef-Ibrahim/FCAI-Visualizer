@@ -2,6 +2,32 @@ import { Cpu, ArrowDown } from 'lucide-react';
 import { getProcColorIndex } from '../../features/scheduling/utils/procColor';
 import { useT } from '../../hooks/useT';
 
+export interface ReadyQueueLane {
+  level: number;
+  label?: string;
+  policy?: string;
+  pids: string[];
+}
+
+export interface ReadyQueueProcess {
+  pid: string;
+  remaining?: number;
+  priority?: number;
+  burst?: number;
+  [key: string]: unknown;
+}
+
+export interface ReadyQueueViewProps {
+  readyQueues?: ReadyQueueLane[];
+  runningPid?: string | null;
+  activeQueueLevel?: number | null;
+  processes?: ReadyQueueProcess[];
+  algoId?: string;
+  phase?: string;
+  selectedPid?: string | null;
+  onSelectPid?: (pid: string | null) => void;
+}
+
 export default function ReadyQueueView({
   readyQueues = [],
   runningPid = null,
@@ -11,7 +37,7 @@ export default function ReadyQueueView({
   phase = 'init',
   selectedPid = null,
   onSelectPid,
-}) {
+}: ReadyQueueViewProps) {
   const t = useT('scheduling');
   const procByPid = Object.fromEntries(processes.map((p) => [p.pid, p]));
   const runningProc = runningPid ? procByPid[runningPid] : null;

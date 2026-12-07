@@ -91,9 +91,8 @@ export default function Sorting() {
     }
   }, [urlAlgo, strategyName, setStrategy]);
 
-  /** @param {SortingStrategyKey} nextAlgo */
-  const handleStrategyRouteChange = (nextAlgo) => {
-    setStrategy(nextAlgo);
+  const handleStrategyRouteChange = (nextAlgo: string) => {
+    setStrategy(nextAlgo as Parameters<typeof setStrategy>[0]);
     const base = location.pathname.startsWith('/courses/data-structure/sorting')
       ? '/courses/data-structure/sorting'
       : '/sorting';
@@ -206,7 +205,7 @@ export default function Sorting() {
               availableLangs={availableCodeLangs}
               codeLang={effectiveCodeLang}
               activeCodeLine={activeCodeLine}
-              onSelectLang={(nextLang) => {
+              onSelectLang={(nextLang: string) => {
                 setCodeLang(nextLang);
                 setPersistedLang(nextLang);
               }}

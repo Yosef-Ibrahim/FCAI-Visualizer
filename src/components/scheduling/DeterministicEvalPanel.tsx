@@ -4,6 +4,15 @@ import { compareSchedulersOnWorkload } from '../../features/scheduling/engine/in
 import { formatDisplayMetric } from '../../features/scheduling/utils/format';
 import { useT } from '../../hooks/useT';
 
+export interface DeterministicEvalPanelProps {
+  processes?: Array<Record<string, unknown>>;
+  quantum?: number;
+  preemptive?: boolean;
+  activeAlgoId?: string;
+  onSelectAlgo?: (algoId: string) => void;
+  compareFn?: typeof compareSchedulersOnWorkload;
+}
+
 export default function DeterministicEvalPanel({
   processes = [],
   quantum = 4,
@@ -11,7 +20,7 @@ export default function DeterministicEvalPanel({
   activeAlgoId = 'fcfs',
   onSelectAlgo,
   compareFn = compareSchedulersOnWorkload,
-}) {
+}: DeterministicEvalPanelProps) {
   const t = useT('scheduling');
 
   const rows = useMemo(() => {

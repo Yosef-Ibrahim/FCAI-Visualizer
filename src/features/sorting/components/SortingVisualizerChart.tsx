@@ -28,7 +28,7 @@ import { useViewportMode } from '@/hooks/useViewportMode';
  *
  * @returns {'light' | 'dark'}
  */
-function readDocumentTheme() {
+function readDocumentTheme(): 'light' | 'dark' {
   if (typeof document === 'undefined') return 'dark';
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
 }
@@ -40,6 +40,15 @@ function readDocumentTheme() {
  *
  * @returns {import('react').ReactElement}
  */
+export interface SortingVisualizerChartProps {
+  initialArray: number[];
+  elementIds: string[];
+  strategyName: string;
+  speedMs: number;
+  stepIndex: number;
+  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+}
+
 export default function SortingVisualizerChart({
   initialArray,
   elementIds,
@@ -47,10 +56,10 @@ export default function SortingVisualizerChart({
   speedMs,
   stepIndex,
   steps,
-}) {
+}: SortingVisualizerChartProps) {
   const t = useT();
-  const containerRef = useRef(/** @type {HTMLDivElement | null} */ (null));
-  const chartRef = useRef(/** @type {import('echarts').ECharts | null} */ (null));
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const chartRef = useRef<import('echarts').ECharts | null>(null);
   const prevLayoutSignatureRef = useRef('');
   const [theme, setTheme] = useState(readDocumentTheme);
   const viewportMode = useViewportMode();

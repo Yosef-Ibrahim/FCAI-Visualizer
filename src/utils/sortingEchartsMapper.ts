@@ -1,4 +1,5 @@
 import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
+export type { SortingStep };
 import type { ViewportMode } from '../hooks/useViewportMode';
 
 export type SortingPalette = Record<string, string>;

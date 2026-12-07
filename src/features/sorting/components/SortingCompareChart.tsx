@@ -32,7 +32,7 @@ function readDocumentTheme() {
  * @param {number} length
  * @returns {string[]}
  */
-function computeElementIds(steps, stepIndex, length) {
+function computeElementIds(steps: readonly import('@/utils/sortingEchartsMapper').SortingStep[], stepIndex: number, length: number): string[] {
   const ids = Array.from({ length }, (_, idx) => `cmp-bar-${idx}`);
   if (stepIndex < 0 || steps.length === 0) return ids;
   const limit = Math.min(stepIndex, steps.length - 1);
@@ -64,6 +64,15 @@ function computeElementIds(steps, stepIndex, length) {
  * @param {SortingCompareChartProps} props
  * @returns {import('react').ReactElement}
  */
+export interface SortingCompareChartProps {
+  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  stepIndex: number;
+  initialArray: number[];
+  strategyName: string;
+  ariaLabel: string;
+  speedMs?: number;
+}
+
 export default function SortingCompareChart({
   steps,
   stepIndex,
@@ -71,7 +80,7 @@ export default function SortingCompareChart({
   strategyName,
   ariaLabel,
   speedMs = 300,
-}) {
+}: SortingCompareChartProps) {
   const [theme, setTheme] = useState(readDocumentTheme);
   const viewportMode = useViewportMode();
 
@@ -109,7 +118,7 @@ export default function SortingCompareChart({
       });
     }
     if (strategyName === 'counting') {
-      const hasOutput = Boolean(activeStep?.outputArr?.some((v) => v !== null));
+      const hasOutput = Boolean(activeStep?.outputArr?.some((v: number | null) => v !== null));
       return hasOutput
         ? mapCountingOutputOption(activeStep, { initialArray, speedMs, theme, viewportMode })
         : mapCountingInputOption(activeStep, { initialArray, speedMs, theme, viewportMode });

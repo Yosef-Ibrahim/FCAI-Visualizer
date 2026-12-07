@@ -28,7 +28,7 @@ import { useViewportMode } from '@/hooks/useViewportMode';
  * @param {number} digitPlace
  * @returns {string}
  */
-function formatDigitPlaceBadge(digitPlace) {
+function formatDigitPlaceBadge(digitPlace: number): string {
   if (digitPlace === 1) return '1s Place';
   if (digitPlace === 10) return '10s Place';
   if (digitPlace === 100) return '100s Place';
@@ -43,6 +43,15 @@ function formatDigitPlaceBadge(digitPlace) {
  * @param {RadixSortPanelsProps} props
  * @returns {import('react').ReactElement}
  */
+export interface RadixSortPanelsProps {
+  theme: string;
+  initialArray: number[];
+  speedMs: number;
+  stepIndex: number;
+  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { phaseDescription?: string }) | null | undefined;
+}
+
 export default function RadixSortPanels({
   theme,
   initialArray,
@@ -50,7 +59,7 @@ export default function RadixSortPanels({
   stepIndex,
   steps,
   activeStep,
-}) {
+}: RadixSortPanelsProps) {
   const viewportMode = useViewportMode();
   const totalSteps = steps.length;
 

@@ -27,7 +27,7 @@ import { useViewportMode } from '@/hooks/useViewportMode';
  * @param {'build-heap' | 'heapify' | 'extract-max' | 'complete' | string | undefined} phase
  * @returns {string}
  */
-function formatHeapPhaseLabel(phase) {
+function formatHeapPhaseLabel(phase: string | undefined): string {
   switch (phase) {
     case 'build-heap':
       return 'Building Max-Heap';
@@ -50,6 +50,16 @@ function formatHeapPhaseLabel(phase) {
  * @param {HeapVisualizerPanelProps} props
  * @returns {import('react').ReactElement}
  */
+export interface HeapVisualizerPanelProps {
+  theme: string;
+  initialArray: number[];
+  elementIds: string[];
+  speedMs: number;
+  stepIndex: number;
+  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { phase?: string; heap?: { heapSize?: number }; heapSize?: number }) | null | undefined;
+}
+
 export default function HeapVisualizerPanel({
   theme,
   initialArray,
@@ -58,7 +68,7 @@ export default function HeapVisualizerPanel({
   stepIndex,
   steps,
   activeStep,
-}) {
+}: HeapVisualizerPanelProps) {
   const viewportMode = useViewportMode();
   const totalSteps = steps.length;
 

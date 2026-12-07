@@ -1,6 +1,26 @@
 import { getProcColorIndex } from '../../features/scheduling/utils/procColor';
 import { useT } from '../../hooks/useT';
 
+export interface GanttSegment {
+  pid: string | null;
+  start: number;
+  end: number;
+  queueLevel?: number | null;
+}
+
+export interface GanttChartViewProps {
+  gantt?: GanttSegment[];
+  fullGantt?: GanttSegment[];
+  runningPid?: string | null;
+  currentTime?: number;
+  algoId?: string;
+  stepIdx?: number;
+  totalSteps?: number;
+  selectedPid?: string | null;
+  onSelectPid?: (pid: string | null) => void;
+  onScrub?: (time: number) => void;
+}
+
 export default function GanttChartView({
   gantt = [],
   fullGantt = [],
@@ -12,7 +32,7 @@ export default function GanttChartView({
   selectedPid = null,
   onSelectPid,
   onScrub,
-}) {
+}: GanttChartViewProps) {
   const t = useT('scheduling');
   const showQueueBadge = algoId === 'mlq' || algoId === 'mlfq';
 

@@ -30,6 +30,15 @@ import { useViewportMode } from '@/hooks/useViewportMode';
  * @param {CountingSortPanelsProps} props
  * @returns {import('react').ReactElement}
  */
+export interface CountingSortPanelsProps {
+  theme: string;
+  initialArray: number[];
+  speedMs: number;
+  stepIndex: number;
+  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { phaseDescription?: string }) | null | undefined;
+}
+
 export default function CountingSortPanels({
   theme,
   initialArray,
@@ -37,7 +46,7 @@ export default function CountingSortPanels({
   stepIndex,
   steps,
   activeStep,
-}) {
+}: CountingSortPanelsProps) {
   const viewportMode = useViewportMode();
   const totalSteps = steps.length;
 

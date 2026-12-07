@@ -37,13 +37,21 @@ const LANG_LABELS = {
  * @param {SortingCodeBlockProps} props
  * @returns {import('react').ReactElement | null}
  */
+export interface SortingCodeBlockProps {
+  codeByLang: Record<string, string> | null | undefined;
+  availableLangs: string[];
+  codeLang: string;
+  activeCodeLine: number;
+  onSelectLang: (language: string) => void;
+}
+
 export default function SortingCodeBlock({
   codeByLang,
   availableLangs,
   codeLang,
   activeCodeLine,
   onSelectLang,
-}) {
+}: SortingCodeBlockProps) {
   const t = useT();
   const resolvedSnippet = codeByLang ? (codeByLang[codeLang] ?? '') : '';
   if (!resolvedSnippet) return null;
@@ -68,9 +76,9 @@ export default function SortingCodeBlock({
               variant={codeLang === key ? 'secondary' : 'ghost'}
               size="xs"
               onClick={() => onSelectLang(key)}
-              title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
+              title={t('codePanel.viewIn', { lang: LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key })}
             >
-              {LANG_LABELS[key]}
+              {LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key}
             </Button>
           ))}
         </div>
@@ -81,7 +89,7 @@ export default function SortingCodeBlock({
       </CodeBlockHeader>
 
       <CodeBlockContent lineNumbers wrap className="max-h-72 text-[11px]">
-        {lines.map((line, idx) => (
+        {lines.map((line: string, idx: number) => (
           <CodeBlockLine
             key={`${codeLang}-${idx}`}
             variant={activeCodeLine === idx ? 'highlighted' : 'default'}
