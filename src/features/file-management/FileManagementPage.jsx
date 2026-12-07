@@ -7,6 +7,7 @@ import FileManagementHeader from './components/FileManagementHeader.jsx';
 import FileManagementRail from './components/FileManagementRail.jsx';
 import UnifiedFileStage from './components/UnifiedFileStage.jsx';
 import { FILE_CODE_LANGS, getFileCodeByLang } from './engine/index.js';
+import { FMX_BODY_CLASS, FMX_PAGE_CLASS } from './fmxStyles.js';
 import { useFileManagementStore } from './fileManagementStore.js';
 import { useFileManagement } from './hooks/useFileManagement.js';
 
@@ -46,7 +47,7 @@ export default function FileManagementPage() {
   const store = useFileManagementStore.getState;
 
   return (
-    <div className="fmx-page">
+    <div className={FMX_PAGE_CLASS}>
       <FileManagementHeader
         fieldMode={fileState.fieldMode}
         fitStrategy={fileState.fitStrategy}
@@ -75,7 +76,7 @@ export default function FileManagementPage() {
         onSpeedChange={(next) => store().setSpeed(next)}
       />
 
-      <div className="fmx-body">
+      <div className={FMX_BODY_CLASS}>
         <FileManagementRail
           railTab={railTab}
           onRailTabChange={(tab) => store().setRailTab(tab)}

@@ -11,6 +11,22 @@ import {
   FIT_STRATEGIES,
   REMAINDER_POLICIES,
 } from '../engine/index.js';
+import {
+  FMX_CONTROL_GROUP_CLASS,
+  FMX_DESCRIPTION_CLASS,
+  FMX_EYEBROW_CLASS,
+  FMX_HEADER_ACTIONS_CLASS,
+  FMX_HEADER_CLASS,
+  FMX_HEADER_CONTROLS_CLASS,
+  FMX_HEADER_COPY_CLASS,
+  FMX_HEADER_TOP_CLASS,
+  FMX_META_LABEL_CLASS,
+  FMX_STATS_CLASS,
+  FMX_STAT_VALUE_CLASS,
+  FMX_TITLE_CLASS,
+  FMX_TOGGLE_GROUP_CLASS,
+  FMX_TOGGLE_ITEM_CLASS,
+} from '../fmxStyles.js';
 
 /**
  * @param {{
@@ -43,15 +59,15 @@ export default function FileManagementHeader({
   const t = useT('fileManagement');
 
   return (
-    <header className="fmx-header">
-      <div className="fmx-header__top">
-        <div className="fmx-header__copy">
-          <p className="fmx-eyebrow">{t('header.eyebrow')}</p>
-          <h1 className="fmx-title">{t('header.title')}</h1>
-          <p className="fmx-description">{t('header.subtitle')}</p>
+    <header className={FMX_HEADER_CLASS}>
+      <div className={FMX_HEADER_TOP_CLASS}>
+        <div className={FMX_HEADER_COPY_CLASS}>
+          <p className={FMX_EYEBROW_CLASS}>{t('header.eyebrow')}</p>
+          <h1 className={FMX_TITLE_CLASS}>{t('header.title')}</h1>
+          <p className={FMX_DESCRIPTION_CLASS}>{t('header.subtitle')}</p>
         </div>
 
-        <div className="fmx-header__actions">
+        <div className={FMX_HEADER_ACTIONS_CLASS}>
           <Button type="button" variant="outline" size="sm" onClick={onOpenCode}>
             <Code2 className="size-4" />
             {t('code.open')}
@@ -63,77 +79,77 @@ export default function FileManagementHeader({
         </div>
       </div>
 
-      <div className="fmx-header__controls">
-        <div className="fmx-control-group">
-          <span className="fmx-meta-label">{t('formats.label')}</span>
+      <div className={FMX_HEADER_CONTROLS_CLASS}>
+        <div className={FMX_CONTROL_GROUP_CLASS}>
+          <span className={FMX_META_LABEL_CLASS}>{t('formats.label')}</span>
           <ToggleGroup
             type="single"
             value={fieldMode}
             onValueChange={(value) => { if (value) onFieldModeChange(value); }}
             variant="outline"
             size="sm"
-            className="fmx-toggle-group"
+            className={FMX_TOGGLE_GROUP_CLASS}
             aria-label={t('formats.label')}
           >
             {FIELD_MODES.map((mode) => (
-              <ToggleGroupItem key={mode} value={mode} className="fmx-toggle-item">
+              <ToggleGroupItem key={mode} value={mode} className={FMX_TOGGLE_ITEM_CLASS}>
                 {t(`formats.${mode}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </div>
 
-        <div className="fmx-control-group">
-          <span className="fmx-meta-label">{t('fit.label')}</span>
+        <div className={FMX_CONTROL_GROUP_CLASS}>
+          <span className={FMX_META_LABEL_CLASS}>{t('fit.label')}</span>
           <ToggleGroup
             type="single"
             value={fitStrategy}
             onValueChange={(value) => { if (value) onFitStrategyChange(value); }}
             variant="outline"
             size="sm"
-            className="fmx-toggle-group"
+            className={FMX_TOGGLE_GROUP_CLASS}
             aria-label={t('fit.label')}
           >
             {FIT_STRATEGIES.map((fit) => (
-              <ToggleGroupItem key={fit} value={fit} className="fmx-toggle-item">
+              <ToggleGroupItem key={fit} value={fit} className={FMX_TOGGLE_ITEM_CLASS}>
                 {t(`fit.${fit}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </div>
 
-        <div className="fmx-control-group">
-          <span className="fmx-meta-label">{t('remainder.label')}</span>
+        <div className={FMX_CONTROL_GROUP_CLASS}>
+          <span className={FMX_META_LABEL_CLASS}>{t('remainder.label')}</span>
           <ToggleGroup
             type="single"
             value={remainderPolicy}
             onValueChange={(value) => { if (value) onRemainderPolicyChange(value); }}
             variant="outline"
             size="sm"
-            className="fmx-toggle-group"
+            className={FMX_TOGGLE_GROUP_CLASS}
             aria-label={t('remainder.label')}
           >
             {REMAINDER_POLICIES.map((policy) => (
-              <ToggleGroupItem key={policy} value={policy} className="fmx-toggle-item">
+              <ToggleGroupItem key={policy} value={policy} className={FMX_TOGGLE_ITEM_CLASS}>
                 {t(`remainder.${policy}`)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </div>
 
-        <div className="fmx-control-group">
-          <span className="fmx-meta-label">{t('binding.label')}</span>
+        <div className={FMX_CONTROL_GROUP_CLASS}>
+          <span className={FMX_META_LABEL_CLASS}>{t('binding.label')}</span>
           <ToggleGroup
             type="single"
             value={binding}
             onValueChange={(value) => { if (value) onBindingChange(value); }}
             variant="outline"
             size="sm"
-            className="fmx-toggle-group"
+            className={FMX_TOGGLE_GROUP_CLASS}
             aria-label={t('binding.label')}
           >
             {BINDING_MODES.map((mode) => (
-              <ToggleGroupItem key={mode} value={mode} className="fmx-toggle-item">
+              <ToggleGroupItem key={mode} value={mode} className={FMX_TOGGLE_ITEM_CLASS}>
                 {t(`binding.${mode}`)}
               </ToggleGroupItem>
             ))}
@@ -141,27 +157,24 @@ export default function FileManagementHeader({
         </div>
       </div>
 
-      <div className="fmx-stats" aria-label={t('metrics.ariaLabel')}>
-        <Badge variant="secondary" className="fmx-stat">
+      <div className={FMX_STATS_CLASS} aria-label={t('metrics.ariaLabel')}>
+        <Badge variant="secondary">
           <span>{t('metrics.records')}</span>
-          <span className="fmx-stat__value ltr-keep">{metrics.liveCount}</span>
+          <span className={`${FMX_STAT_VALUE_CLASS} ltr-keep`}>{metrics.liveCount}</span>
         </Badge>
-        <Badge
-          variant={metrics.deletedCount > 0 ? 'destructive' : 'secondary'}
-          className="fmx-stat"
-        >
+        <Badge variant={metrics.deletedCount > 0 ? 'destructive' : 'secondary'}>
           <span>{t('metrics.deleted')}</span>
-          <span className="fmx-stat__value ltr-keep">
+          <span className={`${FMX_STAT_VALUE_CLASS} ltr-keep`}>
             {metrics.deletedCount} ({metrics.freeBytes}B)
           </span>
         </Badge>
-        <Badge variant="secondary" className="fmx-stat">
+        <Badge variant="secondary">
           <span>{t('metrics.internalFrag')}</span>
-          <span className="fmx-stat__value ltr-keep">{metrics.internalWaste}B</span>
+          <span className={`${FMX_STAT_VALUE_CLASS} ltr-keep`}>{metrics.internalWaste}B</span>
         </Badge>
-        <Badge variant="secondary" className="fmx-stat">
+        <Badge variant="secondary">
           <span>{t('metrics.totalSize')}</span>
-          <span className="fmx-stat__value ltr-keep">{metrics.totalBytes}B</span>
+          <span className={`${FMX_STAT_VALUE_CLASS} ltr-keep`}>{metrics.totalBytes}B</span>
         </Badge>
       </div>
     </header>

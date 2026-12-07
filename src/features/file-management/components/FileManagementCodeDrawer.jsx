@@ -10,6 +10,11 @@ import {
 import CodePanel from '@/components/shared/CodePanel';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
+import {
+  FMX_CODE_DRAWER_BODY_CLASS,
+  FMX_CODE_DRAWER_BOTTOM_CLASS,
+  FMX_CODE_DRAWER_CLASS,
+} from '../fmxStyles.js';
 
 /**
  * @param {{
@@ -37,13 +42,13 @@ export default function FileManagementCodeDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={side}
-        className={side === 'bottom' ? 'fmx-code-drawer is-bottom' : 'fmx-code-drawer'}
+        className={side === 'bottom' ? `${FMX_CODE_DRAWER_CLASS} ${FMX_CODE_DRAWER_BOTTOM_CLASS}` : FMX_CODE_DRAWER_CLASS}
       >
         <SheetHeader>
           <SheetTitle>{t('code.title')}</SheetTitle>
           <SheetDescription className="sr-only">{t('code.description')}</SheetDescription>
         </SheetHeader>
-        <div className="fmx-code-drawer__body">
+        <div className={FMX_CODE_DRAWER_BODY_CLASS}>
           <CodePanel
             codeByLang={codeByLang}
             activeLine={activeLine}
