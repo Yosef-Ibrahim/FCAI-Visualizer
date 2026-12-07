@@ -1,3 +1,4 @@
+import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Graph engine surface ────────────────────────────────────────────────────
@@ -37,7 +38,7 @@ export const GRAPH_STRATEGIES = Object.freeze({
  * @param {string} key
  * @returns {key is keyof typeof GRAPH_STRATEGIES}
  */
-export function isGraphStrategy(key) {
+export function isGraphStrategy(key: string) {
   return Object.prototype.hasOwnProperty.call(GRAPH_STRATEGIES, key);
 }
 
@@ -47,8 +48,8 @@ export function isGraphStrategy(key) {
  * @param {string} key
  * @returns {GraphStrategyFn}
  */
-export function getGraphStrategy(key) {
-  return isGraphStrategy(key) ? GRAPH_STRATEGIES[key] : GRAPH_STRATEGIES.bfs;
+export function getGraphStrategy(key: string) {
+  return isGraphStrategy(key) ? (GRAPH_STRATEGIES as Record<string, typeof GRAPH_STRATEGIES.bfs>)[key] : GRAPH_STRATEGIES.bfs;
 }
 
 /**
@@ -59,7 +60,7 @@ export function getGraphStrategy(key) {
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function runGraphAlgorithm(key, input, options = {}) {
+export function runGraphAlgorithm(key: string, input: EngineInput, options = {}) {
   return getGraphStrategy(key)(input, options);
 }
 

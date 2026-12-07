@@ -1,3 +1,4 @@
+import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Dijkstra's shortest paths ───────────────────────────────────────────────
@@ -14,7 +15,7 @@ import { adjacency, displayDistance, makeStep, resolveStart, sortedNeighbours } 
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function dijkstra(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
+export function dijkstra(input: EngineInput, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
   const nodes = [...input.nodes];
@@ -25,7 +26,7 @@ export function dijkstra(input, options: { nodes?: number[]; edges?: Array<[numb
   /** @type {Map<number, number>} */
   const dist = new Map(nodes.map((node) => [node, Infinity]));
   /** @type {Map<number, number | null>} */
-  const prev = new Map(nodes.map((node) => [node, null]));
+  const prev = new Map<number, number | null>(nodes.map((node) => [node, null]));
   const visited = new Set();
   dist.set(start, 0);
 
@@ -97,7 +98,7 @@ export function dijkstra(input, options: { nodes?: number[]; edges?: Array<[numb
   if (Number.isFinite(cost)) {
     /** @type {number[]} */
     const path = [];
-    for (let at = /** @type {number | null} */ (last); at !== null; at = prev.get(at) ?? null) {
+    for (let at: number | null = last; at !== null; at = prev.get(at) ?? null) {
       path.push(at);
     }
     path.reverse();

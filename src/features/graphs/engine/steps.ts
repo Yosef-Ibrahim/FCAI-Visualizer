@@ -5,7 +5,17 @@
 // and the canvas renderer already understand: `nodes` is a list of ids and
 // `edges` a list of `[from, to, weight]` tuples.
 
-/** @typedef {import('../utils/graphModel').EngineInput} EngineInput */
+import type { EngineInput } from '../utils/graphModel';
+export type { EngineInput };
+export interface GraphStep {
+  graph: Record<string, unknown>;
+  msg: string;
+  msgKey?: string;
+  msgParams?: Record<string, string | number>;
+  codeLine: number;
+  codeLines: Record<string, number>;
+  [key: string]: unknown;
+}
 
 /**
  * @typedef {Object} GraphStep
@@ -21,7 +31,7 @@
  * @param {EngineInput} input
  * @returns {Map<number, { to: number, weight: number }[]>}
  */
-export function adjacency(input) {
+export function adjacency(input: EngineInput) {
   /** @type {Map<number, { to: number, weight: number }[]>} */
   const map = new Map<number, Array<{ to: number; weight: number }>>(input.nodes.map((node: number) => [node, []]));
   for (const [from, to, rawWeight] of input.edges) {
@@ -41,7 +51,7 @@ export function adjacency(input) {
  * @param {{ msg: string, msgKey?: string, msgParams?: Record<string, string | number>, codeLine?: number }} message
  * @returns {GraphStep}
  */
-export function makeStep(input, state, message) {
+export function makeStep(input: EngineInput, state: Record<string, unknown>, message: { msg: string; msgKey?: string; msgParams?: Record<string, string | number>; codeLine?: number }): GraphStep {
   const line = message.codeLine ?? -1;
   return {
     graph: {
@@ -65,9 +75,9 @@ export function makeStep(input, state, message) {
  * @param {number | undefined} requested
  * @returns {number}
  */
-export function resolveStart(input, requested) {
+export function resolveStart(input: EngineInput, requested?: number): number {
   const candidate = requested ?? input.start;
-  if (input.nodes.includes(candidate)) return candidate;
+  if (candidate !== undefined && input.nodes.includes(candidate)) return candidate;
   return input.nodes[0] ?? 0;
 }
 
@@ -77,7 +87,7 @@ export function resolveStart(input, requested) {
  * @param {{ to: number, weight: number }[] | undefined} list
  * @returns {{ to: number, weight: number }[]}
  */
-export function sortedNeighbours(list) {
+export function sortedNeighbours(list: Array<{ to: number; weight: number }> | undefined): Array<{ to: number; weight: number }> {
   return [...(list ?? [])].sort((a, b) => a.to - b.to);
 }
 
@@ -85,6 +95,6 @@ export function sortedNeighbours(list) {
  * @param {number} value
  * @returns {string}
  */
-export function displayDistance(value) {
+export function displayDistance(value: number) {
   return Number.isFinite(value) ? String(value) : '∞';
 }

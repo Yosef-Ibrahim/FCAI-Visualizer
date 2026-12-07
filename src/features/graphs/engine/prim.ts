@@ -1,3 +1,4 @@
+import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Prim's minimum spanning tree ────────────────────────────────────────────
@@ -16,14 +17,14 @@ import { adjacency, makeStep, resolveStart } from './steps';
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function prim(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
+export function prim(input: EngineInput, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
   /** @type {GraphStep[]} */
   const steps = [];
   const visited = new Set([start]);
   /** @type {TreeEdge[]} */
-  const mstEdges = [];
+  const mstEdges: Array<{ from: number; to: number; weight: number }> = [];
 
   /** @returns {Record<string, unknown>} */
   const state = () => ({
@@ -43,7 +44,7 @@ export function prim(input, options: { nodes?: number[]; edges?: Array<[number, 
 
   while (visited.size < input.nodes.length) {
     /** @type {TreeEdge | null} */
-    let best = null;
+    let best: { from: number; to: number; weight: number } | null = null;
     let bestWeight = Infinity;
 
     for (const node of [...visited].sort((a, b) => a - b)) {

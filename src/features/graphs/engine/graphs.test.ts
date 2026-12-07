@@ -40,7 +40,7 @@ const WEIGHTED = {
   directed: false,
 };
 
-const last = (steps) => steps[steps.length - 1];
+const last = (steps: Array<{ graph: { order?: number[]; visited?: number[]; edgeTypes?: Record<string, string>; distances?: Record<string, number>; path?: number[]; pathCost?: number; mstEdges?: Array<{ from: number; to: number; weight: number }>; mstCost?: number; [key: string]: unknown }; msgKey?: string; [key: string]: unknown }>) => steps[steps.length - 1];
 
 describe('bfs', () => {
   it('visits nodes level by level', () => {
@@ -86,9 +86,9 @@ describe('dfs', () => {
 
   it('classifies tree, back, forward and cross edges', () => {
     const cross = last(dfs(CROSS)).graph.edgeTypes;
-    expect(cross['0-1']).toBe('tree');
-    expect(cross['1-3']).toBe('tree');
-    expect(cross['2-3']).toBe('cross');
+    expect(cross?.['0-1']).toBe('tree');
+    expect(cross?.['1-3']).toBe('tree');
+    expect(cross?.['2-3']).toBe('cross');
 
     const forward = last(dfs({
       nodes: [0, 1, 2],
@@ -96,7 +96,7 @@ describe('dfs', () => {
       start: 0,
       directed: true,
     })).graph.edgeTypes;
-    expect(forward['0-2']).toBe('forward');
+    expect(forward?.['0-2']).toBe('forward');
 
     const back = last(dfs({
       nodes: [0, 1, 2],
@@ -104,7 +104,7 @@ describe('dfs', () => {
       start: 0,
       directed: true,
     })).graph.edgeTypes;
-    expect(back['1-0']).toBe('back');
+    expect(back?.['1-0']).toBe('back');
   });
 
   it('respects direction and skips unreachable nodes', () => {
@@ -132,20 +132,20 @@ describe('dijkstra', () => {
   it('reports an unreachable destination instead of a path', () => {
     const steps = dijkstra({ nodes: [0, 1, 2], edges: [[0, 1, 5]], start: 0, directed: false });
 
-    expect(last(steps).graph.distances[2]).toBe(Infinity);
+    expect(last(steps).graph.distances?.[2]).toBe(Infinity);
     expect(last(steps).graph.path).toEqual([]);
     expect(last(steps).msgKey).toBe('steps:graphs.dijkstra.unreachable');
   });
 
   it('honours directed edges', () => {
     const steps = dijkstra({ nodes: [0, 1], edges: [[1, 0, 4]], start: 0, directed: true });
-    expect(last(steps).graph.distances[1]).toBe(Infinity);
+    expect(last(steps).graph.distances?.[1]).toBe(Infinity);
   });
 
   it('starts from the requested node', () => {
     const steps = dijkstra(WEIGHTED, { start: 4 });
     expect(steps[0].graph.source).toBe(4);
-    expect(last(steps).graph.distances[4]).toBe(0);
+    expect(last(steps).graph.distances?.[4]).toBe(0);
   });
 });
 
@@ -168,7 +168,7 @@ describe('prim and kruskal', () => {
     expect(last(steps).graph.totalWeight).toBe(6);
 
     const skip = steps.find((step) => step.msgKey === 'steps:graphs.kruskal.skip');
-    expect(skip.graph.examined).toEqual({ from: 0, to: 2, weight: 5, order: 2 });
+    expect(skip?.graph.examined).toEqual({ from: 0, to: 2, weight: 5, order: 2 });
   });
 
   it('stops early when the graph is disconnected', () => {

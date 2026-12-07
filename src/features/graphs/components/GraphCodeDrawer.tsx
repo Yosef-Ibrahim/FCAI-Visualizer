@@ -17,6 +17,14 @@ import { GX_CODE_DRAWER_EXTRA_CLASS } from '../gxStyles';
  *   onLangChange: (lang: string) => void,
  * }} props
  */
+export interface GraphCodeDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  codeByLang: Record<string, string>;
+  activeLine: number;
+  lang: string;
+  onLangChange: (lang: string) => void;
+}
 export default function GraphCodeDrawer({
   open,
   onOpenChange,
@@ -24,7 +32,7 @@ export default function GraphCodeDrawer({
   activeLine,
   lang,
   onLangChange,
-}) {
+}: GraphCodeDrawerProps) {
   const t = useT('graphs');
   const viewport = useViewportMode();
   const side = viewport === 'mobile' ? 'bottom' : 'right';

@@ -40,21 +40,21 @@ export default function GraphsPage() {
   const step = useGraphsStore(selectStep);
 
   const codeByLang = useMemo(() => {
-    const snippets = codeSnippets[algo] ?? {};
+    const snippets = (codeSnippets as Record<string, Record<string, string[]>>)[algo] ?? {};
     return Object.fromEntries(
       Object.entries(snippets as Record<string, string[]>).map(([language, lines]) => [language, lines.join('\n')]),
     );
   }, [algo]);
 
   const effectiveLang = CODE_LANGS.includes(lang) ? lang : 'js';
-  const activeLine = step?.codeLines?.[effectiveLang] ?? -1;
+  const activeLine = (step?.codeLines as Record<string, number> | undefined)?.[effectiveLang] ?? -1;
 
   return (
     <div className={VIZ_PAGE_CLASS}>
       <GraphsHeader
         algo={algo}
         onAlgoChange={goToAlgo}
-        complexity={complexity[algo]}
+        complexity={(complexity as Record<string, Record<string, string>>)[algo]}
         nodeCount={nodeCount}
         edgeCount={graph.edges.length}
         start={start}
@@ -77,16 +77,16 @@ export default function GraphsPage() {
       <div className={VIZ_BODY_CLASS}>
         <GraphSetupRail
           nodeCount={nodeCount}
-          onNodeCountChange={(count) => useGraphsStore.getState().setNodeCount(count)}
+          onNodeCountChange={(count: number) => useGraphsStore.getState().setNodeCount(count)}
           onCreate={() => useGraphsStore.getState().createNewGraph()}
-          onRandom={() => useGraphsStore.getState().randomize()}
+          onRandom={() => useGraphsStore.getState().randomize?.()}
           directed={graph.directed}
-          onDirectedChange={(directed) => useGraphsStore.getState().setDirected(directed)}
+          onDirectedChange={(directed: boolean) => useGraphsStore.getState().setDirected(directed)}
           weight={weight}
-          onWeightChange={(next) => useGraphsStore.getState().setWeight(next)}
+          onWeightChange={(next: number) => useGraphsStore.getState().setWeight(next)}
           start={start}
           nodeIds={graph.nodes.map((node) => node.id)}
-          onStartChange={(id) => useGraphsStore.getState().setStart(id)}
+          onStartChange={(id: number) => useGraphsStore.getState().setStart(id)}
           onRun={() => useGraphsStore.getState().run()}
           onResetEdges={() => useGraphsStore.getState().clearAllEdges()}
           onClear={() => useGraphsStore.getState().createNewGraph()}

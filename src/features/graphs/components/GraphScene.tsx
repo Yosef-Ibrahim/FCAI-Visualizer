@@ -21,7 +21,7 @@ const PAD = 60;
  * @param {number | null | undefined} value
  * @returns {string}
  */
-function formatDistance(value) {
+function formatDistance(value: number | string | null | undefined): string {
   return Number.isFinite(value ?? NaN) ? String(value) : '∞';
 }
 
@@ -43,13 +43,13 @@ export default function GraphScene({
   pendingSource = null,
   onNodeClick,
   interactive = true,
-}: { graph: { nodes: Array<{ id: number; x?: number; y?: number; [key: string]: unknown }>; edges: Array<{ from: number; to: number; weight?: number; [key: string]: unknown }>; directed?: boolean; [key: string]: unknown }; step?: { graph?: { visited?: number[]; frontier?: number[]; current?: number | null; activeEdge?: [number, number] | null; mstEdges?: Array<{ from: number; to: number }>; pathEdges?: Array<{ from: number; to: number }>; distances?: Record<string, number | string>; [key: string]: unknown }; [key: string]: unknown } | null; pendingSource?: number | null; onNodeClick?: (id: number) => void; interactive?: boolean }) {
+}: { graph: { nodes: Array<{ id: number; x: number; y: number; [key: string]: unknown }>; edges: Array<{ from: number; to: number; weight?: number; [key: string]: unknown }>; directed?: boolean; [key: string]: unknown }; step?: { graph?: { visited?: number[]; frontier?: number[]; current?: number | null; activeEdge?: [number, number] | null; mstEdges?: Array<{ from: number; to: number }>; pathEdges?: Array<{ from: number; to: number }>; distances?: Record<string, number | string>; [key: string]: unknown }; [key: string]: unknown } | null; pendingSource?: number | null; onNodeClick?: (id: number) => void; interactive?: boolean }) {
   const t = useT('graphs');
   const nodes = graph.nodes;
   const payload = step?.graph ?? {};
   const visited = new Set(/** @type {number[]} */ (payload.visited ?? []));
   const current = typeof payload.current === 'number' ? payload.current : null;
-  const edgeTypes = /** @type {Record<string, string>} */ (payload.edgeTypes ?? {});
+  const edgeTypes = (payload.edgeTypes ?? {}) as Record<string, string>;
   const distances = /** @type {Record<string, number>} */ (payload.distances ?? {});
   const path = Array.isArray(payload.path) ? payload.path : [];
   const pathKeys = new Set(
@@ -57,7 +57,7 @@ export default function GraphScene({
   );
   const mstKeys = new Set(
     (Array.isArray(payload.mstEdges) ? payload.mstEdges : [])
-      .map((edge) => `${/** @type {{ from: number, to: number }} */ (edge).from}-${/** @type {{ from: number, to: number }} */ (edge).to}`),
+      .map((edge: { from: number; to: number }) => `${/** @type {{ from: number, to: number }} */ (edge).from}-${/** @type {{ from: number, to: number }} */ (edge).to}`),
   );
 
   const spread = nodes.reduce(
@@ -67,7 +67,7 @@ export default function GraphScene({
   const size = spread * 2 + PAD * 2;
 
   /** @param {{ from: number, to: number }} edge */
-  function edgeModifier(edge) {
+  function edgeModifier(edge: { from: number; to: number }) {
     const forward = `${edge.from}-${edge.to}`;
     const backward = `${edge.to}-${edge.from}`;
     if (mstKeys.has(forward) || mstKeys.has(backward)) return 'mst';
@@ -98,7 +98,7 @@ export default function GraphScene({
       </defs>
 
       <g transform={`translate(${size / 2}, ${size / 2})`}>
-        {graph.edges.map((edge) => {
+        {graph.edges.map((edge: { from: number; to: number; weight?: number }) => {
           const from = nodes.find((node) => node.id === edge.from);
           const to = nodes.find((node) => node.id === edge.to);
           if (!from || !to) return null;
@@ -179,7 +179,7 @@ export default function GraphScene({
                 <g>
                   <rect className={GX_BADGE_RECT_CLASS} x={node.x - 15} y={node.y + NODE_R + 2} width={30} height={18} rx={9} />
                   <text className={GX_BADGE_TEXT_CLASS} x={node.x} y={node.y + NODE_R + 15} textAnchor="middle">
-                    {formatDistance(distance)}
+                    {formatDistance(typeof distance === "number" ? distance : Number(distance))}
                   </text>
                 </g>
               )}

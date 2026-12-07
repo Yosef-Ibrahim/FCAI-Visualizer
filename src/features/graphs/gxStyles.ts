@@ -195,7 +195,7 @@ export const GX_CODE_DRAWER_EXTRA_CLASS = 'z-[110]';
  * @param {string} key
  * @returns {string}
  */
-export function swatchClass(key) {
+export function swatchClass(key: string) {
   if (key === 'visited') return GX_SWATCH_VISITED_CLASS;
   if (key === 'current') return GX_SWATCH_CURRENT_CLASS;
   if (key === 'tree') return GX_SWATCH_TREE_CLASS;
@@ -211,7 +211,7 @@ export function swatchClass(key) {
  * @param {string} modifier one of '', 'mst', 'path', 'tree', 'back', 'forward', 'cross'
  * @returns {string}
  */
-export function edgeLineClass(modifier) {
+export function edgeLineClass(modifier: string) {
   if (modifier === 'mst' || modifier === 'path') return GX_EDGE_PATH_LINE_CLASS;
   if (modifier === 'tree') return GX_EDGE_TREE_LINE_CLASS;
   if (modifier === 'back') return GX_EDGE_BACK_LINE_CLASS;
@@ -226,7 +226,7 @@ export function edgeLineClass(modifier) {
  * @param {{ visited: boolean, mst: boolean, pending: boolean, current: boolean }} flags
  * @returns {string}
  */
-export function nodeCircleClass(flags) {
+export function nodeCircleClass(flags: Record<string, boolean | undefined>) {
   if (flags.current) return GX_NODE_CIRCLE_CURRENT_CLASS;
   if (flags.pending) return GX_NODE_CIRCLE_PENDING_CLASS;
   if (flags.mst) return GX_NODE_CIRCLE_MST_CLASS;

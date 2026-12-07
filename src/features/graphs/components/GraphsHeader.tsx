@@ -26,6 +26,14 @@ const COMPLEXITY_ROWS = ['access', 'search', 'insert', 'delete', 'space'];
  *   start: number,
  * }} props
  */
+export interface GraphsHeaderProps {
+  algo: string;
+  onAlgoChange: (algo: string) => void;
+  complexity?: { time?: string; avg?: string; worst?: string; space?: string; [key: string]: unknown } | null;
+  nodeCount: number;
+  edgeCount: number;
+  start: number;
+}
 export default function GraphsHeader({
   algo,
   onAlgoChange,
@@ -33,7 +41,7 @@ export default function GraphsHeader({
   nodeCount,
   edgeCount,
   start,
-}) {
+}: GraphsHeaderProps) {
   const t = useT('graphs');
   const tCommon = useT();
   const title = tCommon(`algorithms:${algo}.name`, { defaultValue: algo.toUpperCase() });
@@ -82,7 +90,7 @@ export default function GraphsHeader({
             {COMPLEXITY_ROWS.map((row) => (
               <Badge key={row} variant="outline" className={GX_CHIP_CLASS}>
                 <span>{t(`complexity.${row}`)}</span>
-                <code>{complexity[row]}</code>
+                <code>{String(complexity[row] ?? '')}</code>
               </Badge>
             ))}
           </div>

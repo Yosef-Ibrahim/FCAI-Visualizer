@@ -42,7 +42,7 @@ function readStoredCodeLang() {
 }
 
 /** @param {string} lang */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string) {
   if (!VALID_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -52,7 +52,7 @@ function persistCodeLang(lang) {
 }
 
 /** @param {string} algo */
-export function resolveAlgo(algo) {
+export function resolveAlgo(algo: string) {
   return GRAPH_VISUALIZER_ALGOS.includes(algo) ? algo : DEFAULT_ALGO;
 }
 
@@ -116,7 +116,7 @@ const INITIAL = {
 
 export interface GraphsStoreState {
   algo: string;
-  graph: { nodes: Array<{ id: number; x?: number; y?: number; [key: string]: unknown }>; edges: Array<{ from: number; to: number; weight: number; [key: string]: unknown }>; directed: boolean; [key: string]: unknown };
+  graph: import('./utils/graphModel').GraphModel;
   nodeCount: number;
   weight: number;
   start: number;
@@ -165,14 +165,14 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
   lang: readStoredCodeLang(),
 
   /** @param {string} algo */
-  setAlgo: (algo) => {
+  setAlgo: (algo: string) => {
     const next = resolveAlgo(algo);
     if (next === get().algo) return;
     set({ algo: next, steps: [], stepIdx: -1, playing: false, notice: null });
   },
 
   /** @param {number} count */
-  setNodeCount: (count) => {
+  setNodeCount: (count: number) => {
     const current = get();
     const graph = resizeGraph(current.graph, count);
     const start = graph.nodes.some((node) => node.id === current.start) ? current.start : 0;
@@ -189,19 +189,19 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
   },
 
   /** @param {number} weight */
-  setWeight: (weight) => {
+  setWeight: (weight: number) => {
     set({ weight: Number.isFinite(weight) ? Math.max(1, Math.min(99, Math.round(weight))) : DEFAULT_WEIGHT });
   },
 
   /** @param {number} start */
-  setStart: (start) => {
+  setStart: (start: number) => {
     const { graph } = get();
     if (!graph.nodes.some((node) => node.id === start)) return;
     set({ start, steps: [], stepIdx: -1, playing: false });
   },
 
   /** @param {boolean} directed */
-  setDirected: (directed) => {
+  setDirected: (directed: boolean) => {
     const current = get();
     set({
       graph: applyDirected(current.graph, directed),
@@ -252,7 +252,7 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
   },
 
   /** @param {number} id */
-  selectNode: (id) => {
+  selectNode: (id: number) => {
     const current = get();
     if (current.pendingSource === null) {
       set({ pendingSource: id, notice: null });
@@ -332,7 +332,7 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
   },
 
   /** @param {number} index */
-  seek: (index) => {
+  seek: (index: number) => {
     const { steps } = get();
     if (steps.length === 0) return;
     set({ playing: false, stepIdx: Math.max(0, Math.min(steps.length - 1, index)) });
@@ -343,19 +343,19 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
   },
 
   /** @param {number} speed */
-  setSpeed: (speed) => {
+  setSpeed: (speed: number) => {
     set({ speed });
   },
 
   /** @param {string} lang */
-  setLang: (lang) => {
+  setLang: (lang: string) => {
     if (!VALID_LANGS.includes(lang)) return;
     persistCodeLang(lang);
     set({ lang });
   },
 
   /** @param {boolean} open */
-  setCodeOpen: (open) => {
+  setCodeOpen: (open: boolean) => {
     set({ codeOpen: open });
   },
 
@@ -370,6 +370,6 @@ export const useGraphsStore = create<GraphsStoreState>((set, get) => ({
  * @param {GraphsStore} state
  * @returns {GraphStep | null}
  */
-export function selectStep(state) {
+export function selectStep(state: GraphsStoreState) {
   return state.stepIdx >= 0 && state.steps[state.stepIdx] ? state.steps[state.stepIdx] : null;
 }

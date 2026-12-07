@@ -16,7 +16,8 @@ import {
  *
  * @param {{ step: import('../engine/steps').GraphStep | null, algo: string }} props
  */
-export default function FrontierStrip({ step, algo }) {
+export interface FrontierStripProps { step?: { graph?: Record<string, unknown> } | null; algo: string }
+export default function FrontierStrip({ step, algo }: FrontierStripProps) {
   const t = useT('graphs');
   const payload = step?.graph ?? {};
 

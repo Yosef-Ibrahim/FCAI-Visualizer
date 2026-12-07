@@ -45,7 +45,7 @@ export function useGraphs(route: { algo?: string } = {}) {
 
   useEffect(() => {
     if (!playing) return undefined;
-    const delay = SPEED_DELAYS[speed] ?? SPEED_DELAYS[1];
+    const delay = (SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[1];
     const timer = setTimeout(() => next(), delay);
     return () => clearTimeout(timer);
   }, [playing, stepIdx, speed, next]);
@@ -55,7 +55,7 @@ export function useGraphs(route: { algo?: string } = {}) {
    *
    * @param {string} algo
    */
-  function goToAlgo(algo) {
+  function goToAlgo(algo: string) {
     useGraphsStore.getState().setAlgo(algo);
     navigate(`${basePath}/${algo}`);
   }

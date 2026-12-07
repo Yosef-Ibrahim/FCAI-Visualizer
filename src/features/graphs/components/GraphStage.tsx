@@ -37,6 +37,14 @@ const LEGEND_BY_ALGO = {
  *   onOpenCode: () => void,
  * }} props
  */
+export interface GraphStageProps {
+  algo: string;
+  graph: import('../utils/graphModel').GraphModel;
+  step?: { graph?: Record<string, unknown>; msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; [key: string]: unknown } | null;
+  pendingSource?: number | null;
+  onNodeClick?: (id: number) => void;
+  onOpenCode: () => void;
+}
 export default function GraphStage({
   algo,
   graph,
@@ -44,10 +52,10 @@ export default function GraphStage({
   pendingSource,
   onNodeClick,
   onOpenCode,
-}) {
+}: GraphStageProps) {
   const t = useT('graphs');
   const narration = step ? stepText(step) : t('narration.idle');
-  const legend = LEGEND_BY_ALGO[algo] ?? LEGEND_BY_ALGO.bfs;
+  const legend = (LEGEND_BY_ALGO as Record<string, readonly string[]>)[algo] ?? LEGEND_BY_ALGO.bfs;
 
   return (
     <section className={VIZ_STAGE_CLASS} aria-label={t('stage.aria')}>

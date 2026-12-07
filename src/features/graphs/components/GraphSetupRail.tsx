@@ -48,6 +48,24 @@ const NODE_COUNTS = Array.from(
  *   notice: { type: string, key: string } | null,
  * }} props
  */
+export interface GraphSetupRailProps {
+  nodeCount: number;
+  onNodeCountChange: (count: number) => void;
+  onCreate: () => void;
+  onRandom: () => void;
+  directed: boolean;
+  onDirectedChange: (directed: boolean) => void;
+  weight: number;
+  onWeightChange: (weight: number) => void;
+  start: number;
+  nodeIds: number[];
+  onStartChange: (id: number) => void;
+  onRun: () => void;
+  onResetEdges: () => void;
+  onClear: () => void;
+  pendingSource?: number | null;
+  notice?: { type?: string; key?: string; params?: Record<string, unknown>; msg?: string } | null;
+}
 export default function GraphSetupRail({
   nodeCount,
   onNodeCountChange,
@@ -65,7 +83,7 @@ export default function GraphSetupRail({
   onClear,
   pendingSource,
   notice,
-}) {
+}: GraphSetupRailProps) {
   const t = useT('graphs');
 
   return (
@@ -166,7 +184,7 @@ export default function GraphSetupRail({
 
       {notice?.type === 'error' && (
         <p className={`${VIZ_NOTICE_CLASS} ${VIZ_NOTICE_ERROR_CLASS}`} role="alert">
-          {t(notice.key.replace(/^graphs:/, ''))}
+          {t((notice.key ?? '').replace(/^graphs:/, ''))}
         </p>
       )}
     </aside>

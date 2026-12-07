@@ -1,3 +1,4 @@
+import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Depth-first search ──────────────────────────────────────────────────────
@@ -16,7 +17,7 @@ import { adjacency, makeStep, resolveStart, sortedNeighbours } from './steps';
  * @param {{ start?: number }} [options]
  * @returns {GraphStep[]}
  */
-export function dfs(input, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
+export function dfs(input: EngineInput, options: { nodes?: number[]; edges?: Array<[number, number, number]>; start?: number; [key: string]: unknown } = {}) {
   const graph = adjacency(input);
   const start = resolveStart(input, options.start);
 
@@ -25,9 +26,9 @@ export function dfs(input, options: { nodes?: number[]; edges?: Array<[number, n
   /** @type {Set<number>} */
   const visited = new Set();
   /** @type {number[]} */
-  const stack = [];
+  const stack: number[] = [];
   /** @type {number[]} */
-  const order = [];
+  const order: number[] = [];
   /** @type {Map<number, number>} */
   const discovery = new Map();
   /** @type {Map<number, number>} */
@@ -41,7 +42,7 @@ export function dfs(input, options: { nodes?: number[]; edges?: Array<[number, n
    * @param {number} to
    * @returns {EdgeType}
    */
-  function classify(from, to) {
+  function classify(from: number, to: number) {
     if (!visited.has(to)) return 'tree';
     if (!finish.has(to)) return 'back';
     if ((discovery.get(from) ?? 0) < (discovery.get(to) ?? 0)) return 'forward';
@@ -51,7 +52,7 @@ export function dfs(input, options: { nodes?: number[]; edges?: Array<[number, n
   /**
    * @param {number} node
    */
-  function walk(node) {
+  function walk(node: number) {
     visited.add(node);
     discovery.set(node, (time += 1));
     stack.push(node);

@@ -1,3 +1,4 @@
+import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Kruskal's minimum spanning tree ─────────────────────────────────────────
@@ -15,12 +16,12 @@ import { makeStep } from './steps';
  * @param {number[]} nodes
  * @returns {{ find: (node: number) => number, union: (a: number, b: number) => boolean }}
  */
-export function createUnionFind(nodes) {
+export function createUnionFind(nodes: number[]) {
   const parent = new Map(nodes.map((node) => [node, node]));
   const rank = new Map<number, number>(nodes.map((node) => [node, 0]));
 
   /** @param {number} node */
-  function find(node) {
+  function find(node: number): number {
     const current = parent.get(node) ?? node;
     if (current === node) return node;
     const root = find(current);
@@ -33,7 +34,7 @@ export function createUnionFind(nodes) {
    * @param {number} b
    * @returns {boolean} True when the two components were merged.
    */
-  function union(a, b) {
+  function union(a: number, b: number) {
     let rootA = find(a);
     let rootB = find(b);
     if (rootA === rootB) return false;
@@ -56,14 +57,14 @@ export function createUnionFind(nodes) {
  * @param {EngineInput} input
  * @returns {GraphStep[]}
  */
-export function kruskal(input) {
+export function kruskal(input: EngineInput) {
   const weighted = input.edges
     .map(([from, to, weight], order) => ({ from, to, weight: weight ?? 1, order }))
     .sort((a, b) => (a.weight - b.weight) || (a.order - b.order));
 
   const unionFind = createUnionFind(input.nodes);
   /** @type {TreeEdge[]} */
-  const mstEdges = [];
+  const mstEdges: Array<{ from: number; to: number; weight: number }> = [];
   /** @type {GraphStep[]} */
   const steps = [];
 

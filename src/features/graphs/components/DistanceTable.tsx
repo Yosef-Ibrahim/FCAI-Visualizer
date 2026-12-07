@@ -16,7 +16,8 @@ import {
  *
  * @param {{ step: import('../engine/steps').GraphStep | null }} props
  */
-export default function DistanceTable({ step }) {
+export interface DistanceTableProps { step?: { graph?: Record<string, unknown> } | null }
+export default function DistanceTable({ step }: DistanceTableProps) {
   const t = useT('graphs');
   const payload = step?.graph ?? {};
   const distances = /** @type {Record<string, number> | undefined} */ (payload.distances);

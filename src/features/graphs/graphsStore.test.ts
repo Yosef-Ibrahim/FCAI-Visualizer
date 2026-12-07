@@ -78,7 +78,7 @@ describe('graphs store', () => {
     expect(get().steps.length).toBeGreaterThan(0);
     expect(get().stepIdx).toBe(get().steps.length - 1);
     expect(get().playing).toBe(false);
-    expect(step?.graph.visited).toContain(0);
+    expect((step as { graph?: { visited?: unknown } } | null)?.graph?.visited).toContain(0);
   });
 
   it('switching algorithm keeps the graph but resets playback', () => {
@@ -132,7 +132,7 @@ describe('graphs store', () => {
     get().clearAllEdges();
     expect(get().graph.edges).toEqual([]);
 
-    get().randomize();
+    get().randomize?.();
     expect(get().graph.edges.length).toBeGreaterThan(0);
 
     get().createNewGraph();

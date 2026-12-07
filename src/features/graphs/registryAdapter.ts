@@ -29,7 +29,7 @@ const DEFAULT_INPUT = Object.freeze({
  * } | null | undefined} input
  * @returns {import('./utils/graphModel').EngineInput}
  */
-export function normalizeGraphInput(input) {
+export function normalizeGraphInput(input: { nodes?: Array<string | number>; edges?: Array<[string | number, string | number, number?]>; start?: string | number; directed?: boolean }) {
   const nodes = Array.isArray(input?.nodes) && input.nodes.length > 0
     ? [...input.nodes]
     : [...DEFAULT_INPUT.nodes];
@@ -66,14 +66,14 @@ export function normalizeGraphInput(input) {
  *   generateSteps: (input?: ReturnType<typeof normalizeGraphInput>) => import('./engine/steps').GraphStep[],
  * }}
  */
-export function createGraphAlgorithm(id) {
+export function createGraphAlgorithm(id: string) {
   return {
     id,
-    name: algoNames[id] ?? id,
+    name: (algoNames as Record<string, string>)[id] ?? id,
     category: 'graphs',
-    complexity: complexity[id],
-    codeSnippets: codeSnippets[id] ?? {},
-    explanation: explanations[id] ?? null,
+    complexity: (complexity as Record<string, unknown>)[id],
+    codeSnippets: (codeSnippets as Record<string, Record<string, string[]>>)[id] ?? {},
+    explanation: (explanations as Record<string, unknown>)[id] ?? null,
 
     getDefaultInput: () => ({
       nodes: [...DEFAULT_INPUT.nodes],
@@ -81,8 +81,8 @@ export function createGraphAlgorithm(id) {
       start: DEFAULT_INPUT.start,
     }),
 
-    generateSteps(input) {
-      return getGraphStrategy(id)(normalizeGraphInput(input));
+    generateSteps(input: { nodes?: Array<string | number>; edges?: Array<[string | number, string | number, number?]>; start?: string | number; directed?: boolean }) {
+      return getGraphStrategy(id)(normalizeGraphInput(input) as unknown as import('./utils/graphModel').EngineInput);
     },
   };
 }

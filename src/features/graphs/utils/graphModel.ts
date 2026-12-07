@@ -11,10 +11,10 @@ export const DEFAULT_NODE_COUNT = 6;
 export const DEFAULT_WEIGHT = 1;
 export const MAX_WEIGHT = 99;
 
-/** @typedef {{ id: number, label: string, x: number, y: number }} GraphNode */
-/** @typedef {{ from: number, to: number, weight: number }} GraphEdge */
-/** @typedef {{ nodes: GraphNode[], edges: GraphEdge[], directed: boolean }} GraphModel */
-/** @typedef {{ nodes: number[], edges: [number, number, number][], start: number, directed: boolean }} EngineInput */
+export interface GraphNode { id: number; label: string; x: number; y: number; [key: string]: unknown }
+export interface GraphEdge { from: number; to: number; weight: number; [key: string]: unknown }
+export interface GraphModel { nodes: GraphNode[]; edges: GraphEdge[]; directed: boolean; [key: string]: unknown }
+export interface EngineInput { nodes: number[]; edges: Array<[number, number] | [number, number, number] | number[]>; start?: number; directed?: boolean }
 
 /**
  * Positions `count` nodes evenly on a circle centred on the origin.
@@ -22,7 +22,7 @@ export const MAX_WEIGHT = 99;
  * @param {number} count
  * @returns {GraphNode[]}
  */
-export function layoutNodes(count) {
+export function layoutNodes(count: number) {
   const total = clampCount(count);
   const radius = Math.min(200, 60 + total * 15);
   return Array.from({ length: total }, (_, index) => {
@@ -40,7 +40,7 @@ export function layoutNodes(count) {
  * @param {number} count
  * @returns {number}
  */
-export function clampCount(count) {
+export function clampCount(count: number) {
   if (!Number.isFinite(count)) return DEFAULT_NODE_COUNT;
   return Math.min(MAX_NODES, Math.max(MIN_NODES, Math.trunc(count)));
 }
@@ -52,7 +52,7 @@ export function clampCount(count) {
  * @param {{ directed?: boolean }} [options]
  * @returns {GraphModel}
  */
-export function createGraph(count = DEFAULT_NODE_COUNT, options: { directed?: boolean; [key: string]: unknown } = {}) {
+export function createGraph(count: number = DEFAULT_NODE_COUNT, options: { directed?: boolean; [key: string]: unknown } = {}): GraphModel {
   return {
     nodes: layoutNodes(count),
     edges: [],
@@ -66,7 +66,7 @@ export function createGraph(count = DEFAULT_NODE_COUNT, options: { directed?: bo
  * @param {number} to
  * @returns {GraphEdge | null}
  */
-export function findEdge(graph, from, to) {
+export function findEdge(graph: GraphModel, from: number, to: number) {
   return graph.edges.find((edge) => (
     (edge.from === from && edge.to === to)
     || (!graph.directed && edge.from === to && edge.to === from)
@@ -83,7 +83,7 @@ export function findEdge(graph, from, to) {
  * @param {number} [weight]
  * @returns {{ graph: GraphModel, edge: GraphEdge | null, error: 'self' | 'duplicate' | 'invalid' | null }}
  */
-export function addEdge(graph, from, to, weight = DEFAULT_WEIGHT) {
+export function addEdge(graph: GraphModel, from: number, to: number, weight: number = DEFAULT_WEIGHT) {
   const ids = new Set(graph.nodes.map((node) => node.id));
   if (!ids.has(from) || !ids.has(to)) return { graph, edge: null, error: 'invalid' };
   if (from === to) return { graph, edge: null, error: 'self' };
@@ -103,7 +103,7 @@ export function addEdge(graph, from, to, weight = DEFAULT_WEIGHT) {
  * @param {number} to
  * @returns {GraphModel}
  */
-export function removeEdge(graph, from, to) {
+export function removeEdge(graph: GraphModel, from: number, to: number) {
   return {
     ...graph,
     edges: graph.edges.filter((edge) => (
@@ -116,7 +116,7 @@ export function removeEdge(graph, from, to) {
  * @param {GraphModel} graph
  * @returns {GraphModel}
  */
-export function clearEdges(graph) {
+export function clearEdges(graph: GraphModel) {
   return { ...graph, edges: [] };
 }
 
@@ -125,7 +125,7 @@ export function clearEdges(graph) {
  * @param {boolean} directed
  * @returns {GraphModel}
  */
-export function setDirected(graph, directed) {
+export function setDirected(graph: GraphModel, directed: boolean) {
   if (graph.directed === directed) return graph;
   if (!directed) {
     // Collapse mirrored pairs so an undirected graph never holds duplicates.
@@ -146,7 +146,7 @@ export function setDirected(graph, directed) {
  * @param {number} weight
  * @returns {number}
  */
-export function clampWeight(weight) {
+export function clampWeight(weight: number) {
   if (!Number.isFinite(weight)) return DEFAULT_WEIGHT;
   return Math.min(MAX_WEIGHT, Math.max(1, Math.round(weight)));
 }
@@ -159,7 +159,7 @@ export function clampWeight(weight) {
  * @param {number} count
  * @returns {GraphModel}
  */
-export function resizeGraph(graph, count) {
+export function resizeGraph(graph: GraphModel, count: number) {
   const nodes = layoutNodes(count);
   const ids = new Set(nodes.map((node) => node.id));
   return {
@@ -173,7 +173,7 @@ export function resizeGraph(graph, count) {
  * @param {GraphModel} graph
  * @returns {Map<number, { to: number, weight: number }[]>}
  */
-export function adjacencyList(graph) {
+export function adjacencyList(graph: GraphModel) {
   /** @type {Map<number, { to: number, weight: number }[]>} */
   const adjacency = new Map(graph.nodes.map((node) => [node.id, []]));
   for (const edge of graph.edges) {
@@ -193,7 +193,7 @@ export function adjacencyList(graph) {
  * @param {GraphModel} graph
  * @returns {EngineInput}
  */
-export function toEngineInput(graph) {
+export function toEngineInput(graph: GraphModel) {
   return {
     nodes: graph.nodes.map((node) => node.id),
     edges: graph.edges.map((edge) => /** @type {[number, number, number]} */ ([edge.from, edge.to, edge.weight])),
@@ -210,7 +210,7 @@ export function toEngineInput(graph) {
  * @param {() => number} [random] Deterministic source in [0, 1) for tests.
  * @returns {GraphModel}
  */
-export function randomGraph(count = DEFAULT_NODE_COUNT, random = Math.random) {
+export function randomGraph(count: number = DEFAULT_NODE_COUNT, random = Math.random) {
   let graph = createGraph(count);
   const total = graph.nodes.length;
 
@@ -234,8 +234,8 @@ export function randomGraph(count = DEFAULT_NODE_COUNT, random = Math.random) {
  * @param {GraphEdge[]} edges
  * @returns {number}
  */
-export function totalWeight(edges) {
-  return edges.reduce((sum, edge) => sum + edge.weight, 0);
+export function totalWeight(edges: Array<{ weight?: number }>) {
+  return edges.reduce((sum, edge) => sum + (edge.weight ?? 0), 0);
 }
 
 /**
@@ -245,7 +245,7 @@ export function totalWeight(edges) {
  * @param {number | undefined} [start]
  * @returns {number}
  */
-export function resolveStart(input, start) {
+export function resolveStart(input: { nodes: number[]; start?: number }, start?: number | undefined): number {
   const requested = start ?? input.start;
-  return input.nodes.includes(requested) ? requested : (input.nodes[0] ?? 0);
+  return requested !== undefined && input.nodes.includes(requested) ? requested : (input.nodes[0] ?? 0);
 }
