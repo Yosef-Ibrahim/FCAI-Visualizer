@@ -440,3 +440,49 @@
   45%, 60% { transform: translate(80px, 27px); }
   90%, 100% { transform: translate(170px, 0); }
 }
+
+/* Practice studio (exam-paper illustration + spinner). */
+
+@keyframes practice-exam-halo {
+  from { opacity: .55; transform: scale(.92); }
+  to { opacity: 1; transform: scale(1.05); }
+}
+
+@keyframes practice-exam-float {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(-1.5deg) translateY(-5px); }
+}
+
+@keyframes practice-exam-reveal {
+  0%, 100% { opacity: .62; transform: translateY(2px); }
+  28%, 76% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes practice-exam-checkmark {
+  0%, 20%, 100% { stroke-dashoffset: 20; opacity: .35; }
+  34%, 76% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes practice-exam-progress {
+  from { transform: scaleX(.48); }
+  to { transform: scaleX(.94); }
+}
+
+@keyframes practice-exam-countdown {
+  from { stroke-dashoffset: 18; }
+  to { stroke-dashoffset: 83; }
+}
+
+@keyframes practice-exam-timer-float {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+@keyframes practice-exam-badge {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+@keyframes practiceSpin {
+  to { transform: rotate(360deg); }
+}
