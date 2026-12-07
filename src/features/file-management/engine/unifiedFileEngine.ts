@@ -707,7 +707,7 @@ export function insertRecord(state: FileSystemState, payload: { pk?: string; com
   let workingSlots: FileSlot[] = cloneSlots(state.slots);
   let nextAvailHeader = state.availHeader;
   let nextSlotId = state.nextSlotId;
-  let insertedOffset;
+  let insertedOffset: number;
   let remainderEvent = 'none';
   let remainderBytes = 0;
   let remainderOffset = -1;
@@ -770,18 +770,18 @@ export function insertRecord(state: FileSystemState, payload: { pk?: string; com
       const reordered = reorderAvailChain(midCompiled.slots, newHole.offset, state.fitStrategy);
       workingSlots = reordered.slots;
       nextAvailHeader = reordered.availHeader;
-      insertedOffset = workingSlots[chosenIdx].offset;
+      insertedOffset = workingSlots[chosenIdx].offset ?? 0;
     } else if (rem > 0) {
       remainderEvent = state.remainderPolicy === 'external' ? 'tiny-internal' : 'internal';
       remainderBytes = rem;
       workingSlots[chosenIdx].lockedSize = chosen.size;
       const midCompiled = compileSlotsAndTape(workingSlots, state.fieldMode);
       workingSlots = midCompiled.slots;
-      insertedOffset = workingSlots[chosenIdx].offset;
+      insertedOffset = workingSlots[chosenIdx].offset ?? 0;
     } else {
       const midCompiled = compileSlotsAndTape(workingSlots, state.fieldMode);
       workingSlots = midCompiled.slots;
-      insertedOffset = workingSlots[chosenIdx].offset;
+      insertedOffset = workingSlots[chosenIdx].offset ?? 0;
     }
   }
 
@@ -1044,7 +1044,7 @@ export function updateRecord(state: FileSystemState, slotIndex: number, payload:
     seen.add(cur);
     const idx = workingSlots.findIndex((item) => item.offset === cur && item.deleted);
     if (idx === -1) break;
-    if (workingSlots[idx].size >= newSize) {
+    if ((workingSlots[idx].size ?? 0) >= newSize) {
       chosenIdx = idx;
       break;
     }
@@ -1053,7 +1053,7 @@ export function updateRecord(state: FileSystemState, slotIndex: number, payload:
   }
 
   let nextSlotId = state.nextSlotId;
-  let newOffset;
+  let newOffset: number;
 
   if (chosenIdx === -1) {
     workingSlots.push({
@@ -1068,13 +1068,13 @@ export function updateRecord(state: FileSystemState, slotIndex: number, payload:
     nextSlotId += 1;
     const afterAlloc = compileSlotsAndTape(workingSlots, state.fieldMode);
     workingSlots = afterAlloc.slots;
-    newOffset = workingSlots[workingSlots.length - 1].offset;
+    newOffset = workingSlots[workingSlots.length - 1].offset ?? 0;
   } else {
     const hole = workingSlots[chosenIdx];
     if (prevIdx !== -1) workingSlots[prevIdx].nextAvail = hole.nextAvail;
     else nextAvailHeader = hole.nextAvail;
 
-    const rem = hole.size - newSize;
+    const rem = (hole.size ?? 0) - newSize;
     const minHeader = minTombstoneLength(nextAvailHeader, Math.max(rem, 1));
     workingSlots[chosenIdx] = {
       ...hole,
@@ -1083,7 +1083,7 @@ export function updateRecord(state: FileSystemState, slotIndex: number, payload:
       title: nextTitle,
       deleted: false,
       nextAvail: -1,
-      lockedSize: rem > 0 && (state.remainderPolicy === 'internal' || rem < minHeader) ? hole.size : newSize,
+      lockedSize: rem > 0 && (state.remainderPolicy === 'internal' || rem < minHeader) ? (hole.size ?? newSize) : newSize,
     };
 
     if (rem > 0 && state.remainderPolicy === 'external' && rem >= minHeader) {
@@ -1106,7 +1106,7 @@ export function updateRecord(state: FileSystemState, slotIndex: number, payload:
     } else {
       workingSlots = compileSlotsAndTape(workingSlots, state.fieldMode).slots;
     }
-    newOffset = workingSlots[chosenIdx].offset;
+    newOffset = workingSlots[chosenIdx].offset ?? 0;
   }
 
   let nextSecRows = state.secIndexRows;
