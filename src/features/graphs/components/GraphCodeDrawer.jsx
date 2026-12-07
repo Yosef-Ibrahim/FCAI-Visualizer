@@ -4,6 +4,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import CodePanel from '@/components/shared/CodePanel';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
+import { VIZ_CODE_DRAWER_BODY_CLASS, VIZ_CODE_DRAWER_CLASS } from '@/shared/styles/vizShell.js';
+import { GX_CODE_DRAWER_EXTRA_CLASS } from '../gxStyles.js';
 
 /**
  * @param {{
@@ -31,13 +33,13 @@ export default function GraphCodeDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
         side={side}
-        className={side === 'bottom' ? 'gx-code-drawer is-bottom' : 'gx-code-drawer'}
+        className={`${VIZ_CODE_DRAWER_CLASS} ${GX_CODE_DRAWER_EXTRA_CLASS}`}
       >
         <SheetHeader>
           <SheetTitle>{t('code.title')}</SheetTitle>
           <SheetDescription className="sr-only">{t('code.description')}</SheetDescription>
         </SheetHeader>
-        <div className="gx-code-drawer__body">
+        <div className={VIZ_CODE_DRAWER_BODY_CLASS}>
           <CodePanel
             codeByLang={codeByLang}
             activeLine={activeLine}

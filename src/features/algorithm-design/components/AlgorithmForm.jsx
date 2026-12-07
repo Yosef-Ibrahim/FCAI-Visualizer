@@ -5,6 +5,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FAILING_COIN_PRESET } from '../engine/greedy/coinChange.js';
 import { GREEDY_STRATEGIES } from '../engine/greedy/index.js';
+import {
+  ERROR_CLASS,
+  FIELD_CLASS,
+  FIELD_HINT_CLASS,
+  FORM_ACTIONS_CLASS,
+  FORM_ACTION_CLASS,
+  PARAM_FORM_CLASS,
+  PRESET_BTN_CLASS,
+  PRESET_STACK_CLASS,
+} from '../adxStyles.js';
 
 /**
  * Parameter form for the active algorithm. Props-only: the shell owns state.
@@ -36,14 +46,14 @@ export default function AlgorithmForm({
 
   return (
     <form
-      className="adx-param-form"
+      className={PARAM_FORM_CLASS}
       onSubmit={(event) => {
         event.preventDefault();
         onApply();
       }}
     >
       {algoId === 'fibonacci-dp' && (
-        <label className="adx-field">
+        <label className={FIELD_CLASS}>
           <span>{t('controls.fibN')}</span>
           <Input
             type="number"
@@ -59,7 +69,7 @@ export default function AlgorithmForm({
 
       {algoId === 'knapsack-01' && (
         <>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.capacity')}</span>
             <Input
               type="number"
@@ -71,7 +81,7 @@ export default function AlgorithmForm({
               onChange={(e) => onChange('capacity', e.target.value)}
             />
           </label>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.items')}</span>
             <Input
               type="text"
@@ -79,14 +89,14 @@ export default function AlgorithmForm({
               value={form.itemsText}
               onChange={(e) => onChange('itemsText', e.target.value)}
             />
-            <small className="adx-field-hint">{t('controls.itemsHint')}</small>
+            <small className={FIELD_HINT_CLASS}>{t('controls.itemsHint')}</small>
           </label>
         </>
       )}
 
       {algoId === 'lcs' && (
         <>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.stringA')}</span>
             <Input
               type="text"
@@ -96,7 +106,7 @@ export default function AlgorithmForm({
               onChange={(e) => onChange('a', e.target.value.toUpperCase())}
             />
           </label>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.stringB')}</span>
             <Input
               type="text"
@@ -111,7 +121,7 @@ export default function AlgorithmForm({
 
       {algoId === 'coin-change-dp' && (
         <>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.coins')}</span>
             <Input
               type="text"
@@ -119,9 +129,9 @@ export default function AlgorithmForm({
               value={form.coinsText}
               onChange={(e) => onChange('coinsText', e.target.value)}
             />
-            <small className="adx-field-hint">{t('controls.coinsHint')}</small>
+            <small className={FIELD_HINT_CLASS}>{t('controls.coinsHint')}</small>
           </label>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.targetAmount')}</span>
             <Input
               type="number"
@@ -137,7 +147,7 @@ export default function AlgorithmForm({
       )}
 
       {algoId === 'activity-selection' && (
-        <label className="adx-field">
+        <label className={FIELD_CLASS}>
           <span>{t('controls.activitiesLabel')}</span>
           <Input
             type="text"
@@ -145,13 +155,13 @@ export default function AlgorithmForm({
             value={form.activitiesText}
             onChange={(e) => onChange('activitiesText', e.target.value)}
           />
-          <small className="adx-field-hint">{t('controls.activitiesHint')}</small>
+          <small className={FIELD_HINT_CLASS}>{t('controls.activitiesHint')}</small>
         </label>
       )}
 
       {algoId === 'fractional-knapsack' && (
         <>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.capacity')}</span>
             <Input
               type="number"
@@ -162,7 +172,7 @@ export default function AlgorithmForm({
               onChange={(e) => onChange('capacity', e.target.value)}
             />
           </label>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.itemsLabel')}</span>
             <Input
               type="text"
@@ -170,14 +180,14 @@ export default function AlgorithmForm({
               value={form.itemsText}
               onChange={(e) => onChange('itemsText', e.target.value)}
             />
-            <small className="adx-field-hint">{t('controls.itemsHint')}</small>
+            <small className={FIELD_HINT_CLASS}>{t('controls.itemsHint')}</small>
           </label>
         </>
       )}
 
       {algoId === 'greedy-coin-change' && (
         <>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.coinsLabel')}</span>
             <Input
               type="text"
@@ -185,9 +195,9 @@ export default function AlgorithmForm({
               value={form.coinsText}
               onChange={(e) => onChange('coinsText', e.target.value)}
             />
-            <small className="adx-field-hint">{t('controls.coinsHint')}</small>
+            <small className={FIELD_HINT_CLASS}>{t('controls.coinsHint')}</small>
           </label>
-          <label className="adx-field">
+          <label className={FIELD_CLASS}>
             <span>{t('controls.amountLabel')}</span>
             <Input
               type="number"
@@ -200,12 +210,12 @@ export default function AlgorithmForm({
             />
           </label>
 
-          <div className="adx-preset-stack">
+          <div className={PRESET_STACK_CLASS}>
             <Button
               type="button"
               variant="destructive"
               size="sm"
-              className="adx-preset-btn whitespace-normal"
+              className={`${PRESET_BTN_CLASS} whitespace-normal`}
               onClick={() => onLoadPreset(FAILING_COIN_PRESET)}
             >
               <AlertTriangle size={14} />
@@ -215,7 +225,7 @@ export default function AlgorithmForm({
               type="button"
               variant="outline"
               size="sm"
-              className="adx-preset-btn whitespace-normal"
+              className={`${PRESET_BTN_CLASS} whitespace-normal`}
               onClick={() => onLoadPreset(canonicalCoins)}
             >
               {t('controls.loadCanonicalCase')}
@@ -224,17 +234,17 @@ export default function AlgorithmForm({
         </>
       )}
 
-      {error && <p className="adx-error-msg" role="alert">{t(error)}</p>}
+      {error && <p className={ERROR_CLASS} role="alert">{t(error)}</p>}
 
-      <div className="adx-form-actions">
-        <Button type="submit" size="sm" className="adx-form-action whitespace-normal">
+      <div className={FORM_ACTIONS_CLASS}>
+        <Button type="submit" size="sm" className={`${FORM_ACTION_CLASS} whitespace-normal`}>
           {t('controls.apply')}
         </Button>
         <Button
           type="button"
           variant="outline"
           size="sm"
-          className="adx-form-action whitespace-normal"
+          className={`${FORM_ACTION_CLASS} whitespace-normal`}
           onClick={onResetDefaults}
         >
           <RotateCcw size={14} />

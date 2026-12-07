@@ -1,5 +1,12 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
+import {
+  TX_NODE_TEXT_CLASS,
+  TX_TERMINAL_CIRCLE_CLASS,
+  TX_TERMINAL_TEXT_CLASS,
+  txEdgeClass,
+  txTrieCircleClass,
+} from '../txStyles.js';
 
 export default function TrieScene({ snapshot, layout, step, speed, reduceMotion }) {
   const focusPath = step?.focusPath ?? [];
@@ -11,7 +18,7 @@ export default function TrieScene({ snapshot, layout, step, speed, reduceMotion 
 
   return (
     <g transform={`translate(${layout.originX} ${layout.originY})`}>
-      <g className="tx-edges" aria-hidden="true">
+      <g aria-hidden="true">
         {(snapshot?.edges ?? []).map((edge) => {
           const from = layout.positions.get(edge.fromId);
           const to = layout.positions.get(edge.toId);
@@ -19,11 +26,10 @@ export default function TrieScene({ snapshot, layout, step, speed, reduceMotion 
           return (
             <line
               key={edge.id}
-              className={[
-                'tx-edge',
-                pathEdges.has(edge.id) ? 'is-path' : '',
-                step?.activeEdgeId === edge.id ? 'is-active' : '',
-              ].filter(Boolean).join(' ')}
+              className={txEdgeClass({
+                isPath: pathEdges.has(edge.id),
+                isActive: step?.activeEdgeId === edge.id,
+              })}
               x1={from.x}
               y1={from.y}
               x2={to.x}
@@ -40,25 +46,25 @@ export default function TrieScene({ snapshot, layout, step, speed, reduceMotion 
           return (
             <motion.g
               key={node.id}
-              className={[
-                'tx-node',
-                'tx-trie-node',
-                focus.has(node.id) ? 'is-path' : '',
-                step?.currentNodeId === node.id ? 'is-current' : '',
-                node.terminal ? 'is-terminal' : '',
-              ].filter(Boolean).join(' ')}
               initial={ENTER}
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
               transition={transition}
               style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
             >
-              <circle r={isRoot ? 21 : 18} />
-              <text y="1">{isRoot ? '\u2205' : node.character}</text>
+              <circle
+                r={isRoot ? 21 : 18}
+                className={txTrieCircleClass({
+                  isPath: focus.has(node.id),
+                  isTerminal: Boolean(node.terminal),
+                  isCurrent: step?.currentNodeId === node.id,
+                })}
+              />
+              <text y="1" className={TX_NODE_TEXT_CLASS}>{isRoot ? '\u2205' : node.character}</text>
               {node.terminal && (
-                <g className="tx-terminal-marker" aria-hidden="true">
-                  <circle cx="14" cy="-14" r="7" />
-                  <text x="14" y="-13">{'\u2713'}</text>
+                <g aria-hidden="true">
+                  <circle cx="14" cy="-14" r="7" className={TX_TERMINAL_CIRCLE_CLASS} />
+                  <text x="14" y="-13" className={TX_TERMINAL_TEXT_CLASS}>{'\u2713'}</text>
                 </g>
               )}
             </motion.g>

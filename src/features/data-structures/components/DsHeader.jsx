@@ -3,7 +3,23 @@
 import { Badge } from '@/components/ui/badge';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_DESCRIPTION_CLASS,
+  VIZ_EYEBROW_CLASS,
+  VIZ_HEADER_CLASS,
+  VIZ_STATS_CLASS,
+  VIZ_STAT_VALUE_CLASS,
+  VIZ_TITLE_CLASS,
+} from '@/shared/styles/vizShell.js';
 import { LINKED_LIST_VARIANTS } from '../engine/index.js';
+import {
+  DS_CHIP_CLASS,
+  DS_HEADER_COPY_CLASS,
+  DS_HEADER_META_CLASS,
+  DS_META_LABEL_CLASS,
+  DS_VARIANTS_CLASS,
+  DS_VARIANTS_GROUP_CLASS,
+} from '../dsxStyles.js';
 
 /**
  * @param {{
@@ -36,17 +52,17 @@ export default function DsHeader({
     : [];
 
   return (
-    <header className="dsx-header">
-      <div className="dsx-header__copy">
-        <p className="dsx-eyebrow">{t('dataStructures:visualizer.eyebrow')}</p>
-        <h1 className="dsx-title">{title}</h1>
-        <p className="dsx-description">{description}</p>
+    <header className={VIZ_HEADER_CLASS}>
+      <div className={DS_HEADER_COPY_CLASS}>
+        <p className={VIZ_EYEBROW_CLASS}>{t('dataStructures:visualizer.eyebrow')}</p>
+        <h1 className={VIZ_TITLE_CLASS}>{title}</h1>
+        <p className={VIZ_DESCRIPTION_CLASS}>{description}</p>
       </div>
 
-      <div className="dsx-header__meta">
+      <div className={DS_HEADER_META_CLASS}>
         {isLinkedList && onVariantChange && (
-          <div className="dsx-variants">
-            <span className="dsx-meta-label">{t('dataStructures:visualizer.variant')}</span>
+          <div className={DS_VARIANTS_CLASS}>
+            <span className={DS_META_LABEL_CLASS}>{t('dataStructures:visualizer.variant')}</span>
             <ToggleGroup
               type="single"
               value={variant}
@@ -55,7 +71,7 @@ export default function DsHeader({
               }}
               variant="outline"
               size="sm"
-              className="dsx-variants__group"
+              className={DS_VARIANTS_GROUP_CLASS}
               aria-label={t('dataStructures:visualizer.variant')}
             >
               {LINKED_LIST_VARIANTS.map((item) => (
@@ -67,19 +83,19 @@ export default function DsHeader({
           </div>
         )}
 
-        <div className="dsx-stats" aria-label={t('dataStructures:visualizer.stats')}>
+        <div className={VIZ_STATS_CLASS} aria-label={t('dataStructures:visualizer.stats')}>
           {stats.map((stat) => (
-            <Badge key={stat.label} variant="secondary" className="dsx-stat">
+            <Badge key={stat.label} variant="secondary">
               <span>{stat.label}</span>
-              <span className="dsx-stat__value">{stat.value}</span>
+              <span className={VIZ_STAT_VALUE_CLASS}>{stat.value}</span>
             </Badge>
           ))}
         </div>
 
         {complexityRows.length > 0 && (
-          <div className="dsx-complexity" aria-label={t('dataStructures:visualizer.complexity.title')}>
+          <div className={VIZ_STATS_CLASS} aria-label={t('dataStructures:visualizer.complexity.title')}>
             {complexityRows.map((row) => (
-              <Badge key={row.key} variant="outline" className="dsx-chip">
+              <Badge key={row.key} variant="outline" className={DS_CHIP_CLASS}>
                 <span>{t(`dataStructures:visualizer.complexity.${row.key}`)}</span>
                 <code>{row.value}</code>
               </Badge>

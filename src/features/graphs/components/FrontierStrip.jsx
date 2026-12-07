@@ -1,6 +1,13 @@
 // @ts-check
 
 import { useT } from '@/hooks/useT';
+import {
+  GX_STRIP_CHIP_CLASS,
+  GX_STRIP_CLASS,
+  GX_STRIP_EMPTY_CLASS,
+  GX_STRIP_LABEL_CLASS,
+  GX_STRIP_LIST_CLASS,
+} from '../gxStyles.js';
 
 /**
  * Shows the working container of the active traversal: the BFS queue or the
@@ -21,14 +28,14 @@ export default function FrontierStrip({ step, algo }) {
   const label = algo === 'bfs' ? t('frontier.queue') : t('frontier.stack');
 
   return (
-    <div className="gx-frontier" aria-label={label}>
-      <span className="gx-frontier__label">{label}</span>
+    <div className={GX_STRIP_CLASS} aria-label={label}>
+      <span className={GX_STRIP_LABEL_CLASS}>{label}</span>
       {list.length === 0 ? (
-        <span className="gx-frontier__empty">{t('frontier.empty')}</span>
+        <span className={GX_STRIP_EMPTY_CLASS}>{t('frontier.empty')}</span>
       ) : (
-        <ol className="gx-frontier__list">
+        <ol className={GX_STRIP_LIST_CLASS}>
           {(algo === 'dfs' ? [...list].reverse() : list).map((id, index) => (
-            <li key={`${id}-${index}`} className="gx-frontier__chip ltr-keep">
+            <li key={`${id}-${index}`} className={`${GX_STRIP_CHIP_CLASS} ltr-keep`}>
               {String(id)}
             </li>
           ))}

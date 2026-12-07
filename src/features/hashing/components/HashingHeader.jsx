@@ -3,7 +3,24 @@
 import { Badge } from '@/components/ui/badge';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_DESCRIPTION_CLASS,
+  VIZ_EYEBROW_CLASS,
+  VIZ_HEADER_CLASS,
+  VIZ_STATS_CLASS,
+  VIZ_STAT_VALUE_CLASS,
+  VIZ_TITLE_CLASS,
+} from '@/shared/styles/vizShell.js';
 import { HASH_STRATEGIES, HASH_TABLE_SIZES } from '../engine/index.js';
+import {
+  HX_CHIP_CLASS,
+  HX_CONTROL_ROW_CLASS,
+  HX_HEADER_COPY_CLASS,
+  HX_HEADER_META_CLASS,
+  HX_HINT_CLASS,
+  HX_META_LABEL_CLASS,
+  HX_TOGGLE_GROUP_CLASS,
+} from '../hxStyles.js';
 
 /**
  * @param {{
@@ -26,16 +43,16 @@ export default function HashingHeader({
   const isRehashed = !HASH_TABLE_SIZES.includes(tableSize);
 
   return (
-    <header className="hx-header">
-      <div className="hx-header__copy">
-        <p className="hx-eyebrow">{t('title')}</p>
-        <h1 className="hx-title">{t(`strategies.${strategy}`)}</h1>
-        <p className="hx-description">{t('subtitle')}</p>
+    <header className={VIZ_HEADER_CLASS}>
+      <div className={HX_HEADER_COPY_CLASS}>
+        <p className={VIZ_EYEBROW_CLASS}>{t('title')}</p>
+        <h1 className={VIZ_TITLE_CLASS}>{t(`strategies.${strategy}`)}</h1>
+        <p className={VIZ_DESCRIPTION_CLASS}>{t('subtitle')}</p>
       </div>
 
-      <div className="hx-header__meta">
-        <div className="hx-control-row">
-          <span className="hx-meta-label">{t('strategies.label')}</span>
+      <div className={HX_HEADER_META_CLASS}>
+        <div className={HX_CONTROL_ROW_CLASS}>
+          <span className={HX_META_LABEL_CLASS}>{t('strategies.label')}</span>
           <ToggleGroup
             type="single"
             value={strategy}
@@ -44,7 +61,7 @@ export default function HashingHeader({
             }}
             variant="outline"
             size="sm"
-            className="hx-toggle-group"
+            className={HX_TOGGLE_GROUP_CLASS}
             aria-label={t('strategies.label')}
           >
             {HASH_STRATEGIES.map((item) => (
@@ -55,8 +72,8 @@ export default function HashingHeader({
           </ToggleGroup>
         </div>
 
-        <div className="hx-control-row">
-          <span className="hx-meta-label">{t('tableSize.label')}</span>
+        <div className={HX_CONTROL_ROW_CLASS}>
+          <span className={HX_META_LABEL_CLASS}>{t('tableSize.label')}</span>
           <ToggleGroup
             type="single"
             value={String(tableSize)}
@@ -65,7 +82,7 @@ export default function HashingHeader({
             }}
             variant="outline"
             size="sm"
-            className="hx-toggle-group"
+            className={HX_TOGGLE_GROUP_CLASS}
             aria-label={t('tableSize.label')}
           >
             {HASH_TABLE_SIZES.map((size) => (
@@ -75,38 +92,37 @@ export default function HashingHeader({
             ))}
           </ToggleGroup>
           {isRehashed && (
-            <Badge variant="secondary" className="hx-chip">
+            <Badge variant="secondary" className={HX_CHIP_CLASS}>
               {t('tableSize.rehashedBadge', { m: tableSize })}
             </Badge>
           )}
         </div>
 
-        <div className="hx-stats" aria-label={t('telemetry.ariaLabel')}>
-          <Badge variant="secondary" className="hx-stat">
+        <div className={VIZ_STATS_CLASS} aria-label={t('telemetry.ariaLabel')}>
+          <Badge variant="secondary">
             <span>{t('telemetry.occupancy')}</span>
-            <span className="hx-stat__value">
+            <span className={VIZ_STAT_VALUE_CLASS}>
               {metrics.size} / {metrics.capacity}
             </span>
           </Badge>
           <Badge
             variant={isHighLoad ? 'destructive' : 'secondary'}
-            className="hx-stat"
             title={isHighLoad ? t('telemetry.loadWarning') : undefined}
           >
             <span>{t('telemetry.loadFactor')}</span>
-            <span className="hx-stat__value">{metrics.loadFactor.toFixed(2)}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.loadFactor.toFixed(2)}</span>
           </Badge>
-          <Badge variant="secondary" className="hx-stat">
+          <Badge variant="secondary">
             <span>{t('telemetry.tombstones')}</span>
-            <span className="hx-stat__value">{metrics.tombstones}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.tombstones}</span>
           </Badge>
-          <Badge variant="secondary" className="hx-stat">
+          <Badge variant="secondary">
             <span>{t('telemetry.collisions')}</span>
-            <span className="hx-stat__value">{metrics.collisions}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{metrics.collisions}</span>
           </Badge>
         </div>
 
-        <p className="hx-hint">{t(`strategies.hint.${strategy}`)}</p>
+        <p className={HX_HINT_CLASS}>{t(`strategies.hint.${strategy}`)}</p>
       </div>
     </header>
   );

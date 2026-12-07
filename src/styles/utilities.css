@@ -1,0 +1,51 @@
+/* Cross-cutting utilities.
+ *
+ * `@utility` is reserved for visual behaviour that plain utilities cannot
+ * express. Every entry must be feature-agnostic: no `.sched-*`, `.practice-*`,
+ * `.cx-*` and friends are allowed to appear here.
+ *
+ * Conversion phases register their entries next to this header:
+ *   P2  scrollbar-app, rtl-flip, ltr-keep
+ *   P3  stage-card, toolbar
+ */
+
+/* Thin, theme-aware scrollbars for the app's scroll containers.
+ *
+ * WebKit pseudo-elements only: `scrollbar-width`/`scrollbar-color` would take
+ * precedence over them in Chromium and render a wider native bar, which shifts
+ * the content pane by a few pixels. */
+@utility scrollbar-app {
+  &::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: --alpha(var(--color-text-muted) / 34%);
+
+    &:hover {
+      background: --alpha(var(--color-accent) / 60%);
+    }
+  }
+}
+
+/* Directional icon glyphs that imply forward/backward motion (→, ▸, chevrons)
+ * mirror in RTL. */
+@utility rtl-flip {
+  &:where([dir="rtl"] *) {
+    transform: scaleX(-1);
+  }
+}
+
+/* Technical canvas markers stay visually LTR inside RTL text flow. */
+@utility ltr-keep {
+  &:where([dir="rtl"] *) {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+}

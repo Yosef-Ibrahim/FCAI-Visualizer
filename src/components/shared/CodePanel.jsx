@@ -19,7 +19,7 @@ const LANG_LABELS = {
   csharp: 'C#',
 };
 
-export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 'js', setLang }) {
+export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 'js', setLang, tabClassName }) {
   const t = useT();
   // Tabs follow data: only offer languages this algorithm actually has snippets for.
   const availableLangs = codeByLang
@@ -55,6 +55,7 @@ export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 
                   aria-selected={effectiveLang === key}
                   variant={effectiveLang === key ? 'secondary' : 'ghost'}
                   size="xs"
+                  className={tabClassName}
                   onClick={() => setLang(key)}
                   title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
                 >

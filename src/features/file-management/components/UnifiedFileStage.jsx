@@ -29,6 +29,59 @@ import {
   odometerTransition,
   rowTransition,
 } from '../utils/fileMotion.js';
+import {
+  FMX_AVAIL_PILL_CLASS,
+  FMX_AVAIL_PILL_KEY_CLASS,
+  FMX_AVAIL_PILL_VAL_CLASS,
+  FMX_BCELL_CH_CLASS,
+  FMX_BCELL_CH_SPACE_CLASS,
+  FMX_BCELL_OFF_CLASS,
+  FMX_BS_TAGS_CLASS,
+  FMX_BS_TAG_CLASS,
+  FMX_BS_TAG_MID_CLASS,
+  FMX_CANVAS_INNER_CLASS,
+  FMX_CANVAS_SCROLL_CLASS,
+  FMX_CANVAS_WRAP_CLASS,
+  FMX_CARD_BODY_CLASS,
+  FMX_CARD_CLASS,
+  FMX_CARD_HEAD_CLASS,
+  FMX_CARD_META_CLASS,
+  FMX_CARD_TITLE_CLASS,
+  FMX_CELL_TITLE_CLASS,
+  FMX_CELL_TOMBSTONE_CLASS,
+  FMX_CHIP_COBALT_CLASS,
+  FMX_CHIP_CORAL_CLASS,
+  FMX_CHIP_RAM_CLASS,
+  FMX_CHIP_SAGE_CLASS,
+  FMX_LEGEND_CLASS,
+  FMX_LEGEND_ITEM_CLASS,
+  FMX_LEGEND_LINE_CLASS,
+  FMX_LEGEND_TONES,
+  FMX_LEFT_STACK_CLASS,
+  FMX_LINKED_GRID_CLASS,
+  FMX_LIVE_BADGE_CLASS,
+  FMX_LIVE_DOT_CLASS,
+  FMX_RECLAIMABLE_CLASS,
+  FMX_RIGHT_STACK_CLASS,
+  FMX_ROW_BTN_CLASS,
+  FMX_STALE_TAG_CLASS,
+  FMX_STAGE_CLASS,
+  FMX_STATUS_GROUP_CLASS,
+  FMX_STATUS_ROW_CLASS,
+  FMX_STEP_BANNER_CLASS,
+  FMX_STEP_BANNER_MSG_CLASS,
+  FMX_TABLE_CLASS,
+  FMX_TAPE_CELLS_CLASS,
+  FMX_TAPE_GROUPS_CLASS,
+  FMX_TAPE_GROUP_HEAD_CLASS,
+  FMX_TAPE_WRAP_CLASS,
+  FMX_TOGGLE_ITEM_CLASS,
+  FMX_TOMBSTONE_CLASS,
+  FMX_WASTE_TAG_CLASS,
+  fmxBcellClass,
+  fmxRowClass,
+  fmxTapeGroupClass,
+} from '../fmxStyles.js';
 
 const TONE_COLOR = Object.freeze({
   coral: 'var(--fmx-coral)',
@@ -608,28 +661,28 @@ export default function UnifiedFileStage({
   const ramBufferText = step?.ramBuffer || t('stage.ramIdle');
 
   return (
-    <section className="fmx-stage" aria-label={t('stage.ariaLabel')}>
-      <div className="fmx-step-banner" role="status" aria-live="polite">
-        <p className="fmx-step-banner__msg">{narration}</p>
-        <Badge variant="secondary" className="fmx-step-banner__tag">
+    <section className={FMX_STAGE_CLASS} aria-label={t('stage.ariaLabel')}>
+      <div className={FMX_STEP_BANNER_CLASS} role="status" aria-live="polite">
+        <p className={FMX_STEP_BANNER_MSG_CLASS}>{narration}</p>
+        <Badge variant="secondary">
           {tagLabel}
         </Badge>
       </div>
 
-      <div className="fmx-canvas-wrap">
-        <div className="fmx-canvas-scroll" ref={scrollRootRef}>
+      <div className={FMX_CANVAS_WRAP_CLASS}>
+        <div className={FMX_CANVAS_SCROLL_CLASS} ref={scrollRootRef}>
           <div
-            className="fmx-canvas-inner"
+            className={FMX_CANVAS_INNER_CLASS}
             ref={innerRef}
             style={{ '--fmx-avail-lanes': Math.min(availLaneCount, 4) }}
           >
             <Xwrapper>
               {/* Top Status Row: AVAIL Header + RAM Buffer + Sync + Chain Summary */}
-              <div className="fmx-status-row">
-                <div className="fmx-status-group">
-                  <div className="fmx-avail-pill" id="fmx-x-avail-header">
-                    <span className="fmx-avail-pill__key">{t('stage.availHeader')}</span>
-                    <span className="fmx-avail-pill__val ltr-keep">
+              <div className={FMX_STATUS_ROW_CLASS}>
+                <div className={FMX_STATUS_GROUP_CLASS}>
+                  <div className={FMX_AVAIL_PILL_CLASS} id="fmx-x-avail-header">
+                    <span className={FMX_AVAIL_PILL_KEY_CLASS}>{t('stage.availHeader')}</span>
+                    <span className={`${FMX_AVAIL_PILL_VAL_CLASS} ltr-keep`}>
                       <AnimatePresence mode="popLayout" initial={false}>
                         <motion.span
                           key={`avail-${snapshot.availHeader}`}
@@ -649,8 +702,8 @@ export default function UnifiedFileStage({
                     variant="outline"
                     className={
                       step?.ramBuffer
-                        ? 'fmx-chip fmx-chip--ram-active'
-                        : 'fmx-chip'
+                        ? FMX_CHIP_RAM_CLASS
+                        : undefined
                     }
                   >
                     <span>{t('stage.ramBuffer')}</span>
@@ -670,14 +723,14 @@ export default function UnifiedFileStage({
 
                   <Badge
                     variant={snapshot.syncOk ? 'secondary' : 'destructive'}
-                    className={snapshot.syncOk ? 'fmx-chip fmx-chip--sage' : 'fmx-chip fmx-chip--coral'}
+                    className={snapshot.syncOk ? FMX_CHIP_SAGE_CLASS : FMX_CHIP_CORAL_CLASS}
                   >
                     <span>{t('stage.syncLabel')}</span>
                     <strong>{snapshot.syncOk ? t('stage.synced') : t('stage.dirty')}</strong>
                   </Badge>
                 </div>
 
-                <Badge variant="outline" className="fmx-chip fmx-chip--cobalt">
+                <Badge variant="outline" className={FMX_CHIP_COBALT_CLASS}>
                   <span>{t('stage.availChain')}</span>
                   <strong className="ltr-keep">
                     {availChain.length
@@ -688,20 +741,20 @@ export default function UnifiedFileStage({
               </div>
 
               {/* 2-Column Linked Grid: [Data File + Byte Tape] | [Primary -> Secondary -> Label ID List] */}
-              <div className="fmx-linked-grid">
+              <div className={FMX_LINKED_GRID_CLASS}>
                 {/* LEFT COLUMN: Data File + Physical Byte Tape */}
-                <div className="fmx-left-stack">
-                  <Card size="sm" className="fmx-card">
-                    <CardHeader className="fmx-card__head">
-                      <CardTitle className="fmx-card__title">{t('tables.dataFileTitle')}</CardTitle>
+                <div className={FMX_LEFT_STACK_CLASS}>
+                  <Card size="sm" className={FMX_CARD_CLASS}>
+                    <CardHeader className={FMX_CARD_HEAD_CLASS}>
+                      <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tables.dataFileTitle')}</CardTitle>
                       <CardAction>
-                        <span className="fmx-card__meta ltr-keep">
+                        <span className={`${FMX_CARD_META_CLASS} ltr-keep`}>
                           {t('tables.slotCount', { count: snapshot.slots.length })}
                         </span>
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="fmx-card__body">
-                      <Table className="fmx-table">
+                    <CardContent className={FMX_CARD_BODY_CLASS}>
+                      <Table className={FMX_TABLE_CLASS}>
                         <TableHeader>
                           <TableRow>
                             <TableHead>{t('tables.colAvail')}</TableHead>
@@ -717,12 +770,11 @@ export default function UnifiedFileStage({
                             {snapshot.slots.map((slot, idx) => {
                               const isSelected = idx === selectedRowIdx;
                               const isHl = hlSlotOffsets.has(slot.offset);
-                              const rowClass = [
-                                'fmx-row',
-                                isSelected ? 'is-selected' : '',
-                                slot.deleted ? 'is-deleted' : '',
-                                isHl ? (slot.deleted ? 'is-active' : 'is-match') : '',
-                              ].filter(Boolean).join(' ');
+                              const rowClass = fmxRowClass({
+                                selected: isSelected,
+                                deleted: slot.deleted,
+                                matched: isHl && !slot.deleted,
+                              });
 
                               return (
                                 <motion.tr
@@ -738,21 +790,21 @@ export default function UnifiedFileStage({
                                 >
                                   <TableCell
                                     id={`fmx-x-av-${slot.offset}`}
-                                    className="fmx-cell-tombstone ltr-keep"
+                                    className={`${FMX_CELL_TOMBSTONE_CLASS} ltr-keep`}
                                   >
                                     <button
                                       type="button"
-                                      className="fmx-row-btn"
+                                      className={FMX_ROW_BTN_CLASS}
                                       onClick={() => onSelectRow(idx)}
                                       aria-pressed={isSelected}
                                     >
                                       {slot.deleted ? (
-                                        <span className="fmx-tombstone">
+                                        <span className={FMX_TOMBSTONE_CLASS}>
                                           {formatTombstone(slot.nextAvail, slot.size)}
                                         </span>
                                       ) : (
-                                        <span className="fmx-live-badge">
-                                          <span className="fmx-live-dot" aria-hidden="true" />
+                                        <span className={FMX_LIVE_BADGE_CLASS}>
+                                          <span className={FMX_LIVE_DOT_CLASS} aria-hidden="true" />
                                           {t('tables.statusLive')}
                                         </span>
                                       )}
@@ -762,7 +814,7 @@ export default function UnifiedFileStage({
                                   <TableCell className="font-mono ltr-keep">
                                     {slot.size}B
                                     {slot.internalWaste > 0 && (
-                                      <span className="fmx-waste-tag" title={t('metrics.internalFrag')}>
+                                      <span className={FMX_WASTE_TAG_CLASS} title={t('metrics.internalFrag')}>
                                         +{slot.internalWaste}
                                       </span>
                                     )}
@@ -772,12 +824,12 @@ export default function UnifiedFileStage({
                                   </TableCell>
                                   <TableCell>
                                     {slot.deleted ? (
-                                      <span className="fmx-reclaimable">{t('tables.reclaimable')}</span>
+                                      <span className={FMX_RECLAIMABLE_CLASS}>{t('tables.reclaimable')}</span>
                                     ) : (
                                       slot.composer
                                     )}
                                   </TableCell>
-                                  <TableCell className="fmx-cell-title">
+                                  <TableCell className={FMX_CELL_TITLE_CLASS}>
                                     {slot.deleted ? '' : slot.title}
                                   </TableCell>
                                 </motion.tr>
@@ -790,11 +842,11 @@ export default function UnifiedFileStage({
                   </Card>
 
                   {/* Grouped Physical Byte Tape */}
-                  <Card size="sm" className="fmx-card">
-                    <CardHeader className="fmx-card__head">
-                      <CardTitle className="fmx-card__title">{t('tape.title')}</CardTitle>
+                  <Card size="sm" className={FMX_CARD_CLASS}>
+                    <CardHeader className={FMX_CARD_HEAD_CLASS}>
+                      <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tape.title')}</CardTitle>
                       <CardAction>
-                        <span className="fmx-card__meta ltr-keep">
+                        <span className={`${FMX_CARD_META_CLASS} ltr-keep`}>
                           {t('tape.byteCount', {
                             count: snapshot.tape.length,
                             mode: t(`formats.${fieldMode}`),
@@ -802,24 +854,23 @@ export default function UnifiedFileStage({
                         </span>
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="fmx-tape-wrap">
-                      <div className="fmx-tape-groups ltr-keep" dir="ltr">
+                    <CardContent className={FMX_TAPE_WRAP_CLASS}>
+                      <div className={`${FMX_TAPE_GROUPS_CLASS} ltr-keep`} dir="ltr">
                         {tapeGroups.map(({ slot, slotIndex, cells }) => {
                           const isSelected = slotIndex === selectedRowIdx;
                           const isActiveSlot = hlSlotOffsets.has(slot.offset);
                           return (
                             <div
                               key={slot.id}
-                              className={[
-                                'fmx-tape-group',
-                                slot.deleted ? 'is-deleted' : '',
-                                isSelected ? 'is-selected' : '',
-                                isActiveSlot ? 'is-active' : '',
-                              ].filter(Boolean).join(' ')}
+                              className={fmxTapeGroupClass({
+                                deleted: slot.deleted,
+                                selected: isSelected,
+                                active: isActiveSlot,
+                              })}
                             >
                               <button
                                 type="button"
-                                className="fmx-tape-group__head"
+                                className={FMX_TAPE_GROUP_HEAD_CLASS}
                                 onClick={() => onSelectRow(slotIndex)}
                               >
                                 <span className="font-mono">@{slot.offset}</span>
@@ -829,7 +880,7 @@ export default function UnifiedFileStage({
                                     : slot.pk}
                                 </span>
                               </button>
-                              <div className="fmx-tape-cells">
+                              <div className={FMX_TAPE_CELLS_CLASS}>
                                 {cells.map((cell) => {
                                   const ioRank = ioOrderMap.get(cell.offset);
                                   const isIo = ioRank !== undefined;
@@ -844,15 +895,12 @@ export default function UnifiedFileStage({
                                           ? byteSweepTransition(ioRank, speed, reduceMotion)
                                           : { duration: 0.12 }
                                       }
-                                      className={[
-                                        'fmx-bcell',
-                                        `kind-${cell.kind}`,
-                                        isSpace ? 'kind-space' : '',
-                                        isIo ? 'kind-io' : '',
-                                      ].filter(Boolean).join(' ')}
+                                      className={fmxBcellClass({ kind: cell.kind, isIo })}
                                     >
-                                      <span className="fmx-bcell__ch">{displayCh}</span>
-                                      <span className="fmx-bcell__off">{cell.offset}</span>
+                                      <span className={isSpace ? FMX_BCELL_CH_SPACE_CLASS : FMX_BCELL_CH_CLASS}>
+                                        {displayCh}
+                                      </span>
+                                      <span className={FMX_BCELL_OFF_CLASS}>{cell.offset}</span>
                                     </motion.span>
                                   );
                                 })}
@@ -866,17 +914,19 @@ export default function UnifiedFileStage({
                 </div>
 
                 {/* RIGHT COLUMN: Primary Index -> Secondary Index -> Label ID List */}
-                <div className="fmx-right-stack">
+                <div className={FMX_RIGHT_STACK_CLASS}>
                   {/* Top-Right: Primary Index */}
-                  <Card size="sm" className="fmx-card">
-                    <CardHeader className="fmx-card__head">
-                      <CardTitle className="fmx-card__title">{t('tables.primaryTitle')}</CardTitle>
+                  <Card size="sm" className={FMX_CARD_CLASS}>
+                    <CardHeader className={FMX_CARD_HEAD_CLASS}>
+                      <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tables.primaryTitle')}</CardTitle>
                       <CardAction>
-                        <span className="fmx-card__meta ltr-keep">{t('tables.primaryMeta')}</span>
+                        <span className={`${FMX_CARD_META_CLASS} ltr-keep`}>
+                          {t('tables.primaryMeta')}
+                        </span>
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="fmx-card__body">
-                      <Table className="fmx-table">
+                    <CardContent className={FMX_CARD_BODY_CLASS}>
+                      <Table className={FMX_TABLE_CLASS}>
                         <TableHeader>
                           <TableRow>
                             <TableHead>{t('tables.colPrimaryKey')}</TableHead>
@@ -897,24 +947,23 @@ export default function UnifiedFileStage({
                                 layout={reduceMotion ? false : 'position'}
                                 transition={rowSpring}
                                 data-slot="table-row"
-                                className={[
-                                  'fmx-row',
-                                  isHl ? 'is-active' : '',
-                                  inWindow && !isHl ? 'is-window' : '',
-                                ].filter(Boolean).join(' ')}
+                                className={fmxRowClass({
+                                  active: isHl,
+                                  windowed: inWindow && !isHl,
+                                })}
                               >
                                 <TableCell id={`fmx-x-pi-${entry.pk}`} className="font-mono ltr-keep">
                                   <button
                                     type="button"
-                                    className="fmx-row-btn"
+                                    className={FMX_ROW_BTN_CLASS}
                                     onClick={() => onSelectByPk(entry.pk)}
                                   >
                                     <strong>{entry.pk}</strong>
                                     {(isLo || isMid || isHi) && (
-                                      <span className="fmx-bs-tags">
-                                        {isLo && <span className="fmx-bs-tag">lo</span>}
-                                        {isMid && <span className="fmx-bs-tag is-mid">mid</span>}
-                                        {isHi && <span className="fmx-bs-tag">hi</span>}
+                                      <span className={FMX_BS_TAGS_CLASS}>
+                                        {isLo && <span className={FMX_BS_TAG_CLASS}>lo</span>}
+                                        {isMid && <span className={FMX_BS_TAG_MID_CLASS}>mid</span>}
+                                        {isHi && <span className={FMX_BS_TAG_CLASS}>hi</span>}
                                       </span>
                                     )}
                                   </button>
@@ -929,9 +978,9 @@ export default function UnifiedFileStage({
                   </Card>
 
                   {/* Middle-Right: Secondary Index */}
-                  <Card size="sm" className="fmx-card">
-                    <CardHeader className="fmx-card__head">
-                      <CardTitle className="fmx-card__title">{t('tables.secondaryTitle')}</CardTitle>
+                  <Card size="sm" className={FMX_CARD_CLASS}>
+                    <CardHeader className={FMX_CARD_HEAD_CLASS}>
+                      <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tables.secondaryTitle')}</CardTitle>
                       <CardAction>
                         <ToggleGroup
                           type="single"
@@ -941,21 +990,20 @@ export default function UnifiedFileStage({
                           }}
                           variant="outline"
                           size="sm"
-                          className="fmx-mini-toggle"
                           aria-label={t('tables.secondaryViewLabel')}
                         >
-                          <ToggleGroupItem value="linked" className="fmx-mini-toggle__item">
+                          <ToggleGroupItem value="linked" className={FMX_TOGGLE_ITEM_CLASS}>
                             {t('tables.viewLinked')}
                           </ToggleGroupItem>
-                          <ToggleGroupItem value="flat" className="fmx-mini-toggle__item">
+                          <ToggleGroupItem value="flat" className={FMX_TOGGLE_ITEM_CLASS}>
                             {t('tables.viewFlat')}
                           </ToggleGroupItem>
                         </ToggleGroup>
                       </CardAction>
                     </CardHeader>
-                    <CardContent className="fmx-card__body">
+                    <CardContent className={FMX_CARD_BODY_CLASS}>
                       {secondaryView === 'linked' ? (
-                        <Table className="fmx-table">
+                        <Table className={FMX_TABLE_CLASS}>
                           <TableHeader>
                             <TableRow>
                               <TableHead>{t('tables.colComposer')}</TableHead>
@@ -972,12 +1020,12 @@ export default function UnifiedFileStage({
                                   layout={reduceMotion ? false : 'position'}
                                   transition={rowSpring}
                                   data-slot="table-row"
-                                  className={['fmx-row', isHl ? 'is-match' : ''].filter(Boolean).join(' ')}
+                                  className={fmxRowClass({ matched: isHl })}
                                 >
                                   <TableCell>
                                     <button
                                       type="button"
-                                      className="fmx-row-btn"
+                                      className={FMX_ROW_BTN_CLASS}
                                       onClick={() => onSelectByComposer(row.secKey)}
                                     >
                                       <strong>{row.secKey}</strong>
@@ -990,7 +1038,7 @@ export default function UnifiedFileStage({
                           </TableBody>
                         </Table>
                       ) : (
-                        <Table className="fmx-table">
+                        <Table className={FMX_TABLE_CLASS}>
                           <TableHeader>
                             <TableRow>
                               <TableHead>{t('tables.colComposer')}</TableHead>
@@ -1004,16 +1052,12 @@ export default function UnifiedFileStage({
                               return (
                                 <TableRow
                                   key={`flat-${node.idx}`}
-                                  className={[
-                                    'fmx-row',
-                                    isHl ? 'is-match' : '',
-                                    isStale ? 'is-deleted' : '',
-                                  ].filter(Boolean).join(' ')}
+                                  className={fmxRowClass({ matched: isHl, deleted: isStale })}
                                 >
                                   <TableCell>
                                     <button
                                       type="button"
-                                      className="fmx-row-btn"
+                                      className={FMX_ROW_BTN_CLASS}
                                       onClick={() => onSelectByPk(node.pk)}
                                     >
                                       <strong>{node.secKey}</strong>
@@ -1022,7 +1066,7 @@ export default function UnifiedFileStage({
                                   <TableCell className="font-mono ltr-keep">
                                     {node.ref}
                                     {isStale && (
-                                      <span className="fmx-stale-tag">{t('tables.staleTag')}</span>
+                                      <span className={FMX_STALE_TAG_CLASS}>{t('tables.staleTag')}</span>
                                     )}
                                   </TableCell>
                                 </TableRow>
@@ -1036,17 +1080,17 @@ export default function UnifiedFileStage({
 
                   {/* Bottom-Right: Label ID List (Inverted Linked List) */}
                   {secondaryView === 'linked' && (
-                    <Card size="sm" className="fmx-card">
-                      <CardHeader className="fmx-card__head">
-                        <CardTitle className="fmx-card__title">{t('tables.labelListTitle')}</CardTitle>
+                    <Card size="sm" className={FMX_CARD_CLASS}>
+                      <CardHeader className={FMX_CARD_HEAD_CLASS}>
+                        <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tables.labelListTitle')}</CardTitle>
                         <CardAction>
-                          <span className="fmx-card__meta ltr-keep">
+                          <span className={`${FMX_CARD_META_CLASS} ltr-keep`}>
                             {binding === 'late' ? t('tables.labelMetaLate') : t('tables.labelMetaEarly')}
                           </span>
                         </CardAction>
                       </CardHeader>
-                      <CardContent className="fmx-card__body">
-                        <Table className="fmx-table">
+                      <CardContent className={FMX_CARD_BODY_CLASS}>
+                        <Table className={FMX_TABLE_CLASS}>
                           <TableHeader>
                             <TableRow>
                               <TableHead>#</TableHead>
@@ -1066,22 +1110,21 @@ export default function UnifiedFileStage({
                                   layout={reduceMotion ? false : 'position'}
                                   transition={rowSpring}
                                   data-slot="table-row"
-                                  className={[
-                                    'fmx-row',
-                                    isStale ? 'is-deleted' : '',
-                                    isHl && !isStale ? 'is-match' : '',
-                                  ].filter(Boolean).join(' ')}
+                                  className={fmxRowClass({
+                                    deleted: isStale,
+                                    matched: isHl && !isStale,
+                                  })}
                                 >
                                   <TableCell className="font-mono ltr-keep">{node.idx}</TableCell>
                                   <TableCell className="font-mono ltr-keep">
                                     <button
                                       type="button"
-                                      className="fmx-row-btn"
+                                      className={FMX_ROW_BTN_CLASS}
                                       onClick={() => onSelectByPk(node.pk)}
                                     >
                                       <strong>{node.ref}</strong>
                                       {isStale && (
-                                        <span className="fmx-stale-tag">{t('tables.staleTag')}</span>
+                                        <span className={FMX_STALE_TAG_CLASS}>{t('tables.staleTag')}</span>
                                       )}
                                     </button>
                                   </TableCell>
@@ -1110,21 +1153,21 @@ export default function UnifiedFileStage({
         </div>
 
         {/* Legend */}
-        <div className="fmx-legend" aria-label={t('legend.ariaLabel')}>
-          <span className="fmx-legend__item">
-            <span className="fmx-legend__line is-coral" aria-hidden="true" />
+        <div className={FMX_LEGEND_CLASS} aria-label={t('legend.ariaLabel')}>
+          <span className={FMX_LEGEND_ITEM_CLASS}>
+            <span className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.coral}`} aria-hidden="true" />
             {t('legend.avail')}
           </span>
-          <span className="fmx-legend__item">
-            <span className="fmx-legend__line is-accent" aria-hidden="true" />
+          <span className={FMX_LEGEND_ITEM_CLASS}>
+            <span className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.accent}`} aria-hidden="true" />
             {t('legend.primary')}
           </span>
-          <span className="fmx-legend__item">
-            <span className="fmx-legend__line is-cobalt" aria-hidden="true" />
+          <span className={FMX_LEGEND_ITEM_CLASS}>
+            <span className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.cobalt}`} aria-hidden="true" />
             {t('legend.secondary')}
           </span>
-          <span className="fmx-legend__item">
-            <span className="fmx-legend__line is-sage" aria-hidden="true" />
+          <span className={FMX_LEGEND_ITEM_CLASS}>
+            <span className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.sage}`} aria-hidden="true" />
             {t('legend.lookup')}
           </span>
         </div>

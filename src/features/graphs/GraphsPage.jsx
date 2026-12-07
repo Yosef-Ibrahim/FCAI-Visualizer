@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useParams } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { codeSnippets, complexity } from '../../data/algorithmData.js';
+import { VIZ_BODY_CLASS, VIZ_PAGE_CLASS } from '../../shared/styles/vizShell.js';
 import GraphCodeDrawer from './components/GraphCodeDrawer.jsx';
 import GraphSetupRail from './components/GraphSetupRail.jsx';
 import GraphStage from './components/GraphStage.jsx';
@@ -49,7 +50,7 @@ export default function GraphsPage() {
   const activeLine = step?.codeLines?.[effectiveLang] ?? -1;
 
   return (
-    <div className="gx-page">
+    <div className={VIZ_PAGE_CLASS}>
       <GraphsHeader
         algo={algo}
         onAlgoChange={goToAlgo}
@@ -73,7 +74,7 @@ export default function GraphsPage() {
         onSpeedChange={(next) => useGraphsStore.getState().setSpeed(next)}
       />
 
-      <div className="gx-body">
+      <div className={VIZ_BODY_CLASS}>
         <GraphSetupRail
           nodeCount={nodeCount}
           onNodeCountChange={(count) => useGraphsStore.getState().setNodeCount(count)}

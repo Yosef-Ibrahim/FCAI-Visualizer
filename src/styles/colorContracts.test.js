@@ -1,16 +1,28 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const stylesheet = readFileSync(new URL('./tailwind.css', import.meta.url), 'utf8');
-const appStyles = stylesheet.slice(stylesheet.indexOf('@layer app {'));
+// `theme.css` owns the token map and the runtime palettes; `tailwind.css` is the
+// entry that composes the partials and keeps the remaining app styles.
+const tokens = readFileSync(new URL('./theme.css', import.meta.url), 'utf8');
+const languageSwitcher = readFileSync(
+  new URL('../shared/layout/LanguageSwitcher.jsx', import.meta.url),
+  'utf8',
+);
 
-function themeBlock(selector) {
-  const selectorIndex = appStyles.indexOf(`${selector} {`);
-  if (selectorIndex < 0) throw new Error(`Missing theme selector: ${selector}`);
-
-  const openBrace = appStyles.indexOf('{', selectorIndex);
-  const closeBrace = appStyles.indexOf('}', openBrace);
-  return appStyles.slice(openBrace + 1, closeBrace);
+// `theme.css` declares `:root` more than once: the shadcn token map, the runtime
+// palette every contrast check reads, and the compact-header override. Pick the
+// block that actually declares the palette.
+function themeBlock(selector, marker) {
+  const needle = `${selector} {`;
+  let selectorIndex = tokens.indexOf(needle);
+  while (selectorIndex >= 0) {
+    const openBrace = selectorIndex + needle.length - 1;
+    const closeBrace = tokens.indexOf('}', openBrace);
+    const body = tokens.slice(openBrace + 1, closeBrace);
+    if (!marker || body.includes(marker)) return body;
+    selectorIndex = tokens.indexOf(needle, openBrace);
+  }
+  throw new Error(`Missing theme selector: ${selector}`);
 }
 
 function color(block, name) {
@@ -38,20 +50,20 @@ function expectContrast(foreground, background, minimum) {
   expect(contrast(foreground, background)).toBeGreaterThanOrEqual(minimum);
 }
 
-const light = themeBlock(':root');
-const dark = themeBlock('[data-theme="dark"]');
+const light = themeBlock(':root', '--bg:');
+const dark = themeBlock('[data-theme="dark"]', '--bg:');
 
 describe('theme color contracts', () => {
   it('maps shadcn utilities to distinct semantic roles', () => {
-    expect(stylesheet).toMatch(/--primary-foreground:\s*var\(--accent-ink\)/);
-    expect(stylesheet).toMatch(/--destructive-foreground:\s*var\(--destructive-ink\)/);
-    expect(stylesheet).toMatch(/--color-primary-foreground:\s*var\(--primary-foreground\)/);
-    expect(stylesheet).toMatch(/--color-destructive:\s*var\(--destructive-text\)/);
-    expect(stylesheet).toMatch(/--color-destructive-foreground:\s*var\(--destructive-foreground\)/);
-    expect(stylesheet).toMatch(/--color-warning:\s*var\(--warning-text\)/);
-    expect(stylesheet).toMatch(/--color-input:\s*var\(--input\)/);
-    expect(stylesheet).toMatch(/--input:\s*var\(--input-border\)/);
-    expect(stylesheet).toMatch(/--color-input-background:\s*var\(--input-bg\)/);
+    expect(tokens).toMatch(/--primary-foreground:\s*var\(--accent-ink\)/);
+    expect(tokens).toMatch(/--destructive-foreground:\s*var\(--destructive-ink\)/);
+    expect(tokens).toMatch(/--color-primary-foreground:\s*var\(--primary-foreground\)/);
+    expect(tokens).toMatch(/--color-destructive:\s*var\(--destructive-text\)/);
+    expect(tokens).toMatch(/--color-destructive-foreground:\s*var\(--destructive-foreground\)/);
+    expect(tokens).toMatch(/--color-warning:\s*var\(--warning-text\)/);
+    expect(tokens).toMatch(/--color-input:\s*var\(--input\)/);
+    expect(tokens).toMatch(/--input:\s*var\(--input-border\)/);
+    expect(tokens).toMatch(/--color-input-background:\s*var\(--input-bg\)/);
   });
 
   it('keeps subtle text readable on app surfaces in both themes', () => {
@@ -76,7 +88,28 @@ describe('theme color contracts', () => {
   it('pairs filled primary and destructive controls with accessible foregrounds', () => {
     for (const theme of [light, dark]) {
       expectContrast(color(theme, 'accent-ink'), color(theme, 'accent'), 4.5);
+      expectContrast(color(theme, 'accent-ink'), color(theme, 'accent-hover'), 4.5);
       expectContrast(color(theme, 'destructive-ink'), color(theme, 'destructive-text'), 4.5);
+    }
+  });
+
+  it('keeps the primary accent readable as text on app surfaces', () => {
+    for (const theme of [light, dark]) {
+      for (const surface of ['surface', 'surface2']) {
+        expectContrast(color(theme, 'accent'), color(theme, surface), 4.5);
+      }
+    }
+  });
+
+  it('reserves the lime highlight for fills and dark-theme text', () => {
+    for (const theme of [light, dark]) {
+      expectContrast(color(theme, 'highlight-ink'), color(theme, 'highlight'), 4.5);
+    }
+    for (const theme of ['surface', 'surface2']) {
+      expectContrast(color(dark, 'highlight'), color(dark, theme), 4.5);
+    }
+    for (const theme of ['surface', 'surface2']) {
+      expect(contrast(color(light, 'highlight'), color(light, theme))).toBeLessThan(3);
     }
   });
 
@@ -84,5 +117,14 @@ describe('theme color contracts', () => {
     for (const theme of [light, dark]) {
       expectContrast(color(theme, 'input-border'), color(theme, 'input-bg'), 3);
     }
+  });
+
+  // The language menu tints the focused row, but shadcn's
+  // `focus:**:text-accent-foreground` variant keeps forcing the primary ink on
+  // the row's descendants, which is white in the light theme.
+  it('resets the language menu row ink so it never lands white on the tint', () => {
+    expect(languageSwitcher).toContain(
+      '[&:is(:hover,:focus):not([data-state=checked])_*]:text-foreground',
+    );
   });
 });

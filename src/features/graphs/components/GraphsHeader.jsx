@@ -3,7 +3,16 @@
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_DESCRIPTION_CLASS,
+  VIZ_EYEBROW_CLASS,
+  VIZ_HEADER_CLASS,
+  VIZ_STATS_CLASS,
+  VIZ_STAT_VALUE_CLASS,
+  VIZ_TITLE_CLASS,
+} from '@/shared/styles/vizShell.js';
 import { GRAPH_VISUALIZER_ALGOS } from '../engine/index.js';
+import { GX_CHIP_CLASS, GX_HEADER_COPY_CLASS, GX_HEADER_META_CLASS, GX_TABS_LIST_CLASS } from '../gxStyles.js';
 
 const COMPLEXITY_ROWS = ['access', 'search', 'insert', 'delete', 'space'];
 
@@ -30,48 +39,48 @@ export default function GraphsHeader({
   const title = tCommon(`algorithms:${algo}.name`, { defaultValue: algo.toUpperCase() });
 
   return (
-    <header className="gx-header">
-      <div className="gx-header__copy">
-        <p className="gx-eyebrow">{t('title')}</p>
-        <h1 className="gx-title">{title}</h1>
-        <p className="gx-description">{t(`algos.${algo}.description`)}</p>
+    <header className={VIZ_HEADER_CLASS}>
+      <div className={GX_HEADER_COPY_CLASS}>
+        <p className={VIZ_EYEBROW_CLASS}>{t('title')}</p>
+        <h1 className={VIZ_TITLE_CLASS}>{title}</h1>
+        <p className={VIZ_DESCRIPTION_CLASS}>{t(`algos.${algo}.description`)}</p>
       </div>
 
-      <div className="gx-header__meta">
+      <div className={GX_HEADER_META_CLASS}>
         <Tabs
           value={algo}
           onValueChange={(value) => {
             if (value) onAlgoChange(value);
           }}
         >
-          <TabsList className="gx-tabs__list" aria-label={t('tabs.aria')}>
+          <TabsList className={GX_TABS_LIST_CLASS} aria-label={t('tabs.aria')}>
             {GRAPH_VISUALIZER_ALGOS.map((id) => (
-              <TabsTrigger key={id} value={id} className="gx-tabs__trigger">
+              <TabsTrigger key={id} value={id}>
                 {tCommon(`algorithms:${id}.name`, { defaultValue: id.toUpperCase() })}
               </TabsTrigger>
             ))}
           </TabsList>
         </Tabs>
 
-        <div className="gx-stats">
-          <Badge variant="secondary" className="gx-stat">
+        <div className={VIZ_STATS_CLASS}>
+          <Badge variant="secondary">
             <span>{t('stats.nodes')}</span>
-            <span className="gx-stat__value">{nodeCount}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{nodeCount}</span>
           </Badge>
-          <Badge variant="secondary" className="gx-stat">
+          <Badge variant="secondary">
             <span>{t('stats.edges')}</span>
-            <span className="gx-stat__value">{edgeCount}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{edgeCount}</span>
           </Badge>
-          <Badge variant="secondary" className="gx-stat">
+          <Badge variant="secondary">
             <span>{t('stats.start')}</span>
-            <span className="gx-stat__value">{start}</span>
+            <span className={VIZ_STAT_VALUE_CLASS}>{start}</span>
           </Badge>
         </div>
 
         {complexity && (
-          <div className="gx-complexity" aria-label={t('complexity.aria')}>
+          <div className={VIZ_STATS_CLASS} aria-label={t('complexity.aria')}>
             {COMPLEXITY_ROWS.map((row) => (
-              <Badge key={row} variant="outline" className="gx-chip">
+              <Badge key={row} variant="outline" className={GX_CHIP_CLASS}>
                 <span>{t(`complexity.${row}`)}</span>
                 <code>{complexity[row]}</code>
               </Badge>

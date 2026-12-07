@@ -38,7 +38,10 @@ export default function CompressionShell({ part, state, actions }) {
 
   return (
     <div className="cx-page page animate-in">
-      <Link className="back-link" to="/courses/information-theory-compression">
+      <Link
+        className="mb-[18px] inline-flex items-center gap-[7px] text-[11px] font-[750] text-muted-foreground hover:text-link"
+        to="/courses/information-theory-compression"
+      >
         <ArrowLeft size={15} className="rtl-flip" />
         {t('catalog:compression.backToCourse')}
       </Link>

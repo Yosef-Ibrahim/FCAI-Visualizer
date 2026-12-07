@@ -17,6 +17,20 @@ import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';
+import {
+  FMX_FIELD_CLASS,
+  FMX_FORM_CLASS,
+  FMX_GRID_2_CLASS,
+  FMX_INLINE_ACTION_CLASS,
+  FMX_MAINTENANCE_CLASS,
+  FMX_RAIL_CLASS,
+  FMX_SECTION_ROW_CLASS,
+  FMX_SECTION_TITLE_CLASS,
+  FMX_SELECTED_TAG_CLASS,
+  FMX_TAB_PANEL_CLASS,
+  FMX_TABS_LIST_CLASS,
+  FMX_TABS_TRIGGER_CLASS,
+} from '../fmxStyles.js';
 
 /**
  * @param {{
@@ -72,33 +86,32 @@ export default function FileManagementRail({
   const canMutateSelected = Boolean(selectedSlot && !selectedSlot.deleted);
 
   return (
-    <aside className="fmx-rail" aria-label={t('controls.ariaLabel')}>
+    <aside className={FMX_RAIL_CLASS} aria-label={t('controls.ariaLabel')}>
       <Tabs
         value={railTab}
         onValueChange={(value) => { if (value) onRailTabChange(value); }}
-        className="fmx-tabs"
       >
-        <TabsList className="fmx-tabs__list">
-          <TabsTrigger value="mutate" className="fmx-tabs__trigger">
+        <TabsList className={FMX_TABS_LIST_CLASS}>
+          <TabsTrigger value="mutate" className={FMX_TABS_TRIGGER_CLASS}>
             {t('controls.tabs.records')}
           </TabsTrigger>
-          <TabsTrigger value="search" className="fmx-tabs__trigger">
+          <TabsTrigger value="search" className={FMX_TABS_TRIGGER_CLASS}>
             {t('controls.tabs.search')}
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="mutate" className="fmx-tab-panel">
+        <TabsContent value="mutate" className={FMX_TAB_PANEL_CLASS}>
           <form
-            className="fmx-form"
+            className={FMX_FORM_CLASS}
             onSubmit={(event) => {
               event.preventDefault();
               onInsert();
             }}
             noValidate
           >
-            <h2 className="fmx-section-title">{t('controls.insertHeading')}</h2>
-            <div className="fmx-grid-2">
-              <label className="fmx-field">
+            <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.insertHeading')}</h2>
+            <div className={FMX_GRID_2_CLASS}>
+              <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.pkLabel')}</span>
                 <Input
                   value={draftInsert.pk}
@@ -108,7 +121,7 @@ export default function FileManagementRail({
                   autoComplete="off"
                 />
               </label>
-              <label className="fmx-field">
+              <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.composerLabel')}</span>
                 <Input
                   value={draftInsert.composer}
@@ -118,7 +131,7 @@ export default function FileManagementRail({
                 />
               </label>
             </div>
-            <label className="fmx-field">
+            <label className={FMX_FIELD_CLASS}>
               <span>{t('controls.titleLabel')}</span>
               <Input
                 value={draftInsert.title}
@@ -136,21 +149,21 @@ export default function FileManagementRail({
           <Separator />
 
           <form
-            className="fmx-form"
+            className={FMX_FORM_CLASS}
             onSubmit={(event) => {
               event.preventDefault();
               onUpdate();
             }}
             noValidate
           >
-            <div className="fmx-section-row">
-              <h2 className="fmx-section-title">{t('controls.updateHeading')}</h2>
-              <span className="fmx-selected-tag ltr-keep">
+            <div className={FMX_SECTION_ROW_CLASS}>
+              <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.updateHeading')}</h2>
+              <span className={`${FMX_SELECTED_TAG_CLASS} ltr-keep`}>
                 {canMutateSelected ? selectedSlot?.pk : `#${selectedRowIdx}`}
               </span>
             </div>
-            <div className="fmx-grid-2">
-              <label className="fmx-field">
+            <div className={FMX_GRID_2_CLASS}>
+              <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.composerLabel')}</span>
                 <Input
                   value={draftUpdate.composer}
@@ -159,7 +172,7 @@ export default function FileManagementRail({
                   autoComplete="off"
                 />
               </label>
-              <label className="fmx-field">
+              <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.titleLabel')}</span>
                 <Input
                   value={draftUpdate.title}
@@ -169,7 +182,7 @@ export default function FileManagementRail({
                 />
               </label>
             </div>
-            <div className="fmx-grid-2">
+            <div className={FMX_GRID_2_CLASS}>
               <Button
                 type="submit"
                 variant="outline"
@@ -191,17 +204,17 @@ export default function FileManagementRail({
           </form>
         </TabsContent>
 
-        <TabsContent value="search" className="fmx-tab-panel">
+        <TabsContent value="search" className={FMX_TAB_PANEL_CLASS}>
           <form
-            className="fmx-form"
+            className={FMX_FORM_CLASS}
             onSubmit={(event) => {
               event.preventDefault();
               onSearchPk();
             }}
             noValidate
           >
-            <h2 className="fmx-section-title">{t('controls.searchPkHeading')}</h2>
-            <div className="fmx-inline-action">
+            <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.searchPkHeading')}</h2>
+            <div className={FMX_INLINE_ACTION_CLASS}>
               <Input
                 value={draftSearchPk}
                 onChange={(event) => onSearchPkDraftChange(event.target.value)}
@@ -220,15 +233,15 @@ export default function FileManagementRail({
           <Separator />
 
           <form
-            className="fmx-form"
+            className={FMX_FORM_CLASS}
             onSubmit={(event) => {
               event.preventDefault();
               onSearchSec();
             }}
             noValidate
           >
-            <h2 className="fmx-section-title">{t('controls.searchSecHeading')}</h2>
-            <div className="fmx-inline-action">
+            <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.searchSecHeading')}</h2>
+            <div className={FMX_INLINE_ACTION_CLASS}>
               <Input
                 value={draftSearchSec}
                 onChange={(event) => onSearchSecDraftChange(event.target.value)}
@@ -246,7 +259,7 @@ export default function FileManagementRail({
       </Tabs>
 
       {notice?.type === 'error' && (
-        <Alert variant="destructive" className="fmx-notice">
+        <Alert variant="destructive">
           <AlertCircle className="size-4" />
           <AlertDescription>
             {t(notice.key.replace(/^fileManagement:/, ''))}
@@ -256,9 +269,9 @@ export default function FileManagementRail({
 
       <Separator />
 
-      <div className="fmx-maintenance">
-        <h2 className="fmx-section-title">{t('controls.maintenanceHeading')}</h2>
-        <div className="fmx-grid-2">
+      <div className={FMX_MAINTENANCE_CLASS}>
+        <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.maintenanceHeading')}</h2>
+        <div className={FMX_GRID_2_CLASS}>
           <Button type="button" variant="outline" size="sm" onClick={onSeqScan}>
             <ScanLine className="size-3.5" />
             {t('controls.seqScan')}

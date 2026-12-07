@@ -1,4 +1,27 @@
 import { useT } from '@/hooks/useT';
+import {
+  GANTT_AXIS_CLASS,
+  GANTT_AXIS_TICKS_CLASS,
+  GANTT_BAR_TEXT_CLASS,
+  GANTT_CLASS,
+  GANTT_CURSOR_CLASS,
+  GANTT_LABEL_CLASS,
+  GANTT_NAME_CLASS,
+  GANTT_RANGE_CLASS,
+  GANTT_ROWS_CLASS,
+  GANTT_ROW_ACTIVE_CLASS,
+  GANTT_ROW_CLASS,
+  GANTT_SCROLL_CLASS,
+  GANTT_TRACK_CLASS,
+  GREEDY_HEAD_CLASS,
+  GREEDY_HEAD_TITLE_CLASS,
+  GREEDY_LEGEND_CLASS,
+  GREEDY_LEGEND_ITEM_CLASS,
+  GREEDY_VIEW_CLASS,
+  ganttBarClass,
+  greedyDotClass,
+  statusPillClass,
+} from '../adxStyles.js';
 
 export default function IntervalTimelineView({ greedy }) {
   const t = useT('greedy');
@@ -22,28 +45,28 @@ export default function IntervalTimelineView({ greedy }) {
     : null;
 
   return (
-    <div className="greedy-view-wrap">
-      <div className="greedy-view-head">
-        <h3>{t('views.activity.title')}</h3>
-        <div className="greedy-legend">
-          <span className="greedy-legend-item">
-            <span className="greedy-dot greedy-dot--accepted" aria-hidden="true" />
+    <div className={GREEDY_VIEW_CLASS}>
+      <div className={GREEDY_HEAD_CLASS}>
+        <h3 className={GREEDY_HEAD_TITLE_CLASS}>{t('views.activity.title')}</h3>
+        <div className={GREEDY_LEGEND_CLASS}>
+          <span className={GREEDY_LEGEND_ITEM_CLASS}>
+            <span className={greedyDotClass('accepted')} aria-hidden="true" />
             {t('views.activity.accepted')}
           </span>
-          <span className="greedy-legend-item">
-            <span className="greedy-dot greedy-dot--rejected" aria-hidden="true" />
+          <span className={GREEDY_LEGEND_ITEM_CLASS}>
+            <span className={greedyDotClass('rejected')} aria-hidden="true" />
             {t('views.activity.rejected')}
           </span>
-          <span className="greedy-legend-item">
-            <span className="greedy-dot greedy-dot--active" aria-hidden="true" />
+          <span className={GREEDY_LEGEND_ITEM_CLASS}>
+            <span className={greedyDotClass('active')} aria-hidden="true" />
             {t('views.activity.active')}
           </span>
         </div>
       </div>
 
-      <div className="greedy-gantt-scroll ltr-keep" dir="ltr">
-        <div className="greedy-gantt">
-          <div className="greedy-gantt-rows">
+      <div className={`${GANTT_SCROLL_CLASS} ltr-keep`} dir="ltr">
+        <div className={GANTT_CLASS}>
+          <div className={GANTT_ROWS_CLASS}>
             {items.map((act, idx) => {
               const leftPct = ((act.start - minTime) / span) * 100;
               const widthPct = Math.max(4, ((act.end - act.start) / span) * 100);
@@ -51,47 +74,47 @@ export default function IntervalTimelineView({ greedy }) {
               const isRejected = rejectedSet.has(idx);
               const isActive = idx === activeIndex;
 
-              let statusClass = 'is-pending';
+              let state = 'pending';
               let statusLabel = t('views.activity.statusPending');
               if (isAccepted) {
-                statusClass = 'is-accepted';
+                state = 'accepted';
                 statusLabel = t('views.activity.statusAccepted');
               } else if (isRejected) {
-                statusClass = 'is-rejected';
+                state = 'rejected';
                 statusLabel = t('views.activity.statusRejected');
               } else if (isActive) {
-                statusClass = 'is-active';
+                state = 'active';
                 statusLabel = t('views.activity.statusActive');
               }
 
               return (
                 <div
                   key={`${act.name}-${act.originalIndex}`}
-                  className={`greedy-gantt-row${isActive ? ' is-row-active' : ''}`}
+                  className={isActive ? GANTT_ROW_ACTIVE_CLASS : GANTT_ROW_CLASS}
                 >
-                  <div className="greedy-gantt-label">
-                    <span className="greedy-gantt-name">{act.name}</span>
-                    <span className="greedy-gantt-range">[{act.start}, {act.end}]</span>
+                  <div className={GANTT_LABEL_CLASS}>
+                    <span className={GANTT_NAME_CLASS}>{act.name}</span>
+                    <span className={GANTT_RANGE_CLASS}>[{act.start}, {act.end}]</span>
                   </div>
 
-                  <div className="greedy-gantt-track">
+                  <div className={GANTT_TRACK_CLASS}>
                     {lastEndPct !== null && (
                       <div
-                        className="greedy-gantt-cursor"
+                        className={GANTT_CURSOR_CLASS}
                         style={{ left: `${lastEndPct}%` }}
                         aria-hidden="true"
                       />
                     )}
                     <div
-                      className={`greedy-gantt-bar ${statusClass}${isActive ? ' is-current' : ''}`}
+                      className={ganttBarClass(state)}
                       style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                       title={`${act.name}: [${act.start}, ${act.end}] — ${statusLabel}`}
                     >
-                      <span className="greedy-gantt-bar-text">{act.name}</span>
+                      <span className={GANTT_BAR_TEXT_CLASS}>{act.name}</span>
                     </div>
                   </div>
 
-                  <span className={`greedy-status-pill ${statusClass}`}>
+                  <span className={statusPillClass(state)}>
                     {statusLabel}
                   </span>
                 </div>
@@ -99,14 +122,14 @@ export default function IntervalTimelineView({ greedy }) {
             })}
           </div>
 
-          <div className="greedy-gantt-axis" aria-hidden="true">
-            <div className="greedy-gantt-axis-spacer" />
-            <div className="greedy-gantt-axis-ticks">
+          <div className={GANTT_AXIS_CLASS} aria-hidden="true">
+            <div />
+            <div className={GANTT_AXIS_TICKS_CLASS}>
               {ticks.map((val, idx) => (
-                <span key={`${val}-${idx}`} className="greedy-gantt-tick">{val}</span>
+                <span key={`${val}-${idx}`}>{val}</span>
               ))}
             </div>
-            <div className="greedy-gantt-axis-spacer-end" />
+            <div />
           </div>
         </div>
       </div>

@@ -4,6 +4,13 @@ import { Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
+import {
+  VIZ_NARRATION_CLASS,
+  VIZ_STAGE_CLASS,
+  VIZ_STAGE_LABEL_CLASS,
+  VIZ_STAGE_TOP_CLASS,
+} from '@/shared/styles/vizShell.js';
+import { DS_SCENE_CLASS } from '../dsxStyles.js';
 import ArrayScene from '../scenes/ArrayScene.jsx';
 import LinkedListScene from '../scenes/LinkedListScene.jsx';
 import QueueScene from '../scenes/QueueScene.jsx';
@@ -33,16 +40,16 @@ export default function Stage({
     : t('dataStructures:visualizer.idleNarration');
 
   return (
-    <section className="dsx-stage" aria-label={t('dataStructures:visualizer.stage')}>
-      <div className="dsx-stage__top">
-        <span className="dsx-stage__label">{t('dataStructures:visualizer.visualization')}</span>
+    <section className={VIZ_STAGE_CLASS} aria-label={t('dataStructures:visualizer.stage')}>
+      <div className={VIZ_STAGE_TOP_CLASS}>
+        <span className={VIZ_STAGE_LABEL_CLASS}>{t('dataStructures:visualizer.visualization')}</span>
         <Button type="button" variant="outline" size="sm" onClick={onOpenCode}>
           <Code2 />
           {t('dataStructures:visualizer.code.open')}
         </Button>
       </div>
 
-      <div className="dsx-stage__scene">
+      <div className={`${DS_SCENE_CLASS} [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]`}>
         {structureId === 'array' && (
           <ArrayScene
             values={values}
@@ -81,7 +88,7 @@ export default function Stage({
         )}
       </div>
 
-      <p className="dsx-narration" role="status" aria-live="polite">
+      <p className={VIZ_NARRATION_CLASS} role="status" aria-live="polite">
         {narration}
       </p>
     </section>

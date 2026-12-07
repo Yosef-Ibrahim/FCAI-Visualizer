@@ -11,6 +11,7 @@ import {
 import { useSuffix } from './useSuffix.js';
 import { SECTION_KEYS } from './utils/constants.js';
 import { layoutSuffixTree, layoutSuffixTrie } from './utils/layout.js';
+import { LOADING_CLASS } from './suffixStyles.js';
 
 function statLabelKey(section, stat) {
   return `${section}.stat${stat.charAt(0).toUpperCase()}${stat.slice(1)}`;
@@ -89,7 +90,7 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
 
   if (!isHydrated) {
     return (
-      <div className="suffix-loading" role="status">
+      <div className={LOADING_CLASS} role="status">
         {t('common.loading')}
       </div>
     );

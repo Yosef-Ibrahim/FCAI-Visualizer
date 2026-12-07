@@ -11,6 +11,25 @@ const LANGUAGES = [
   ['java', 'Java'],
 ];
 
+const WORKBENCH_CLASS = [
+  'flex min-h-0 min-w-0 flex-col overflow-hidden border-s border-border bg-surface text-foreground',
+  'max-[900px]:min-h-[320px] max-[900px]:max-h-[55vh] max-[900px]:border-s-0 max-[900px]:border-t',
+].join(' ');
+
+const BAR_CLASS = 'flex min-w-0 items-center justify-between gap-2 border-b border-border px-3 py-2.5';
+
+const BUTTON_CLASS = [
+  'min-h-7 cursor-pointer rounded-[6px] border border-border bg-surface-2 px-[7px] py-1',
+  'text-[11px] text-foreground',
+  'is-active:border-accent is-active:bg-[color-mix(in_srgb,var(--accent)_15%,var(--surface2))] is-active:text-accent',
+  'focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-2',
+].join(' ');
+
+const SELECT_CLASS = [
+  'max-w-[150px] min-h-7 rounded-[6px] border border-border bg-surface-2 px-1.5 py-[3px]',
+  'text-[11px] text-foreground focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-2',
+].join(' ');
+
 export default function AdvancedCodeWorkbench({ structure, activeStep, executionSteps, stepIndex = -1 }) {
   const t = useT();
   const data = ADVANCED_STRUCTURE_CODE[structure];
@@ -51,23 +70,36 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
   };
 
   return (
-    <aside className="advanced-code-workbench" aria-label={t('codePanel.ariaLabel')}>
-      <header className="advanced-code-header">
-        <h2><Code2 size={16} aria-hidden="true" /> {t('codePanel.title')}</h2>
-        <div className="advanced-code-mode" role="group" aria-label={t('codePanel.modeLabel')}>
-          <button type="button" aria-pressed={mode === 'visualizer'} onClick={() => setMode('visualizer')}>
+    <aside className={WORKBENCH_CLASS} aria-label={t('codePanel.ariaLabel')}>
+      <header className={BAR_CLASS}>
+        <h2 className="m-0 flex min-w-0 items-center gap-[7px] text-[13px] font-bold text-foreground">
+          <Code2 size={16} aria-hidden="true" /> {t('codePanel.title')}
+        </h2>
+        <div className="flex flex-wrap gap-[3px]" role="group" aria-label={t('codePanel.modeLabel')}>
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            aria-pressed={mode === 'visualizer'}
+            onClick={() => setMode('visualizer')}
+          >
             {t('codePanel.visualizerMode')}
           </button>
-          <button type="button" aria-pressed={mode === 'implementation'} onClick={() => setMode('implementation')}>
+          <button
+            type="button"
+            className={BUTTON_CLASS}
+            aria-pressed={mode === 'implementation'}
+            onClick={() => setMode('implementation')}
+          >
             {t('codePanel.fullImplementation')}
           </button>
         </div>
       </header>
-      <div className="advanced-code-toolbar">
+      <div className={`${BAR_CLASS} flex-wrap justify-start`}>
         {mode === 'visualizer' && (
-          <label className="advanced-code-helper">
+          <label className="flex min-w-0 items-center gap-1.5 text-[11px] text-text-muted">
             <span>{t('codePanel.helperLabel')}</span>
             <select
+              className={SELECT_CLASS}
               value={helper}
               onChange={(event) => {
                 setManualSelection({
@@ -84,11 +116,12 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
             </select>
           </label>
         )}
-        <div className="advanced-code-languages" role="group" aria-label={t('codePanel.languageLabel')}>
+        <div className="flex flex-wrap gap-[3px]" role="group" aria-label={t('codePanel.languageLabel')}>
           {LANGUAGES.map(([key, label]) => (
             <button
               type="button"
               key={key}
+              className={BUTTON_CLASS}
               aria-pressed={language === key}
               onClick={() => {
                 setLanguage(key);
@@ -99,20 +132,37 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
             </button>
           ))}
         </div>
-        <button type="button" className="advanced-code-copy" onClick={copySource}>
+        <button
+          type="button"
+          className={`${BUTTON_CLASS} ms-auto inline-flex items-center gap-[5px] whitespace-nowrap`}
+          onClick={copySource}
+        >
           {copyStatus === 'copied' ? <Check size={14} /> : <Clipboard size={14} />}
           {t(copyStatus === 'copied' ? 'codePanel.copied' : 'codePanel.copy')}
         </button>
       </div>
-      {copyStatus === 'error' && <p className="advanced-code-copy-error" role="status">{t('codePanel.copyError')}</p>}
-      <div className="advanced-code-step" aria-live="polite">
+      {copyStatus === 'error' && (
+        <p className="mx-3 mt-1.5 text-[11px] text-accent-2" role="status">{t('codePanel.copyError')}</p>
+      )}
+      <div className="max-h-[74px] overflow-auto border-b border-border px-3 py-2 text-[11px] leading-[1.45] text-text-muted" aria-live="polite">
         {activeStep?.msg ?? activeStep?.explanation ?? t('codePanel.waitingForStep')}
       </div>
-      <pre className="advanced-code-source" aria-label={`${t('codePanel.title')} ${language}`}>
-        <code>
+      <pre
+        className="m-0 min-h-0 flex-1 overflow-auto bg-surface py-2 font-mono text-[11px] leading-[1.65] tab-4 text-foreground"
+        aria-label={`${t('codePanel.title')} ${language}`}
+      >
+        <code className="block min-w-max">
           {lines.map((line, index) => (
-            <span className={`advanced-code-line${index === activeLine ? ' is-active' : ''}`} key={`${index}-${line}`}>
-              <span className="advanced-code-line-number" aria-hidden="true">{index + 1}</span>
+            <span
+              className={[
+                'grid grid-cols-[38px_minmax(0,1fr)] whitespace-pre pe-3.5',
+                index === activeLine
+                  ? 'bg-[color-mix(in_srgb,var(--accent)_16%,transparent)] text-foreground shadow-[inset_2px_0_var(--accent)]'
+                  : '',
+              ].join(' ')}
+              key={`${index}-${line}`}
+            >
+              <span className="select-none pe-2.5 text-end text-text-muted opacity-70" aria-hidden="true">{index + 1}</span>
               <span>{line || ' '}</span>
             </span>
           ))}

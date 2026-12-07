@@ -2,6 +2,17 @@
 
 import { useT } from '@/hooks/useT';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport.jsx';
+import {
+  GX_BADGE_RECT_CLASS,
+  GX_BADGE_TEXT_CLASS,
+  GX_EDGE_ARROW_CLASS,
+  GX_EDGE_LABEL_BG_CLASS,
+  GX_EDGE_LABEL_CLASS,
+  GX_NODE_CLASS,
+  GX_NODE_LABEL_CLASS,
+  edgeLineClass,
+  nodeCircleClass,
+} from '../gxStyles.js';
 
 const NODE_R = 22;
 const PAD = 60;
@@ -56,13 +67,13 @@ export default function GraphScene({
   const size = spread * 2 + PAD * 2;
 
   /** @param {{ from: number, to: number }} edge */
-  function edgeClass(edge) {
+  function edgeModifier(edge) {
     const forward = `${edge.from}-${edge.to}`;
     const backward = `${edge.to}-${edge.from}`;
-    if (mstKeys.has(forward) || mstKeys.has(backward)) return ' is-mst';
+    if (mstKeys.has(forward) || mstKeys.has(backward)) return 'mst';
     const type = edgeTypes[forward] ?? edgeTypes[backward];
-    if (type) return ` is-${type}`;
-    if (pathKeys.has(forward) || pathKeys.has(backward)) return ' is-path';
+    if (type) return type;
+    if (pathKeys.has(forward) || pathKeys.has(backward)) return 'path';
     return '';
   }
 
@@ -82,7 +93,7 @@ export default function GraphScene({
           markerHeight="6"
           orient="auto-start-reverse"
         >
-          <path d="M 0 1.5 L 9 5 L 0 8.5 z" className="gx-edge__arrow" />
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" className={GX_EDGE_ARROW_CLASS} />
         </marker>
       </defs>
 
@@ -105,9 +116,9 @@ export default function GraphScene({
           const midY = (from.y + to.y) / 2;
 
           return (
-            <g key={`${edge.from}-${edge.to}-${edge.weight}`} className={`gx-edge${edgeClass(edge)}`}>
+            <g key={`${edge.from}-${edge.to}-${edge.weight}`}>
               <line
-                className="gx-edge__line"
+                className={edgeLineClass(edgeModifier(edge))}
                 x1={startX}
                 y1={startY}
                 x2={endX}
@@ -115,14 +126,14 @@ export default function GraphScene({
                 markerEnd={graph.directed ? 'url(#gx-arrow)' : undefined}
               />
               <rect
-                className="gx-edge__label-bg"
+                className={GX_EDGE_LABEL_BG_CLASS}
                 x={midX - 11}
                 y={midY - 9}
                 width={22}
                 height={18}
                 rx={6}
               />
-              <text className="gx-edge__label" x={midX} y={midY + 4} textAnchor="middle">
+              <text className={GX_EDGE_LABEL_CLASS} x={midX} y={midY + 4} textAnchor="middle">
                 {edge.weight}
               </text>
             </g>
@@ -136,16 +147,10 @@ export default function GraphScene({
           const isMst = mstKeys.size > 0 && [...mstKeys].some((key) => key.split('-').includes(String(node.id)));
           const distance = distances[String(node.id)];
 
-          const classNames = ['gx-node'];
-          if (isVisited) classNames.push('is-visited');
-          if (isMst) classNames.push('is-mst');
-          if (isPending) classNames.push('is-pending');
-          if (isCurrent) classNames.push('is-current');
-
           return (
             <g
               key={node.id}
-              className={classNames.join(' ')}
+              className={`group ${GX_NODE_CLASS}`}
               role={interactive ? 'button' : undefined}
               tabIndex={interactive ? 0 : undefined}
               aria-label={t('scene.nodeAria', { id: node.label })}
@@ -166,14 +171,14 @@ export default function GraphScene({
                 }
                 : undefined}
             >
-              <circle className="gx-node__circle" cx={node.x} cy={node.y} r={NODE_R} />
-              <text className="gx-node__label" x={node.x} y={node.y + 5} textAnchor="middle">
+              <circle className={nodeCircleClass({ visited: isVisited, mst: isMst, pending: isPending, current: isCurrent })} cx={node.x} cy={node.y} r={NODE_R} />
+              <text className={GX_NODE_LABEL_CLASS} x={node.x} y={node.y + 5} textAnchor="middle">
                 {node.label}
               </text>
               {distance !== undefined && (
-                <g className="gx-node__badge">
-                  <rect x={node.x - 15} y={node.y + NODE_R + 2} width={30} height={18} rx={9} />
-                  <text x={node.x} y={node.y + NODE_R + 15} textAnchor="middle">
+                <g>
+                  <rect className={GX_BADGE_RECT_CLASS} x={node.x - 15} y={node.y + NODE_R + 2} width={30} height={18} rx={9} />
+                  <text className={GX_BADGE_TEXT_CLASS} x={node.x} y={node.y + NODE_R + 15} textAnchor="middle">
                     {formatDistance(distance)}
                   </text>
                 </g>

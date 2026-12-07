@@ -75,7 +75,7 @@ export default function SearchingVisualizerChart({
       : [];
 
   return (
-    <Card className="searching-chart-card flex flex-1 flex-col min-h-[280px] sm:min-h-[360px] lg:min-h-[400px] min-w-0">
+    <Card className="flex min-h-[280px] min-w-0 flex-1 flex-col bg-surface sm:min-h-[360px] lg:min-h-[400px]">
       <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 border-b pb-3">
         <CardTitle className="text-sm font-medium">{t('searching:canvasAria')}</CardTitle>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -104,7 +104,9 @@ export default function SearchingVisualizerChart({
       </CardHeader>
       <CardContent className="flex flex-1 flex-col pt-3 min-h-[240px] sm:min-h-[300px]">
         {initialArray.length === 0 ? (
-          <div className="searching-empty-state">{t('searching:canvas.emptyState')}</div>
+          <div className="flex min-h-60 flex-1 items-center justify-center text-sm text-muted-foreground">
+            {t('searching:canvas.emptyState')}
+          </div>
         ) : (
           <EChartsPanelCanvas
             option={option}

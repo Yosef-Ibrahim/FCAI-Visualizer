@@ -1,6 +1,14 @@
 // @ts-check
 
 import { useT } from '@/hooks/useT';
+import {
+  HX_PROBE_CHIP_CLASS,
+  HX_PROBE_CHIP_CURRENT_CLASS,
+  HX_PROBE_CLASS,
+  HX_PROBE_LABEL_CLASS,
+  HX_PROBE_LIST_CLASS,
+  HX_PROBE_STEP_CLASS,
+} from '../hxStyles.js';
 
 /**
  * Numbered probe sequence for the current step.
@@ -12,16 +20,16 @@ export default function ProbePath({ probePath }) {
   if (!probePath || probePath.length === 0) return null;
 
   return (
-    <div className="hx-probe" aria-label={t('stage.probePathLabel')}>
-      <span className="hx-probe__label">{t('stage.probePathLabel')}</span>
-      <ol className="hx-probe__list">
+    <div className={HX_PROBE_CLASS} aria-label={t('stage.probePathLabel')}>
+      <span className={HX_PROBE_LABEL_CLASS}>{t('stage.probePathLabel')}</span>
+      <ol className={HX_PROBE_LIST_CLASS}>
         {probePath.map((index, pos) => (
           <li
             key={`${pos}-${index}`}
-            className={`hx-probe__chip${pos === probePath.length - 1 ? ' is-current' : ''}`}
+            className={pos === probePath.length - 1 ? HX_PROBE_CHIP_CURRENT_CLASS : HX_PROBE_CHIP_CLASS}
           >
-            <span className="hx-probe__step">#{pos + 1}</span>
-            <span className="hx-probe__index ltr-keep">[{index}]</span>
+            <span className={HX_PROBE_STEP_CLASS}>#{pos + 1}</span>
+            <span className="ltr-keep">[{index}]</span>
           </li>
         ))}
       </ol>

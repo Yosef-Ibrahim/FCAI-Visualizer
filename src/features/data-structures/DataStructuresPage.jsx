@@ -4,6 +4,7 @@ import { useParams } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { complexity as complexityData } from '../../data/algorithmData.js';
 import { useT } from '../../hooks/useT';
+import { VIZ_BODY_CLASS, VIZ_PAGE_CLASS } from '../../shared/styles/vizShell.js';
 import CodeDrawer from './components/CodeDrawer.jsx';
 import DsHeader from './components/DsHeader.jsx';
 import OperationsRail from './components/OperationsRail.jsx';
@@ -79,7 +80,7 @@ export default function DataStructuresPage({ fixedType }) {
   );
 
   return (
-    <div className="dsx-page">
+    <div className={VIZ_PAGE_CLASS}>
       <DsHeader
         structureId={structureId}
         variant={variant}
@@ -101,7 +102,7 @@ export default function DataStructuresPage({ fixedType }) {
         onSpeedChange={(next) => useDataStructuresStore.getState().setSpeed(next)}
       />
 
-      <div className="dsx-body">
+      <div className={VIZ_BODY_CLASS}>
         <OperationsRail
           operations={operations}
           operation={operation}

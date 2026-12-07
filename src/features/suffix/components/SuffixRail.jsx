@@ -1,5 +1,28 @@
 import { Search, Tag } from 'lucide-react';
 import { useT } from '@/hooks/useT';
+import {
+  BADGE_FOUND_CLASS,
+  BADGE_MISS_CLASS,
+  BTN_CLASS,
+  BTN_PRIMARY_CLASS,
+  BTN_WIDE_CLASS,
+  CHIP_CLASS,
+  COMPLEXITY_CLASS,
+  ERROR_CLASS,
+  HEADING_CLASS,
+  HEADING_COPY_CLASS,
+  HEADING_TITLE_CLASS,
+  HELP_CLASS,
+  INPUT_CLASS,
+  INPUT_ERROR_CLASS,
+  INPUT_ROW_CLASS,
+  LABEL_CLASS,
+  NARRATION_CLASS,
+  PANEL_CLASS,
+  PRESETS_CLASS,
+  SECTION_CLASS,
+  TOGGLE_BTN_CLASS,
+} from '../suffixStyles.js';
 
 export default function SuffixRail({
   structure,
@@ -41,21 +64,21 @@ export default function SuffixRail({
   };
 
   return (
-    <aside className="suffix-panel" aria-label={t('common.controlsRegion')}>
-      <div className="suffix-heading">
-        <h1>{t(`${section}.title`)}</h1>
-        <p>{t(`${section}.description`)}</p>
+    <aside className={PANEL_CLASS} aria-label={t('common.controlsRegion')}>
+      <div className={HEADING_CLASS}>
+        <h1 className={HEADING_TITLE_CLASS}>{t(`${section}.title`)}</h1>
+        <p className={HEADING_COPY_CLASS}>{t(`${section}.description`)}</p>
       </div>
 
-      <form className="suffix-section" onSubmit={handleBuild}>
-        <label className="suffix-label" htmlFor={textId}>
+      <form className={SECTION_CLASS} onSubmit={handleBuild}>
+        <label className={LABEL_CLASS} htmlFor={textId}>
           {t('common.inputLabel')}
         </label>
-        <div className="suffix-input-row">
+        <div className={INPUT_ROW_CLASS}>
           <input
             id={textId}
             type="text"
-            className={`suffix-input${error ? ' has-error' : ''}`}
+            className={error ? INPUT_ERROR_CLASS : INPUT_CLASS}
             value={draft}
             onChange={(event) => onDraftChange(event.target.value)}
             placeholder={t('common.inputPlaceholder')}
@@ -64,26 +87,26 @@ export default function SuffixRail({
             autoComplete="off"
             spellCheck={false}
           />
-          <button type="submit" className="suffix-btn suffix-btn-primary">
+          <button type="submit" className={BTN_PRIMARY_CLASS}>
             {t('common.buildButton')}
           </button>
         </div>
         {error ? (
-          <span className="suffix-error" id={errorId} role="alert">
+          <span className={ERROR_CLASS} id={errorId} role="alert">
             {t(error.key.replace(/^suffix:/, ''), { maxLen: error.maxLen ?? maxLen })}
           </span>
         ) : (
-          <span className="suffix-help" id={helpId}>
+          <span className={HELP_CLASS} id={helpId}>
             {t('common.inputHelp', { maxLen })}
           </span>
         )}
 
-        <div className="suffix-presets" role="group" aria-label={t('common.presetsLabel')}>
+        <div className={PRESETS_CLASS} role="group" aria-label={t('common.presetsLabel')}>
           {presets.map((preset) => (
             <button
               type="button"
               key={preset}
-              className={`suffix-chip${activeText === preset ? ' is-active' : ''}`}
+              className={CHIP_CLASS}
               aria-pressed={activeText === preset}
               onClick={() => onPresetSelect(preset)}
             >
@@ -95,7 +118,7 @@ export default function SuffixRail({
         {section === 'tree' && (
           <button
             type="button"
-            className="suffix-toggle-btn"
+            className={TOGGLE_BTN_CLASS}
             aria-pressed={compactLabels}
             onClick={onToggleCompactLabels}
           >
@@ -105,15 +128,15 @@ export default function SuffixRail({
         )}
       </form>
 
-      <form className="suffix-section" onSubmit={handleSearch}>
-        <label className="suffix-label" htmlFor={patternId}>
+      <form className={SECTION_CLASS} onSubmit={handleSearch}>
+        <label className={LABEL_CLASS} htmlFor={patternId}>
           {t('common.searchLabel')}
         </label>
-        <div className="suffix-input-row">
+        <div className={INPUT_ROW_CLASS}>
           <input
             id={patternId}
             type="text"
-            className={`suffix-input${patternError ? ' has-error' : ''}`}
+            className={patternError ? INPUT_ERROR_CLASS : INPUT_CLASS}
             value={pattern}
             onChange={(event) => onPatternChange(event.target.value)}
             placeholder={t('common.searchPlaceholder')}
@@ -122,26 +145,26 @@ export default function SuffixRail({
             autoComplete="off"
             spellCheck={false}
           />
-          <button type="submit" className="suffix-btn">
+          <button type="submit" className={BTN_CLASS}>
             <Search size={14} aria-hidden="true" />
             {t('common.searchButton')}
           </button>
         </div>
         {patternError && (
-          <span className="suffix-error" id={patternErrorId} role="alert">
+          <span className={ERROR_CLASS} id={patternErrorId} role="alert">
             {t(patternError.replace(/^suffix:/, ''))}
           </span>
         )}
         {mode === 'search' && search && (
           <>
-            <div className={`suffix-search-badge ${search.found ? 'is-found' : 'is-miss'}`}>
+            <div className={search.found ? BADGE_FOUND_CLASS : BADGE_MISS_CLASS}>
               {search.found
                 ? t('common.matchFoundBadge', { positions: search.positions.join(', ') })
                 : t('common.matchMissBadge')}
             </div>
             <button
               type="button"
-              className="suffix-btn suffix-btn-subtle"
+              className={BTN_WIDE_CLASS}
               onClick={onBackToBuild}
             >
               {t('common.backToBuild')}
@@ -150,12 +173,12 @@ export default function SuffixRail({
         )}
       </form>
 
-      <section className="suffix-narration" aria-live="polite">
-        <span className="suffix-label">{t('common.narrationLabel')}</span>
+      <section className={NARRATION_CLASS} aria-live="polite">
+        <span className={LABEL_CLASS}>{t('common.narrationLabel')}</span>
         <p>{narration}</p>
       </section>
 
-      <div className="suffix-complexity">{t(`${section}.complexity`)}</div>
+      <div className={COMPLEXITY_CLASS}>{t(`${section}.complexity`)}</div>
     </aside>
   );
 }

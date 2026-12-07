@@ -1,25 +1,26 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { binaryNodeId } from '../utils/treeLayouts.js';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
+import { TX_BADGE_CLASS, TX_NODE_TEXT_CLASS, txBinaryCircleClass, txEdgeClass } from '../txStyles.js';
 
 const CHANGED_KINDS = new Set([
   'insert', 'delete', 'delete-leaf', 'delete-bypass',
   'rotate-left', 'rotate-right', 'balance', 'recolor', 'repair',
 ]);
 
-function stateClasses(step, value) {
-  const classes = ['tx-node'];
+function stateFlags(step, value) {
+  const flags = [];
   const kind = step?.kind;
   const roles = step?.roles ?? {};
-  if (Array.isArray(roles.path) && roles.path.includes(value)) classes.push('is-path');
-  if (roles.current === value) classes.push('is-current');
-  if (roles.target === value) classes.push('is-target');
-  if (kind === 'found' && roles.current === value) classes.push('is-found');
-  if ((kind === 'not-found' || kind === 'empty') && roles.target === value) classes.push('is-error');
+  if (Array.isArray(roles.path) && roles.path.includes(value)) flags.push('is-path');
+  if (roles.current === value) flags.push('is-current');
+  if (roles.target === value) flags.push('is-target');
+  if (kind === 'found' && roles.current === value) flags.push('is-found');
+  if ((kind === 'not-found' || kind === 'empty') && roles.target === value) flags.push('is-error');
   if (CHANGED_KINDS.has(kind) && (roles.current === value || step?.involved?.includes(value))) {
-    classes.push('is-changed');
+    flags.push('is-changed');
   }
-  return classes.join(' ');
+  return flags;
 }
 
 function collectNodes(root, out = []) {
@@ -37,8 +38,6 @@ function collectDepths(root, depth = 0, out = new Map()) {
   collectDepths(root.right, depth + 1, out);
   return out;
 }
-
-const STATE_CLASSES = ['is-path', 'is-current', 'is-target', 'is-found', 'is-error', 'is-changed'];
 
 export default function BinaryScene({ root, layout, step, type, speed, reduceMotion }) {
   const nodes = collectNodes(root);
@@ -59,11 +58,11 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
 
   return (
     <g transform={`translate(${layout.originX} ${layout.originY})`}>
-      <g className="tx-edges" aria-hidden="true">
+      <g aria-hidden="true">
         {edges.map((edge) => (
           <line
             key={edge.id}
-            className={`tx-edge${edge.isPath ? ' is-path' : ''}`}
+            className={txEdgeClass({ isPath: edge.isPath })}
             x1={edge.from.x}
             y1={edge.from.y}
             x2={edge.to.x}
@@ -76,20 +75,13 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
           const id = binaryNodeId(node.value);
           const position = layout.positions.get(id);
           if (!position) return null;
-          const state = stateClasses(step, node.value);
-          const highlighted = STATE_CLASSES.some((name) => state.split(' ').includes(name));
+          const flags = stateFlags(step, node.value);
           const depth = depths.get(node.value) ?? 0;
-          const className = [
-            state,
-            !highlighted && node.color !== 'red' ? 'is-depth' : '',
-            node.color === 'red' ? 'is-red' : '',
-          ]
-            .filter(Boolean)
-            .join(' ');
+          const isDepth = flags.length === 0 && node.color !== 'red';
+          if (isDepth) flags.push('is-depth');
           return (
             <motion.g
               key={id}
-              className={className}
               initial={ENTER}
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
@@ -100,10 +92,10 @@ export default function BinaryScene({ root, layout, step, type, speed, reduceMot
                 '--depth-color': `var(--chart-${(depth % 8) + 1})`,
               }}
             >
-              <circle r="20" />
-              <text y="1">{node.value}</text>
+              <circle r="20" className={txBinaryCircleClass({ flags, red: node.color === 'red' })} />
+              <text y="1" className={TX_NODE_TEXT_CLASS}>{node.value}</text>
               {type === 'avl' && Number.isInteger(node.height) && (
-                <text className="tx-badge" x="15" y="-14">{node.height}</text>
+                <text className={TX_BADGE_CLASS} x="15" y="-14">{node.height}</text>
               )}
             </motion.g>
           );

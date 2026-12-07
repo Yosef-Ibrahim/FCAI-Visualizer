@@ -1,0 +1,24 @@
+/* Custom variants.
+ *
+ * `dark` keys the theme off `data-theme` instead of a media query, so the
+ * runtime switcher and the print stylesheet both stay deterministic:
+ *   dark:bg-surface  ->  [data-theme="dark"] :where(.dark\:bg-surface)
+ *
+ * Domains added by later conversion phases (is-active, hocus, theme-light)
+ * belong here as well; every variant in this file must be selector-only.
+ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Light-only tweaks. `data-theme` is always set explicitly by the theme store,
+ * so this never has to guess at an unthemed document. */
+@custom-variant theme-light (&:where([data-theme="light"] *));
+
+/* Pressed / selected controls, replacing the per-feature legacy selectors that
+ * matched `button[aria-pressed="true"]`, `[data-active="true"]` rows, radix
+ * toggle items and selected tabs. */
+@custom-variant is-active (&:where([aria-pressed="true"], [data-active="true"], [data-state="on"], [aria-selected="true"]));
+
+/* Hover and keyboard focus as one gesture, for controls that react the same to
+ * both (legacy `.x:hover, .x:focus-visible` rule pairs). */
+@custom-variant hocus (&:hover, &:focus-visible);

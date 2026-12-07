@@ -3,6 +3,7 @@ import AdvancedCodeWorkbench from '@/components/shared/AdvancedCodeWorkbench';
 import { useT } from '@/hooks/useT';
 import SuffixRail from './SuffixRail.jsx';
 import SuffixStage from './SuffixStage.jsx';
+import { PAGE_CLASS, PAGE_CLOSED_CLASS, RESIZE_HANDLE_CLASS } from '../suffixStyles.js';
 
 export default function SuffixShell({
   structure,
@@ -91,7 +92,7 @@ export default function SuffixShell({
   return (
     <div
       ref={pageRef}
-      className={`suffix-page${codeOpen ? '' : ' is-code-closed'}`}
+      className={codeOpen ? PAGE_CLASS : PAGE_CLOSED_CLASS}
       style={{ '--suffix-code-width': `${displayedCodeWidth}px` }}
     >
       <SuffixRail
@@ -144,7 +145,7 @@ export default function SuffixShell({
       {codeOpen && (
         <>
           <div
-            className="suffix-code-resize"
+            className={RESIZE_HANDLE_CLASS}
             role="separator"
             aria-label={t('common.resizeCodePanel')}
             aria-orientation="vertical"

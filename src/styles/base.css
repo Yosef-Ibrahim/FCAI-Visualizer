@@ -1,0 +1,55 @@
+/* Base layer.
+ *
+ * Only what Preflight does not already cover. Element defaults that Preflight
+ * resets must stay deleted: no `margin: 0`, `box-sizing`, `font: inherit`,
+ * `a { color }`, `canvas { display }` or `button { color: inherit }` here.
+ *
+ * The document-level defaults (background, text colour, font, scroll smoothing,
+ * selection tint) are utilities on <html>/<body> in index.html; this file holds
+ * the two things markup cannot reach: the UA-painted <select> popup and the
+ * default border/outline colour for elements without a utility.
+ */
+
+@layer base {
+  /* Default border and focus-ring colour, so utilities only override on demand. */
+  * {
+    border-color: var(--border);
+    outline-color: var(--ring);
+  }
+
+  /* Native <select> popups are painted by the OS; match the app surfaces. */
+  select option {
+    background-color: var(--surface);
+    color: var(--text);
+  }
+
+  select option:checked,
+  select option:hover {
+    background-color: var(--surface3);
+    color: var(--text);
+  }
+
+  select option:disabled {
+    color: var(--text-muted);
+  }
+
+  /* Transitional, retired in P4.10: every scroll container should carry the
+   * `scrollbar-app` utility instead of inheriting a global scrollbar skin. */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 10px;
+    background: --alpha(var(--color-text-muted) / 34%);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: --alpha(var(--color-accent) / 60%);
+  }
+}

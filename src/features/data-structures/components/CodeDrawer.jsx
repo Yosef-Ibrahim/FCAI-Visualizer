@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import CodePanel from '@/components/shared/CodePanel';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
+import { VIZ_CODE_DRAWER_BODY_CLASS, VIZ_CODE_DRAWER_CLASS } from '@/shared/styles/vizShell.js';
 
 /**
  * @param {{
@@ -29,17 +30,14 @@ export default function CodeDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side={side}
-        className={side === 'bottom' ? 'dsx-code-drawer is-bottom' : 'dsx-code-drawer'}
-      >
+      <SheetContent side={side} className={VIZ_CODE_DRAWER_CLASS}>
         <SheetHeader>
           <SheetTitle>{t('dataStructures:visualizer.code.title')}</SheetTitle>
           <SheetDescription className="sr-only">
             {t('dataStructures:visualizer.code.description')}
           </SheetDescription>
         </SheetHeader>
-        <div className="dsx-code-drawer__body">
+        <div className={VIZ_CODE_DRAWER_BODY_CLASS}>
           <CodePanel
             codeByLang={codeByLang}
             activeLine={activeLine}

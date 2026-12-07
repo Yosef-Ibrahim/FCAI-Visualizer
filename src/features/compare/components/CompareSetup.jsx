@@ -1,7 +1,18 @@
 // @ts-check
 
+import { Button } from '@/components/ui/button';
 import { useT } from '../../../hooks/useT.js';
 import { GROUPS, PRESET_LABEL_KEYS } from '../utils/config.js';
+import {
+  CARD_CLASS,
+  LABEL_CLASS,
+  NOTE_CLASS,
+  SELECT_CLASS,
+  SETTINGS_LABEL_CLASS,
+  SETTINGS_ROW_CLASS,
+} from '../compareStyles.js';
+
+const INPUT_ROW_CLASS = 'mt-2 flex gap-3 max-[600px]:flex-col';
 
 /**
  * Compare setup form: group, the two algorithm selects, the shared input and
@@ -39,16 +50,16 @@ export default function CompareSetup({
   });
 
   return (
-    <form className="cmp-setup" onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
-      <label className="cmp-group">{t('setup.forLabel')}
-        <select value={groupKey} onChange={(event) => onGroup(event.target.value)}>
+    <form className={CARD_CLASS} onSubmit={(event) => { event.preventDefault(); onSubmit(); }}>
+      <label className={`${LABEL_CLASS} mb-5 max-w-[320px]`}>{t('setup.forLabel')}
+        <select className={SELECT_CLASS} value={groupKey} onChange={(event) => onGroup(event.target.value)}>
           {Object.entries(GROUPS).map(([key]) => <option key={key} value={key}>{t(`groups.${key}`)}</option>)}
         </select>
       </label>
-      <div className="cmp-selectors">
+      <div className="mb-5 grid grid-cols-2 gap-5 max-[600px]:grid-cols-1">
         {[['A', algoA], ['B', algoB]].map(([side, value]) => (
-          <label key={side}>{t('setup.algorithmSide', { side })}
-            <select value={value} onChange={(event) => onAlgorithm(side, event.target.value)}>
+          <label key={side} className={LABEL_CLASS}>{t('setup.algorithmSide', { side })}
+            <select className={SELECT_CLASS} value={value} onChange={(event) => onAlgorithm(side, event.target.value)}>
               {algorithms.map((algorithm) => (
                 <option key={algorithm.id} value={algorithm.id}>{algorithmName(algorithm)}</option>
               ))}
@@ -59,58 +70,84 @@ export default function CompareSetup({
 
       {isGraph ? (
         <>
-          <label htmlFor="cmp-graph-input">{t('setup.graphLabel')}</label>
-          <div className="cmp-input-row">
-            <input id="cmp-graph-input" {...field('graphInput')} aria-describedby="cmp-graph-help" aria-invalid={!!errorText} />
-            <button className="cmp-primary" type="submit">{t('setup.prepare')}</button>
+          <label className={LABEL_CLASS} htmlFor="cmp-graph-input">{t('setup.graphLabel')}</label>
+          <div className={INPUT_ROW_CLASS}>
+            <input
+              id="cmp-graph-input"
+              className={`${SELECT_CLASS} flex-1`}
+              {...field('graphInput')}
+              aria-describedby="cmp-graph-help"
+              aria-invalid={!!errorText}
+            />
+            <Button type="submit" size="sm" className="h-9 px-3">{t('setup.prepare')}</Button>
           </div>
-          <div className="cmp-graph-settings">
-            <label htmlFor="cmp-graph-start">{t('setup.startNode')}
-              <select id="cmp-graph-start" {...field('graphStart')}>
+          <div className={SETTINGS_ROW_CLASS}>
+            <label className={SETTINGS_LABEL_CLASS} htmlFor="cmp-graph-start">{t('setup.startNode')}
+              <select id="cmp-graph-start" className={SELECT_CLASS} {...field('graphStart')}>
                 {availableNodes.length === 0 && <option value="">{t('setup.addEdgesFirst')}</option>}
                 {availableNodes.map((node) => <option key={node} value={node}>{node}</option>)}
               </select>
             </label>
-            <p id="cmp-graph-help" className="cmp-note">{t('setup.graphHelp')}</p>
+            <p id="cmp-graph-help" className={NOTE_CLASS}>{t('setup.graphHelp')}</p>
           </div>
         </>
       ) : isOperations ? (
         <>
-          <label htmlFor="cmp-operations">{t('setup.operationsLabel')}</label>
-          <div className="cmp-input-row">
-            <input id="cmp-operations" {...field('operations')} aria-describedby="cmp-operations-help" aria-invalid={!!errorText} />
-            <button className="cmp-primary" type="submit">{t('setup.prepare')}</button>
+          <label className={LABEL_CLASS} htmlFor="cmp-operations">{t('setup.operationsLabel')}</label>
+          <div className={INPUT_ROW_CLASS}>
+            <input
+              id="cmp-operations"
+              className={`${SELECT_CLASS} flex-1`}
+              {...field('operations')}
+              aria-describedby="cmp-operations-help"
+              aria-invalid={!!errorText}
+            />
+            <Button type="submit" size="sm" className="h-9 px-3">{t('setup.prepare')}</Button>
           </div>
-          <p id="cmp-operations-help" className="cmp-note">{t('setup.operationsHelp')}</p>
+          <p id="cmp-operations-help" className={NOTE_CLASS}>{t('setup.operationsHelp')}</p>
         </>
       ) : (
         <>
-          <label htmlFor="cmp-input">{isTrees ? t('setup.treeLabel') : t('setup.arrayLabel')}</label>
-          <div className="cmp-input-row">
-            <input id="cmp-input" {...field('input')} aria-describedby="cmp-input-help" aria-invalid={!!errorText} />
-            <button className="cmp-primary" type="submit">{t('setup.prepare')}</button>
+          <label className={LABEL_CLASS} htmlFor="cmp-input">{isTrees ? t('setup.treeLabel') : t('setup.arrayLabel')}</label>
+          <div className={INPUT_ROW_CLASS}>
+            <input
+              id="cmp-input"
+              className={`${SELECT_CLASS} flex-1`}
+              {...field('input')}
+              aria-describedby="cmp-input-help"
+              aria-invalid={!!errorText}
+            />
+            <Button type="submit" size="sm" className="h-9 px-3">{t('setup.prepare')}</Button>
           </div>
-          <p id="cmp-input-help" className="cmp-note">
+          <p id="cmp-input-help" className={NOTE_CLASS}>
             {isTrees ? t('setup.treeHelp') : t('setup.arrayHelp')}
           </p>
-          {isSearching && <div className="cmp-search-settings">
-            <label htmlFor="cmp-target">{t('setup.targetLabel')}
-              <input id="cmp-target" inputMode="numeric" {...field('target')} aria-describedby="cmp-search-help" />
-            </label>
-            <p id="cmp-search-help" className="cmp-note">{t('setup.targetHelp')}</p>
-          </div>}
+          {isSearching && (
+            <div className={SETTINGS_ROW_CLASS}>
+              <label className={SETTINGS_LABEL_CLASS} htmlFor="cmp-target">{t('setup.targetLabel')}
+                <input
+                  id="cmp-target"
+                  className={SELECT_CLASS}
+                  inputMode="numeric"
+                  {...field('target')}
+                  aria-describedby="cmp-search-help"
+                />
+              </label>
+              <p id="cmp-search-help" className={NOTE_CLASS}>{t('setup.targetHelp')}</p>
+            </div>
+          )}
         </>
       )}
 
-      <div className="cmp-presets">
+      <div className="mt-3 flex flex-wrap items-center gap-2.5 text-[13px]">
         <span>{t('setup.tryInput')}</span>
         {presets.map((kind) => (
-          <button key={kind} type="button" onClick={() => onPreset(kind)}>
+          <Button key={kind} type="button" variant="outline" size="sm" onClick={() => onPreset(kind)}>
             {t(PRESET_LABEL_KEYS[kind] ?? kind, { defaultValue: kind })}
-          </button>
+          </Button>
         ))}
       </div>
-      {errorText && <p className="cmp-error" role="alert">{errorText}</p>}
+      {errorText && <p className="mt-3 text-sm text-destructive" role="alert">{errorText}</p>}
     </form>
   );
 }

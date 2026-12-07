@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
+import { TX_BKEY_DIVIDER_CLASS, txBKeyClass, txBNodeRectClass, txEdgeClass } from '../txStyles.js';
 
 const KEY_STEP = 44;
 const NODE_HEIGHT = 42;
@@ -26,11 +27,11 @@ export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) 
 
   return (
     <g transform={`translate(${layout.originX} ${layout.originY})`}>
-      <g className="tx-edges" aria-hidden="true">
+      <g aria-hidden="true">
         {edges.map((edge) => (
           <line
             key={edge.id}
-            className="tx-edge"
+            className={txEdgeClass()}
             x1={edge.from.x}
             y1={edge.from.y}
             x2={edge.to.x}
@@ -47,14 +48,20 @@ export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) 
           return (
             <motion.g
               key={id}
-              className={`tx-bnode${focus.has(node.id) ? ' is-current' : ''}`}
               initial={ENTER}
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
               transition={transition}
               style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
             >
-              <rect x={-width / 2} y={-NODE_HEIGHT / 2} width={width} height={NODE_HEIGHT} rx="9" />
+              <rect
+                className={txBNodeRectClass(focus.has(node.id))}
+                x={-width / 2}
+                y={-NODE_HEIGHT / 2}
+                width={width}
+                height={NODE_HEIGHT}
+                rx="9"
+              />
               {node.keys.map((key, index) => {
                 const x = (index - (node.keys.length - 1) / 2) * KEY_STEP;
                 const active = step?.key !== undefined && step.key === key;
@@ -62,14 +69,14 @@ export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) 
                   <g key={`${id}:${index}`}>
                     {index > 0 && (
                       <line
-                        className="tx-bkey-divider"
+                        className={TX_BKEY_DIVIDER_CLASS}
                         x1={x - KEY_STEP / 2}
                         y1={-NODE_HEIGHT / 2 + 7}
                         x2={x - KEY_STEP / 2}
                         y2={NODE_HEIGHT / 2 - 7}
                       />
                     )}
-                    <text className={`tx-bkey${active ? ' is-active' : ''}`} x={x} y="1">{key}</text>
+                    <text className={txBKeyClass(active)} x={x} y="1">{key}</text>
                   </g>
                 );
               })}
