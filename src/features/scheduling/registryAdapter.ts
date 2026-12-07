@@ -9,15 +9,26 @@ import {
   schedulingComplexity,
   schedulingExplanations,
 } from '../../data/schedulingData';
-import { SCHEDULERS, SCHEDULER_IDS } from './engine/index';
+import { SCHEDULERS, SCHEDULER_IDS, isSchedulingAlgoId } from './engine/index';
+import type { RawSchedulingInput, SchedulingAlgoId, SchedulingInput, SchedulingStep } from './engine/index';
+
+export interface SchedulingRegistryEntry {
+  id: SchedulingAlgoId;
+  name: string;
+  category: 'scheduling';
+  complexity: (typeof schedulingComplexity)[SchedulingAlgoId];
+  codeSnippets: (typeof schedulingCodeSnippets)[SchedulingAlgoId];
+  explanation: (typeof schedulingExplanations)[SchedulingAlgoId];
+  getDefaultInput: () => SchedulingInput;
+  generateSteps: (input?: RawSchedulingInput) => SchedulingStep[];
+}
 
 /**
  * Builds the registry entry for one scheduler id.
- * @param {string} id
  */
-export function createSchedulingAlgorithm(id) {
+export function createSchedulingAlgorithm(id: string): SchedulingRegistryEntry {
+  if (!isSchedulingAlgoId(id)) throw new Error(`Unknown scheduler "${id}"`);
   const scheduler = SCHEDULERS[id];
-  if (!scheduler) throw new Error(`Unknown scheduler "${id}"`);
 
   return {
     id,
@@ -27,9 +38,9 @@ export function createSchedulingAlgorithm(id) {
     codeSnippets: schedulingCodeSnippets[id],
     explanation: schedulingExplanations[id],
     getDefaultInput: () => scheduler.defaultInput(),
-    generateSteps: (/** @type {any} */ input) => scheduler.generateSteps(input),
+    generateSteps: (input?: RawSchedulingInput) => scheduler.generateSteps(input),
   };
 }
 
 /** Every scheduler, in tab order. */
-export const schedulingAlgorithms = SCHEDULER_IDS.map(createSchedulingAlgorithm);
+export const schedulingAlgorithms: SchedulingRegistryEntry[] = SCHEDULER_IDS.map(createSchedulingAlgorithm);

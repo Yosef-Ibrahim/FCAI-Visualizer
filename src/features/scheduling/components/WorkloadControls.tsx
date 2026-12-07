@@ -3,35 +3,36 @@
 import { Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '../../../hooks/useT';
+import type { Draft } from '../utils/input';
+
+export interface WorkloadControlsProps {
+  stepIdx: number;
+  totalSteps: number;
+  isPlaying: boolean;
+  speed: number;
+  onToggle: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSeek: (index: number) => void;
+  onReset: () => void;
+  onSpeedChange: (speed: number) => void;
+  algoId: string;
+  draft: Draft;
+  processCount: number;
+  processCounts: readonly number[];
+  preemptive: boolean;
+  onRandom: () => void;
+  onProcessCountChange: (count: number) => void;
+  onQuantumChange: (raw: string) => void;
+  onMlfqChange: (field: 'mlfqQ0' | 'mlfqQ1', raw: string) => void;
+  onPreemptiveChange: (preemptive: boolean) => void;
+  editorOpen: boolean;
+  onToggleEditor: () => void;
+}
 
 /**
  * Playback dock plus the workload controls. Playback sits above the stage, in
  * the same position as the Sorting page controls.
- *
- * @param {{
- *   stepIdx: number,
- *   totalSteps: number,
- *   isPlaying: boolean,
- *   speed: number,
- *   onToggle: () => void,
- *   onPrev: () => void,
- *   onNext: () => void,
- *   onSeek: (index: number) => void,
- *   onReset: () => void,
- *   onSpeedChange: (speed: number) => void,
- *   algoId: string,
- *   draft: import('../utils/input').Draft,
- *   processCount: number,
- *   processCounts: readonly number[],
- *   preemptive: boolean,
- *   onRandom: () => void,
- *   onProcessCountChange: (count: number) => void,
- *   onQuantumChange: (raw: string) => void,
- *   onMlfqChange: (field: 'mlfqQ0' | 'mlfqQ1', raw: string) => void,
- *   onPreemptiveChange: (preemptive: boolean) => void,
- *   editorOpen: boolean,
- *   onToggleEditor: () => void,
- * }} props
  */
 export default function WorkloadControls({
   stepIdx,
@@ -56,7 +57,7 @@ export default function WorkloadControls({
   onPreemptiveChange,
   editorOpen,
   onToggleEditor,
-}) {
+}: WorkloadControlsProps) {
   const t = useT('scheduling');
 
   return (

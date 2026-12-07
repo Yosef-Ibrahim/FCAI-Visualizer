@@ -2,6 +2,7 @@
 
 import { Cpu } from 'lucide-react';
 import { algorithmTitleKey } from '../../app/routeUtils';
+import type { RouteEntry } from '../../app/routeUtils';
 
 const load = () => import('./SchedulingPage');
 export const SCHEDULING_ROUTE = '/courses/operating-systems/cpu-scheduling';
@@ -11,10 +12,8 @@ const algoTitle = algorithmTitleKey(SCHEDULER_IDS);
 
 /**
  * Route table for the CPU-scheduling feature: one page, algorithm in the URL.
- *
- * @type {import('../../app/routeUtils').RouteEntry[]}
  */
-export const SCHEDULING_ROUTES = Object.freeze([
+export const SCHEDULING_ROUTES: readonly RouteEntry[] = Object.freeze([
   {
     id: 'scheduling',
     path: SCHEDULING_ROUTE,

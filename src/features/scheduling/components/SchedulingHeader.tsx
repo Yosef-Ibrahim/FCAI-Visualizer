@@ -2,19 +2,25 @@
 
 import { useT } from '../../../hooks/useT';
 
+export interface SchedulingHeaderProps {
+  title: string;
+  description: string;
+  phase: string;
+  narration: string;
+  formulaHint?: string;
+}
+
 /**
  * Page header: the scheduler name, its one-line description and the live
  * narration of the current step.
- *
- * @param {{
- *   title: string,
- *   description: string,
- *   phase: string,
- *   narration: string,
- *   formulaHint?: string,
- * }} props
  */
-export default function SchedulingHeader({ title, description, phase, narration, formulaHint = '' }) {
+export default function SchedulingHeader({
+  title,
+  description,
+  phase,
+  narration,
+  formulaHint = '',
+}: SchedulingHeaderProps) {
   const t = useT('scheduling');
 
   return (

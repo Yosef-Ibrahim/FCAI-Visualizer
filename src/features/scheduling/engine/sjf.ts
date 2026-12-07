@@ -13,6 +13,7 @@ import {
   runSimulation,
   sameLine,
 } from './simulationCore';
+import type { RawSchedulingInput, SchedulingStep, SchedulingStrategy, SimProcess } from './simulationCore';
 
 const LINES = {
   init: sameLine(1),
@@ -24,66 +25,64 @@ const LINES = {
   done: makeCodeLines(14, 13, 14, 14, 14),
 };
 
-/** @param {any} a @param {any} b */
-function compareBurstOrder(a, b) {
+function compareBurstOrder(a: SimProcess, b: SimProcess): number {
   return a.burst - b.burst || compareArrivalOrder(a, b);
 }
 
-/** @type {any} */
-export const sjfStrategy = {
+export const sjfStrategy: SchedulingStrategy = {
   id: 'sjf',
   summaryLabel: 'SJF',
   LINES,
   defaultInput: cloneInput(SCHEDULING_PRESETS.sjf[0].input),
   createQueues: () => [[]],
-  readyQueues: (/** @type {any} */ ctx) => {
+  readyQueues: (ctx) => {
     ctx.queues[0].sort(compareBurstOrder);
     return [
-      { level: 0, label: 'Ready Queue', policy: 'SJF', pids: ctx.queues[0].map((/** @type {any} */ p) => p.pid) },
+      { level: 0, label: 'Ready Queue', policy: 'SJF', pids: ctx.queues[0].map((p) => p.pid) },
     ];
   },
-  initStep: (/** @type {any} */ ctx) => ({
+  initStep: (ctx) => ({
     msg: `Initialized SJF scheduler with ${ctx.simProcs.length} processes.`,
     msgKey: 'scheduling:steps.init',
     msgParams: { count: ctx.simProcs.length },
     codeLines: LINES.init,
   }),
-  admit: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  admit: (ctx, p) => {
     ctx.queues[0].push(p);
     ctx.queues[0].sort(compareBurstOrder);
   },
-  arriveStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  arriveStep: (_ctx, p) => ({
     msg: `${p.pid} arrived at t=${p.arrival} (burst=${p.burst}) and entered the ready queue.`,
     msgKey: 'scheduling:steps.arrive',
     msgParams: { pid: p.pid, time: p.arrival, burst: p.burst },
     codeLines: LINES.arrive,
   }),
-  selectLevel: (/** @type {any} */ ctx) => (ctx.queues[0].length > 0 ? 0 : -1),
-  take: (/** @type {any} */ ctx, /** @type {number} */ level) => {
+  selectLevel: (ctx) => (ctx.queues[0].length > 0 ? 0 : -1),
+  take: (ctx, level) => {
     ctx.queues[level].sort(compareBurstOrder);
     return ctx.queues[level].shift();
   },
-  sliceLength: (/** @type {any} */ ctx, /** @type {any} */ p) => p.remaining,
-  recordRun: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => {
+  sliceLength: (_ctx, p) => p.remaining,
+  recordRun: (ctx, p, _level, start, end) => {
     recordGanttSlice(ctx.gantt, p.pid, start, end, null, false);
   },
-  dispatchStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  dispatchStep: (ctx, p) => ({
     msg: `Dispatched shortest job ${p.pid} at t=${ctx.time} (remaining=${p.remaining}).`,
     msgKey: 'scheduling:steps.dispatch',
     msgParams: { pid: p.pid, time: ctx.time, remaining: p.remaining },
     codeLines: LINES.dispatch,
     formulaHint: `Shortest ready burst = ${p.burst} | Response(${p.pid}) = ${p.startTime} - ${p.arrival} = ${p.response}`,
   }),
-  runStep: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => ({
+  runStep: (_ctx, p, _level, start, end) => ({
     msg: `${p.pid} ran from t=${start} to t=${end} (remaining=${p.remaining}).`,
     msgKey: 'scheduling:steps.runSlice',
     msgParams: { pid: p.pid, start, end, remaining: p.remaining },
     codeLines: LINES.run,
   }),
-  afterRun: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  afterRun: (ctx, p) => {
     ctx.completeRunning(p);
   },
-  completeStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  completeStep: (_ctx, p) => ({
     msg: `${p.pid} completed at t=${p.finishTime} (TAT=${p.turnaround}, WT=${p.waiting}, RT=${p.response}).`,
     msgKey: 'scheduling:steps.complete',
     msgParams: {
@@ -96,7 +95,7 @@ export const sjfStrategy = {
     codeLines: LINES.complete,
     formulaHint: buildCompletionFormula(p),
   }),
-  idleStep: (/** @type {any} */ ctx, /** @type {number} */ start, /** @type {number} */ end) => ({
+  idleStep: (_ctx, start, end) => ({
     msg: `CPU idle from t=${start} to t=${end} waiting for next arrival.`,
     msgKey: 'scheduling:steps.idle',
     msgParams: { start, end },
@@ -104,7 +103,6 @@ export const sjfStrategy = {
   }),
 };
 
-/** @param {any} input */
-export function generateSjfSteps(input) {
+export function generateSjfSteps(input?: RawSchedulingInput): SchedulingStep[] {
   return runSimulation(input, sjfStrategy);
 }

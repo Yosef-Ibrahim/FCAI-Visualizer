@@ -17,6 +17,7 @@ import SceneStage from './components/SceneStage';
 import SchedulingHeader from './components/SchedulingHeader';
 import WorkloadControls from './components/WorkloadControls';
 import { SCHEDULER_IDS } from './engine/index';
+import type { SchedulingMetrics } from './engine/index';
 import {
   selectActiveDraft,
   selectActiveInput,
@@ -26,7 +27,7 @@ import {
 } from './schedulingStore';
 import { useScheduling } from './useScheduling';
 
-const EMPTY_METRICS = Object.freeze({
+const EMPTY_METRICS: Readonly<SchedulingMetrics> = Object.freeze({
   avgWaiting: 0,
   avgTurnaround: 0,
   avgResponse: 0,

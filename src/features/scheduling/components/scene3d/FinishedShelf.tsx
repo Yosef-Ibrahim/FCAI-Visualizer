@@ -2,21 +2,30 @@
 
 import Label from './Label';
 import { CUBE_SIZE } from '../../utils/toSceneModel';
+import type { SceneModel } from '../../utils/toSceneModel';
+import type { ScenePalette } from './sceneTheme';
+
+export interface FinishedShelfProps {
+  model: SceneModel;
+  palette: ScenePalette;
+  selectedPid: string | null;
+  hoveredPid: string | null;
+  onHover: (pid: string | null) => void;
+  onSelect: (pid: string) => void;
+}
 
 /**
  * Completed processes stacked on a shelf past the end of the timeline. Hover
  * or selection reveals turnaround and waiting time.
- *
- * @param {{
- *   model: import('../../utils/toSceneModel').SceneModel,
- *   palette: import('./sceneTheme').ScenePalette,
- *   selectedPid: string|null,
- *   hoveredPid: string|null,
- *   onHover: (pid: string|null) => void,
- *   onSelect: (pid: string) => void,
- * }} props
  */
-export default function FinishedShelf({ model, palette, selectedPid, hoveredPid, onHover, onSelect }) {
+export default function FinishedShelf({
+  model,
+  palette,
+  selectedPid,
+  hoveredPid,
+  onHover,
+  onSelect,
+}: FinishedShelfProps) {
   const finished = model.finished;
   if (finished.length === 0) return null;
 

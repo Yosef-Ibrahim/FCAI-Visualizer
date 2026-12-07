@@ -5,11 +5,12 @@
 
 const STORAGE_KEY = 'fcai_scheduler_view';
 
+export type ViewMode = '2d' | '3d';
+
 /**
  * Whether the browser can create a WebGL context.
- * @returns {boolean}
  */
-export function supportsWebGL() {
+export function supportsWebGL(): boolean {
   if (typeof document === 'undefined') return false;
   try {
     const canvas = document.createElement('canvas');
@@ -23,8 +24,7 @@ export function supportsWebGL() {
   }
 }
 
-/** @returns {boolean} */
-export function prefersReducedMotion() {
+export function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -32,9 +32,8 @@ export function prefersReducedMotion() {
 /**
  * The view to start in: the user's stored choice, otherwise 2D. The bench is
  * opt-in; a stored `3d` choice is always respected.
- * @returns {'2d'|'3d'}
  */
-export function readStoredViewMode() {
+export function readStoredViewMode(): ViewMode {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === '2d' || stored === '3d') return stored;
@@ -42,8 +41,7 @@ export function readStoredViewMode() {
   return '2d';
 }
 
-/** @param {'2d'|'3d'} mode */
-export function storeViewMode(mode) {
+export function storeViewMode(mode: ViewMode): void {
   try {
     localStorage.setItem(STORAGE_KEY, mode);
   } catch { /* storage disabled */ }

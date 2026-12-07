@@ -14,6 +14,13 @@ import {
   runSimulation,
   sameLine,
 } from './simulationCore';
+import type {
+  NormalizedSchedulingInput,
+  RawSchedulingInput,
+  SchedulingStep,
+  SchedulingStrategy,
+  SimProcess,
+} from './simulationCore';
 
 const LINES = {
   init: sameLine(1),
@@ -26,52 +33,49 @@ const LINES = {
   done: makeCodeLines(16, 15, 16, 16, 16),
 };
 
-/** @param {any} a @param {any} b */
-function comparePriorityOrder(a, b) {
+function comparePriorityOrder(a: SimProcess, b: SimProcess): number {
   return a.priority - b.priority || compareArrivalOrder(a, b);
 }
 
-/** @param {any} input */
-function policyLabel(input) {
+function policyLabel(input: NormalizedSchedulingInput): string {
   return input.preemptive ? 'Priority (Preemptive)' : 'Priority';
 }
 
-/** @type {any} */
-export const priorityStrategy = {
+export const priorityStrategy: SchedulingStrategy = {
   id: 'priority',
   summaryLabel: 'Priority Scheduling',
   LINES,
   defaultInput: cloneInput(SCHEDULING_PRESETS.priority[0].input),
   createQueues: () => [[]],
-  readyQueues: (/** @type {any} */ ctx) => {
+  readyQueues: (ctx) => {
     ctx.queues[0].sort(comparePriorityOrder);
     return [
       {
         level: 0,
         label: 'Ready Queue',
         policy: policyLabel(ctx.input),
-        pids: ctx.queues[0].map((/** @type {any} */ p) => p.pid),
+        pids: ctx.queues[0].map((p) => p.pid),
       },
     ];
   },
-  initStep: (/** @type {any} */ ctx) => ({
+  initStep: (ctx) => ({
     msg: `Initialized ${policyLabel(ctx.input)} scheduler with ${ctx.simProcs.length} processes.`,
     msgKey: 'scheduling:steps.init',
     msgParams: { count: ctx.simProcs.length },
     codeLines: LINES.init,
   }),
-  admit: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  admit: (ctx, p) => {
     ctx.queues[0].push(p);
     ctx.queues[0].sort(comparePriorityOrder);
   },
-  arriveStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  arriveStep: (ctx, p) => ({
     msg: `${p.pid} arrived at t=${p.arrival} (burst=${p.burst}, priority=${p.priority}) and entered the ready queue.`,
     msgKey: 'scheduling:steps.arrive',
     msgParams: { pid: p.pid, time: p.arrival, burst: p.burst },
     codeLines: LINES.arrive,
     runningPid: ctx.running ? ctx.running.pid : null,
   }),
-  preempt: (/** @type {any} */ ctx) => {
+  preempt: (ctx) => {
     if (!ctx.input.preemptive || !ctx.running) return null;
     const queue = ctx.queues[0];
     queue.sort(comparePriorityOrder);
@@ -95,36 +99,36 @@ export const priorityStrategy = {
       formulaHint: `Preempt: priority(${challenger.pid})=${challenger.priority} < priority(${prev.pid})=${prev.priority}`,
     };
   },
-  selectLevel: (/** @type {any} */ ctx) => (ctx.queues[0].length > 0 ? 0 : -1),
-  take: (/** @type {any} */ ctx, /** @type {number} */ level) => {
+  selectLevel: (ctx) => (ctx.queues[0].length > 0 ? 0 : -1),
+  take: (ctx, level) => {
     ctx.queues[level].sort(comparePriorityOrder);
     return ctx.queues[level].shift();
   },
-  sliceLength: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  sliceLength: (ctx, p) => {
     if (!ctx.input.preemptive) return p.remaining;
     const nextArrival = ctx.nextIdx < ctx.ordered.length ? ctx.ordered[ctx.nextIdx].arrival : Infinity;
     return Math.min(p.remaining, nextArrival - ctx.time);
   },
-  recordRun: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => {
+  recordRun: (ctx, p, _level, start, end) => {
     recordGanttSlice(ctx.gantt, p.pid, start, end, null, true);
   },
-  dispatchStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  dispatchStep: (ctx, p) => ({
     msg: `Dispatched ${p.pid} at t=${ctx.time} (priority=${p.priority}).`,
     msgKey: 'scheduling:steps.dispatchPriority',
     msgParams: { pid: p.pid, time: ctx.time, priority: p.priority },
     codeLines: LINES.dispatch,
     formulaHint: `Highest priority = ${p.priority} (smaller is higher) | Response(${p.pid}) = ${p.startTime} - ${p.arrival} = ${p.response}`,
   }),
-  runStep: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => ({
+  runStep: (_ctx, p, _level, start, end) => ({
     msg: `${p.pid} ran from t=${start} to t=${end} (remaining=${p.remaining}).`,
     msgKey: 'scheduling:steps.runSlice',
     msgParams: { pid: p.pid, start, end, remaining: p.remaining },
     codeLines: LINES.run,
   }),
-  afterRun: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  afterRun: (ctx, p) => {
     if (p.remaining === 0) ctx.completeRunning(p);
   },
-  completeStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  completeStep: (_ctx, p) => ({
     msg: `${p.pid} completed at t=${p.finishTime} (TAT=${p.turnaround}, WT=${p.waiting}, RT=${p.response}).`,
     msgKey: 'scheduling:steps.complete',
     msgParams: {
@@ -137,7 +141,7 @@ export const priorityStrategy = {
     codeLines: LINES.complete,
     formulaHint: buildCompletionFormula(p),
   }),
-  idleStep: (/** @type {any} */ ctx, /** @type {number} */ start, /** @type {number} */ end) => ({
+  idleStep: (_ctx, start, end) => ({
     msg: `CPU idle from t=${start} to t=${end} waiting for next arrival.`,
     msgKey: 'scheduling:steps.idle',
     msgParams: { start, end },
@@ -145,7 +149,6 @@ export const priorityStrategy = {
   }),
 };
 
-/** @param {any} input */
-export function generatePrioritySteps(input) {
+export function generatePrioritySteps(input?: RawSchedulingInput): SchedulingStep[] {
   return runSimulation(input, priorityStrategy);
 }

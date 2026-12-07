@@ -2,21 +2,24 @@
 
 import { useEffect, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
+import type * as THREE from 'three';
+import type { SceneModel } from '../../utils/toSceneModel';
 import Label from './Label';
+import type { ScenePalette } from './sceneTheme';
+
+export interface CpuPadProps {
+  model: SceneModel;
+  palette: ScenePalette;
+  reducedMotion: boolean;
+  frameKey: string;
+}
 
 /**
  * Raised platform at the current time marker. The running process sits on it
  * and glides in on a context switch; reduced motion snaps instead.
- *
- * @param {{
- *   model: import('../../utils/toSceneModel').SceneModel,
- *   palette: import('./sceneTheme').ScenePalette,
- *   reducedMotion: boolean,
- *   frameKey: string,
- * }} props
  */
-export default function CpuPad({ model, palette, reducedMotion, frameKey }) {
-  const blockRef = useRef(/** @type {import('three').Mesh|null} */ (null));
+export default function CpuPad({ model, palette, reducedMotion, frameKey }: CpuPadProps) {
+  const blockRef = useRef<THREE.Mesh | null>(null);
   const { invalidate } = useThree();
   const running = model.running;
   const padZ = running ? running.z : (model.lanes[0]?.z ?? 0);

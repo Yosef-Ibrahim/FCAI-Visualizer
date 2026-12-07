@@ -5,38 +5,46 @@
 // of translated strings (the UI owns translation).
 
 import { MAX_PROCESSES } from '../engine/simulationCore';
+import type {
+  NormalizedSchedulingInput,
+  ProcessInput,
+  SchedulingInput,
+} from '../engine/simulationCore';
 
 export { MAX_PROCESSES };
 
 /** Process counts offered by the workload selector. */
-export const PROCESS_COUNTS = Object.freeze([3, 4, 5, 6, 7]);
+export const PROCESS_COUNTS: readonly number[] = Object.freeze([3, 4, 5, 6, 7]);
 
-/**
- * @typedef {Object} DraftRow
- * @property {string} pid
- * @property {string} arrival
- * @property {string} burst
- * @property {string} priority
- * @property {number} queue
- */
+export interface DraftRow {
+  pid: string;
+  arrival: string;
+  burst: string;
+  priority: string;
+  queue: number;
+}
 
-/**
- * @typedef {Object} Draft
- * @property {DraftRow[]} rows
- * @property {string} quantum
- * @property {boolean} preemptive
- * @property {string} mlfqQ0
- * @property {string} mlfqQ1
- */
+export interface Draft {
+  rows: DraftRow[];
+  quantum: string;
+  preemptive: boolean;
+  mlfqQ0: string;
+  mlfqQ1: string;
+}
 
-/** @typedef {{ key: string, params?: Record<string, unknown> }} InputError */
+export interface InputError {
+  key: string;
+  params?: Record<string, unknown>;
+}
+
+export type DraftValidationResult =
+  | { ok: true; input: NormalizedSchedulingInput }
+  | { ok: false; error: InputError };
 
 /**
  * Parses an integer input value, rejecting blanks and fractions.
- * @param {unknown} raw
- * @returns {number|null}
  */
-export function parseStrictInt(raw) {
+export function parseStrictInt(raw: unknown): number | null {
   const trimmed = String(raw ?? '').trim();
   if (trimmed === '') return null;
   const num = Number(trimmed);
@@ -46,9 +54,8 @@ export function parseStrictInt(raw) {
 
 /**
  * Next free `P<n>` label for the editor.
- * @param {Array<{pid: string}>} rows
  */
-export function nextPid(rows) {
+export function nextPid(rows: ReadonlyArray<{ pid: string }>): string {
   let maxNum = 0;
   for (const row of rows) {
     const match = String(row.pid || '').match(/\d+/);
@@ -62,12 +69,10 @@ export function nextPid(rows) {
 
 /**
  * Projects a scheduling input into the string draft the editor edits.
- * @param {any} input
- * @returns {Draft}
  */
-export function inputToDraft(input) {
+export function inputToDraft(input: SchedulingInput): Draft {
   return {
-    rows: (input.processes || []).map((/** @type {any} */ p) => ({
+    rows: (input.processes || []).map((p) => ({
       pid: p.pid,
       arrival: String(p.arrival ?? 0),
       burst: String(p.burst ?? 1),
@@ -83,17 +88,13 @@ export function inputToDraft(input) {
 
 /**
  * Validates a draft for one algorithm and returns the engine input.
- * @param {Draft} draft
- * @param {string} algoId
- * @returns {{ ok: true, input: any } | { ok: false, error: InputError }}
  */
-export function validateDraft(draft, algoId) {
+export function validateDraft(draft: Draft, algoId: string): DraftValidationResult {
   const rows = draft.rows ?? [];
   if (rows.length < 1) return { ok: false, error: { key: 'errors.minProcesses' } };
   if (rows.length > MAX_PROCESSES) return { ok: false, error: { key: 'errors.maxProcesses' } };
 
-  /** @type {Array<{pid: string, arrival: number, burst: number, priority: number, queue: number}>} */
-  const processes = [];
+  const processes: ProcessInput[] = [];
   for (let i = 0; i < rows.length; i += 1) {
     const row = rows[i];
     const pid = (row.pid || `P${i + 1}`).trim() || `P${i + 1}`;
@@ -134,11 +135,8 @@ export function validateDraft(draft, algoId) {
 
 /**
  * Validates just the numeric option (quantum / MLFQ quanta) for an algorithm.
- * @param {Draft} draft
- * @param {string} algoId
- * @returns {InputError|null}
  */
-export function validateOptions(draft, algoId) {
+export function validateOptions(draft: Draft, algoId: string): InputError | null {
   if (algoId === 'round-robin' || algoId === 'mlq') {
     const q = parseStrictInt(draft.quantum);
     if (q === null || q < 1 || q > 30) return { key: 'errors.invalidQuantum' };

@@ -18,47 +18,227 @@ export const MAX_BURST = 100;
 export const MIN_QUANTUM = 1;
 export const MAX_QUANTUM = 30;
 
-/** A scheduling algorithm id. @typedef {'fcfs'|'sjf'|'srtf'|'priority'|'round-robin'|'mlq'|'mlfq'} SchedulingAlgoId */
+export type SchedulingAlgoId = 'fcfs' | 'sjf' | 'srtf' | 'priority' | 'round-robin' | 'mlq' | 'mlfq';
 
-/**
- * @typedef {Object} SimProcess A process during the simulation.
- * @property {string} pid
- * @property {number} arrival
- * @property {number} burst
- * @property {number} priority
- * @property {number} queue
- * @property {number} remaining
- * @property {number|null} startTime
- * @property {number|null} finishTime
- * @property {number|null} turnaround
- * @property {number|null} waiting
- * @property {number|null} response
- * @property {string} state
- * @property {number} origIndex
- */
+export type ProcessInput = {
+  pid: string;
+  arrival: number;
+  burst: number;
+  priority: number;
+  queue: number;
+};
 
-/**
- * @typedef {Object} GanttSlice
- * @property {string} pid
- * @property {number} start
- * @property {number} end
- * @property {number|null} queueLevel
- */
+export type RawProcessInput = {
+  pid?: unknown;
+  arrival?: unknown;
+  burst?: unknown;
+  priority?: unknown;
+  queue?: unknown;
+};
 
-/**
- * @typedef {Object} ReadyQueueSnapshot
- * @property {number} level
- * @property {string} label
- * @property {string} policy
- * @property {string[]} pids
- */
+export type SchedulingInput = {
+  processes: ProcessInput[];
+  quantum?: number;
+  preemptive?: boolean;
+  mlfqQuanta?: [number, number];
+};
 
-/** @param {string} pid @param {number} arrival @param {number} burst @param {number} [priority] @param {number} [queue] */
-function makeProc(pid, arrival, burst, priority = 1, queue = 0) {
+export type NormalizedSchedulingInput = {
+  processes: ProcessInput[];
+  quantum: number;
+  preemptive: boolean;
+  mlfqQuanta: [number, number];
+};
+
+export type RawSchedulingInput =
+  | {
+      processes?: ReadonlyArray<RawProcessInput>;
+      quantum?: unknown;
+      preemptive?: unknown;
+      mlfqQuanta?: unknown;
+    }
+  | ReadonlyArray<RawProcessInput>
+  | null
+  | undefined;
+
+export interface SchedulingPreset {
+  id: string;
+  labelKey: string;
+  input: SchedulingInput;
+}
+
+export type ProcessState = 'new' | 'ready' | 'running' | 'done';
+
+export interface SimProcess {
+  pid: string;
+  arrival: number;
+  burst: number;
+  priority: number;
+  queue: number;
+  remaining: number;
+  startTime: number | null;
+  finishTime: number | null;
+  turnaround: number | null;
+  waiting: number | null;
+  response: number | null;
+  state: ProcessState;
+  origIndex: number;
+  sliceLeft?: number;
+}
+
+export type ProcessSnapshot = {
+  pid: string;
+  arrival: number;
+  burst: number;
+  priority: number;
+  queue: number;
+  remaining: number;
+  startTime: number | null;
+  finishTime: number | null;
+  turnaround: number | null;
+  waiting: number | null;
+  response: number | null;
+  state: ProcessState;
+};
+
+export interface GanttSlice {
+  pid: string;
+  start: number;
+  end: number;
+  queueLevel: number | null;
+}
+
+export interface ReadyQueueSnapshot {
+  level: number;
+  label: string;
+  policy: string;
+  pids: string[];
+}
+
+export interface SchedulingMetrics {
+  avgWaiting: number;
+  avgTurnaround: number;
+  avgResponse: number;
+  cpuUtilization: number;
+  throughput: number;
+  contextSwitches: number;
+  totalTime: number;
+  busyTime: number;
+}
+
+export interface CodeLines {
+  js: number;
+  python: number;
+  cpp: number;
+  java: number;
+  csharp: number;
+  [key: string]: number;
+}
+
+export interface SchedPayload {
+  time: number;
+  phase: string;
+  runningPid: string | null;
+  activeQueueLevel: number | null;
+  readyQueues: ReadyQueueSnapshot[];
+  gantt: GanttSlice[];
+  processes: ProcessSnapshot[];
+  metrics: SchedulingMetrics;
+  highlightPid: string | null;
+  formulaHint: string;
+}
+
+export interface SchedulingStep extends Step {
+  msg: string;
+  msgKey: string;
+  msgParams: Record<string, unknown>;
+  codeLine: number;
+  codeLines: CodeLines;
+  sched: SchedPayload;
+}
+
+export interface SchedStepPartialSpec {
+  msg?: string;
+  msgKey: string;
+  msgParams?: Record<string, unknown>;
+  codeLines: CodeLines;
+  phase?: string;
+  runningPid?: string | null;
+  activeQueueLevel?: number | null;
+  highlightPid?: string | null;
+  formulaHint?: string;
+}
+
+export interface SchedStepSpec extends SchedStepPartialSpec {
+  time: number;
+  phase: string;
+  readyQueues?: ReadyQueueSnapshot[];
+  gantt?: GanttSlice[];
+  simProcs: SimProcess[];
+  busyTime: number;
+  contextSwitches: number;
+}
+
+export interface SimulationContext {
+  input: NormalizedSchedulingInput;
+  simProcs: SimProcess[];
+  ordered: SimProcess[];
+  steps: SchedulingStep[];
+  gantt: GanttSlice[];
+  time: number;
+  busyTime: number;
+  contextSwitches: number;
+  lastRunningPid: string | null;
+  nextIdx: number;
+  completed: number;
+  running: SimProcess | null;
+  runningLevel: number;
+  queues: SimProcess[][];
+  push: (spec: SchedStepPartialSpec & { phase: string }) => void;
+  completeRunning: (p: SimProcess) => void;
+}
+
+export interface SchedulingStrategy {
+  id: SchedulingAlgoId;
+  summaryLabel: string;
+  LINES: Record<string, CodeLines> & { done: CodeLines };
+  defaultInput: SchedulingInput;
+  createQueues: () => SimProcess[][];
+  readyQueues: (ctx: SimulationContext) => ReadyQueueSnapshot[];
+  initStep: (ctx: SimulationContext) => SchedStepPartialSpec;
+  admit: (ctx: SimulationContext, p: SimProcess) => void;
+  arriveStep: (ctx: SimulationContext, p: SimProcess) => SchedStepPartialSpec;
+  preempt?: (ctx: SimulationContext) => SchedStepPartialSpec | null;
+  selectLevel: (ctx: SimulationContext) => number;
+  take: (ctx: SimulationContext, level: number) => SimProcess | undefined;
+  sliceLength: (ctx: SimulationContext, p: SimProcess, level: number) => number;
+  consumeAllowance?: (ctx: SimulationContext, p: SimProcess, level: number, slice: number) => void;
+  recordRun: (ctx: SimulationContext, p: SimProcess, level: number, start: number, end: number) => void;
+  dispatchStep: (ctx: SimulationContext, p: SimProcess, level: number) => SchedStepPartialSpec;
+  runStep: (ctx: SimulationContext, p: SimProcess, level: number, start: number, end: number) => SchedStepPartialSpec;
+  arrivalsAfterRun?: boolean;
+  afterRunArrivalArgs?: (
+    ctx: SimulationContext,
+    p: SimProcess,
+    level: number,
+  ) => { runningPid?: string | null; activeQueueLevel?: number | null };
+  afterRun: (ctx: SimulationContext, p: SimProcess, level: number) => void;
+  completeStep: (ctx: SimulationContext, p: SimProcess, level: number) => SchedStepPartialSpec;
+  idleStep: (ctx: SimulationContext, start: number, end: number) => SchedStepPartialSpec;
+}
+
+export interface RandomWorkloadOptions {
+  rng?: () => number;
+  quantum?: number;
+  preemptive?: boolean;
+  mlfqQuanta?: [number, number];
+}
+
+function makeProc(pid: string, arrival: number, burst: number, priority = 1, queue = 0): ProcessInput {
   return { pid, arrival, burst, priority, queue };
 }
 
-export const SCHEDULING_PRESETS = {
+export const SCHEDULING_PRESETS: Record<SchedulingAlgoId, SchedulingPreset[]> = {
   fcfs: [
     {
       id: 'fcfsSlide11',
@@ -249,8 +429,7 @@ export const SCHEDULING_PRESETS = {
   ],
 };
 
-/** @param {unknown} value @param {number} fallback @param {number} min @param {number} [max] */
-function toClampedInt(value: unknown, fallback: number, min: number, max = Number.MAX_SAFE_INTEGER) {
+function toClampedInt(value: unknown, fallback: number, min: number, max = Number.MAX_SAFE_INTEGER): number {
   if (value === '' || value === null || value === undefined) return fallback;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
@@ -260,22 +439,25 @@ function toClampedInt(value: unknown, fallback: number, min: number, max = Numbe
   return rounded;
 }
 
+function isProcessArray(input: RawSchedulingInput): input is ReadonlyArray<RawProcessInput> {
+  return Array.isArray(input);
+}
+
 /**
  * Clamps a raw scheduling workload into the ranges every engine expects.
- * @param {any} input
- * @returns {{ processes: Array<{pid: string, arrival: number, burst: number, priority: number, queue: number}>, quantum: number, preemptive: boolean, mlfqQuanta: [number, number] }}
  */
-export function normalizeSchedulingInput(input) {
-  const rawList = Array.isArray(input)
+export function normalizeSchedulingInput(input?: RawSchedulingInput): NormalizedSchedulingInput {
+  const inputObj = input && !isProcessArray(input) ? input : undefined;
+  const rawList: ReadonlyArray<RawProcessInput> = isProcessArray(input)
     ? input
-    : Array.isArray(input?.processes)
-      ? input.processes
+    : Array.isArray(inputObj?.processes)
+      ? inputObj.processes
       : [];
 
   const sliced = rawList.slice(0, MAX_PROCESSES);
-  const usedPids = new Set();
+  const usedPids = new Set<string>();
 
-  const processes = sliced.map((raw, idx) => {
+  const processes: ProcessInput[] = sliced.map((raw, idx) => {
     const basePid =
       typeof raw?.pid === 'string' && raw.pid.trim().length > 0
         ? raw.pid.trim()
@@ -301,11 +483,10 @@ export function normalizeSchedulingInput(input) {
     processes.push(makeProc('P1', 0, 4, 1, 0));
   }
 
-  const quantum = toClampedInt(input?.quantum, 4, MIN_QUANTUM, MAX_QUANTUM);
-  const preemptive = Boolean(input?.preemptive);
-  const rawQuanta = Array.isArray(input?.mlfqQuanta) ? input.mlfqQuanta : [];
-  /** @type {[number, number]} */
-  const mlfqQuanta = [
+  const quantum = toClampedInt(inputObj?.quantum, 4, MIN_QUANTUM, MAX_QUANTUM);
+  const preemptive = Boolean(inputObj?.preemptive);
+  const rawQuanta: unknown[] = Array.isArray(inputObj?.mlfqQuanta) ? inputObj.mlfqQuanta : [];
+  const mlfqQuanta: [number, number] = [
     toClampedInt(rawQuanta[0], 8, MIN_QUANTUM, MAX_QUANTUM),
     toClampedInt(rawQuanta[1], 16, MIN_QUANTUM, MAX_QUANTUM),
   ];
@@ -313,17 +494,19 @@ export function normalizeSchedulingInput(input) {
   return { processes, quantum, preemptive, mlfqQuanta };
 }
 
-/** Deep copy of a scheduling input (the only clone helper in the feature). @param {any} input */
-export function cloneInput(input) {
+/** Deep copy of a scheduling input (the only clone helper in the feature). */
+export function cloneInput<T extends SchedulingInput>(input: T): T {
+  const mlfqQuanta: [number, number] | undefined = input.mlfqQuanta
+    ? [input.mlfqQuanta[0], input.mlfqQuanta[1]]
+    : undefined;
   return {
     ...input,
-    processes: (input.processes || []).map((/** @type {any} */ p) => ({ ...p })),
-    ...(input.mlfqQuanta ? { mlfqQuanta: [...input.mlfqQuanta] } : {}),
+    processes: (input.processes || []).map((p) => ({ ...p })),
+    ...(mlfqQuanta ? { mlfqQuanta } : {}),
   };
 }
 
-/** @param {Array<{pid: string, arrival: number, burst: number, priority: number, queue: number}>} normalizedProcesses @returns {SimProcess[]} */
-export function createSimProcesses(normalizedProcesses) {
+export function createSimProcesses(normalizedProcesses: ProcessInput[]): SimProcess[] {
   return normalizedProcesses.map((p, origIndex) => ({
     pid: p.pid,
     arrival: p.arrival,
@@ -341,21 +524,21 @@ export function createSimProcesses(normalizedProcesses) {
   }));
 }
 
-/** @param {SimProcess} a @param {SimProcess} b */
-export function compareArrivalOrder(a, b) {
+export function compareArrivalOrder(a: SimProcess, b: SimProcess): number {
   return a.arrival - b.arrival || a.origIndex - b.origIndex;
 }
 
 /**
  * Records a Gantt slice, optionally merging it into an adjacent identical one.
- * @param {GanttSlice[]} gantt
- * @param {string} pid
- * @param {number} start
- * @param {number} end
- * @param {number|null} [queueLevel]
- * @param {boolean} [mergeAdjacent]
  */
-export function recordGanttSlice(gantt, pid, start, end, queueLevel = null, mergeAdjacent = false) {
+export function recordGanttSlice(
+  gantt: GanttSlice[],
+  pid: string,
+  start: number,
+  end: number,
+  queueLevel: number | null = null,
+  mergeAdjacent = false,
+): void {
   if (end <= start) return;
   const last = gantt[gantt.length - 1];
   if (
@@ -371,13 +554,12 @@ export function recordGanttSlice(gantt, pid, start, end, queueLevel = null, merg
   gantt.push({ pid, start, end, queueLevel: queueLevel ?? null });
 }
 
-/**
- * @param {SimProcess[]} simProcs
- * @param {number} time
- * @param {number} busyTime
- * @param {number} contextSwitches
- */
-export function computeMetrics(simProcs, time, busyTime, contextSwitches) {
+export function computeMetrics(
+  simProcs: SimProcess[],
+  time: number,
+  busyTime: number,
+  contextSwitches: number,
+): SchedulingMetrics {
   const completed = simProcs.filter((p) => p.finishTime !== null);
   const started = simProcs.filter((p) => p.startTime !== null);
 
@@ -408,8 +590,7 @@ export function computeMetrics(simProcs, time, busyTime, contextSwitches) {
   };
 }
 
-/** @param {SimProcess[]} simProcs */
-export function snapshotProcesses(simProcs) {
+export function snapshotProcesses(simProcs: SimProcess[]): ProcessSnapshot[] {
   return simProcs.map((p) => ({
     pid: p.pid,
     arrival: p.arrival,
@@ -426,8 +607,7 @@ export function snapshotProcesses(simProcs) {
   }));
 }
 
-/** @param {Array<{level: number, label: string, policy: string, pids: string[]}>} readyQueues @returns {ReadyQueueSnapshot[]} */
-export function snapshotReadyQueues(readyQueues) {
+export function snapshotReadyQueues(readyQueues: ReadyQueueSnapshot[]): ReadyQueueSnapshot[] {
   return readyQueues.map((q) => ({
     level: q.level,
     label: q.label,
@@ -436,8 +616,7 @@ export function snapshotReadyQueues(readyQueues) {
   }));
 }
 
-/** @param {GanttSlice[]} gantt */
-export function snapshotGantt(gantt) {
+export function snapshotGantt(gantt: GanttSlice[]): GanttSlice[] {
   return gantt.map((seg) => ({
     pid: seg.pid,
     start: seg.start,
@@ -446,8 +625,7 @@ export function snapshotGantt(gantt) {
   }));
 }
 
-/** @param {SimProcess} p */
-export function buildCompletionFormula(p) {
+export function buildCompletionFormula(p: SimProcess): string {
   return (
     `Turnaround(${p.pid}) = ${p.finishTime} - ${p.arrival} = ${p.turnaround} | ` +
     `Waiting(${p.pid}) = ${p.finishTime} - (${p.arrival} + ${p.burst}) = ${p.waiting} | ` +
@@ -455,8 +633,9 @@ export function buildCompletionFormula(p) {
   );
 }
 
-/** @param {{avgWaiting: number, avgTurnaround: number, avgResponse: number, cpuUtilization: number}} metrics */
-export function buildSummaryFormula(metrics) {
+export function buildSummaryFormula(
+  metrics: Pick<SchedulingMetrics, 'avgWaiting' | 'avgTurnaround' | 'avgResponse' | 'cpuUtilization'>,
+): string {
   return (
     `Avg Waiting = ${formatMetric(metrics.avgWaiting)} | ` +
     `Avg Turnaround = ${formatMetric(metrics.avgTurnaround)} | ` +
@@ -467,43 +646,40 @@ export function buildSummaryFormula(metrics) {
 
 /**
  * Single number formatter used by the engines and the UI.
- * @param {number} value
  */
-export function formatMetric(value) {
+export function formatMetric(value: number): string {
   if (!Number.isFinite(value)) return '0';
   const rounded = Math.round(value * 100) / 100;
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(2).replace(/0$/, '');
 }
 
-/** @param {number} js @param {number} python @param {number} cpp @param {number} java @param {number} csharp */
-export function makeCodeLines(js, python, cpp, java, csharp) {
+export function makeCodeLines(js: number, python: number, cpp: number, java: number, csharp: number): CodeLines {
   return { js, python, cpp, java, csharp };
 }
 
-/** @param {number} line */
-export function sameLine(line) {
+export function sameLine(line: number): CodeLines {
   return { js: line, python: line, cpp: line, java: line, csharp: line };
 }
 
-/** @param {number} min @param {number} max @param {() => number} [rng] */
-function randInt(min, max, rng = Math.random) {
+function randInt(min: number, max: number, rng: () => number = Math.random): number {
   return Math.floor(rng() * (max - min + 1)) + min;
 }
 
 /**
  * Builds a random workload that every scheduler can consume.
- * @param {string} [algoId]
- * @param {number} [count]
- * @param {{ rng?: () => number, quantum?: number, preemptive?: boolean, mlfqQuanta?: [number, number] }} [options]
  */
-export function generateRandomWorkload(algoId = 'fcfs', count = 4, options: Record<string, unknown> = {}) {
-  const rng = (typeof options.rng === 'function' ? options.rng : Math.random) as () => number;
+export function generateRandomWorkload(
+  algoId = 'fcfs',
+  count = 4,
+  options: RandomWorkloadOptions = {},
+): NormalizedSchedulingInput {
+  const rng = typeof options.rng === 'function' ? options.rng : Math.random;
   const safeCount = Math.min(MAX_PROCESSES, Math.max(2, Math.floor(Number(count) || 4)));
   const isMlfq = algoId === 'mlfq';
   const isMlq = algoId === 'mlq';
 
   let arrival = 0;
-  const processes = [];
+  const processes: ProcessInput[] = [];
   for (let i = 0; i < safeCount; i += 1) {
     if (i > 0) {
       arrival += randInt(0, 3, rng);
@@ -531,25 +707,7 @@ export function generateRandomWorkload(algoId = 'fcfs', count = 4, options: Reco
 
 /**
  * Creates one immutable step.
- * @param {{
- *   msg?: string,
- *   msgKey: string,
- *   msgParams?: Record<string, unknown>,
- *   codeLines: Record<string, number>,
- *   time: number,
- *   phase: string,
- *   runningPid?: string|null,
- *   activeQueueLevel?: number|null,
- *   readyQueues?: Array<{level: number, label: string, policy: string, pids: string[]}>,
- *   gantt?: GanttSlice[],
- *   simProcs: SimProcess[],
- *   busyTime: number,
- *   contextSwitches: number,
- *   highlightPid?: string|null,
- *   formulaHint?: string,
- * }} spec
  */
-export interface SchedStepSpec { msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; codeLines?: Record<string, number>; time?: number; phase?: string; runningPid?: string | null; activeQueueLevel?: number | null; readyQueues?: unknown[]; gantt?: unknown[]; simProcs?: unknown; busyTime?: number; contextSwitches?: number; highlightPid?: string | null; formulaHint?: string; [key: string]: unknown }
 export function createSchedStep({
   msg = '',
   msgKey,
@@ -566,7 +724,7 @@ export function createSchedStep({
   contextSwitches,
   highlightPid = null,
   formulaHint = '',
-}: SchedStepSpec) {
+}: SchedStepSpec): SchedulingStep {
   const metrics = computeMetrics(simProcs, time, busyTime, contextSwitches);
   return new Step({
     msg,
@@ -586,45 +744,21 @@ export function createSchedStep({
       highlightPid,
       formulaHint,
     },
-  });
+  }) as SchedulingStep;
 }
-
-/**
- * @typedef {Object} SimulationContext
- * @property {ReturnType<typeof normalizeSchedulingInput>} input
- * @property {SimProcess[]} simProcs
- * @property {SimProcess[]} ordered
- * @property {import('../../../domain/algorithms/Step').Step[]} steps
- * @property {GanttSlice[]} gantt
- * @property {number} time
- * @property {number} busyTime
- * @property {number} contextSwitches
- * @property {string|null} lastRunningPid
- * @property {number} nextIdx
- * @property {number} completed
- * @property {SimProcess|null} running
- * @property {number} runningLevel
- * @property {Array<SimProcess[]>} queues
- * @property {(spec: any) => void} push
- * @property {() => void} completeRunning
- */
 
 /**
  * Runs a scheduler strategy over a workload and returns its trace.
  *
  * A strategy owns only its selection rule plus its code-line table; the loop,
  * idle handling, context counting, snapshots and metrics are shared.
- *
- * @param {any} rawInput
- * @param {any} strategy
  */
-export function runSimulation(rawInput, strategy) {
+export function runSimulation(rawInput: RawSchedulingInput, strategy: SchedulingStrategy): SchedulingStep[] {
   const input = normalizeSchedulingInput(rawInput ?? strategy.defaultInput);
   const simProcs = createSimProcesses(input.processes);
   const ordered = [...simProcs].sort(compareArrivalOrder);
 
-  /** @type {SimulationContext} */
-  const ctx = {
+  const ctx: SimulationContext = {
     input,
     simProcs,
     ordered,
@@ -639,11 +773,11 @@ export function runSimulation(rawInput, strategy) {
     running: null,
     runningLevel: 0,
     queues: strategy.createQueues(),
-    push: (() => {}) as (spec: { msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; codeLines?: Record<string, number>; phase?: string; [key: string]: unknown }) => void,
-    completeRunning: (() => {}) as (p: { pid: string; arrival: number; burst: number; remaining: number; start: number | null; finishTime: number; completion: number | null; turnaround: number; waiting: number; response: number; state: string; [key: string]: unknown }) => void,
+    push: () => {},
+    completeRunning: () => {},
   };
 
-  const readyQueues = () => strategy.readyQueues(ctx);
+  const readyQueues = (): ReadyQueueSnapshot[] => strategy.readyQueues(ctx);
   ctx.push = (spec) => {
     ctx.steps.push(createSchedStep({
       ...spec,
@@ -656,8 +790,7 @@ export function runSimulation(rawInput, strategy) {
     }));
   };
 
-  /** @param {{ runningPid?: string|null, activeQueueLevel?: number|null }} [extra] */
-  const enqueueArrivals = (extra = {}) => {
+  const enqueueArrivals = (extra: { runningPid?: string | null; activeQueueLevel?: number | null } = {}): void => {
     while (ctx.nextIdx < ordered.length && ordered[ctx.nextIdx].arrival <= ctx.time) {
       const p = ordered[ctx.nextIdx++];
       p.state = 'ready';
@@ -708,28 +841,30 @@ export function runSimulation(rawInput, strategy) {
         continue;
       }
 
-      const p = strategy.take(ctx, level);
-      ctx.running = p;
+      const taken = strategy.take(ctx, level);
+      if (!taken) continue;
+      ctx.running = taken;
       ctx.runningLevel = level;
-      if (ctx.lastRunningPid !== null && ctx.lastRunningPid !== p.pid) {
+      if (ctx.lastRunningPid !== null && ctx.lastRunningPid !== taken.pid) {
         ctx.contextSwitches += 1;
       }
-      ctx.lastRunningPid = p.pid;
-      p.state = 'running';
-      if (p.startTime === null) {
-        p.startTime = ctx.time;
-        p.response = ctx.time - p.arrival;
+      ctx.lastRunningPid = taken.pid;
+      taken.state = 'running';
+      if (taken.startTime === null) {
+        taken.startTime = ctx.time;
+        taken.response = ctx.time - taken.arrival;
       }
 
       ctx.push({
-        ...strategy.dispatchStep(ctx, p, level),
+        ...strategy.dispatchStep(ctx, taken, level),
         phase: 'dispatch',
-        runningPid: p.pid,
-        highlightPid: p.pid,
+        runningPid: taken.pid,
+        highlightPid: taken.pid,
       });
     }
 
     const p = ctx.running;
+    if (!p) continue;
     const level = ctx.runningLevel;
     const slice = strategy.sliceLength(ctx, p, level);
     const start = ctx.time;
@@ -748,7 +883,7 @@ export function runSimulation(rawInput, strategy) {
       highlightPid: p.pid,
     });
 
-    if (strategy.arrivalsAfterRun) {
+    if (strategy.arrivalsAfterRun && strategy.afterRunArrivalArgs) {
       enqueueArrivals(strategy.afterRunArrivalArgs(ctx, p, level));
     }
 
@@ -767,8 +902,7 @@ export function runSimulation(rawInput, strategy) {
     busyTime: ctx.busyTime,
     contextSwitches: ctx.contextSwitches,
   });
-  const doneSched = doneStep.sched as { metrics: Record<string, number>; formulaHint?: string };
-  const m = doneSched.metrics;
+  const m = doneStep.sched.metrics;
   doneStep.msg = `${strategy.summaryLabel} complete: Avg Wait=${formatMetric(m.avgWaiting)}, Avg TAT=${formatMetric(m.avgTurnaround)}, Avg Response=${formatMetric(m.avgResponse)}, CPU Util=${formatMetric(m.cpuUtilization)}%.`;
   doneStep.msgParams = {
     avgWaiting: formatMetric(m.avgWaiting),
@@ -776,7 +910,7 @@ export function runSimulation(rawInput, strategy) {
     avgResponse: formatMetric(m.avgResponse),
     cpuUtilization: formatMetric(m.cpuUtilization),
   };
-  doneSched.formulaHint = buildSummaryFormula(m);
+  doneStep.sched.formulaHint = buildSummaryFormula(m);
   ctx.steps.push(doneStep);
 
   return ctx.steps;

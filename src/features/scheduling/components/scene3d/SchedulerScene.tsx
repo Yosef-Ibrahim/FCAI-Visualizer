@@ -8,19 +8,26 @@ import FinishedShelf from './FinishedShelf';
 import ReadyLane from './ReadyLane';
 import TimelineLane from './TimelineLane';
 import { scenePaletteFor } from './sceneTheme';
+import type { ThemeMode } from './sceneTheme';
 import { CUBE_SIZE, QUEUE_GAP, SLICE_DEPTH } from '../../utils/toSceneModel';
+import type { SceneModel } from '../../utils/toSceneModel';
+
+interface ContextLossGuardProps {
+  onLost: () => void;
+  ariaLabel: string;
+}
 
 // R3F drops the GL context on unmount, which also fires `webglcontextlost`.
 // The listener lives in this effect so its cleanup runs before that teardown,
 // keeping a deliberate switch to 2D from reporting a phantom GPU failure.
-function ContextLossGuard({ onLost, ariaLabel }) {
+function ContextLossGuard({ onLost, ariaLabel }: ContextLossGuardProps) {
   const gl = useThree((state) => state.gl);
 
   useEffect(() => {
     const canvas = gl.domElement;
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', ariaLabel);
-    const onContextLost = (event) => {
+    const onContextLost = (event: Event) => {
       event.preventDefault();
       onLost();
     };
@@ -31,24 +38,24 @@ function ContextLossGuard({ onLost, ariaLabel }) {
   return null;
 }
 
+export interface SchedulerSceneProps {
+  model: SceneModel;
+  totalSpan: number;
+  selectedPid: string | null;
+  onSelectPid: (pid: string) => void;
+  followTime: boolean;
+  resetToken: number;
+  frameKey: string;
+  reducedMotion: boolean;
+  active: boolean;
+  theme: ThemeMode;
+  ariaLabel: string;
+  onContextLost: () => void;
+}
+
 /**
  * The scheduler bench: timeline lane, CPU pad, ready lane and finished shelf.
  * This module and everything it imports stay in the lazy 3D chunk.
- *
- * @param {{
- *   model: import('../../utils/toSceneModel').SceneModel,
- *   totalSpan: number,
- *   selectedPid: string|null,
- *   onSelectPid: (pid: string) => void,
- *   followTime: boolean,
- *   resetToken: number,
- *   frameKey: string,
- *   reducedMotion: boolean,
- *   active: boolean,
- *   theme: 'dark'|'light',
- *   ariaLabel: string,
- *   onContextLost: () => void,
- * }} props
  */
 export default function SchedulerScene({
   model,
@@ -63,8 +70,8 @@ export default function SchedulerScene({
   theme,
   ariaLabel,
   onContextLost,
-}) {
-  const [hoveredPid, setHoveredPid] = useState(/** @type {string|null} */ (null));
+}: SchedulerSceneProps) {
+  const [hoveredPid, setHoveredPid] = useState<string | null>(null);
   const palette = useMemo(() => scenePaletteFor(theme), [theme]);
 
   const span = Math.max(model.totalEnd, totalSpan, 4);

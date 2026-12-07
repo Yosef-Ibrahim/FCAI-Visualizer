@@ -12,24 +12,22 @@ import * as THREE from 'three';
  * Sprites keep a fixed on-screen height (`pixels`) by rescaling against the
  * camera distance every frame, so framing the whole timeline never turns the
  * labels into unreadable specks on a phone.
- *
- * @param {{
- *   text: string,
- *   position: [number, number, number],
- *   pixels?: number,
- *   minSize?: number,
- *   maxSize?: number,
- *   color: string,
- *   anchorX?: 'left'|'center'|'right',
- *   anchorY?: 'top'|'middle'|'bottom',
- * }} props
  */
+export interface LabelProps {
+  text: string;
+  position: [number, number, number];
+  pixels?: number;
+  minSize?: number;
+  maxSize?: number;
+  color: string;
+  anchorX?: 'left' | 'center' | 'right';
+  anchorY?: 'top' | 'middle' | 'bottom';
+}
 
 const FONT_SIZE = 48;
 const PADDING = 10;
 
-/** @param {string} text @param {string} color */
-function createTexture(text, color) {
+function createTexture(text: string, color: string): THREE.CanvasTexture {
   const measure = document.createElement('canvas').getContext('2d');
   const font = `700 ${FONT_SIZE}px system-ui, "Segoe UI", sans-serif`;
   if (measure) measure.font = font;
@@ -66,9 +64,9 @@ export default function Label({
   color,
   anchorX = 'center',
   anchorY = 'bottom',
-}) {
+}: LabelProps) {
   const texture = useMemo(() => createTexture(text, color), [text, color]);
-  const spriteRef = useRef(/** @type {THREE.Sprite|null} */ (null));
+  const spriteRef = useRef<THREE.Sprite | null>(null);
   const worldPosition = useMemo(() => new THREE.Vector3(), []);
   const { camera, size } = useThree();
 
@@ -76,7 +74,7 @@ export default function Label({
     texture.dispose();
   }, [texture]);
 
-  const image = /** @type {HTMLCanvasElement} */ (texture.image);
+  const image = texture.image as HTMLCanvasElement;
   const ratio = image.width / image.height;
   // The canvas carries vertical padding; scale so `pixels` is the glyph height.
   const glyphScale = image.height / FONT_SIZE;

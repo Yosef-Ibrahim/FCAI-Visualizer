@@ -4,22 +4,31 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import Label from './Label';
+import type { ScenePalette } from './sceneTheme';
 import { CUBE_SIZE, QUEUE_GAP } from '../../utils/toSceneModel';
+import type { SceneModel } from '../../utils/toSceneModel';
+
+export interface ReadyLaneProps {
+  model: SceneModel;
+  palette: ScenePalette;
+  selectedPid: string | null;
+  hoveredPid: string | null;
+  onHover: (pid: string | null) => void;
+  onSelect: (pid: string) => void;
+}
 
 /**
  * Small waiting cubes in dispatch order in front of the CPU pad.
- *
- * @param {{
- *   model: import('../../utils/toSceneModel').SceneModel,
- *   palette: import('./sceneTheme').ScenePalette,
- *   selectedPid: string|null,
- *   hoveredPid: string|null,
- *   onHover: (pid: string|null) => void,
- *   onSelect: (pid: string) => void,
- * }} props
  */
-export default function ReadyLane({ model, palette, selectedPid, hoveredPid, onHover, onSelect }) {
-  const meshRef = useRef(/** @type {THREE.InstancedMesh|null} */ (null));
+export default function ReadyLane({
+  model,
+  palette,
+  selectedPid,
+  hoveredPid,
+  onHover,
+  onSelect,
+}: ReadyLaneProps) {
+  const meshRef = useRef<THREE.InstancedMesh | null>(null);
   const { invalidate } = useThree();
 
   const geometry = useMemo(() => new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, CUBE_SIZE), []);
@@ -73,14 +82,14 @@ export default function ReadyLane({ model, palette, selectedPid, hoveredPid, onH
         args={[geometry, material, Math.max(1, queue.length)]}
         onClick={(event) => {
           event.stopPropagation();
-          const index = /** @type {any} */ (event).instanceId;
+          const index = event.instanceId;
           if (typeof index !== 'number') return;
           const cube = queue[index];
           if (cube) onSelect(cube.pid);
         }}
         onPointerMove={(event) => {
           event.stopPropagation();
-          const index = /** @type {any} */ (event).instanceId;
+          const index = event.instanceId;
           if (typeof index !== 'number') return;
           const cube = queue[index];
           onHover(cube ? cube.pid : null);

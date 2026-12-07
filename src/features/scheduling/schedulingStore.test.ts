@@ -7,7 +7,7 @@ import {
   selectSteps,
   useSchedulingStore,
 } from './schedulingStore';
-import { SCHEDULERS } from './engine/index';
+import { SCHEDULERS, SCHEDULER_IDS } from './engine/index';
 
 const initialState = useSchedulingStore.getState();
 
@@ -51,7 +51,7 @@ describe('schedulingStore defaults', () => {
 
     expect(Object.keys(s.inputsByAlgo).sort()).toEqual(Object.keys(SCHEDULERS).sort());
     expect(Object.keys(s.stepsByAlgo).sort()).toEqual(Object.keys(SCHEDULERS).sort());
-    for (const id of Object.keys(SCHEDULERS)) {
+    for (const id of SCHEDULER_IDS) {
       expect(s.stepsByAlgo[id].length).toBeGreaterThan(1);
       expect(s.draftsByAlgo[id].rows.length).toBeGreaterThan(0);
     }

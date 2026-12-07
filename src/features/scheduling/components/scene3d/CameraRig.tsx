@@ -1,6 +1,7 @@
 // @ts-check
 
 import { useEffect, useMemo, useRef } from 'react';
+import type { ComponentRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 
@@ -9,22 +10,22 @@ const CAMERA_DIRECTION = [0.3, 0.42, 1];
 const DIRECTION_LENGTH = Math.hypot(...CAMERA_DIRECTION);
 const DIRECTION = CAMERA_DIRECTION.map((value) => value / DIRECTION_LENGTH);
 
+export interface CameraRigProps {
+  centerX: number;
+  halfSpanX: number;
+  halfDepth: number;
+  halfHeight: number;
+  followX: number;
+  followTime: boolean;
+  resetToken: number;
+  frameKey: string;
+  reducedMotion: boolean;
+}
+
 /**
  * Fixed isometric framing with damped orbit, clamped zoom, keyboard access
  * and auto-follow of the time marker. Follow glides are skipped when the user
  * prefers reduced motion.
- *
- * @param {{
- *   centerX: number,
- *   halfSpanX: number,
- *   halfDepth: number,
- *   halfHeight: number,
- *   followX: number,
- *   followTime: boolean,
- *   resetToken: number,
- *   frameKey: string,
- *   reducedMotion: boolean,
- * }} props
  */
 export default function CameraRig({
   centerX,
@@ -36,8 +37,8 @@ export default function CameraRig({
   resetToken,
   frameKey,
   reducedMotion,
-}) {
-  const controlsRef = useRef(/** @type {any} */ (null));
+}: CameraRigProps) {
+  const controlsRef = useRef<ComponentRef<typeof OrbitControls> | null>(null);
   const { camera, gl, invalidate, size } = useThree();
 
   const framing = useMemo(() => {
@@ -80,24 +81,27 @@ export default function CameraRig({
     const minFollowX = fitsWholeSpan ? centerX : visibleHalfSpan - horizontalMargin;
     const maxFollowX = fitsWholeSpan ? centerX : centerX * 2 - visibleHalfSpan + horizontalMargin;
 
+    const position: [number, number, number] = [
+      centerX + DIRECTION[0] * distance,
+      halfHeight + DIRECTION[1] * distance,
+      DIRECTION[2] * distance,
+    ];
+    const target: [number, number, number] = [centerX, halfHeight, 0];
+
     return {
       distance,
       minFollowX,
       maxFollowX,
       maxDistance: Math.max(60, distance * 2.4),
-      position: [
-        centerX + DIRECTION[0] * distance,
-        halfHeight + DIRECTION[1] * distance,
-        DIRECTION[2] * distance,
-      ],
-      target: [centerX, halfHeight, 0],
+      position,
+      target,
     };
   }, [centerX, halfSpanX, halfDepth, halfHeight, size.width, size.height]);
 
   useEffect(() => {
-    camera.position.set(...(framing.position as [number, number, number]));
+    camera.position.set(...framing.position);
     if (controlsRef.current) {
-      controlsRef.current.target.set(.../** @type {[number, number, number]} */ (framing.target));
+      controlsRef.current.target.set(...framing.target);
       controlsRef.current.update();
     }
     invalidate();
@@ -109,7 +113,7 @@ export default function CameraRig({
     canvas.setAttribute('tabindex', '0');
     controls?.listenToKeyEvents(canvas);
 
-    const releaseFocus = (/** @type {KeyboardEvent} */ event) => {
+    const releaseFocus = (event: KeyboardEvent) => {
       if (event.key === 'Escape') canvas.blur();
     };
     canvas.addEventListener('keydown', releaseFocus);

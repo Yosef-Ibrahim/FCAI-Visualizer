@@ -5,25 +5,35 @@ import { useThree } from '@react-three/fiber';
 import { Line } from '@react-three/drei';
 import * as THREE from 'three';
 import Label from './Label';
+import type { ScenePalette } from './sceneTheme';
 import { LANE_PITCH, SLICE_DEPTH } from '../../utils/toSceneModel';
+import type { SceneModel } from '../../utils/toSceneModel';
+
+export interface TimelineLaneProps {
+  model: SceneModel;
+  totalSpan: number;
+  palette: ScenePalette;
+  selectedPid: string | null;
+  hoveredPid: string | null;
+  onHover: (pid: string | null) => void;
+  onSelect: (pid: string) => void;
+}
 
 /**
  * The 3D Gantt: a floor ruler along X, one strip per queue lane along Z and an
  * instanced block per executed slice. Block length is its duration, height is
  * the remaining burst at the slice start.
- *
- * @param {{
- *   model: import('../../utils/toSceneModel').SceneModel,
- *   totalSpan: number,
- *   palette: import('./sceneTheme').ScenePalette,
- *   selectedPid: string|null,
- *   hoveredPid: string|null,
- *   onHover: (pid: string|null) => void,
- *   onSelect: (pid: string) => void,
- * }} props
  */
-export default function TimelineLane({ model, totalSpan, palette, selectedPid, hoveredPid, onHover, onSelect }) {
-  const meshRef = useRef(/** @type {THREE.InstancedMesh|null} */ (null));
+export default function TimelineLane({
+  model,
+  totalSpan,
+  palette,
+  selectedPid,
+  hoveredPid,
+  onHover,
+  onSelect,
+}: TimelineLaneProps) {
+  const meshRef = useRef<THREE.InstancedMesh | null>(null);
   const { invalidate } = useThree();
 
   const geometry = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
@@ -78,8 +88,8 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
   const frontZ = (model.lanes[0]?.z ?? 0) + 1.6;
 
   const labelled = useMemo(() => {
-    const ids = new Set();
-    const firstByPid = new Set();
+    const ids = new Set<string>();
+    const firstByPid = new Set<string>();
     const allowAll = slices.length <= 24;
     for (const slice of slices) {
       if (slice.idle) continue;
@@ -155,14 +165,14 @@ export default function TimelineLane({ model, totalSpan, palette, selectedPid, h
         args={[geometry, material, Math.max(1, slices.length)]}
         onClick={(event) => {
           event.stopPropagation();
-          const index = /** @type {any} */ (event).instanceId;
+          const index = event.instanceId;
           if (typeof index !== 'number') return;
           const slice = slices[index];
           if (slice && !slice.idle) onSelect(slice.pid);
         }}
         onPointerMove={(event) => {
           event.stopPropagation();
-          const index = /** @type {any} */ (event).instanceId;
+          const index = event.instanceId;
           if (typeof index !== 'number') return;
           const slice = slices[index];
           onHover(slice && !slice.idle ? slice.pid : null);

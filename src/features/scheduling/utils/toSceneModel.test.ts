@@ -8,13 +8,14 @@ import {
   SHELF_GAP,
   toSceneModel,
 } from './toSceneModel';
+import type { SceneSchedInput } from './toSceneModel';
 import { getProcColorHex } from './procColor';
 
-function stepFromSched(sched) {
+function stepFromSched(sched: SceneSchedInput) {
   return { sched };
 }
 
-function baseSched(overrides = {}) {
+function baseSched(overrides: Partial<SceneSchedInput> = {}): SceneSchedInput {
   return {
     time: 6,
     runningPid: 'P2',
@@ -78,14 +79,14 @@ describe('toSceneModel', () => {
     const model = toSceneModel(stepFromSched(baseSched()));
 
     expect(model.running).toMatchObject({ pid: 'P2', x: 6, z: 0 });
-    expect(model.running.height).toBeCloseTo(3 * HEIGHT_UNIT, 6);
+    expect(model.running?.height).toBeCloseTo(3 * HEIGHT_UNIT, 6);
   });
 
   it('orders the ready queue after the pad and stacks finished processes on the shelf', () => {
     const model = toSceneModel(stepFromSched(baseSched({
       readyQueues: [{ level: 0, label: 'Ready Queue', policy: 'FCFS', pids: ['P3', 'P4'] }],
       processes: [
-        ...baseSched().processes,
+        ...(baseSched().processes ?? []),
         { pid: 'P4', burst: 2, remaining: 2, state: 'ready', turnaround: null, waiting: null },
       ],
     })));

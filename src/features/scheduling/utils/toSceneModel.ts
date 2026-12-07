@@ -33,63 +33,132 @@ export const CUBE_SIZE = 0.8;
 /** Neutral colour for idle slices. */
 const IDLE_COLOR = '#5b6673';
 
-/**
- * @typedef {Object} SceneLane
- * @property {number} level
- * @property {string} label
- * @property {string} policy
- * @property {number} z
- */
+export interface SceneLane {
+  level: number;
+  label: string;
+  policy: string;
+  z: number;
+}
 
-/**
- * @typedef {Object} SceneSlice
- * @property {string} id
- * @property {string} pid
- * @property {number} start
- * @property {number} end
- * @property {number} duration
- * @property {number} queueLevel
- * @property {number} lane
- * @property {number} x
- * @property {number} width
- * @property {number} z
- * @property {number} height
- * @property {string} color
- * @property {number} colorIndex
- * @property {boolean} idle
- */
+export interface SceneSlice {
+  id: string;
+  pid: string;
+  start: number;
+  end: number;
+  duration: number;
+  queueLevel: number;
+  lane: number;
+  x: number;
+  width: number;
+  z: number;
+  height: number;
+  color: string;
+  colorIndex: number;
+  idle: boolean;
+}
 
-/**
- * @typedef {Object} SceneModel
- * @property {number} time
- * @property {number} totalEnd
- * @property {number} laneCount
- * @property {SceneLane[]} lanes
- * @property {SceneSlice[]} slices
- * @property {Array<{pid: string, level: number, index: number, x: number, z: number, color: string, colorIndex: number, remaining: number}>} queue
- * @property {{pid: string, level: number, x: number, z: number, height: number, color: string, colorIndex: number, remaining: number}|null} running
- * @property {Array<{pid: string, index: number, x: number, y: number, z: number, color: string, colorIndex: number, turnaround: number|null, waiting: number|null}>} finished
- */
+export interface SceneQueueItem {
+  pid: string;
+  level: number;
+  index: number;
+  x: number;
+  z: number;
+  color: string;
+  colorIndex: number;
+  remaining: number;
+}
 
-/** @param {number} index @param {number} count */
-function laneZ(index, count) {
+export interface SceneRunning {
+  pid: string;
+  level: number;
+  x: number;
+  z: number;
+  height: number;
+  color: string;
+  colorIndex: number;
+  remaining: number;
+}
+
+export interface SceneFinishedItem {
+  pid: string;
+  index: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  colorIndex: number;
+  turnaround: number | null;
+  waiting: number | null;
+}
+
+export interface SceneModel {
+  time: number;
+  totalEnd: number;
+  laneCount: number;
+  lanes: SceneLane[];
+  slices: SceneSlice[];
+  queue: SceneQueueItem[];
+  running: SceneRunning | null;
+  finished: SceneFinishedItem[];
+}
+
+export interface SceneGanttInput {
+  pid: string;
+  start: number;
+  end: number;
+  queueLevel?: number | null;
+}
+
+export interface SceneReadyQueueInput {
+  level?: number;
+  label?: string;
+  policy?: string;
+  pids?: string[];
+}
+
+export interface SceneProcessInput {
+  pid: string;
+  burst?: number;
+  remaining?: number;
+  state?: string;
+  turnaround?: number | null;
+  waiting?: number | null;
+}
+
+export interface SceneSchedInput {
+  time?: number;
+  runningPid?: string | null;
+  activeQueueLevel?: number | null;
+  readyQueues?: SceneReadyQueueInput[];
+  gantt?: SceneGanttInput[];
+  processes?: SceneProcessInput[];
+}
+
+export type SceneStepInput =
+  | (SceneSchedInput & { sched?: never })
+  | { sched: SceneSchedInput | null | undefined }
+  | null
+  | undefined;
+
+function laneZ(index: number, count: number): number {
   return ((count - 1) / 2 - index) * LANE_PITCH;
 }
 
-/** @param {string} pid */
-function isIdle(pid) {
+function isIdle(pid: string): boolean {
   return !pid || String(pid).toUpperCase() === 'IDLE';
 }
 
 /**
  * Merges adjacent slices that belong to the same process and queue, so a tiny
  * Round Robin quantum does not produce hundreds of identical blocks.
- *
- * @param {Array<{pid: string, start: number, end: number, queueLevel?: number|null}>} gantt
  */
-function mergeSlices(gantt) {
-  /** @type {Array<{pid: string, start: number, end: number, queueLevel: number|null}>} */
-  const merged = [];
+function mergeSlices(gantt: ReadonlyArray<SceneGanttInput>): Array<{
+  pid: string;
+  start: number;
+  end: number;
+  queueLevel: number | null;
+}> {
+  const merged: Array<{ pid: string; start: number; end: number; queueLevel: number | null }> = [];
   for (const seg of gantt) {
     if (!seg || typeof seg.start !== 'number' || typeof seg.end !== 'number') continue;
     if (seg.end <= seg.start) continue;
@@ -106,20 +175,19 @@ function mergeSlices(gantt) {
 
 /**
  * Projects a scheduling step into the plain model the 3D scene renders.
- *
- * @param {any} step A Step (or a bare `sched` payload).
- * @param {string} [schedulerId] Secondary source for lane labels.
- * @returns {SceneModel}
  */
-export function toSceneModel(step, schedulerId = 'fcfs') {
-  const sched = step?.sched ?? step ?? {};
+export function toSceneModel(step: SceneStepInput, schedulerId = 'fcfs'): SceneModel {
+  const sched: SceneSchedInput = !step
+    ? {}
+    : 'sched' in step
+      ? (step.sched ?? {})
+      : step;
   const time = Number(sched.time) || 0;
   const readyQueues = Array.isArray(sched.readyQueues) ? sched.readyQueues : [];
   const processes = Array.isArray(sched.processes) ? sched.processes : [];
 
-  /** @type {SceneLane[]} */
-  const lanes = readyQueues.length > 0
-    ? readyQueues.map((/** @type {any} */ q, /** @type {number} */ index) => ({
+  const lanes: SceneLane[] = readyQueues.length > 0
+    ? readyQueues.map((q, index) => ({
       level: typeof q.level === 'number' ? q.level : index,
       label: q.label || `Q${index}`,
       policy: q.policy || '',
@@ -127,19 +195,16 @@ export function toSceneModel(step, schedulerId = 'fcfs') {
     }))
     : [{ level: 0, label: 'Ready Queue', policy: schedulerId === 'round-robin' ? 'RR' : '', z: 0 }];
 
-  const laneZForLevel = (/** @type {number} */ level) => {
+  const laneZForLevel = (level: number): number => {
     const match = lanes.find((lane) => lane.level === level);
     return match ? match.z : laneZ(level, lanes.length);
   };
 
   const merged = mergeSlices(Array.isArray(sched.gantt) ? sched.gantt : []);
 
-  /** @type {Record<string, number>} */
-  const remainingNow = {};
-  /** @type {Record<string, number>} */
-  const burstByPid = {};
-  /** @type {Record<string, Array<{start: number, end: number}>>} */
-  const slicesByPid = {};
+  const remainingNow: Record<string, number> = {};
+  const burstByPid: Record<string, number> = {};
+  const slicesByPid: Record<string, Array<{ start: number; end: number }>> = {};
   for (const proc of processes) {
     remainingNow[proc.pid] = Number(proc.remaining) || 0;
     burstByPid[proc.pid] = Number(proc.burst) || 0;
@@ -152,18 +217,15 @@ export function toSceneModel(step, schedulerId = 'fcfs') {
   /**
    * Remaining burst at the slice start: the original burst minus every slice
    * that already ran before it. This is what makes SJF/SRTF choices visible.
-   * @param {string} pid
-   * @param {number} start
    */
-  const remainingAtStart = (pid, start) => {
+  const remainingAtStart = (pid: string, start: number): number => {
     const before = (slicesByPid[pid] ?? [])
       .filter((other) => other.end <= start)
       .reduce((sum, other) => sum + (other.end - other.start), 0);
     return Math.max(0, (burstByPid[pid] ?? 0) - before);
   };
 
-  /** @type {SceneSlice[]} */
-  const slices = merged.map((seg, index) => {
+  const slices: SceneSlice[] = merged.map((seg, index) => {
     const idle = isIdle(seg.pid);
     const queueLevel = seg.queueLevel ?? 0;
     const duration = seg.end - seg.start;
@@ -190,15 +252,16 @@ export function toSceneModel(step, schedulerId = 'fcfs') {
     };
   });
 
-  const procByPid = Object.fromEntries(processes.map((/** @type {any} */ proc) => [proc.pid, proc]));
+  const procByPid: Record<string, SceneProcessInput> = Object.fromEntries(
+    processes.map((proc) => [proc.pid, proc]),
+  );
   const frontZ = laneZForLevel(lanes[0]?.level ?? 0) + QUEUE_GAP;
 
-  /** @type {SceneModel['queue']} */
-  const queue = [];
-  readyQueues.forEach((/** @type {any} */ q, /** @type {number} */ laneIndex) => {
+  const queue: SceneQueueItem[] = [];
+  readyQueues.forEach((q, laneIndex) => {
     const level = typeof q.level === 'number' ? q.level : laneIndex;
     const pids = Array.isArray(q.pids) ? q.pids : [];
-    pids.forEach((/** @type {string} */ pid) => {
+    pids.forEach((pid) => {
       const position = queue.length;
       queue.push({
         pid,
@@ -214,7 +277,7 @@ export function toSceneModel(step, schedulerId = 'fcfs') {
   });
 
   const runningPid = sched.runningPid ?? null;
-  const running = runningPid
+  const running: SceneRunning | null = runningPid
     ? {
       pid: runningPid,
       level: typeof sched.activeQueueLevel === 'number' ? sched.activeQueueLevel : 0,
@@ -229,9 +292,9 @@ export function toSceneModel(step, schedulerId = 'fcfs') {
 
   const totalEnd = slices.reduce((max, slice) => Math.max(max, slice.end), time);
 
-  const finished = processes
-    .filter((/** @type {any} */ proc) => proc.state === 'done')
-    .map((/** @type {any} */ proc, /** @type {number} */ index) => ({
+  const finished: SceneFinishedItem[] = processes
+    .filter((proc) => proc.state === 'done')
+    .map((proc, index) => ({
       pid: proc.pid,
       index,
       x: (totalEnd + SHELF_GAP) * TIME_SCALE,

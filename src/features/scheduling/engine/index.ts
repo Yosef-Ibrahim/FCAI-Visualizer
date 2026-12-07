@@ -17,19 +17,34 @@ import {
   cloneInput,
   normalizeSchedulingInput,
 } from './simulationCore';
+import type {
+  RawProcessInput,
+  RawSchedulingInput,
+  SchedulingAlgoId,
+  SchedulingInput,
+  SchedulingStep,
+  SchedulingStrategy,
+} from './simulationCore';
 
-/** @typedef {import('./simulationCore').SchedulingAlgoId} SchedulingAlgoId */
+export interface Scheduler {
+  id: SchedulingAlgoId;
+  defaultInput: () => SchedulingInput;
+  generateSteps: (input?: RawSchedulingInput) => SchedulingStep[];
+  strategy: SchedulingStrategy;
+}
 
-/**
- * @typedef {Object} Scheduler
- * @property {string} id
- * @property {() => any} defaultInput
- * @property {(input: any) => import('../../../domain/algorithms/Step').Step[]} generateSteps
- * @property {any} strategy
- */
+export interface ComparisonRow {
+  id: SchedulingAlgoId;
+  avgWaiting: number;
+  avgTurnaround: number;
+  avgResponse: number;
+  cpuUtilization: number;
+  throughput: number;
+  contextSwitches: number;
+  totalTime: number;
+}
 
-/** @type {Record<string, Scheduler>} */
-const REGISTRY = {
+const REGISTRY: Record<SchedulingAlgoId, Scheduler> = {
   fcfs: {
     id: 'fcfs',
     defaultInput: () => cloneInput(SCHEDULING_PRESETS.fcfs[0].input),
@@ -75,25 +90,34 @@ const REGISTRY = {
 };
 
 /** Frozen scheduler map used by the page, the store and the registry adapter. */
-export const SCHEDULERS = Object.freeze(REGISTRY);
+export const SCHEDULERS: Readonly<Record<SchedulingAlgoId, Scheduler>> = Object.freeze(REGISTRY);
 
 /** Display order of the scheduler tabs. */
-export const SCHEDULER_IDS = Object.freeze(Object.keys(REGISTRY));
+export const SCHEDULER_IDS: readonly SchedulingAlgoId[] = Object.freeze(
+  Object.keys(REGISTRY) as SchedulingAlgoId[],
+);
 
 /** Algorithms the deterministic comparison panel runs. */
-export const COMPARABLE_IDS = Object.freeze(['fcfs', 'sjf', 'srtf', 'priority', 'round-robin']);
+export const COMPARABLE_IDS: readonly SchedulingAlgoId[] = Object.freeze([
+  'fcfs',
+  'sjf',
+  'srtf',
+  'priority',
+  'round-robin',
+]);
 
-/** @param {string} id */
-export function getScheduler(id) {
-  return REGISTRY[id] ?? null;
+export function isSchedulingAlgoId(id: string): id is SchedulingAlgoId {
+  return Object.prototype.hasOwnProperty.call(REGISTRY, id);
+}
+
+export function getScheduler(id: string): Scheduler | null {
+  return isSchedulingAlgoId(id) ? REGISTRY[id] : null;
 }
 
 /**
  * Generates the trace for one scheduler id and input.
- * @param {string} id
- * @param {any} input
  */
-export function generateSteps(id, input) {
+export function generateSteps(id: string, input?: RawSchedulingInput): SchedulingStep[] {
   const scheduler = getScheduler(id);
   if (!scheduler) throw new Error(`Unknown scheduler "${id}"`);
   return scheduler.generateSteps(input);
@@ -101,10 +125,11 @@ export function generateSteps(id, input) {
 
 /**
  * Runs the five comparable schedulers over the same workload.
- * @param {Array<{pid: string, arrival: number, burst: number, priority?: number, queue?: number}>} processes
- * @param {{ quantum?: number, preemptive?: boolean }} [options]
  */
-export function compareSchedulersOnWorkload(processes, { quantum = 4, preemptive = false } = {}) {
+export function compareSchedulersOnWorkload(
+  processes: ReadonlyArray<RawProcessInput>,
+  { quantum = 4, preemptive = false }: { quantum?: number; preemptive?: boolean } = {},
+): ComparisonRow[] {
   const baseInput = normalizeSchedulingInput({ processes, quantum, preemptive });
 
   return COMPARABLE_IDS.map((id) => {
@@ -122,6 +147,30 @@ export function compareSchedulersOnWorkload(processes, { quantum = 4, preemptive
     };
   });
 }
+
+export type {
+  CodeLines,
+  GanttSlice,
+  NormalizedSchedulingInput,
+  ProcessInput,
+  ProcessSnapshot,
+  ProcessState,
+  RandomWorkloadOptions,
+  RawProcessInput,
+  RawSchedulingInput,
+  ReadyQueueSnapshot,
+  SchedPayload,
+  SchedStepPartialSpec,
+  SchedStepSpec,
+  SchedulingAlgoId,
+  SchedulingInput,
+  SchedulingMetrics,
+  SchedulingPreset,
+  SchedulingStep,
+  SchedulingStrategy,
+  SimProcess,
+  SimulationContext,
+} from './simulationCore';
 
 export {
   MAX_BURST,

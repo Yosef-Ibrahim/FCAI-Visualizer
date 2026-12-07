@@ -1,19 +1,24 @@
 // @ts-check
 
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import GanttChartView from '../../../components/scheduling/GanttChartView';
 import ReadyQueueView from '../../../components/scheduling/ReadyQueueView';
 import { useT } from '../../../hooks/useT';
+import type { GanttSlice, ProcessSnapshot, ReadyQueueSnapshot } from '../engine/index';
+import type { ThreeDNotice } from '../schedulingStore';
 import { getProcColorHex } from '../utils/procColor';
 import { toSceneModel } from '../utils/toSceneModel';
+import type { SceneStepInput } from '../utils/toSceneModel';
 import { prefersReducedMotion, supportsWebGL } from '../utils/capabilities';
+import type { ViewMode } from '../utils/capabilities';
+import type { ThemeMode } from './scene3d/sceneTheme';
 
 const SchedulerScene = lazy(() => import('./scene3d/SchedulerScene'));
 
-/** @returns {'dark'|'light'} */
-function useThemeMode() {
-  const [mode, setMode] = useState(() => (
+function useThemeMode(): ThemeMode {
+  const [mode, setMode] = useState<ThemeMode>(() => (
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'light'
       ? 'light'
       : 'dark'
@@ -32,7 +37,7 @@ function useThemeMode() {
   return mode;
 }
 
-function useReducedMotion() {
+function useReducedMotion(): boolean {
   const [reduced, setReduced] = useState(() => prefersReducedMotion());
 
   useEffect(() => {
@@ -46,35 +51,35 @@ function useReducedMotion() {
   return reduced;
 }
 
+export interface SceneStageProps {
+  sceneStep: SceneStepInput;
+  schedulerId: string;
+  viewMode: ViewMode;
+  onViewMode: (mode: ViewMode) => void;
+  notice: ThreeDNotice | null;
+  onNotice: (notice: ThreeDNotice | null) => void;
+  gantt: GanttSlice[];
+  fullGantt: GanttSlice[];
+  runningPid: string | null;
+  currentTime: number;
+  stepIdx: number;
+  totalSteps: number;
+  readyQueues: ReadyQueueSnapshot[];
+  activeQueueLevel: number | null;
+  processes: ProcessSnapshot[];
+  phase: string;
+  selectedPid: string | null;
+  onSelectPid: (pid: string | null) => void;
+  onScrub: (index: number) => void;
+  onContextLost: () => void;
+  onRetry: () => void;
+  tracePanel: ReactNode;
+}
+
 /**
  * Stage wrapper: the 2D/3D switch, the lazy 3D scene and the always-mounted 2D
  * fallback panels. The 2D Gantt, ready queue and trace stay in the DOM even
  * while the 3D canvas is showing.
- *
- * @param {{
- *   sceneStep: any,
- *   schedulerId: string,
- *   viewMode: '2d'|'3d',
- *   onViewMode: (mode: '2d'|'3d') => void,
- *   notice: { key: string, retry?: boolean }|null,
- *   onNotice: (notice: { key: string, retry?: boolean }|null) => void,
- *   gantt: Array<any>,
- *   fullGantt: Array<any>,
- *   runningPid: string|null,
- *   currentTime: number,
- *   stepIdx: number,
- *   totalSteps: number,
- *   readyQueues: Array<any>,
- *   activeQueueLevel: number|null,
- *   processes: Array<any>,
- *   phase: string,
- *   selectedPid: string|null,
- *   onSelectPid: (pid: string|null) => void,
- *   onScrub: (index: number) => void,
- *   onContextLost: () => void,
- *   onRetry: () => void,
- *   tracePanel: import('react').ReactNode,
- * }} props
  */
 export default function SceneStage({
   sceneStep,
@@ -99,7 +104,7 @@ export default function SceneStage({
   onContextLost,
   onRetry,
   tracePanel,
-}) {
+}: SceneStageProps) {
   const t = useT('scheduling');
   const theme = useThemeMode();
   const reducedMotion = useReducedMotion();
@@ -110,7 +115,7 @@ export default function SceneStage({
   const [tabVisible, setTabVisible] = useState(() => (
     typeof document === 'undefined' || document.visibilityState !== 'hidden'
   ));
-  const containerRef = useRef(/** @type {HTMLElement|null} */ (null));
+  const containerRef = useRef<HTMLElement | null>(null);
 
   const use3D = viewMode === '3d' && webgl;
   const model = useMemo(() => toSceneModel(sceneStep, schedulerId), [sceneStep, schedulerId]);

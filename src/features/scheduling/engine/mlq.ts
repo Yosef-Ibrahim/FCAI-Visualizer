@@ -13,6 +13,12 @@ import {
   runSimulation,
   sameLine,
 } from './simulationCore';
+import type {
+  RawSchedulingInput,
+  SchedulingStep,
+  SchedulingStrategy,
+  SimulationContext,
+} from './simulationCore';
 
 const LINES = {
   init: sameLine(2),
@@ -29,65 +35,63 @@ const LINES = {
   done: sameLine(22),
 };
 
-/** @param {any} ctx @returns {number} */
-function nextQ0ArrivalAfter(ctx) {
+function nextQ0ArrivalAfter(ctx: SimulationContext): number {
   for (let i = ctx.nextIdx; i < ctx.ordered.length; i += 1) {
     if (ctx.ordered[i].queue === 0) return ctx.ordered[i].arrival;
   }
   return Infinity;
 }
 
-/** @type {any} */
-export const mlqStrategy = {
+export const mlqStrategy: SchedulingStrategy = {
   id: 'mlq',
   summaryLabel: 'MLQ',
   LINES,
   defaultInput: cloneInput(SCHEDULING_PRESETS.mlq[0].input),
   createQueues: () => [[], []],
-  readyQueues: (/** @type {any} */ ctx) => [
+  readyQueues: (ctx) => [
     {
       level: 0,
       label: 'Q0 Foreground',
       policy: `RR (q=${ctx.input.quantum})`,
-      pids: ctx.queues[0].map((/** @type {any} */ p) => p.pid),
+      pids: ctx.queues[0].map((p) => p.pid),
     },
     {
       level: 1,
       label: 'Q1 Background',
       policy: 'FCFS',
-      pids: ctx.queues[1].map((/** @type {any} */ p) => p.pid),
+      pids: ctx.queues[1].map((p) => p.pid),
     },
   ],
-  initStep: (/** @type {any} */ ctx) => ({
+  initStep: (ctx) => ({
     msg: `Initialized Multilevel Queue scheduler (Q0 RR q=${ctx.input.quantum}, Q1 FCFS) with ${ctx.simProcs.length} processes.`,
     msgKey: 'scheduling:steps.init',
     msgParams: { count: ctx.simProcs.length },
     codeLines: LINES.init,
   }),
-  admit: (/** @type {any} */ ctx, /** @type {any} */ p) => {
+  admit: (ctx, p) => {
     if (p.queue === 0) ctx.queues[0].push(p);
     else ctx.queues[1].push(p);
   },
-  arriveStep: (/** @type {any} */ ctx, /** @type {any} */ p) => ({
+  arriveStep: (_ctx, p) => ({
     msg: `${p.pid} arrived at t=${p.arrival} and entered Q${p.queue}.`,
     msgKey: 'scheduling:steps.arriveQueue',
     msgParams: { pid: p.pid, time: p.arrival, queue: `Q${p.queue}` },
     codeLines: LINES.arrive,
   }),
-  selectLevel: (/** @type {any} */ ctx) => {
+  selectLevel: (ctx) => {
     if (ctx.queues[0].length > 0) return 0;
     if (ctx.queues[1].length > 0) return 1;
     return -1;
   },
-  take: (/** @type {any} */ ctx, /** @type {number} */ level) => ctx.queues[level].shift(),
-  sliceLength: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level) => {
+  take: (ctx, level) => ctx.queues[level].shift(),
+  sliceLength: (ctx, p, level) => {
     if (level === 0) return Math.min(p.remaining, ctx.input.quantum);
     return Math.min(p.remaining, nextQ0ArrivalAfter(ctx) - ctx.time);
   },
-  recordRun: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => {
+  recordRun: (ctx, p, level, start, end) => {
     recordGanttSlice(ctx.gantt, p.pid, start, end, level, level === 1);
   },
-  dispatchStep: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level) => {
+  dispatchStep: (ctx, p, level) => {
     if (level === 0) {
       const policy = `RR (q=${ctx.input.quantum})`;
       const slice = Math.min(p.remaining, ctx.input.quantum);
@@ -109,7 +113,7 @@ export const mlqStrategy = {
       formulaHint: `Q0 empty → dispatch Q1 Background (FCFS) | Response(${p.pid}) = ${p.response}`,
     };
   },
-  runStep: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level, /** @type {number} */ start, /** @type {number} */ end) => ({
+  runStep: (_ctx, p, level, start, end) => ({
     msg: `${p.pid} ran from t=${start} to t=${end} in Q${level} (remaining=${p.remaining}).`,
     msgKey: 'scheduling:steps.runSlice',
     msgParams: { pid: p.pid, start, end, remaining: p.remaining },
@@ -117,11 +121,11 @@ export const mlqStrategy = {
     activeQueueLevel: level,
   }),
   arrivalsAfterRun: true,
-  afterRunArrivalArgs: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level) => ({
+  afterRunArrivalArgs: (_ctx, p, level) => ({
     runningPid: p.remaining > 0 ? p.pid : null,
     activeQueueLevel: p.remaining > 0 ? level : null,
   }),
-  afterRun: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level) => {
+  afterRun: (ctx, p, level) => {
     if (p.remaining === 0) {
       ctx.completeRunning(p);
       return;
@@ -159,7 +163,7 @@ export const mlqStrategy = {
       formulaHint: `Fixed priority Q0 > Q1: ${incomingPid} preempts ${p.pid}`,
     });
   },
-  completeStep: (/** @type {any} */ ctx, /** @type {any} */ p, /** @type {number} */ level) => ({
+  completeStep: (_ctx, p, level) => ({
     msg: `${p.pid} completed at t=${p.finishTime} (TAT=${p.turnaround}, WT=${p.waiting}, RT=${p.response}).`,
     msgKey: 'scheduling:steps.complete',
     msgParams: {
@@ -172,7 +176,7 @@ export const mlqStrategy = {
     codeLines: level === 0 ? LINES.completeQ0 : LINES.completeQ1,
     formulaHint: buildCompletionFormula(p),
   }),
-  idleStep: (/** @type {any} */ ctx, /** @type {number} */ start, /** @type {number} */ end) => ({
+  idleStep: (_ctx, start, end) => ({
     msg: `CPU idle from t=${start} to t=${end} waiting for next arrival.`,
     msgKey: 'scheduling:steps.idle',
     msgParams: { start, end },
@@ -180,7 +184,6 @@ export const mlqStrategy = {
   }),
 };
 
-/** @param {any} input */
-export function generateMlqSteps(input) {
+export function generateMlqSteps(input?: RawSchedulingInput): SchedulingStep[] {
   return runSimulation(input, mlqStrategy);
 }

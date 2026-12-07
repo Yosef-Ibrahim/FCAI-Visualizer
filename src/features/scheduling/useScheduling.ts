@@ -6,7 +6,8 @@
 
 import { useCallback, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { SCHEDULERS } from './engine/index';
+import { isSchedulingAlgoId } from './engine/index';
+import type { SchedulingAlgoId } from './engine/index';
 import {
   REDUCED_MOTION_DELAY,
   SPEED_DELAYS,
@@ -16,12 +17,16 @@ import {
 /** Base route of the scheduling page. */
 export const SCHEDULING_BASE_PATH = '/courses/operating-systems/cpu-scheduling';
 
+export interface UseSchedulingResult {
+  basePath: string;
+  goToAlgo: (id: string) => void;
+  algoId: SchedulingAlgoId;
+}
+
 /**
  * Wires the page to the URL and drives playback.
- *
- * @returns {{ basePath: string, goToAlgo: (id: string) => void }}
  */
-export function useScheduling() {
+export function useScheduling(): UseSchedulingResult {
   const { algo } = useParams();
   const navigate = useNavigate();
 
@@ -34,7 +39,7 @@ export function useScheduling() {
   const stepCount = useSchedulingStore((state) => state.stepsByAlgo[state.algoId].length);
 
   useEffect(() => {
-    if (algo && SCHEDULERS[algo]) {
+    if (algo && isSchedulingAlgoId(algo)) {
       useSchedulingStore.getState().setAlgo(algo);
     }
   }, [algo]);
@@ -61,8 +66,8 @@ export function useScheduling() {
     useSchedulingStore.setState({ playing: false });
   }, []);
 
-  const goToAlgo = useCallback((id) => {
-    if (!SCHEDULERS[id]) return;
+  const goToAlgo = useCallback((id: string) => {
+    if (!isSchedulingAlgoId(id)) return;
     useSchedulingStore.getState().setAlgo(id);
     navigate(`${SCHEDULING_BASE_PATH}/${id}`);
   }, [navigate]);

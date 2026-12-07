@@ -3,13 +3,13 @@ import { readStoredViewMode, storeViewMode } from './capabilities';
 
 const original = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
 
-function withStorage(entries = {}) {
-  const data = new Map(Object.entries(entries));
+function withStorage(entries: Record<string, string> = {}) {
+  const data = new Map<string, string>(Object.entries(entries));
   Object.defineProperty(globalThis, 'localStorage', {
     configurable: true,
     value: {
-      getItem: (key) => (data.has(key) ? data.get(key) : null),
-      setItem: (key, value) => data.set(key, String(value)),
+      getItem: (key: string) => (data.has(key) ? data.get(key) ?? null : null),
+      setItem: (key: string, value: string) => data.set(key, String(value)),
     },
   });
   return data;
@@ -17,7 +17,7 @@ function withStorage(entries = {}) {
 
 afterEach(() => {
   if (original) Object.defineProperty(globalThis, 'localStorage', original);
-  else delete globalThis.localStorage;
+  else delete (globalThis as { localStorage?: Storage }).localStorage;
 });
 
 describe('scheduler view mode preference', () => {

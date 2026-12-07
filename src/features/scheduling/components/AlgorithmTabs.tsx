@@ -2,12 +2,16 @@
 
 import { useT } from '../../../hooks/useT';
 
+export interface AlgorithmTabsProps {
+  ids: readonly string[];
+  activeId: string;
+  onSelect: (id: string) => void;
+}
+
 /**
  * The seven scheduler tabs. Switching keeps the current route family.
- *
- * @param {{ ids: readonly string[], activeId: string, onSelect: (id: string) => void }} props
  */
-export default function AlgorithmTabs({ ids, activeId, onSelect }) {
+export default function AlgorithmTabs({ ids, activeId, onSelect }: AlgorithmTabsProps) {
   const t = useT('scheduling');
 
   return (

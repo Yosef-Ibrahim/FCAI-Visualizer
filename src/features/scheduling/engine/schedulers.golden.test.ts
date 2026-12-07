@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import golden from './__fixtures__/golden.json';
-import { SCHEDULERS } from './index';
+import { SCHEDULERS, isSchedulingAlgoId } from './index';
+import type { RawSchedulingInput, SchedulingStep } from './index';
 
 const FIELDS = [
   'msgKey',
@@ -14,13 +15,21 @@ const FIELDS = [
   'readyQueues',
   'metrics',
   'codeLines',
-];
+] as const;
+
+type ProjectedStep = ReturnType<typeof project>;
+
+interface GoldenCase {
+  id: string;
+  input: RawSchedulingInput;
+  steps: ReadonlyArray<Record<string, unknown>>;
+}
 
 /**
  * Reduces a step to the fields the golden fixtures recorded, so the assertion
  * points at the first differing field and step instead of a huge diff.
  */
-function project(step) {
+function project(step: SchedulingStep) {
   return {
     msgKey: step.msgKey,
     msgParams: step.msgParams,
@@ -36,11 +45,14 @@ function project(step) {
   };
 }
 
+const GOLDEN_CASES: Record<string, ReadonlyArray<GoldenCase>> = golden;
+
 describe('golden traces recorded from the legacy scheduler classes', () => {
-  for (const [algoId, cases] of Object.entries(golden)) {
+  for (const [algoId, cases] of Object.entries(GOLDEN_CASES)) {
+    if (!isSchedulingAlgoId(algoId)) continue;
     for (const testCase of cases) {
       it(`${algoId}/${testCase.id} matches step for step`, () => {
-        const steps = SCHEDULERS[algoId].generateSteps(testCase.input).map(project);
+        const steps: ProjectedStep[] = SCHEDULERS[algoId].generateSteps(testCase.input).map(project);
 
         expect(steps).toHaveLength(testCase.steps.length);
         steps.forEach((step, index) => {

@@ -2,17 +2,18 @@
 
 import { formatDisplayMetric } from '../utils/format';
 import { useT } from '../../../hooks/useT';
+import type { SchedPayload, SchedulingMetrics } from '../engine/index';
+
+export interface MetricsPanelProps {
+  sched: SchedPayload | null;
+  metrics: SchedulingMetrics;
+  phase: string;
+}
 
 /**
  * Compact telemetry strip: clock, CPU owner and the running averages.
- *
- * @param {{
- *   sched: any,
- *   metrics: any,
- *   phase: string,
- * }} props
  */
-export default function MetricsPanel({ sched, metrics, phase }) {
+export default function MetricsPanel({ sched, metrics, phase }: MetricsPanelProps) {
   const t = useT('scheduling');
 
   return (

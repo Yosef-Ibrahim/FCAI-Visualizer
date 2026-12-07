@@ -4,11 +4,7 @@
 // bare value; the UI uses the display variant that renders an em dash for a
 // metric that has no value yet.
 
-/**
- * @param {unknown} value
- * @returns {string}
- */
-export function formatMetric(value) {
+export function formatMetric(value: unknown): string {
   if (value === null || value === undefined) return '0';
   const num = Number(value);
   if (!Number.isFinite(num)) return '0';
@@ -18,10 +14,8 @@ export function formatMetric(value) {
 
 /**
  * Display variant: em dash until the metric exists, at most two decimals.
- * @param {unknown} value
- * @param {string} [suffix]
  */
-export function formatDisplayMetric(value, suffix = '') {
+export function formatDisplayMetric(value: unknown, suffix = ''): string {
   if (value === null || value === undefined) return '—';
   const num = Number(value);
   if (!Number.isFinite(num)) return '—';

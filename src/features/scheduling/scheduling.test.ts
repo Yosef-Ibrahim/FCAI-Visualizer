@@ -1,11 +1,18 @@
 import { describe, it, expect } from 'vitest';
 import { createSchedulingAlgorithm } from './registryAdapter';
+import type { SchedulingRegistryEntry } from './registryAdapter';
 import {
   SCHEDULING_PRESETS,
   SCHEDULER_IDS,
   compareSchedulersOnWorkload,
   generateRandomWorkload,
   normalizeSchedulingInput,
+} from './engine/index';
+import type {
+  RawSchedulingInput,
+  SchedPayload,
+  SchedulingAlgoId,
+  SchedulingInput,
 } from './engine/index';
 import {
   schedulingAlgoNames,
@@ -14,7 +21,7 @@ import {
   schedulingExplanations,
 } from '../../data/schedulingData';
 
-const LANGUAGES = ['js', 'python', 'cpp', 'java', 'csharp'];
+const LANGUAGES = ['js', 'python', 'cpp', 'java', 'csharp'] as const;
 
 const ALLOWED_MSG_KEYS = new Set([
   'scheduling:steps.init',
@@ -46,15 +53,17 @@ const ALLOWED_PHASES = new Set([
 ]);
 
 const ALL_SCHEDULERS = SCHEDULER_IDS.map(createSchedulingAlgorithm);
-const BY_ID = Object.fromEntries(ALL_SCHEDULERS.map((s) => [s.id, s]));
+const BY_ID = Object.fromEntries(
+  ALL_SCHEDULERS.map((s) => [s.id, s]),
+) as Record<SchedulingAlgoId, SchedulingRegistryEntry>;
 
-function getPreset(algoId, presetId) {
+function getPreset(algoId: SchedulingAlgoId, presetId: string): SchedulingInput {
   const found = SCHEDULING_PRESETS[algoId].find((p) => p.id === presetId);
   if (!found) throw new Error(`Preset ${algoId}/${presetId} not found`);
   return found.input;
 }
 
-function finalSched(scheduler, input) {
+function finalSched(scheduler: SchedulingRegistryEntry, input: RawSchedulingInput): SchedPayload {
   const steps = scheduler.generateSteps(input);
   return steps[steps.length - 1].sched;
 }
@@ -128,10 +137,12 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
 
     const q0FinishTimes = result.processes
       .filter((p) => p.queue === 0)
-      .map((p) => p.finishTime);
+      .map((p) => p.finishTime)
+      .filter((t): t is number => t !== null);
     const q1StartTimes = result.processes
       .filter((p) => p.queue === 1)
-      .map((p) => p.startTime);
+      .map((p) => p.startTime)
+      .filter((t): t is number => t !== null);
 
     expect(Math.max(...q0FinishTimes)).toBeLessThanOrEqual(Math.min(...q1StartTimes));
   });
@@ -147,6 +158,7 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
 
     const preemptStep = steps.find((s) => s.sched.phase === 'preempt');
     expect(preemptStep).toBeDefined();
+    if (!preemptStep) throw new Error('Expected preempt step');
     expect(preemptStep.msgKey).toBe('scheduling:steps.preempt');
     expect(preemptStep.sched.time).toBe(2);
 
@@ -186,8 +198,8 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
       { start: 46, end: 48, q: 2 },
     ]);
 
-    expect(final.processes.find((p) => p.pid === 'P2').queue).toBe(0);
-    expect(final.processes.find((p) => p.pid === 'P4').queue).toBe(0);
+    expect(final.processes.find((p) => p.pid === 'P2')?.queue).toBe(0);
+    expect(final.processes.find((p) => p.pid === 'P4')?.queue).toBe(0);
   });
 
   it('MLFQ preempts a Q1 process when a new job arrives in Q0', () => {
@@ -201,6 +213,7 @@ describe('Multilevel Queue (MLQ) & Multilevel Feedback Queue (MLFQ)', () => {
 
     const preemptStep = steps.find((s) => s.sched.phase === 'preempt');
     expect(preemptStep).toBeDefined();
+    if (!preemptStep) throw new Error('Expected preempt step');
     expect(preemptStep.sched.time).toBe(10);
     const gantt = steps[steps.length - 1].sched.gantt;
     expect(gantt.map((g) => `${g.pid}:Q${g.queueLevel}:${g.start}-${g.end}`)).toEqual([

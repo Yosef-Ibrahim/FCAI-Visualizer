@@ -1,22 +1,24 @@
 // @ts-check
 
+import type { FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
+import type { Draft, DraftRow } from '../utils/input';
+
+export interface ProcessEditorProps {
+  draft: Draft;
+  algoId: string;
+  errorText: string;
+  maxProcesses: number;
+  onField: (rowIdx: number, field: keyof DraftRow, value: string | number) => void;
+  onAdd: () => void;
+  onRemove: (rowIdx: number) => void;
+  onApply: (event: FormEvent<HTMLFormElement>) => void;
+}
 
 /**
  * Collapsible workload editor. Drafts are strings so partial typing stays
  * possible; validation happens when the form is submitted.
- *
- * @param {{
- *   draft: import('../utils/input').Draft,
- *   algoId: string,
- *   errorText: string,
- *   maxProcesses: number,
- *   onField: (rowIdx: number, field: string, value: string | number) => void,
- *   onAdd: () => void,
- *   onRemove: (rowIdx: number) => void,
- *   onApply: (event: import('react').FormEvent) => void,
- * }} props
  */
 export default function ProcessEditor({
   draft,
@@ -27,7 +29,7 @@ export default function ProcessEditor({
   onAdd,
   onRemove,
   onApply,
-}) {
+}: ProcessEditorProps) {
   const t = useT('scheduling');
   const showPriorityCol = algoId === 'priority';
   const showQueueCol = algoId === 'mlq';

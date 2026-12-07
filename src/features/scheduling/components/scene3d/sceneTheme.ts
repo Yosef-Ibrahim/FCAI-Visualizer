@@ -3,10 +3,20 @@
 // WebGL materials cannot read CSS variables, so the scene keeps its own small
 // palette and picks one from the document theme.
 
-/** @typedef {{ floor: string, lane: string, laneAlt: string, grid: string, text: string, shelf: string, pad: string, accent: string }} ScenePalette */
+export type ThemeMode = 'dark' | 'light';
 
-/** @type {Record<'dark'|'light', ScenePalette>} */
-export const SCENE_PALETTES = {
+export interface ScenePalette {
+  floor: string;
+  lane: string;
+  laneAlt: string;
+  grid: string;
+  text: string;
+  shelf: string;
+  pad: string;
+  accent: string;
+}
+
+export const SCENE_PALETTES: Record<ThemeMode, ScenePalette> = {
   dark: {
     floor: '#101722',
     lane: '#1b2635',
@@ -29,7 +39,6 @@ export const SCENE_PALETTES = {
   },
 };
 
-/** @param {'dark'|'light'} mode */
-export function scenePaletteFor(mode) {
+export function scenePaletteFor(mode: ThemeMode): ScenePalette {
   return SCENE_PALETTES[mode] ?? SCENE_PALETTES.dark;
 }
