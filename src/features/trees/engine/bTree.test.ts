@@ -248,7 +248,7 @@ describe('B-Tree engine (Ord = 3)', () => {
 
   it('preserves B-Tree invariants through deterministic mixed operations', () => {
     let tree = createTree();
-    const expected = new Set();
+    const expected = new Set<number>();
     let seed = 0x51f15e;
     const random = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;

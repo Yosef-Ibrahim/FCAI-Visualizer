@@ -15,7 +15,12 @@
     "lib": ["es2022", "dom", "dom.iterable"],
     "types": ["vite/client", "node"],
     "skipLibCheck": true,
-    "strict": false
+    "strict": false,
+    "alwaysStrict": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "useUnknownInCatchVariables": true,
+    "noImplicitThis": true
   },
   "include": [
     "src/**/*.ts",

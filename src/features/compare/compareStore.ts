@@ -104,7 +104,7 @@ export interface CompareStoreState {
   playing: boolean;
   speed: number;
   tick: number;
-  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; input?: { nodes?: unknown[]; edges?: unknown[]; start?: unknown; join?: (sep?: string) => string; [key: string]: unknown }; target?: number | null; [key: string]: unknown }> | null;
+  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; input?: { nodes?: unknown[]; edges?: Array<[unknown, unknown, number]>; start?: unknown; join?: (sep?: string) => string; [key: string]: unknown }; target?: number | null; [key: string]: unknown }> | null;
   graphStart?: string;
   error: { key?: string; params?: Record<string, unknown>; msg?: string; message?: string; [key: string]: unknown } | null;
   invalidate: () => void;

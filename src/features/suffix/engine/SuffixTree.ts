@@ -18,7 +18,7 @@ function createTreeNode(id, start = -1, end = -1, label = '', suffixIndex = null
 }
 
 function snapshotNode(node, depth = 0) {
-  const children = Array.from(node.children.entries())
+  const children = (Array.from(node.children.entries()) as Array<[string, Record<string, unknown>]>)
     .sort(([charA], [charB]) => compareChar(charA, charB))
     .map(([, child]) => snapshotNode(child, depth + 1));
 

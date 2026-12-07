@@ -20,7 +20,7 @@ function createNode(id, char, depth) {
 }
 
 function snapshotTree(node) {
-  const children = Array.from(node.children.values())
+  const children = (Array.from(node.children.values()) as SuffixTrieNode[])
     .sort((a: { char: string }, b: { char: string }) => compareChar(a.char, b.char))
     .map(snapshotTree);
   return {
