@@ -31,11 +31,11 @@ describe('ALGORITHMS map', () => {
 
   it('groups every algorithm under its own family', () => {
     Object.entries(PART_ALGORITHMS).forEach(([part, ids]) => {
-      const grouped = ALGORITHM_GROUPS[part].flatMap((group) => group.algos);
+      const grouped = (ALGORITHM_GROUPS as Record<string, ReadonlyArray<{ id: string; algos: readonly string[] }>>)[part].flatMap((group) => group.algos);
       expect(grouped.sort()).toEqual([...ids].sort());
       ids.forEach((id) => {
-        expect(ALGORITHMS[id].part).toBe(part);
-        expect(ALGORITHM_GROUPS[part].some((group) => group.algos.includes(id))).toBe(true);
+        expect((ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[id].part).toBe(part);
+        expect((ALGORITHM_GROUPS as Record<string, ReadonlyArray<{ id: string; algos: readonly string[] }>>)[part].some((group) => group.algos.includes(id))).toBe(true);
       });
     });
     expect(ALGORITHMS[DEFAULT_ALGO_BY_PART.lossless]).toBeTruthy();
@@ -49,18 +49,18 @@ describe('ALGORITHMS map', () => {
   });
 
   it.each([...LOSSLESS, ...LOSSY])('runs %s with its defaults', (id) => {
-    const algorithm = ALGORITHMS[id];
+    const algorithm = (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[id];
     const output = algorithm.run(defaultInputFor(id), defaultParamsFor(id));
     expect(output.steps.length).toBeGreaterThan(0);
     expect(output.result).toBeTypeOf('object');
-    output.steps.forEach((step) => {
+    output.steps.forEach((step: Record<string, unknown>) => {
       expect(step.type).toBeTruthy();
       expect(step.msgKey).toMatch(/^catalog:/);
     });
   });
 
   it.each(LOSSLESS)('round-trips %s through the serialized payload', (id) => {
-    const algorithm = ALGORITHMS[id];
+    const algorithm = (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[id];
     const input = defaultInputFor(id);
     const params = defaultParamsFor(id);
     const { result } = algorithm.run(input, params);

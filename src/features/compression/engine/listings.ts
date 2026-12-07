@@ -617,8 +617,8 @@ const ACTIVE_LINES = {
  * @param {string} [lang]
  * @returns {string[]}
  */
-export function codeLinesFor(algoId, lang = 'js') {
-  const snippets = CODE_SNIPPETS[algoId] ?? CODE_SNIPPETS.huffman;
+export function codeLinesFor(algoId: string, lang: string = 'js') {
+  const snippets = (CODE_SNIPPETS as Record<string, Record<string, string[]>>)[algoId] ?? CODE_SNIPPETS.huffman;
   return snippets[lang] ?? snippets.js;
 }
 
@@ -627,9 +627,9 @@ export function codeLinesFor(algoId, lang = 'js') {
  * @param {object|null} step
  * @returns {number}
  */
-export function activeLineFor(algoId, step) {
+export function activeLineFor(algoId: string, step: { type?: string } | null | undefined) {
   if (!step) return -1;
-  const table = ACTIVE_LINES[algoId] ?? {};
-  const line = table[step.type];
+  const table = (ACTIVE_LINES as Record<string, Record<string, number>>)[algoId] ?? {};
+  const line = step.type ? table[step.type] : undefined;
   return Number.isInteger(line) ? line : -1;
 }

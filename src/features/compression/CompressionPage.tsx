@@ -8,7 +8,7 @@ import { useCompression } from './hooks/useCompression';
 /**
  * @param {{ part: 'lossless'|'lossy' }} props
  */
-export default function CompressionPage({ part }) {
+export default function CompressionPage({ part }: { part: 'lossless' | 'lossy' }) {
   useCompression(part);
 
   const algoId = useCompressionStore((state) => state.algoId);
@@ -31,24 +31,24 @@ export default function CompressionPage({ part }) {
   const actions = useMemo(() => {
     const store = () => useCompressionStore.getState();
     return {
-      selectGroup: (groupId) => store().selectGroup(groupId),
-      selectAlgorithm: (id) => store().selectAlgorithm(id),
-      setField: (field, value) => store().setField(field, value),
-      setParam: (field, value) => store().setParam(field, value),
-      setMediaPreset: (preset) => store().setMediaPreset(preset),
-      setInputSource: (source) => store().setInputSource(source),
-      setSampleCount: (count) => store().setSampleCount(count),
-      setImageSize: (size) => store().setImageSize(size),
-      run: (options) => store().run(options),
+      selectGroup: (groupId: string) => store().selectGroup(groupId),
+      selectAlgorithm: (id: string) => store().selectAlgorithm(id),
+      setField: (field: string, value: unknown) => store().setField(field, value),
+      setParam: (field: string, value: unknown) => store().setParam(field, value),
+      setMediaPreset: (preset: string) => store().setMediaPreset(preset),
+      setInputSource: (source: string) => store().setInputSource(source),
+      setSampleCount: (count: number) => store().setSampleCount(count),
+      setImageSize: (size: number) => store().setImageSize(size),
+      run: (options?: Record<string, unknown>) => store().run(options),
       decode: () => store().decode(),
       togglePlay: () => store().togglePlay(),
       next: () => store().next(),
       prev: () => store().prev(),
-      seek: (index) => store().seek(index),
+      seek: (index: number) => store().seek(index),
       resetPlayback: () => store().resetPlayback(),
-      setSpeed: (value) => store().setSpeed(value),
-      setLang: (value) => store().setLang(value),
-      setCodeOpen: (open) => store().setCodeOpen(open),
+      setSpeed: (value: number) => store().setSpeed(value),
+      setLang: (value: string) => store().setLang(value),
+      setCodeOpen: (open: boolean) => store().setCodeOpen(open),
       reset: () => store().reset(),
     };
   }, []);

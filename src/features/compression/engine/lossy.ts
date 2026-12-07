@@ -12,21 +12,21 @@ const STEP_PARAMS = {
   complete: ['count'],
 };
 
-function makeStep(type, msgKey, state = {}) {
-  const msgParams = {};
-  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+function makeStep(type: string, msgKey: string, state: Record<string, unknown> = {}) {
+  const msgParams: Record<string, unknown> = {};
+  ((STEP_PARAMS as Record<string, string[]>)[msgKey] ?? []).forEach((key) => {
     if (state[key] !== undefined) msgParams[key] = state[key];
   });
   return { type, msgKey: `catalog:compression.lossy.steps.${msgKey}`, msgParams, ...state };
 }
 
-function validateStepSize(stepSize) {
+function validateStepSize(stepSize: number) {
   if (!Number.isFinite(stepSize) || stepSize <= 0 || stepSize > 1024) {
     throw new RangeError('Quantization step must be greater than 0 and at most 1024.');
   }
 }
 
-function validateSignal(samples) {
+function validateSignal(samples: number[]) {
   if (!Array.isArray(samples) || samples.length < 1 || samples.length > MAX_SIGNAL_LENGTH) {
     throw new TypeError(`Enter between 1 and ${MAX_SIGNAL_LENGTH} numeric samples.`);
   }
@@ -36,7 +36,7 @@ function validateSignal(samples) {
   return samples.slice();
 }
 
-function validateCoefficients(coefficients) {
+function validateCoefficients(coefficients: number[]) {
   if (!Array.isArray(coefficients) || coefficients.length < 1 || coefficients.length > 4
     || !coefficients.every((value) => Number.isFinite(value) && Math.abs(value) <= 2)) {
     throw new TypeError('Use 1–4 finite predictor coefficients between -2 and 2.');
@@ -44,7 +44,7 @@ function validateCoefficients(coefficients) {
   return coefficients.slice();
 }
 
-function quantize(value, stepSize) {
+function quantize(value: number, stepSize: number) {
   const quantizedMagnitude = Math.floor(Math.abs(value) / stepSize + 0.5) * stepSize;
   return Math.sign(value) * quantizedMagnitude;
 }
@@ -61,12 +61,12 @@ export function calculateDistortion(original: number[], reconstructed: number[],
   return { mse, psnr: mse === 0 ? Infinity : 10 * Math.log10((peak * peak) / mse) };
 }
 
-export function compressDPCM(inputSamples, stepSize = 1) {
+export function compressDPCM(inputSamples: number[], stepSize = 1) {
   const samples = validateSignal(inputSamples);
   validateStepSize(stepSize);
-  const reconstructed = [];
-  const residuals = [];
-  const quantizedResiduals = [];
+  const reconstructed: number[] = [];
+  const residuals: number[] = [];
+  const quantizedResiduals: number[] = [];
   const steps = [makeStep('start', 'dpcmStart', { count: samples.length, stepSize })];
 
   samples.forEach((sample, index) => {
@@ -92,16 +92,16 @@ export function compressDPCM(inputSamples, stepSize = 1) {
   return { samples, residuals, quantizedResiduals, reconstructed, metrics, stepSize, steps };
 }
 
-export function compressLinearPrediction(inputSamples, {
+export function compressLinearPrediction(inputSamples: number[], {
   stepSize = 1,
   coefficients = [0.75, -0.25],
 } = {}) {
   const samples = validateSignal(inputSamples);
   validateStepSize(stepSize);
   const predictor = validateCoefficients(coefficients);
-  const residuals = [];
-  const quantizedResiduals = [];
-  const reconstructed = [];
+  const residuals: number[] = [];
+  const quantizedResiduals: number[] = [];
+  const reconstructed: number[] = [];
   const steps = [makeStep('start', 'linearStart', {
     count: samples.length, stepSize, coefficients: predictor.slice(),
   })];
@@ -130,7 +130,7 @@ export function compressLinearPrediction(inputSamples, {
   return { samples, coefficients: predictor, residuals, quantizedResiduals, reconstructed, metrics, stepSize, steps };
 }
 
-function validateBlock(block) {
+function validateBlock(block: number[][]) {
   if (!Array.isArray(block) || block.length !== DCT_SIZE
     || block.some((row) => !Array.isArray(row) || row.length !== DCT_SIZE
       || !row.every((value) => Number.isFinite(value) && value >= 0 && value <= 255))) {
@@ -139,7 +139,7 @@ function validateBlock(block) {
   return block.map((row) => row.slice());
 }
 
-function alpha(index) {
+function alpha(index: number) {
   return index === 0 ? Math.SQRT1_2 : 1;
 }
 
@@ -149,7 +149,7 @@ const COS = Array.from({ length: DCT_SIZE }, (_, frequency) => (
   Array.from({ length: DCT_SIZE }, (_, position) => Math.cos(((2 * position + 1) * frequency * Math.PI) / 16))
 ));
 
-export function forwardDCT(block) {
+export function forwardDCT(block: number[][]) {
   const source = validateBlock(block);
   const coefficients = Array.from({ length: DCT_SIZE }, () => Array(DCT_SIZE).fill(0));
   for (let u = 0; u < DCT_SIZE; u += 1) {
@@ -166,7 +166,7 @@ export function forwardDCT(block) {
   return coefficients;
 }
 
-export function inverseDCT(coefficients) {
+export function inverseDCT(coefficients: number[][]) {
   if (!Array.isArray(coefficients) || coefficients.length !== DCT_SIZE
     || coefficients.some((row) => !Array.isArray(row) || row.length !== DCT_SIZE
       || !row.every(Number.isFinite))) {
@@ -183,7 +183,7 @@ export function inverseDCT(coefficients) {
   }));
 }
 
-export function compressDCT(inputBlock, stepSize = 8) {
+export function compressDCT(inputBlock: number[][], stepSize = 8) {
   const block = validateBlock(inputBlock);
   validateStepSize(stepSize);
   const coefficients = forwardDCT(block);

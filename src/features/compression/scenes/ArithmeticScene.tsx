@@ -16,7 +16,28 @@ const BAR_HEIGHT = 38;
  * @param {object|null} props.step
  * @param {string} props.text
  */
-export default function ArithmeticScene({ result, step, text }) {
+interface ArithmeticResult {
+  payload?: {
+    frequencies?: Record<string, number>;
+    decimal?: string;
+    numerator?: string | number;
+    denominator?: string | number;
+    length?: number;
+  };
+  [key: string]: unknown;
+}
+interface ArithmeticStep {
+  frequencies?: Record<string, number>;
+  lowValue?: number;
+  highValue?: number;
+  symbol?: string;
+  index?: number;
+  code?: { decimal?: number };
+  type?: string;
+  [key: string]: unknown;
+}
+
+export default function ArithmeticScene({ result, step, text }: { result: ArithmeticResult | null; step: ArithmeticStep | null; text: string }) {
   const t = useT();
   const { locale } = useLocale();
   const intervals = useMemo(
@@ -31,7 +52,7 @@ export default function ArithmeticScene({ result, step, text }) {
   const codeValue = typeof step?.code?.decimal === 'number'
     ? step.code.decimal
     : payload
-      ? Number((BigInt(payload.numerator) * 10n ** 15n) / BigInt(payload.denominator)) / 1e15
+      ? Number((BigInt(payload.numerator ?? 0) * 10n ** 15n) / BigInt(payload.denominator ?? 1)) / 1e15
       : null;
 
   return (

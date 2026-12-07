@@ -15,8 +15,17 @@ import { drawError, drawGrayscale } from '../utils/canvas';
  * @param {number} [props.maxError]
  * @param {string} props.label
  */
-export default function PixelCanvas({ width, height, data, kind = 'grayscale', maxError = 0, label }) {
-  const canvasRef = useRef(/** @type {HTMLCanvasElement|null} */ (null));
+interface PixelCanvasProps {
+  width: number;
+  height: number;
+  data: ArrayLike<number>;
+  kind?: 'grayscale' | 'error';
+  maxError?: number;
+  label: string;
+}
+
+export default function PixelCanvas({ width, height, data, kind = 'grayscale', maxError = 0, label }: PixelCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     const context = canvasRef.current?.getContext('2d');

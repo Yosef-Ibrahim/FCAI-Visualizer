@@ -14,7 +14,7 @@ export const DCT_ESTIMATE_BITS = Object.freeze({ blockHeader: 8, position: 6, ma
  * @param {{ width: number, height: number, data: ArrayLike<number> }} image
  * @returns {{ width: number, height: number, data: Uint8Array }}
  */
-export function validateImage(image) {
+export function validateImage(image: { width: number; height: number; data: ArrayLike<number> }) {
   if (!image || typeof image !== 'object') throw new TypeError('Provide an image object with width, height and data.');
   const { width, height, data } = /** @type {{ width: number, height: number, data: ArrayLike<number> }} */ (image);
   if (!Number.isInteger(width) || !Number.isInteger(height)
@@ -46,7 +46,7 @@ export function validateImage(image) {
  * @param {number} blockY
  * @returns {number[][]}
  */
-function readBlock(data, width, blockX, blockY) {
+function readBlock(data: ArrayLike<number>, width: number, blockX: number, blockY: number) {
   const size = IMAGE_LIMITS.blockSize;
   return Array.from({ length: size }, (_, row) => Array.from(
     { length: size },
@@ -76,7 +76,7 @@ function readBlock(data, width, blockX, blockY) {
  *   steps: object[],
  * }}
  */
-export function compressDCTImage(image, stepSize = 8) {
+export function compressDCTImage(image: { width: number; height: number; data: ArrayLike<number> }, stepSize: number = 8) {
   const source = validateImage(image);
   const { width, height } = source;
   const size = IMAGE_LIMITS.blockSize;

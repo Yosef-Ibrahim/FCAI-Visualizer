@@ -12,7 +12,14 @@ import { CODE_LANGS, LANG_LABELS, activeLineFor, codeLinesFor } from '../engine/
  * @param {object|null} props.step
  * @param {(lang: string) => void} props.onLangChange
  */
-export default function CompressionCodePanel({ algoId, lang, step, onLangChange }) {
+interface CompressionCodePanelProps {
+  algoId: string;
+  lang: string;
+  step: { type?: string } | null;
+  onLangChange: (lang: string) => void;
+}
+
+export default function CompressionCodePanel({ algoId, lang, step, onLangChange }: CompressionCodePanelProps) {
   const t = useT();
   const lines = useMemo(() => codeLinesFor(algoId, lang), [algoId, lang]);
   const activeLine = activeLineFor(algoId, step);
@@ -29,7 +36,7 @@ export default function CompressionCodePanel({ algoId, lang, step, onLangChange 
         <TabsList variant="line" aria-label={t('compression:visualizer.code.language')} className="cx-tabs__list">
           {CODE_LANGS.map((code) => (
             <TabsTrigger key={code} value={code} className="cx-tab">
-              {LANG_LABELS[code]}
+              {(LANG_LABELS as Record<string, string>)[code]}
             </TabsTrigger>
           ))}
         </TabsList>

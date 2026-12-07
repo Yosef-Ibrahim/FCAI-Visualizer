@@ -9,7 +9,7 @@ describe('image DCT pipeline', () => {
 
     expect(result.blocks).toHaveLength(4);
     expect(result.steps.filter((step) => step.type === 'dct-block')).toHaveLength(4);
-    expect(result.steps.at(-1).type).toBe('complete');
+    expect(result.steps.at(-1)!.type).toBe('complete');
     expect(result.reconstructed).toHaveLength(16 * 16);
     expect(result.error).toHaveLength(16 * 16);
     expect(result.originalBits).toBe(16 * 16 * 8);

@@ -57,10 +57,10 @@ describe('compression store', () => {
 
     const state = store.getState();
     expect(state.error).toBeNull();
-    expect(state.result.codebook.a).toBeTruthy();
+    expect((state.result!.codebook as Record<string, string>).a).toBeTruthy();
     expect(state.steps.length).toBeGreaterThan(0);
     expect(state.stepIdx).toBe(0);
-    expect(state.summary.originalBits).toBe(48);
+    expect(state.summary!.originalBits).toBe(48);
     expect(state.encodedText).toContain('"codebook"');
   });
 
@@ -128,12 +128,12 @@ describe('compression store', () => {
     store.getState().run();
     const coarse = store.getState();
     expect(coarse.steps.filter((step) => step.type === 'dct-block')).toHaveLength(64);
-    expect(coarse.summary.blockCount).toBe(64);
+    expect(coarse.summary!.blockCount).toBe(64);
 
     store.getState().setParam('stepSize', 1);
     store.getState().run();
     expect(store.getState().result.retainedCoefficients)
-      .toBeGreaterThanOrEqual(coarse.result.retainedCoefficients);
+      .toBeGreaterThanOrEqual((coarse.result!.retainedCoefficients as number));
   });
 
   it('supports the 8×8 block source and reports invalid blocks', () => {

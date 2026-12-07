@@ -12,7 +12,7 @@ export const WAVEFORM_PRESETS = Object.freeze(['sine', 'square', 'chirp', 'noisy
 /**
  * @param {string} preset
  */
-function assertPreset(preset) {
+function assertPreset(preset: string) {
   if (!WAVEFORM_PRESETS.includes(preset)) {
     throw new RangeError(`Unknown waveform preset "${preset}".`);
   }
@@ -21,7 +21,7 @@ function assertPreset(preset) {
 /**
  * @param {number} count
  */
-function assertCount(count) {
+function assertCount(count: number) {
   if (!Number.isInteger(count) || count < 1 || count > WAVEFORM_LIMITS.maxSamples) {
     throw new RangeError(`Waveform length must be between 1 and ${WAVEFORM_LIMITS.maxSamples} samples.`);
   }
@@ -35,7 +35,7 @@ function assertCount(count) {
  * @param {number} [seed]
  * @returns {number[]}
  */
-export function makeTestWaveform(preset = 'sine', count = 64, seed = 2024) {
+export function makeTestWaveform(preset: 'sine'|'square'|'chirp'|'noisy' = 'sine', count: number = 64, seed: number = 2024) {
   assertPreset(preset);
   assertCount(count);
   const rng = createRng(seed);

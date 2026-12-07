@@ -32,6 +32,23 @@ const IMAGE_SIZES = [8, 16, 32, 64];
  * @param {() => void} props.onRun
  * @param {() => void} props.onReset
  */
+interface InputPanelProps {
+  algoId: string;
+  inputKind: string;
+  input: Record<string, string | number | undefined>;
+  params: Record<string, string | number | undefined>;
+  mediaPreset: string;
+  error: { key?: string; detail?: string } | null;
+  onField: (field: string, value: unknown) => void;
+  onParam: (field: string, value: unknown) => void;
+  onMediaPreset: (preset: string) => void;
+  onSource: (source: string) => void;
+  onSampleCount: (count: number) => void;
+  onImageSize: (size: number) => void;
+  onRun: () => void;
+  onReset: () => void;
+}
+
 export default function InputPanel({
   algoId,
   inputKind,
@@ -47,7 +64,7 @@ export default function InputPanel({
   onImageSize,
   onRun,
   onReset,
-}) {
+}: InputPanelProps) {
   const t = useT();
   const { locale } = useLocale();
   const textLength = Array.from(String(input.text ?? '')).length;
@@ -204,7 +221,17 @@ export default function InputPanel({
   );
 }
 
-function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSource, onSampleCount, onField, onParam }) {
+function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSource, onSampleCount, onField, onParam }: {
+  input: Record<string, string | number | undefined>;
+  params: Record<string, string | number | undefined>;
+  algoId: string;
+  mediaPreset: string;
+  onMediaPreset: (preset: string) => void;
+  onSource: (source: string) => void;
+  onSampleCount: (count: number) => void;
+  onField: (field: string, value: unknown) => void;
+  onParam: (field: string, value: unknown) => void;
+}) {
   const t = useT();
   const { locale } = useLocale();
   const source = input.source ?? 'preset';
@@ -216,7 +243,7 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
         <span className="cx-field__label">{t('compression:visualizer.input.signalSource')}</span>
         <ToggleGroup
           type="single"
-          value={source}
+          value={String(source)}
           onValueChange={(value) => { if (value) onSource(value); }}
           variant="outline"
           size="sm"
@@ -234,7 +261,7 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
             <span className="cx-field__label">{t('compression:visualizer.input.waveform')}</span>
             <ToggleGroup
               type="single"
-              value={mediaPreset}
+              value={String(mediaPreset)}
               onValueChange={(value) => { if (value) onMediaPreset(value); }}
               variant="outline"
               size="sm"
@@ -311,7 +338,16 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
   );
 }
 
-function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImageSize, onField, onParam }) {
+function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImageSize, onField, onParam }: {
+  input: Record<string, string | number | undefined>;
+  params: Record<string, string | number | undefined>;
+  mediaPreset: string;
+  onMediaPreset: (preset: string) => void;
+  onSource: (source: string) => void;
+  onImageSize: (size: number) => void;
+  onField: (field: string, value: unknown) => void;
+  onParam: (field: string, value: unknown) => void;
+}) {
   const t = useT();
   const source = input.source ?? 'image';
   const size = Number(input.imageSize) || IMAGE_LIMITS.maxSize;
@@ -322,7 +358,7 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
         <span className="cx-field__label">{t('compression:visualizer.input.imageSource')}</span>
         <ToggleGroup
           type="single"
-          value={source}
+          value={String(source)}
           onValueChange={(value) => { if (value) onSource(value); }}
           variant="outline"
           size="sm"
@@ -340,7 +376,7 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
             <span className="cx-field__label">{t('compression:visualizer.input.imagePreset')}</span>
             <ToggleGroup
               type="single"
-              value={mediaPreset}
+              value={String(mediaPreset)}
               onValueChange={(value) => { if (value) onMediaPreset(value); }}
               variant="outline"
               size="sm"
@@ -358,7 +394,7 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
             <span className="cx-field__label">{t('compression:visualizer.input.imageSize')}</span>
             <ToggleGroup
               type="single"
-              value={String(size)}
+              value={String(String(size))}
               onValueChange={(value) => { if (value) onImageSize(Number(value)); }}
               variant="outline"
               size="sm"
@@ -392,7 +428,7 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
   );
 }
 
-function QualityField({ params, onParam, dct = false }) {
+function QualityField({ params, onParam, dct = false }: { params: Record<string, string | number | undefined>; onParam: (field: string, value: unknown) => void; dct?: boolean }) {
   const t = useT();
   const { locale } = useLocale();
   const step = Number(params.stepSize) || (dct ? 8 : 1);

@@ -17,6 +17,16 @@ import LZ77TokenEditor from './LZ77TokenEditor';
  * @param {(value: string) => void} props.onEncodedChange
  * @param {() => void} props.onDecode
  */
+interface ResultsPanelProps {
+  algoId: string;
+  part: string;
+  summary: Record<string, number | null | undefined> | null;
+  encodedText: string;
+  decoded: { text?: string; steps?: Array<Record<string, unknown>> } | null;
+  onEncodedChange: (value: string) => void;
+  onDecode: () => void;
+}
+
 export default function ResultsPanel({
   algoId,
   part,
@@ -25,7 +35,7 @@ export default function ResultsPanel({
   decoded,
   onEncodedChange,
   onDecode,
-}) {
+}: ResultsPanelProps) {
   const t = useT();
   const { locale } = useLocale();
 
@@ -60,27 +70,27 @@ export default function ResultsPanel({
         </div>
         <div className="cx-metric cx-metric--accent">
           <dt>{t('compression:visualizer.results.ratio')}</dt>
-          <dd>{formatNumber(summary.ratio, locale, { maximumFractionDigits: 2 })}×</dd>
+          <dd>{formatNumber(summary.ratio ?? 0, locale, { maximumFractionDigits: 2 })}×</dd>
         </div>
         <div className="cx-metric">
           <dt>{t('compression:visualizer.results.saved')}</dt>
-          <dd>{formatPercent(summary.saving, locale)}</dd>
+          <dd>{formatPercent(summary.saving ?? 0, locale)}</dd>
         </div>
 
         {part === 'lossless' ? (
           <>
             <div className="cx-metric">
               <dt>{t('compression:visualizer.results.entropy')}</dt>
-              <dd>{formatNumber(summary.entropy, locale, { maximumFractionDigits: 3 })}</dd>
+              <dd>{formatNumber(summary.entropy ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
             </div>
             <div className="cx-metric">
               <dt>{t('compression:visualizer.results.symbols')}</dt>
-              <dd>{formatNumber(summary.symbolCount, locale)}</dd>
+              <dd>{formatNumber(summary.symbolCount ?? 0, locale)}</dd>
             </div>
             {summary.tokenCount !== null ? (
               <div className="cx-metric">
                 <dt>{t('compression:visualizer.results.tags')}</dt>
-                <dd>{formatNumber(summary.tokenCount, locale)}</dd>
+                <dd>{formatNumber(summary.tokenCount ?? 0, locale)}</dd>
               </div>
             ) : null}
           </>
@@ -88,27 +98,27 @@ export default function ResultsPanel({
           <>
             <div className="cx-metric">
               <dt>{t('compression:visualizer.results.mse')}</dt>
-              <dd>{formatNumber(summary.mse, locale, { maximumFractionDigits: 3 })}</dd>
+              <dd>{formatNumber(summary.mse ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
             </div>
             <div className="cx-metric">
               <dt>{t('compression:visualizer.results.psnr')}</dt>
-              <dd>{psnrExact ? t('compression:visualizer.results.exact') : formatNumber(summary.psnr, locale, { maximumFractionDigits: 2 })}</dd>
+              <dd>{psnrExact ? t('compression:visualizer.results.exact') : formatNumber(summary.psnr ?? 0, locale, { maximumFractionDigits: 2 })}</dd>
             </div>
             {algoId === 'dct' ? (
               <>
                 <div className="cx-metric">
                   <dt>{t('compression:visualizer.results.retained')}</dt>
-                  <dd>{formatNumber(summary.retained, locale)}</dd>
+                  <dd>{formatNumber(summary.retained ?? 0, locale)}</dd>
                 </div>
                 <div className="cx-metric">
                   <dt>{t('compression:visualizer.results.blocks')}</dt>
-                  <dd>{formatNumber(summary.blockCount, locale)}</dd>
+                  <dd>{formatNumber(summary.blockCount ?? 0, locale)}</dd>
                 </div>
               </>
             ) : (
               <div className="cx-metric">
                 <dt>{t('compression:visualizer.results.samples')}</dt>
-                <dd>{formatNumber(summary.sampleCount, locale)}</dd>
+                <dd>{formatNumber(summary.sampleCount ?? 0, locale)}</dd>
               </div>
             )}
           </>

@@ -7,7 +7,7 @@
  * @param {number} [seed]
  * @returns {() => number} A function returning floats in [0, 1).
  */
-export function createRng(seed = 0x9e3779b9) {
+export function createRng(seed: number = 0x9e3779b9) {
   let state = seed >>> 0;
   return () => {
     state = (state + 0x6d2b79f5) | 0;

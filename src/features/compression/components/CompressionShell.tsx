@@ -27,10 +27,58 @@ const PART_PATHS = Object.freeze({
  * @param {object} props.state store snapshot
  * @param {object} props.actions
  */
-export default function CompressionShell({ part, state, actions }) {
+import type { CompressionStoreState } from '../compressionStore';
+
+interface CompressionShellActions {
+  selectGroup: (groupId: string) => void;
+  selectAlgorithm: (id: string) => void;
+  setField: (field: string, value: unknown) => void;
+  setParam: (field: string, value: unknown) => void;
+  setMediaPreset: (preset: string) => void;
+  setInputSource: (source: string) => void;
+  setSampleCount: (count: number) => void;
+  setImageSize: (size: number) => void;
+  run: (options?: Record<string, unknown>) => void;
+  decode: () => void;
+  togglePlay: () => void;
+  next: () => void;
+  prev: () => void;
+  seek: (index: number) => void;
+  resetPlayback: () => void;
+  setSpeed: (value: number) => void;
+  setLang: (value: string) => void;
+  setCodeOpen: (open: boolean) => void;
+  reset: () => void;
+}
+
+interface CompressionShellProps {
+  part: 'lossless' | 'lossy';
+  state: Pick<
+    CompressionStoreState,
+    | 'algoId'
+    | 'input'
+    | 'params'
+    | 'result'
+    | 'steps'
+    | 'stepIdx'
+    | 'playing'
+    | 'speed'
+    | 'lang'
+    | 'error'
+    | 'mediaPreset'
+    | 'summary'
+    | 'encodedText'
+    | 'decoded'
+    | 'codeOpen'
+    | 'reducedMotion'
+  >;
+  actions: CompressionShellActions;
+}
+
+export default function CompressionShell({ part, state, actions }: CompressionShellProps) {
   const t = useT();
   const navigate = useNavigate();
-  const algorithm = ALGORITHMS[state.algoId] ?? ALGORITHMS.lz77;
+  const algorithm = (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[String(state.algoId)] ?? ALGORITHMS.lz77;
   const step = state.stepIdx >= 0 && state.steps[state.stepIdx] ? state.steps[state.stepIdx] : null;
   const Icon = part === 'lossless' ? FileArchive : ImageIcon;
   const text = typeof state.input.text === 'string' ? state.input.text : '';
@@ -56,7 +104,7 @@ export default function CompressionShell({ part, state, actions }) {
         <Tabs
           value={part}
           onValueChange={(value) => {
-            if (value && value !== part) navigate(PART_PATHS[value]);
+            if (value && value !== part) navigate((PART_PATHS as Record<string, string>)[value]);
           }}
           className="cx-part-tabs"
         >
@@ -82,9 +130,9 @@ export default function CompressionShell({ part, state, actions }) {
           <InputPanel
             algoId={state.algoId}
             inputKind={algorithm.inputKind}
-            input={state.input}
-            params={state.params}
-            mediaPreset={state.mediaPreset}
+            input={state.input as Record<string, string | number | undefined>}
+            params={state.params as Record<string, string | number | undefined>}
+            mediaPreset={String(state.mediaPreset ?? "")}
             error={state.error}
             onField={actions.setField}
             onParam={actions.setParam}
@@ -101,8 +149,8 @@ export default function CompressionShell({ part, state, actions }) {
           <div className="cx-stage__head">
             <div>
               <span className="cx-stage__eyebrow">{t('compression:visualizer.stage.algorithm')}</span>
-              <h2>{t(ALGORITHM_COPY[state.algoId].label)}</h2>
-              <p>{t(ALGORITHM_COPY[state.algoId].description)}</p>
+              <h2>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].label)}</h2>
+              <p>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].description)}</p>
             </div>
             <span className="cx-medium-chip">{t(`compression:visualizer.medium.${algorithm.medium}`)}</span>
           </div>
@@ -143,10 +191,10 @@ export default function CompressionShell({ part, state, actions }) {
           <ResultsPanel
             algoId={state.algoId}
             part={part}
-            summary={state.summary}
-            encodedText={state.encodedText}
+            summary={state.summary as Record<string, number | null | undefined> | null}
+            encodedText={String(state.encodedText ?? "")}
             decoded={state.decoded}
-            onEncodedChange={(value) => actions.setField('encodedText', value)}
+            onEncodedChange={(value: string) => actions.setField('encodedText', value)}
             onDecode={actions.decode}
           />
           <CompressionCodePanel

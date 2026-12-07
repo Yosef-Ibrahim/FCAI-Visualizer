@@ -12,10 +12,17 @@ import { ALGORITHM_COPY, GROUP_COPY } from '../utils/algorithmCopy';
  * @param {(groupId: string) => void} props.onGroupChange
  * @param {(algoId: string) => void} props.onAlgorithmChange
  */
-export default function AlgorithmTabs({ part, algoId, onGroupChange, onAlgorithmChange }) {
+interface AlgorithmTabsProps {
+  part: string;
+  algoId: string;
+  onGroupChange: (groupId: string) => void;
+  onAlgorithmChange: (id: string) => void;
+}
+
+export default function AlgorithmTabs({ part, algoId, onGroupChange, onAlgorithmChange }: AlgorithmTabsProps) {
   const t = useT();
-  const groups = ALGORITHM_GROUPS[part] ?? [];
-  const current = ALGORITHMS[algoId];
+  const groups = (ALGORITHM_GROUPS as Record<string, ReadonlyArray<{ id: string; algos: readonly string[] }>>)[part] ?? [];
+  const current = (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[algoId];
   const activeGroup = current?.part === part ? current.group : groups[0]?.id;
   const algorithms = groups.find((group) => group.id === activeGroup)?.algos ?? [];
   const activeAlgo = algorithms.includes(algoId) ? algoId : (algorithms[0] ?? '');
@@ -26,7 +33,7 @@ export default function AlgorithmTabs({ part, algoId, onGroupChange, onAlgorithm
         <TabsList variant="line" aria-label={t('compression:visualizer.tabs.groups')} className="cx-tabs__list">
           {groups.map((group) => (
             <TabsTrigger key={group.id} value={group.id} className="cx-tab">
-              {t(GROUP_COPY[group.id])}
+              {t((GROUP_COPY as Record<string, string>)[group.id])}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -36,7 +43,7 @@ export default function AlgorithmTabs({ part, algoId, onGroupChange, onAlgorithm
         <TabsList variant="line" aria-label={t('compression:visualizer.tabs.algorithms')} className="cx-tabs__list cx-tabs__list--wrap">
           {algorithms.map((id) => (
             <TabsTrigger key={id} value={id} className="cx-tab">
-              {t(ALGORITHM_COPY[id].label)}
+              {t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[id].label)}
             </TabsTrigger>
           ))}
         </TabsList>

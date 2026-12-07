@@ -16,11 +16,30 @@ const PAD_X = 20;
  * @param {object|null} props.result
  * @param {object|null} props.step
  */
-export default function DictionaryScene({ algoId, text, result, step }) {
+interface DictionaryStep {
+  index?: number;
+  cursor?: number;
+  phrase?: string;
+  nextChar?: string | null;
+  code?: number;
+  dictionary?: Array<{ index?: number; code?: number; phrase: string }>;
+  tokens?: Array<{ index: number; nextChar: string | null }>;
+  codes?: number[];
+  type?: string;
+  [key: string]: unknown;
+}
+interface DictionaryResult {
+  dictionary?: Array<string | { index: number; phrase: string }>;
+  tokens?: Array<{ index: number; nextChar: string | null }>;
+  codes?: number[];
+  [key: string]: unknown;
+}
+
+export default function DictionaryScene({ algoId, text, result, step }: { algoId: string; text: string; result: DictionaryResult | null; step: DictionaryStep | null }) {
   const t = useT();
   const symbols = useMemo(() => Array.from(text ?? ''), [text]);
   const rows = dictionaryRows(result, algoId).slice(-14);
-  const cursor = Number.isInteger(step?.cursor) ? step.cursor : -1;
+  const cursor = Number.isInteger(step?.cursor) ? (step?.cursor ?? 0) : -1;
   const phrase = typeof step?.phrase === 'string' ? step.phrase : '';
   const phraseStart = cursor >= 0 && phrase ? cursor - Array.from(phrase).length + 1 : -1;
   const activeCode = step?.addedCode ?? step?.index ?? (step?.code !== undefined ? step.code : null);
@@ -88,7 +107,7 @@ export default function DictionaryScene({ algoId, text, result, step }) {
             ) : rows.map((row) => (
               <tr key={row.code} className={row.code === activeCode ? 'is-active' : ''}>
                 <td>{row.code >= 128 ? row.code : row.code}</td>
-                <td><code>{row.phrase}</code></td>
+                <td><code>{typeof row.phrase === "string" ? row.phrase : String(row.phrase?.phrase ?? "")}</code></td>
               </tr>
             ))}
           </tbody>

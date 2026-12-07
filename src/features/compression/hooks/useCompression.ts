@@ -11,9 +11,9 @@ import { SPEED_DELAYS, useCompressionStore } from '../compressionStore';
  * @param {'lossless'|'lossy'} part
  * @returns {void}
  */
-export function useCompression(part = 'lossless') {
+export function useCompression(part: 'lossless'|'lossy' = 'lossless') {
   /** @type {import('react').MutableRefObject<number|null>} */
-  const timerRef = useRef(null);
+  const timerRef = useRef<number | null>(null);
   const storePart = useCompressionStore((state) => state.part);
   const algoId = useCompressionStore((state) => state.algoId);
   const input = useCompressionStore((state) => state.input);
@@ -43,7 +43,7 @@ export function useCompression(part = 'lossless') {
       useCompressionStore.setState({ playing: false });
       return undefined;
     }
-    const delay = reducedMotion ? 0 : (SPEED_DELAYS[speed] ?? SPEED_DELAYS[1]);
+    const delay = reducedMotion ? 0 : ((SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[1]);
     timerRef.current = window.setTimeout(() => {
       const state = useCompressionStore.getState();
       const nextIndex = state.stepIdx + 1;

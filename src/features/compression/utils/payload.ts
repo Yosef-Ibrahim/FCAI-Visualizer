@@ -6,7 +6,7 @@
 /**
  * @param {string} symbol
  */
-function lz77Symbol(symbol) {
+function lz77Symbol(symbol: string | null) {
   if (symbol === ' ') return 'space';
   return symbol ?? 'null';
 }
@@ -16,11 +16,11 @@ function lz77Symbol(symbol) {
  * @param {string} algoId
  * @returns {string}
  */
-export function encodedPayloadText(algoId, result) {
+export function encodedPayloadText(algoId: string, result: Record<string, unknown> | null | undefined) {
   if (!result) return '';
   switch (algoId) {
     case 'lz77':
-      return result.tokens.map((token) => `<${token.offset}, ${token.length}, ${lz77Symbol(token.nextChar)}>`).join('\n');
+      return (result.tokens as Array<{ offset: number; length: number; nextChar: string | null }>).map((token) => `<${token.offset}, ${token.length}, ${lz77Symbol(token.nextChar)}>`).join('\n');
     case 'huffman':
     case 'modifiedHuffman':
       return JSON.stringify({ bits: result.bits, codebook: result.codebook });
@@ -47,7 +47,7 @@ export function encodedPayloadText(algoId, result) {
  * @param {object} result
  * @returns {unknown}
  */
-export function decodedPayloadValue(algoId, result) {
+export function decodedPayloadValue(algoId: string, result: Record<string, unknown> | null | undefined) {
   if (!result) return null;
   switch (algoId) {
     case 'huffman':

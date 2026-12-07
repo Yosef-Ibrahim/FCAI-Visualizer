@@ -12,12 +12,51 @@ import PixelCanvas from '../components/PixelCanvas';
 
 const BLOCK_SIZE = 8;
 
-function flatten(matrix) {
+function flatten(matrix: number[][]): number[] {
   return matrix.flat();
 }
 
-function errorOf(original, reconstruction) {
-  return original.map((value, index) => Math.abs(value - reconstruction[index]));
+interface DctBlock {
+  index?: number;
+  row?: number;
+  col?: number;
+  coefficients?: number[][];
+  quantizedCoefficients?: number[][];
+  retainedCoefficients?: number;
+  mse?: number;
+  [key: string]: unknown;
+}
+interface DctResult {
+  kind?: string;
+  width?: number;
+  height?: number;
+  original?: number[] | number[][] | Uint8Array | Uint8ClampedArray;
+  reconstructed?: number[] | number[][] | Uint8Array | Uint8ClampedArray;
+  error?: number[] | Uint8Array | Uint8ClampedArray;
+  maxError?: number;
+  stepSize?: number;
+  compressedBitsEstimate?: number;
+  quantizedCoefficients?: number[][];
+  coefficients?: number[][];
+  blocks?: DctBlock[];
+  metrics?: { mse?: number; psnr?: number; mae?: number; [key: string]: unknown };
+  retainedCoefficients?: number;
+  totalCoefficients?: number;
+  [key: string]: unknown;
+}
+interface DctStep {
+  blockIndex?: number;
+  u?: number;
+  v?: number;
+  quantized?: number;
+  coefficient?: number;
+  stepSize?: number;
+  type?: string;
+  [key: string]: unknown;
+}
+
+function errorOf(original: ArrayLike<number>, reconstruction: ArrayLike<number>) {
+  return Array.from(original, (value: number, index: number) => Math.abs(value - (reconstruction[index] ?? 0)));
 }
 
 /**
@@ -25,10 +64,10 @@ function errorOf(original, reconstruction) {
  * @param {object|null} props.result
  * @param {object|null} props.step
  */
-export default function DctScene({ result, step }) {
+export default function DctScene({ result, step }: { result: DctResult | null; step: DctStep | null }) {
   const t = useT();
   const { locale } = useLocale();
-  const fmt = (value, digits = 2) => formatNumber(value, locale, { maximumFractionDigits: digits });
+  const fmt = (value: number, digits = 2) => formatNumber(value, locale, { maximumFractionDigits: digits });
 
   if (!result) {
     return (
@@ -39,14 +78,14 @@ export default function DctScene({ result, step }) {
   }
 
   const isImage = result.kind === 'image';
-  const width = isImage ? result.width : BLOCK_SIZE;
-  const height = isImage ? result.height : BLOCK_SIZE;
-  const original = isImage ? result.original : flatten(result.original);
-  const reconstruction = isImage ? result.reconstructed : flatten(result.reconstructed);
-  const error = isImage ? result.error : errorOf(original, reconstruction);
-  const maxError = isImage ? result.maxError : Math.max(0, ...error);
-  const blocks = isImage
-    ? result.blocks
+  const width = isImage ? (result.width ?? BLOCK_SIZE) : BLOCK_SIZE;
+  const height = isImage ? (result.height ?? BLOCK_SIZE) : BLOCK_SIZE;
+  const original = isImage ? (result.original as ArrayLike<number>) : flatten(result.original as number[][]);
+  const reconstruction = isImage ? (result.reconstructed as ArrayLike<number>) : flatten(result.reconstructed as number[][]);
+  const error = isImage ? (result.error as number[]) : errorOf(original, reconstruction);
+  const maxError = isImage ? (result.maxError ?? 0) : Math.max(0, ...Array.from(error));
+  const blocks: DctBlock[] = isImage
+    ? (result.blocks ?? [])
     : [{
       index: 0,
       row: 0,
@@ -57,7 +96,7 @@ export default function DctScene({ result, step }) {
       mse: result.metrics?.mse,
     }];
   const activeIndex = Number.isInteger(step?.blockIndex)
-    ? Math.min(blocks.length - 1, Math.max(0, step.blockIndex))
+    ? Math.min(blocks.length - 1, Math.max(0, step!.blockIndex!))
     : blocks.length - 1;
   const activeBlock = blocks[activeIndex];
   const matrix = activeBlock?.quantizedCoefficients ?? [];
@@ -87,12 +126,12 @@ export default function DctScene({ result, step }) {
         {isImage && Number.isFinite(result.compressedBitsEstimate) ? (
           <span className="cx-chip">
             {t('compression:visualizer.scenes.dctEstimate', {
-              bits: fmt(result.compressedBitsEstimate, 0),
+              bits: fmt(result.compressedBitsEstimate ?? 0, 0),
             })}
           </span>
         ) : null}
         {Number.isFinite(result.metrics?.psnr) ? (
-          <span className="cx-chip">{t('compression:visualizer.scenes.dctPsnr', { value: fmt(result.metrics.psnr, 2) })}</span>
+          <span className="cx-chip">{t('compression:visualizer.scenes.dctPsnr', { value: fmt(result.metrics?.psnr ?? 0, 2) })}</span>
         ) : (
           <span className="cx-chip cx-chip--accent">{t('compression:visualizer.scenes.dctExact')}</span>
         )}
@@ -105,9 +144,9 @@ export default function DctScene({ result, step }) {
         {activeCoefficient ? (
           <span className="cx-chip cx-chip--accent">
             {t('compression:visualizer.scenes.dctActiveCoefficient', {
-              row: fmt(activeCoefficient.row + 1, 0),
-              column: fmt(activeCoefficient.column + 1, 0),
-              value: fmt(activeCoefficient.value, 1),
+              row: fmt((activeCoefficient.row ?? 0) + 1, 0),
+              column: fmt((activeCoefficient.column ?? 0) + 1, 0),
+              value: fmt(activeCoefficient.value ?? 0, 1),
             })}
           </span>
         ) : null}
@@ -246,10 +285,10 @@ export default function DctScene({ result, step }) {
               <tbody>
                 {blocks.map((block, index) => (
                   <tr key={block.index} className={index === activeIndex ? 'is-active' : undefined}>
-                    <td>{fmt(block.row + 1, 0)}</td>
-                    <td>{fmt(block.col + 1, 0)}</td>
-                    <td>{fmt(block.retainedCoefficients, 0)}</td>
-                    <td>{fmt(block.mse, 2)}</td>
+                    <td>{fmt((block.row ?? 0) + 1, 0)}</td>
+                    <td>{fmt((block.col ?? 0) + 1, 0)}</td>
+                    <td>{fmt(block.retainedCoefficients ?? 0, 0)}</td>
+                    <td>{fmt(block.mse ?? 0, 2)}</td>
                   </tr>
                 ))}
               </tbody>

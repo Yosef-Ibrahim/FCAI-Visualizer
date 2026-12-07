@@ -1,6 +1,6 @@
 const MAX_INPUT_LENGTH = 256;
 
-function textSymbols(text) {
+function textSymbols(text: string) {
   if (typeof text !== 'string') throw new TypeError('Input text must be a string.');
   const symbols = Array.from(text);
   if (symbols.length > MAX_INPUT_LENGTH) {
@@ -31,15 +31,15 @@ const STEP_PARAMS = {
   lzwDecodeComplete: ['length', 'output'],
 };
 
-function step(type, msg, state = {}) {
-  const msgParams = {};
-  (STEP_PARAMS[msg] ?? []).forEach((key) => {
+function step(type: string, msg: string, state: Record<string, unknown> = {}) {
+  const msgParams: Record<string, unknown> = {};
+  ((STEP_PARAMS as Record<string, string[]>)[msg] ?? []).forEach((key) => {
     if (state[key] !== undefined) msgParams[key] = state[key];
   });
   return { type, msgKey: `catalog:compression.steps.${msg}`, msgParams, ...state };
 }
 
-export function compressLZ78(text) {
+export function compressLZ78(text: string) {
   const symbols = textSymbols(text);
   const dictionary = [''];
   const indices = new Map([['', 0]]);
@@ -96,7 +96,7 @@ export function compressLZ78(text) {
   return { tokens, dictionary: dictionary.slice(1), steps };
 }
 
-function validateLZ78Tokens(tokens) {
+function validateLZ78Tokens(tokens: Array<{ index: number; nextChar: string | null }>) {
   if (!Array.isArray(tokens) || tokens.length > MAX_INPUT_LENGTH) {
     throw new TypeError(`LZ78 input must be an array of at most ${MAX_INPUT_LENGTH} tags.`);
   }
@@ -111,10 +111,10 @@ function validateLZ78Tokens(tokens) {
   });
 }
 
-export function decompressLZ78(tokens) {
+export function decompressLZ78(tokens: Array<{ index: number; nextChar: string | null }>) {
   const validTokens = validateLZ78Tokens(tokens);
   const dictionary = [''];
-  const output = [];
+  const output: string[] = [];
   const steps = [step('start', 'lz78DecodeStart', { tokenCount: validTokens.length })];
 
   validTokens.forEach((token, tokenIndex) => {
@@ -152,9 +152,9 @@ export function decompressLZ78(tokens) {
   return { text, dictionary: dictionary.slice(1), steps };
 }
 
-export function compressLZW(text) {
+export function compressLZW(text: string) {
   const symbols = textSymbols(text);
-  if (symbols.some((symbol) => symbol.codePointAt(0) > 127)) {
+  if (symbols.some((symbol) => (symbol.codePointAt(0) ?? 0) > 127)) {
     throw new RangeError('The lecture LZW implementation accepts 7-bit ASCII symbols only.');
   }
   const dictionary = new Map(Array.from({ length: 128 }, (_, code) => [String.fromCharCode(code), code]));
@@ -218,7 +218,7 @@ export function compressLZW(text) {
   return { codes, dictionary: phrases, steps };
 }
 
-export function decompressLZW(codes) {
+export function decompressLZW(codes: number[]) {
   if (!Array.isArray(codes) || codes.length > MAX_INPUT_LENGTH) {
     throw new TypeError(`LZW decoding requires an array of at most ${MAX_INPUT_LENGTH} codes.`);
   }

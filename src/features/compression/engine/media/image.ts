@@ -11,7 +11,7 @@ export const IMAGE_PRESETS = Object.freeze(['gradient', 'checkerboard', 'circle'
 /**
  * @param {number} size
  */
-function assertSize(size) {
+function assertSize(size: number) {
   if (!Number.isInteger(size) || size < IMAGE_LIMITS.blockSize || size > IMAGE_LIMITS.maxSize
     || size % IMAGE_LIMITS.blockSize !== 0) {
     throw new RangeError(
@@ -23,7 +23,7 @@ function assertSize(size) {
 /**
  * @param {string} preset
  */
-function assertPreset(preset) {
+function assertPreset(preset: string) {
   if (!IMAGE_PRESETS.includes(preset)) {
     throw new RangeError(`Unknown image preset "${preset}".`);
   }
@@ -33,7 +33,7 @@ function assertPreset(preset) {
  * @param {number} value
  * @returns {number}
  */
-const clampByte = (value) => Math.max(0, Math.min(255, Math.round(value)));
+const clampByte = (value: number) => Math.max(0, Math.min(255, Math.round(value)));
 
 /**
  * @param {Uint8Array} data
@@ -44,7 +44,7 @@ const clampByte = (value) => Math.max(0, Math.min(255, Math.round(value)));
  * @param {number} y1
  * @param {number} value
  */
-function fillRect(data, width, x0, y0, x1, y1, value) {
+function fillRect(data: Uint8Array | Uint8ClampedArray | number[], width: number, x0: number, y0: number, x1: number, y1: number, value: number) {
   for (let y = Math.max(0, y0); y < y1; y += 1) {
     for (let x = Math.max(0, x0); x < x1; x += 1) {
       data[y * width + x] = value;
@@ -59,7 +59,7 @@ function fillRect(data, width, x0, y0, x1, y1, value) {
  * @param {{ size?: number, seed?: number }} [options]
  * @returns {{ width: number, height: number, data: Uint8Array, preset: string, seed: number }}
  */
-export function makeTestImage(preset = 'gradient', { size = IMAGE_LIMITS.maxSize, seed = 1337 }: { size?: number; seed?: number } = {}) {
+export function makeTestImage(preset: 'gradient'|'checkerboard'|'circle'|'glyph' = 'gradient', { size = IMAGE_LIMITS.maxSize, seed = 1337 }: { size?: number; seed?: number } = {}) {
   assertPreset(preset);
   assertSize(size);
   const rng = createRng(seed);

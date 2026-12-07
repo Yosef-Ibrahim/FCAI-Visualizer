@@ -12,7 +12,7 @@ import { WAVEFORM_LIMITS } from './limits';
  * @param {number[]} samples
  * @returns {number[]}
  */
-function validateSamples(samples) {
+function validateSamples(samples: number[]) {
   if (!Array.isArray(samples) || samples.length < 1 || samples.length > WAVEFORM_LIMITS.maxSamples) {
     throw new RangeError(`Enter between 1 and ${WAVEFORM_LIMITS.maxSamples} numeric samples.`);
   }
@@ -42,12 +42,12 @@ function validateSamples(samples) {
  *   chunks: number,
  * }}
  */
-export function compressSignalSeries(kind, samples, options: { stepSize?: number; coefficients?: number[] } = {}) {
+export function compressSignalSeries(kind: 'dpcm'|'linear', samples: number[], options: { stepSize?: number; coefficients?: number[] } = {}) {
   const input = validateSamples(samples);
   const stepSize = options.stepSize ?? 1;
   const coefficients = kind === 'linear' ? (options.coefficients ?? [0.75, -0.25]) : undefined;
 
-  const runChunk = (chunk) => (kind === 'linear'
+  const runChunk = (chunk: number[]) => (kind === 'linear'
     ? compressLinearPrediction(chunk, { stepSize, coefficients })
     : compressDPCM(chunk, stepSize));
 
@@ -64,13 +64,13 @@ export function compressSignalSeries(kind, samples, options: { stepSize?: number
   }
 
   /** @type {number[]} */
-  const reconstructed = [];
+  const reconstructed: number[] = [];
   /** @type {number[]} */
-  const residuals = [];
+  const residuals: number[] = [];
   /** @type {number[]} */
-  const quantizedResiduals = [];
+  const quantizedResiduals: number[] = [];
   /** @type {object[]} */
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
   const prefixCap = kind === 'linear'
     ? Math.min(coefficients ? coefficients.length : 2, LOSSY_LIMITS.maxSignalLength - 1)
     : 1;

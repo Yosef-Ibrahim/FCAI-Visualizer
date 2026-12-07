@@ -23,7 +23,22 @@ const GAP = 24;
  * @param {object[]} steps
  * @param {number} stepIdx
  */
-function leavesAtStep(adaptive, result, steps, stepIdx) {
+interface HuffmanResult {
+  codebook?: Record<string, string>;
+  frequencies?: Record<string, number>;
+  bits?: string;
+  [key: string]: unknown;
+}
+interface HuffmanStep {
+  symbol?: string;
+  code?: string;
+  bits?: string;
+  model?: Array<{ symbol: string | null; code: string; weight?: number; order?: number }>;
+  type?: string;
+  [key: string]: unknown;
+}
+
+function leavesAtStep(adaptive: boolean, result: HuffmanResult | null, steps: HuffmanStep[], stepIdx: number) {
   if (!adaptive) {
     return result?.codebook
       ? leavesFromCodebook(result.codebook, result.frequencies)
@@ -44,7 +59,7 @@ function leavesAtStep(adaptive, result, steps, stepIdx) {
  * @param {number} props.stepIdx
  * @param {object|null} props.step
  */
-export default function HuffmanScene({ algoId, result, steps, stepIdx, step }) {
+export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: { algoId: string; result: HuffmanResult | null; steps: HuffmanStep[]; stepIdx: number; step: HuffmanStep | null }) {
   const t = useT();
   const { locale } = useLocale();
   const adaptive = algoId === 'adaptiveHuffman';
@@ -126,13 +141,13 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }) {
                 const position = layout.positions.get(node.id);
                 if (!position) return null;
                 return ['left', 'right'].map((side) => {
-                  const childId = node[side];
+                  const childId = (side === "left" ? node.left : node.right) as string | null | undefined;
                   const child = childId ? layout.positions.get(childId) : null;
                   if (!child) return null;
                   return (
                     <line
                       key={`${node.id}-${side}`}
-                      className={`cx-tree__edge${childId && byId.get(childId)?.isLeaf && activeSymbols.has(byId.get(childId)?.label) ? ' is-active' : ''}`}
+                      className={`cx-tree__edge${childId && byId.get(childId)?.isLeaf && activeSymbols.has(String(byId.get(childId)?.label ?? '')) ? ' is-active' : ''}`}
                       x1={position.x}
                       y1={position.y}
                       x2={child.x}
@@ -145,7 +160,7 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }) {
               {tree.nodes.map((node) => {
                 const position = layout.positions.get(node.id);
                 if (!position) return null;
-                const active = node.isLeaf && activeSymbols.has(node.label);
+                const active = node.isLeaf && activeSymbols.has(String(node.label ?? ""));
                 return (
                   <g
                     key={node.id}
@@ -154,7 +169,7 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }) {
                   >
                     <circle r={node.isLeaf ? NODE_RADIUS : NODE_RADIUS - 3} />
                     <text className="cx-tree__label" textAnchor="middle" dy="0.35em">
-                      {node.isLeaf ? (node.label === ' ' ? '␠' : node.label) : ''}
+                      {node.isLeaf ? (String(node.label ?? "") === ' ' ? '␠' : String(node.label ?? "")) : ''}
                     </text>
                     {node.weight ? (
                       <text className="cx-tree__weight" textAnchor="middle" dy={-NODE_RADIUS - 5}>

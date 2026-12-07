@@ -25,7 +25,7 @@ describe('lossy compression engines', () => {
     const result = compressDPCM(SIGNAL, 2);
     expect(result.reconstructed).toHaveLength(SIGNAL.length);
     expect(result.quantizedResiduals).toHaveLength(SIGNAL.length);
-    expect(result.steps.at(-1).type).toBe('complete');
+    expect(result.steps.at(-1)!.type).toBe('complete');
     expect(result.steps.some((step) => step.msgKey.endsWith('.dpcmSample'))).toBe(true);
     expect(result.metrics.mse).toBeGreaterThanOrEqual(0);
   });
@@ -66,7 +66,7 @@ describe('lossy compression engines', () => {
     expect(fine.reconstructed.every((row) => row.length === 8)).toBe(true);
     expect(coarse.retainedCoefficients).toBeLessThanOrEqual(fine.retainedCoefficients);
     expect(coarse.metrics.mse).toBeGreaterThanOrEqual(fine.metrics.mse);
-    expect(coarse.steps.at(-1).msgKey.endsWith('.complete')).toBe(true);
+    expect(coarse.steps.at(-1)!.msgKey.endsWith('.complete')).toBe(true);
   });
 
   it('calculates zero distortion and infinite PSNR for an exact reconstruction', () => {

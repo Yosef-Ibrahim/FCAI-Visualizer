@@ -16,7 +16,14 @@ import { stepText } from '@/i18n/stepText';
  * @param {(value: string) => void} props.onChange
  * @param {() => void} props.onDecode
  */
-export default function LZ77TokenEditor({ value, decoded, onChange, onDecode }) {
+interface LZ77TokenEditorProps {
+  value: string;
+  decoded: { text?: string; steps?: Array<Record<string, unknown>> } | null;
+  onChange: (value: string) => void;
+  onDecode: () => void;
+}
+
+export default function LZ77TokenEditor({ value, decoded, onChange, onDecode }: LZ77TokenEditorProps) {
   const t = useT();
   const parsed = useMemo(() => {
     if (!value.trim()) return { count: 0, error: false };
@@ -58,8 +65,8 @@ export default function LZ77TokenEditor({ value, decoded, onChange, onDecode }) 
         <div className="cx-decoded">
           <span className="cx-field__label">{t('compression:visualizer.results.decoded')}</span>
           <output className="cx-decoded__text" dir="auto">{decoded.text || '∅'}</output>
-          {decoded.steps.length ? (
-            <p className="cx-field__hint">{stepText(decoded.steps.at(-1))}</p>
+          {(decoded.steps ?? []).length ? (
+            <p className="cx-field__hint">{stepText((decoded.steps ?? []).at(-1))}</p>
           ) : null}
         </div>
       ) : null}

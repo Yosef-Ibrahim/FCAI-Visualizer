@@ -52,7 +52,7 @@ function readStoredCodeLang() {
 }
 
 /** @param {string} lang */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string) {
   if (!VALID_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -72,7 +72,7 @@ function prefersReducedMotion() {
  * @param {string} part
  * @returns {object}
  */
-function initialSlice(algoId, part) {
+function initialSlice(algoId: string, part: string) {
   const algorithm = algorithmFor(algoId);
   const input = defaultInputFor(algoId);
   return {
@@ -104,7 +104,7 @@ function initialSlice(algoId, part) {
  * @param {object} state
  * @returns {object}
  */
-function normalizeInput(algorithm, state) {
+function normalizeInput(algorithm: { id: string; inputKind: string; [key: string]: unknown }, state: { input: Record<string, unknown>; [key: string]: unknown }) {
   const input = { ...state.input };
   switch (algorithm.inputKind) {
     case 'text': {
@@ -146,10 +146,10 @@ function normalizeInput(algorithm, state) {
         if (!Number.isInteger(count) || count < 1 || count > WAVEFORM_LIMITS.maxSamples) {
           throw new CompressionInputError('signalTooLong');
         }
-        samples = makeTestWaveform(input.preset ?? 'sine', count, input.seed ?? 2024);
+        samples = makeTestWaveform(String(input.preset ?? "sine") as "square" | "sine" | "chirp" | "noisy", count, Number(input.seed ?? 2024));
       }
       if (algorithm.id === 'linear') {
-        const coefficients = parseCoefficientsText(String(state.params.coefficientsText ?? ''));
+        const coefficients = parseCoefficientsText(String((state.params as Record<string, unknown>).coefficientsText ?? ''));
         return { ...input, samples, coefficients, coefficientText: undefined, encodedText: undefined };
       }
       return { ...input, samples, encodedText: undefined };
@@ -165,7 +165,7 @@ function normalizeInput(algorithm, state) {
       }
       return {
         ...input,
-        image: makeTestImage(input.imagePreset ?? 'gradient', { size }),
+        image: makeTestImage(String(input.imagePreset ?? "circle") as "circle" | "gradient" | "checkerboard" | "glyph" ?? 'gradient', { size }),
         encodedText: undefined,
       };
     }
@@ -181,13 +181,13 @@ function normalizeInput(algorithm, state) {
  * @param {object} input
  * @param {object} params
  */
-function signatureFor(algorithm, input, params) {
+function signatureFor(algorithm: { id: string; inputKind: string; [key: string]: unknown }, input: Record<string, unknown>, params: Record<string, unknown>) {
   const parts = [algorithm.id, params.stepSize ?? '', params.mode ?? ''];
   switch (algorithm.inputKind) {
     case 'signal':
       parts.push(input.source ?? 'preset', input.preset ?? '', input.count ?? '', input.seed ?? '');
-      if ((input.source ?? 'preset') === 'custom') parts.push((input.samples ?? []).join(','));
-      if (algorithm.id === 'linear') parts.push((input.coefficients ?? []).join(','));
+      if ((input.source ?? 'preset') === 'custom') parts.push(((input.samples as number[] | undefined) ?? []).join(','));
+      if (algorithm.id === 'linear') parts.push(((input.coefficients as number[] | undefined) ?? []).join(','));
       break;
     case 'dct':
       parts.push(input.source ?? 'image', input.imagePreset ?? '', input.imageSize ?? '');
@@ -207,7 +207,7 @@ function signatureFor(algorithm, input, params) {
 }
 
 /** @param {object} algorithm */
-function isLossy(algorithm) {
+function isLossy(algorithm: { family?: string; [key: string]: unknown }) {
   return algorithm.family === 'lossy';
 }
 
@@ -216,10 +216,10 @@ function isLossy(algorithm) {
  * @param {object} input
  * @param {object} result
  */
-function summarize(algorithm, input, result) {
+function summarize(algorithm: { id: string; part: string; medium: string; [key: string]: unknown }, input: Record<string, unknown>, result: Record<string, unknown>) {
   if (!isLossy(algorithm)) return summarizeLossless(algorithm.id, input, result);
-  if (algorithm.id === 'dct') return summarizeDCT(result);
-  return summarizeSignal(result);
+  if (algorithm.id === 'dct') return summarizeDCT(result as Parameters<typeof summarizeDCT>[0]);
+  return summarizeSignal(result as Parameters<typeof summarizeSignal>[0]);
 }
 
 export interface CompressionStoreState {
@@ -227,8 +227,8 @@ export interface CompressionStoreState {
   algoId: string;
   input: Record<string, unknown>;
   params: Record<string, unknown>;
-  summary?: { originalBits?: number; compressedBits?: number; entropy?: number; sampleCount?: number; blockCount?: number; [key: string]: unknown } | null;
-  result: { codebook?: Record<string, string>; payload?: { frequencies?: Record<string, number>; [key: string]: unknown }; retainedCoefficients?: number; originalBits?: number; compressedBits?: number; frequencies?: Record<string, number>; entropy?: number; sampleCount?: number; blockCount?: number; metrics?: Record<string, number>; summary?: Record<string, unknown>; table?: Record<string, string>; codes?: Record<string, string>; [key: string]: unknown } | null;
+  summary: Record<string, unknown> | null;
+  result: Record<string, unknown> | null;
   decoded: { text?: string; steps?: Array<Record<string, unknown>>; tokens?: unknown[]; samples?: number[]; length?: number; [key: string]: unknown } | null;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
@@ -244,7 +244,7 @@ export interface CompressionStoreState {
   setField: (field: string, value: unknown) => void;
   setParam: (field: string, value: unknown) => void;
   setMediaPreset: (preset: string) => void;
-  setInputSource: (source: unknown) => void;
+  setInputSource: (source: string) => void;
   setSampleCount: (count: number) => void;
   setImageSize: (size: number) => void;
   run: (options?: Record<string, unknown>) => unknown;
@@ -266,23 +266,23 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   ...initialSlice(DEFAULT_ALGO_BY_PART.lossless, 'lossless'),
 
   /** @param {string} part */
-  setPart(part) {
-    const next = DEFAULT_ALGO_BY_PART[part];
+  setPart(part: string) {
+    const next = (DEFAULT_ALGO_BY_PART as Record<string, string>)[part];
     if (!next) return;
     get().selectAlgorithm(next);
   },
 
   /** @param {string} algoId */
-  selectAlgorithm(algoId) {
+  selectAlgorithm(algoId: string) {
     const algorithm = algorithmFor(algoId);
     const { speed, lang, reducedMotion, codeOpen } = get();
     set({ ...initialSlice(algoId, algorithm.part), speed, lang, reducedMotion, codeOpen });
   },
 
   /** @param {string} groupId */
-  selectGroup(groupId) {
+  selectGroup(groupId: string) {
     const { part } = get();
-    const group = ALGORITHM_GROUPS[part]?.find((item) => item.id === groupId);
+    const group = (ALGORITHM_GROUPS as Record<string, ReadonlyArray<{ id: string; algos: readonly string[] }>>)[part]?.find((item) => item.id === groupId);
     if (!group) return;
     get().selectAlgorithm(group.algos[0]);
   },
@@ -291,7 +291,7 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
    * @param {string} field
    * @param {unknown} value
    */
-  setField(field, value) {
+  setField(field: string, value: unknown) {
     if (field === 'encodedText') {
       set({ encodedText: String(value ?? ''), decoded: null, error: null });
       return;
@@ -307,16 +307,16 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
    * @param {string} field
    * @param {unknown} value
    */
-  setParam(field, value) {
+  setParam(field: string, value: unknown) {
     set((state) => ({
-      params: { ...state.params, [field]: value },
+      params: { ...(state.params as Record<string, unknown>), [field]: value },
       error: null,
       decoded: null,
     }));
   },
 
   /** @param {string} preset */
-  setMediaPreset(preset) {
+  setMediaPreset(preset: string) {
     const { algoId, input } = get();
     const algorithm = algorithmFor(algoId);
     if (algorithm.inputKind === 'dct') {
@@ -331,13 +331,13 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   },
 
   /** @param {string} source */
-  setInputSource(source) {
+  setInputSource(source: string) {
     const { input } = get();
     set({ input: { ...input, source }, error: null });
   },
 
   /** @param {number} count */
-  setSampleCount(count) {
+  setSampleCount(count: number) {
     const { input } = get();
     set({
       input: { ...input, count, source: 'preset' },
@@ -346,7 +346,7 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   },
 
   /** @param {number} size */
-  setImageSize(size) {
+  setImageSize(size: number) {
     const { input } = get();
     set({
       input: { ...input, imageSize: size, source: 'image' },
@@ -365,9 +365,9 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
     const algorithm = algorithmFor(state.algoId);
     try {
       const input = normalizeInput(algorithm, state);
-      const signature = signatureFor(algorithm, input, state.params);
+      const signature = signatureFor(algorithm, input, (state.params as Record<string, unknown>));
       if (!options.force && signature === state.signature && state.result) return;
-      const output = algorithm.run(input, state.params);
+      const output = algorithm.run(input, (state.params as Record<string, unknown>));
       const steps = output.steps ?? [];
       const summary = summarize(algorithm, input, output.result);
       const encodedText = isLossy(algorithm) ? '' : encodedPayloadText(algorithm.id, output.result);
@@ -402,9 +402,9 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
       return;
     }
     try {
-      const payload = algorithm.decodeKind === 'tokens'
+      const payload = ('decodeKind' in algorithm && algorithm.decodeKind === 'tokens')
         ? state.encodedText
-        : parseEncodedJson(state.encodedText);
+        : parseEncodedJson(String(state.encodedText ?? ""));
       const output = algorithm.decode(payload);
       set({
         decoded: { text: output.text, steps: output.steps ?? [] },
@@ -436,7 +436,7 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   },
 
   /** @param {number} index */
-  seek(index) {
+  seek(index: number) {
     const { steps } = get();
     if (!steps.length) return;
     set({ stepIdx: Math.max(0, Math.min(steps.length - 1, index)), playing: false });
@@ -447,19 +447,19 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   },
 
   /** @param {number} speed */
-  setSpeed(speed) {
+  setSpeed(speed: number) {
     if (SPEED_OPTIONS.includes(speed)) set({ speed });
   },
 
   /** @param {string} lang */
-  setLang(lang) {
+  setLang(lang: string) {
     if (!VALID_LANGS.includes(lang)) return;
     persistCodeLang(lang);
     set({ lang });
   },
 
   /** @param {boolean} reducedMotion */
-  setReducedMotion(reducedMotion) {
+  setReducedMotion(reducedMotion: boolean) {
     const { steps } = get();
     set({
       reducedMotion,
@@ -469,7 +469,7 @@ export const useCompressionStore = create<CompressionStoreState>((set, get) => (
   },
 
   /** @param {boolean} open */
-  setCodeOpen(open) {
+  setCodeOpen(open: boolean) {
     set({ codeOpen: Boolean(open) });
   },
 

@@ -16,13 +16,39 @@ const PAD = { left: 40, right: 14, top: 16, bottom: 20 };
 const HIST_BINS = 11;
 const TABLE_WINDOW = 64;
 
-function pathFor(points) {
+interface Point2D { x: number; y: number; }
+interface WaveformResult {
+  kind?: string;
+  stepSize?: number;
+  chunked?: boolean;
+  chunks?: number;
+  coefficients?: number[];
+  samples?: number[];
+  reconstructed?: number[];
+  residuals?: number[];
+  quantizedResiduals?: number[];
+  metrics?: { mse?: number; psnr?: number; mae?: number; [key: string]: unknown };
+  [key: string]: unknown;
+}
+interface WaveformStep {
+  index?: number;
+  stepSize?: number;
+  sample?: number;
+  prediction?: number;
+  residual?: number;
+  quantized?: number;
+  reconstructed?: number;
+  type?: string;
+  [key: string]: unknown;
+}
+
+function pathFor(points: Point2D[]) {
   return points
     .map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)} ${point.y.toFixed(1)}`)
     .join(' ');
 }
 
-function axisPoints(values, xFor, yFor) {
+function axisPoints(values: number[], xFor: (i: number) => number, yFor: (v: number) => number): Point2D[] {
   return values.map((value, index) => ({ x: xFor(index), y: yFor(value) }));
 }
 
@@ -30,10 +56,10 @@ function axisPoints(values, xFor, yFor) {
  * @param {object|null} result
  * @param {object|null} step
  */
-function activeSampleIndex(result, step) {
+function activeSampleIndex(result: WaveformResult | null, step: WaveformStep | null) {
   const total = result?.samples?.length ?? 0;
   if (!total) return -1;
-  if (Number.isInteger(step?.index)) return Math.min(total - 1, Math.max(0, step.index));
+  if (Number.isInteger(step?.index)) return Math.min(total - 1, Math.max(0, step?.index ?? 0));
   if (step?.type === 'complete') return total - 1;
   return -1;
 }
@@ -43,10 +69,10 @@ function activeSampleIndex(result, step) {
  * @param {object|null} props.result
  * @param {object|null} props.step
  */
-export default function WaveformScene({ result, step }) {
+export default function WaveformScene({ result, step }: { result: WaveformResult | null; step: WaveformStep | null }) {
   const t = useT();
   const { locale } = useLocale();
-  const fmt = (value) => formatNumber(value, locale, { maximumFractionDigits: 2 });
+  const fmt = (value: number) => formatNumber(value, locale, { maximumFractionDigits: 2 });
   const samples = result?.samples ?? [];
   const reconstructed = result?.reconstructed ?? [];
   const residuals = result?.residuals ?? [];
@@ -63,19 +89,19 @@ export default function WaveformScene({ result, step }) {
   const active = activeSampleIndex(result, step);
   const width = 720;
   const innerWidth = width - PAD.left - PAD.right;
-  const xFor = (index) => (samples.length === 1
+  const xFor = (index: number) => (samples.length === 1
     ? PAD.left + innerWidth / 2
     : PAD.left + (index / (samples.length - 1)) * innerWidth);
 
   const peak = Math.max(1, ...samples.map((value) => Math.abs(value)), ...reconstructed.map((value) => Math.abs(value)));
   const waveTop = PAD.top;
   const waveBottom = WAVE_HEIGHT - PAD.bottom;
-  const yFor = (value) => waveTop + ((peak - value) / (peak * 2)) * (waveBottom - waveTop);
+  const yFor = (value: number) => waveTop + ((peak - value) / (peak * 2)) * (waveBottom - waveTop);
 
   const residualPeak = Math.max(1, ...residuals.map((value) => Math.abs(value)), ...quantized.map((value) => Math.abs(value)));
   const residualTop = PAD.top;
   const residualBottom = ERROR_HEIGHT - PAD.bottom;
-  const yResidual = (value) => residualTop + ((residualPeak - value) / (residualPeak * 2)) * (residualBottom - residualTop);
+  const yResidual = (value: number) => residualTop + ((residualPeak - value) / (residualPeak * 2)) * (residualBottom - residualTop);
   const zeroY = yResidual(0);
 
   const bins = Array.from({ length: HIST_BINS }, () => 0);
@@ -124,14 +150,14 @@ export default function WaveformScene({ result, step }) {
         ) : null}
         {active >= 0 ? (
           <span className="cx-chip">
-            {t('compression:visualizer.scenes.prediction', { value: fmt(activePrediction) })}
+            {t('compression:visualizer.scenes.prediction', { value: fmt(activePrediction ?? 0) })}
           </span>
         ) : null}
         {active >= 0 ? (
           <span className="cx-chip">
             {t('compression:visualizer.scenes.residual', {
-              value: fmt(activeResidual),
-              quantized: fmt(activeQuantized),
+              value: fmt(activeResidual ?? 0),
+              quantized: fmt(activeQuantized ?? 0),
             })}
           </span>
         ) : null}
@@ -218,11 +244,11 @@ export default function WaveformScene({ result, step }) {
         <p className="cx-scene__readout cx-wave__active-note">
           {t('compression:visualizer.scenes.waveformActive', {
             index: fmt(active + 1),
-            original: fmt(activeSample),
-            prediction: fmt(activePrediction),
+            original: fmt(activeSample ?? 0),
+            prediction: fmt(activePrediction ?? 0),
             reconstructed: fmt(reconstructed[active]),
-            residual: fmt(activeResidual),
-            quantized: fmt(activeQuantized),
+            residual: fmt(activeResidual ?? 0),
+            quantized: fmt(activeQuantized ?? 0),
           })}
         </p>
       ) : null}

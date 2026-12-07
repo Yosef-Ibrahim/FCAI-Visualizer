@@ -18,20 +18,31 @@ import WaveformScene from '../scenes/WaveformScene';
  * @param {object|null} props.step
  * @param {{ search: number, lookahead: number }} props.window
  */
-export default function CompressionScene({ algorithm, algoId, text, result, steps, stepIdx, step, window }) {
+interface CompressionSceneProps {
+  algorithm: { id: string; scene: string; [key: string]: unknown };
+  algoId: string;
+  text: string;
+  result: Record<string, unknown> | null;
+  steps: Array<Record<string, unknown>>;
+  stepIdx: number;
+  step: Record<string, unknown> | null;
+  window: { search: number; lookahead: number };
+}
+
+export default function CompressionScene({ algorithm, algoId, text, result, steps, stepIdx, step, window }: CompressionSceneProps) {
   switch (algorithm.scene) {
     case 'lz77':
-      return <Lz77Scene text={text} result={result} step={step} window={window} />;
+      return <Lz77Scene text={text} result={result as Parameters<typeof Lz77Scene>[0]["result"]} step={step as Parameters<typeof Lz77Scene>[0]["step"]} window={window} />;
     case 'huffman':
-      return <HuffmanScene algoId={algoId} result={result} steps={steps} stepIdx={stepIdx} step={step} />;
+      return <HuffmanScene algoId={algoId} result={result as Parameters<typeof HuffmanScene>[0]["result"]} steps={steps as Parameters<typeof HuffmanScene>[0]["steps"]} stepIdx={stepIdx} step={step as Parameters<typeof HuffmanScene>[0]["step"]} />;
     case 'arithmetic':
-      return <ArithmeticScene result={result} step={step} text={text} />;
+      return <ArithmeticScene result={result as Parameters<typeof ArithmeticScene>[0]["result"]} step={step as Parameters<typeof ArithmeticScene>[0]["step"]} text={text} />;
     case 'dictionary':
-      return <DictionaryScene algoId={algoId} text={text} result={result} step={step} />;
+      return <DictionaryScene algoId={algoId} text={text} result={result as Parameters<typeof DictionaryScene>[0]["result"]} step={step as Parameters<typeof DictionaryScene>[0]["step"]} />;
     case 'waveform':
-      return <WaveformScene result={result} step={step} />;
+      return <WaveformScene result={result as Parameters<typeof WaveformScene>[0]["result"]} step={step as Parameters<typeof WaveformScene>[0]["step"]} />;
     case 'dct':
-      return <DctScene result={result} step={step} />;
+      return <DctScene result={result as Parameters<typeof DctScene>[0]["result"]} step={step as Parameters<typeof DctScene>[0]["step"]} />;
     default:
       return null;
   }

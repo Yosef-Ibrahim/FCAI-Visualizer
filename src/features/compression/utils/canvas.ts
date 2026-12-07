@@ -10,7 +10,7 @@
 /**
  * @param {number} value
  */
-function clampByte(value) {
+function clampByte(value: number) {
   return Math.max(0, Math.min(255, Math.round(value)));
 }
 
@@ -20,7 +20,18 @@ function clampByte(value) {
  * @param {PaintContext} ctx
  * @param {{ width: number, height: number, data: ArrayLike<number> }} image
  */
-export function drawGrayscale(ctx, { width, height, data }) {
+export interface PaintImageData {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
+
+export interface PaintContext {
+  createImageData(w: number, h: number): PaintImageData;
+  putImageData(img: ImageData, dx: number, dy: number): void;
+}
+
+export function drawGrayscale(ctx: PaintContext, { width, height, data }: { width: number; height: number; data: ArrayLike<number> }) {
   const pixels = ctx.createImageData(width, height);
   for (let index = 0; index < width * height; index += 1) {
     const value = clampByte(data[index] ?? 0);
@@ -29,7 +40,7 @@ export function drawGrayscale(ctx, { width, height, data }) {
     pixels.data[index * 4 + 2] = value;
     pixels.data[index * 4 + 3] = 255;
   }
-  ctx.putImageData(pixels, 0, 0);
+  ctx.putImageData(pixels as ImageData, 0, 0);
 }
 
 /**
@@ -39,7 +50,7 @@ export function drawGrayscale(ctx, { width, height, data }) {
  * @param {PaintContext} ctx
  * @param {{ width: number, height: number, error: ArrayLike<number>, maxError: number }} image
  */
-export function drawError(ctx, { width, height, error, maxError }) {
+export function drawError(ctx: PaintContext, { width, height, error, maxError }: { width: number; height: number; error: ArrayLike<number>; maxError: number }) {
   const peak = maxError > 0 ? maxError : 1;
   const pixels = ctx.createImageData(width, height);
   for (let index = 0; index < width * height; index += 1) {
@@ -49,5 +60,5 @@ export function drawError(ctx, { width, height, error, maxError }) {
     pixels.data[index * 4 + 2] = value;
     pixels.data[index * 4 + 3] = 255;
   }
-  ctx.putImageData(pixels, 0, 0);
+  ctx.putImageData(pixels as ImageData, 0, 0);
 }

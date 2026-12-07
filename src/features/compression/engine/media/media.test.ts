@@ -6,8 +6,8 @@ import { IMAGE_LIMITS, WAVEFORM_LIMITS, LOSSY_LIMITS } from '../limits';
 describe('seeded test media', () => {
   it('renders every image preset deterministically', () => {
     IMAGE_PRESETS.forEach((preset) => {
-      const first = makeTestImage(preset, { size: 16, seed: 7 });
-      const second = makeTestImage(preset, { size: 16, seed: 7 });
+      const first = makeTestImage(preset as "circle" | "gradient" | "checkerboard" | "glyph", { size: 16, seed: 7 });
+      const second = makeTestImage(preset as "circle" | "gradient" | "checkerboard" | "glyph", { size: 16, seed: 7 });
       expect(first.width).toBe(16);
       expect(first.height).toBe(16);
       expect(Array.from(first.data)).toEqual(Array.from(second.data));
@@ -37,9 +37,9 @@ describe('seeded test media', () => {
 
   it('builds deterministic waveforms within the sample cap', () => {
     WAVEFORM_PRESETS.forEach((preset) => {
-      const samples = makeTestWaveform(preset, 200, 3);
+      const samples = makeTestWaveform(preset as "square" | "sine" | "chirp" | "noisy", 200, 3);
       expect(samples).toHaveLength(200);
-      expect(makeTestWaveform(preset, 200, 3)).toEqual(samples);
+      expect(makeTestWaveform(preset as "square" | "sine" | "chirp" | "noisy", 200, 3)).toEqual(samples);
       samples.forEach((sample) => {
         expect(Number.isFinite(sample)).toBe(true);
         // Signed 8-bit: the summary assumes 8 original bits per sample.

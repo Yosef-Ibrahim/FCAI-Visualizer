@@ -9,15 +9,15 @@ const STEP_PARAMS = {
   arithmeticDecodeComplete: ['length', 'output'],
 };
 
-function step(msgKey, state = {}) {
-  const msgParams = {};
-  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+function step(msgKey: string, state: Record<string, unknown> = {}) {
+  const msgParams: Record<string, unknown> = {};
+  ((STEP_PARAMS as Record<string, string[]>)[msgKey] ?? []).forEach((key) => {
     if (state[key] !== undefined) msgParams[key] = state[key];
   });
   return { type: 'arithmetic', msgKey: `catalog:compression.steps.${msgKey}`, msgParams, ...state };
 }
 
-function toSymbols(text) {
+function toSymbols(text: string) {
   if (typeof text !== 'string') throw new TypeError('Input text must be a string.');
   const symbols = Array.from(text);
   if (symbols.length > MAX_INPUT_LENGTH) {
@@ -26,7 +26,7 @@ function toSymbols(text) {
   return symbols;
 }
 
-function fraction(numerator, denominator) {
+function fraction(numerator: bigint, denominator: bigint) {
   const decimalScale = 10n ** 15n;
   return {
     numerator: numerator.toString(),
@@ -35,7 +35,7 @@ function fraction(numerator, denominator) {
   };
 }
 
-function intervalState(low, high, denominator) {
+function intervalState(low: bigint, high: bigint, denominator: bigint) {
   const lowFraction = fraction(low, denominator);
   const highFraction = fraction(high, denominator);
   return {
@@ -46,7 +46,7 @@ function intervalState(low, high, denominator) {
   };
 }
 
-function makeDistribution(frequencies) {
+function makeDistribution(frequencies: Record<string, number>) {
   if (!frequencies || typeof frequencies !== 'object' || Array.isArray(frequencies)) {
     throw new TypeError('Arithmetic data must include a symbol-frequency table.');
   }
@@ -61,7 +61,7 @@ function makeDistribution(frequencies) {
       }
       return [symbol, frequency] as [string, number];
     })
-    .sort(([left], [right]) => left.codePointAt(0) - right.codePointAt(0));
+    .sort(([left], [right]) => (left.codePointAt(0) ?? 0) - (right.codePointAt(0) ?? 0));
   const total = sorted.reduce((sum, [, frequency]) => sum + frequency, 0);
   if (!Number.isSafeInteger(total)) throw new RangeError('The total symbol frequency is too large.');
   if (total > 1_000_000_000) throw new RangeError('Total arithmetic frequency cannot exceed 1,000,000,000.');
@@ -74,7 +74,7 @@ function makeDistribution(frequencies) {
   return { intervals, total };
 }
 
-function lookupInterval(intervals, symbol) {
+function lookupInterval(intervals: Array<{ symbol: string; frequency: number; cumulativeLow: number; cumulativeHigh: number }>, symbol: string) {
   const interval = intervals.find((item) => item.symbol === symbol);
   if (!interval) throw new RangeError(`Symbol "${symbol}" is missing from the arithmetic frequency table.`);
   return interval;
@@ -139,7 +139,14 @@ export function compressArithmetic(text: string, modelFrequencies?: Record<strin
   return { payload, steps };
 }
 
-function parsePayload(payload) {
+interface ArithmeticPayload {
+  length: number;
+  numerator: string | number | bigint;
+  denominator: string | number | bigint;
+  frequencies: Record<string, number>;
+}
+
+function parsePayload(payload: ArithmeticPayload) {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
     throw new TypeError('Provide an arithmetic payload object.');
   }
@@ -158,7 +165,7 @@ function parsePayload(payload) {
   return { numerator, denominator, intervals, total };
 }
 
-export function decompressArithmetic(payload) {
+export function decompressArithmetic(payload: ArithmeticPayload) {
   const parsed = parsePayload(payload);
   const { numerator, denominator, intervals, total } = parsed;
   const steps = [step('arithmeticDecodeStart', {

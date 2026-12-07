@@ -1,6 +1,31 @@
 const MAX_INPUT_LENGTH = 256;
 
-function symbolsOf(text) {
+interface HuffmanTreeNode {
+  symbol: string | null;
+  frequency: number;
+  firstOrder: number;
+  left: HuffmanTreeNode | null;
+  right: HuffmanTreeNode | null;
+}
+
+interface AdaptiveNode {
+  symbol: string | null;
+  weight: number;
+  order: number;
+  parent: AdaptiveNode | null;
+  left: AdaptiveNode | null;
+  right: AdaptiveNode | null;
+  isNYT?: boolean;
+}
+
+interface AdaptiveModel {
+  root: AdaptiveNode;
+  nyt: AdaptiveNode | null;
+  leaves: Map<string, AdaptiveNode>;
+  nextOrder: number;
+}
+
+function symbolsOf(text: string) {
   if (typeof text !== 'string') throw new TypeError('Input text must be a string.');
   const symbols = Array.from(text);
   if (symbols.length > MAX_INPUT_LENGTH) {
@@ -28,23 +53,23 @@ const STEP_PARAMS = {
   adaptiveDecodeComplete: ['length', 'output'],
 };
 
-function step(type, msgKey, state = {}) {
-  const msgParams = {};
-  (STEP_PARAMS[msgKey] ?? []).forEach((key) => {
+function step(type: string, msgKey: string, state: Record<string, unknown> = {}) {
+  const msgParams: Record<string, unknown> = {};
+  ((STEP_PARAMS as Record<string, string[]>)[msgKey] ?? []).forEach((key) => {
     if (state[key] !== undefined) msgParams[key] = state[key];
   });
   return { type, msgKey: `catalog:compression.steps.${msgKey}`, msgParams, ...state };
 }
 
-function compareNodes(left, right) {
+function compareNodes(left: HuffmanTreeNode, right: HuffmanTreeNode) {
   return left.frequency - right.frequency
     || left.firstOrder - right.firstOrder
     || (left.symbol ?? '').localeCompare(right.symbol ?? '');
 }
 
-function makeTree(frequencies) {
+function makeTree(frequencies: Iterable<[string, number]>) {
   let order = 0;
-  const queue = [...frequencies].map(([symbol, frequency]) => ({
+  const queue: HuffmanTreeNode[] = [...frequencies].map(([symbol, frequency]) => ({
     symbol,
     frequency,
     firstOrder: order++,
@@ -54,8 +79,8 @@ function makeTree(frequencies) {
 
   const merges = [];
   while (queue.length > 1) {
-    const left = queue.shift();
-    const right = queue.shift();
+    const left = queue.shift()!;
+    const right = queue.shift()!;
     const parent = {
       symbol: null,
       frequency: left.frequency + right.frequency,
@@ -70,11 +95,12 @@ function makeTree(frequencies) {
   return { root: queue[0] ?? null, merges };
 }
 
-function buildCodebook(root) {
-  const codebook = {};
+function buildCodebook(root: HuffmanTreeNode | null): Record<string, string> {
+  const codebook: Record<string, string> = {};
   if (!root) return codebook;
 
-  function visit(node, path) {
+  function visit(node: HuffmanTreeNode | null, path: string) {
+    if (!node) return;
     if (node.symbol !== null) {
       codebook[node.symbol] = path || '0';
       return;
@@ -86,7 +112,7 @@ function buildCodebook(root) {
   return codebook;
 }
 
-export function compressHuffman(text) {
+export function compressHuffman(text: string) {
   const symbols = symbolsOf(text);
   const frequencies = new Map();
   symbols.forEach((symbol) => frequencies.set(symbol, (frequencies.get(symbol) ?? 0) + 1));
@@ -107,7 +133,7 @@ export function compressHuffman(text) {
     }));
   });
 
-  const codes = [];
+  const codes: string[] = [];
   let bits = '';
   symbols.forEach((symbol, index) => {
     const code = codebook[symbol];
@@ -127,7 +153,7 @@ export function compressHuffman(text) {
   return { bits, codes, codebook, frequencies: Object.fromEntries(sortedFrequencies), steps };
 }
 
-export function compressModifiedHuffman(text, minimumProbability = 0.05) {
+export function compressModifiedHuffman(text: string, minimumProbability = 0.05) {
   const symbols = symbolsOf(text);
   if (!Number.isFinite(minimumProbability) || minimumProbability < 0 || minimumProbability > 1) {
     throw new RangeError('The minimum probability must be between 0 and 1.');
@@ -146,7 +172,7 @@ export function compressModifiedHuffman(text, minimumProbability = 0.05) {
 
   const { root, merges } = makeTree(groups.map(({ symbol, frequency }) => [symbol, frequency]));
   const groupedCodes = buildCodebook(root);
-  const codebook = {};
+  const codebook: Record<string, string> = {};
   const alphabet = sortedFrequencies.map(([symbol]) => symbol);
   const rawWidth = Math.max(1, Math.ceil(Math.log2(alphabet.length)));
   const rawCodes = new Map(alphabet.map((symbol, index) => [symbol, index.toString(2).padStart(rawWidth, '0')]));
@@ -196,7 +222,7 @@ export function compressModifiedHuffman(text, minimumProbability = 0.05) {
   };
 }
 
-function validateCodebook(codebook) {
+function validateCodebook(codebook: Record<string, string>) {
   if (!codebook || typeof codebook !== 'object' || Array.isArray(codebook)) {
     throw new TypeError('Provide a Huffman codebook object.');
   }
@@ -215,7 +241,7 @@ function validateCodebook(codebook) {
   return entries;
 }
 
-export function decompressHuffman(bits, codebook) {
+export function decompressHuffman(bits: string, codebook: Record<string, string>) {
   if (typeof bits !== 'string' || (bits && !/^[01]+$/.test(bits))) {
     throw new TypeError('Huffman data must contain only 0 and 1.');
   }
@@ -226,7 +252,7 @@ export function decompressHuffman(bits, codebook) {
     bitLength: bits.length,
     codeCount: entries.length,
   })];
-  const output = [];
+  const output: string[] = [];
   let prefix = '';
 
   Array.from(bits).forEach((bit, bitIndex) => {
@@ -255,9 +281,9 @@ export function decompressHuffman(bits, codebook) {
   return { text, steps };
 }
 
-function findAdaptiveLeader(root, node) {
-  const nodes = [];
-  const visit = (current) => {
+function findAdaptiveLeader(root: AdaptiveNode, node: AdaptiveNode): AdaptiveNode {
+  const nodes: AdaptiveNode[] = [];
+  const visit = (current: AdaptiveNode | null) => {
     if (!current) return;
     nodes.push(current);
     visit(current.left);
@@ -274,7 +300,7 @@ function findAdaptiveLeader(root, node) {
     .sort((left, right) => right.order - left.order)[0] ?? node;
 }
 
-function isAdaptiveAncestor(ancestor, node) {
+function isAdaptiveAncestor(ancestor: AdaptiveNode, node: AdaptiveNode) {
   let current = node.parent;
   while (current) {
     if (current === ancestor) return true;
@@ -283,12 +309,12 @@ function isAdaptiveAncestor(ancestor, node) {
   return false;
 }
 
-function replaceChild(parent, oldNode, newNode) {
+function replaceChild(parent: AdaptiveNode, oldNode: AdaptiveNode, newNode: AdaptiveNode) {
   if (parent.left === oldNode) parent.left = newNode;
   else parent.right = newNode;
 }
 
-function swapAdaptiveNodes(left, right, root) {
+function swapAdaptiveNodes(left: AdaptiveNode, right: AdaptiveNode, root: AdaptiveNode): AdaptiveNode {
   if (left === right) return root;
   const leftParent = left.parent;
   const rightParent = right.parent;
@@ -314,7 +340,7 @@ function swapAdaptiveNodes(left, right, root) {
   return leftParent === null ? right : rightParent === null ? left : root;
 }
 
-function updateAdaptiveTree(node, root) {
+function updateAdaptiveTree(node: AdaptiveNode | null, root: AdaptiveNode): AdaptiveNode {
   let current = node;
   while (current) {
     const leader = findAdaptiveLeader(root, current);
@@ -325,7 +351,7 @@ function updateAdaptiveTree(node, root) {
   return root;
 }
 
-function adaptiveCode(node) {
+function adaptiveCode(node: AdaptiveNode): string {
   let code = '';
   let current = node;
   while (current?.parent) {
@@ -335,13 +361,13 @@ function adaptiveCode(node) {
   return code;
 }
 
-function symbolOrder(left, right) {
-  return left.codePointAt(0) - right.codePointAt(0);
+function symbolOrder(left: string, right: string) {
+  return (left.codePointAt(0) ?? 0) - (right.codePointAt(0) ?? 0);
 }
 
-function serializeAdaptiveModel(root) {
-  const result = [];
-  const visit = (node, path) => {
+function serializeAdaptiveModel(root: AdaptiveNode) {
+  const result: Array<{ symbol: string | null; code: string; weight: number; order: number }> = [];
+  const visit = (node: AdaptiveNode | null, path: string) => {
     if (!node) return;
     if (node.symbol !== null || node.isNYT) {
       result.push({ symbol: node.isNYT ? 'NYT' : node.symbol, code: path || 'NYT', weight: node.weight, order: node.order });
@@ -354,7 +380,7 @@ function serializeAdaptiveModel(root) {
   return result;
 }
 
-function createAdaptiveModel() {
+function createAdaptiveModel(): AdaptiveModel {
   return {
     root: { symbol: null, weight: 0, order: 1024, parent: null, left: null, right: null, isNYT: true },
     leaves: new Map(),
@@ -363,9 +389,9 @@ function createAdaptiveModel() {
   };
 }
 
-function insertAdaptiveSymbol(model, symbol) {
+function insertAdaptiveSymbol(model: AdaptiveModel, symbol: string) {
   const nyt = model.nyt ?? model.root;
-  const parent = {
+  const parent: AdaptiveNode = {
     symbol: null,
     weight: 1,
     order: model.nextOrder--,
@@ -399,7 +425,7 @@ function insertAdaptiveSymbol(model, symbol) {
   return { parent, leaf, newNyt };
 }
 
-function applyAdaptiveSymbol(model, symbol) {
+function applyAdaptiveSymbol(model: AdaptiveModel, symbol: string) {
   const existing = model.leaves.get(symbol);
   if (existing) {
     const path = adaptiveCode(existing);
@@ -412,7 +438,7 @@ function applyAdaptiveSymbol(model, symbol) {
   return { path: nytPath, nytPath, isNew: true };
 }
 
-export function compressAdaptiveHuffman(text) {
+export function compressAdaptiveHuffman(text: string) {
   const symbols = symbolsOf(text);
   const alphabet = [...new Set(symbols)].sort(symbolOrder);
   const shortWidth = Math.max(1, Math.ceil(Math.log2(alphabet.length)));
@@ -421,7 +447,7 @@ export function compressAdaptiveHuffman(text) {
     index.toString(2).padStart(shortWidth, '0'),
   ]));
   const model = createAdaptiveModel();
-  const events = [];
+  const events: Array<{ nytPath?: string; shortCode?: string; path?: string }> = [];
   const steps = [step('start', 'adaptiveStart', {
     length: symbols.length,
     shortWidth,
@@ -450,7 +476,7 @@ export function compressAdaptiveHuffman(text) {
   return { alphabet, bits, events, steps, shortWidth };
 }
 
-export function decompressAdaptiveHuffman(payload) {
+export function decompressAdaptiveHuffman(payload: { events?: Array<{ nytPath?: string; shortCode?: string; path?: string }>; alphabet?: string[]; bits?: string }) {
   const events = Array.isArray(payload) ? payload : payload?.events;
   const alphabet = Array.isArray(payload) ? [] : payload?.alphabet;
   if (!Array.isArray(events) || events.length > MAX_INPUT_LENGTH) {
@@ -469,7 +495,7 @@ export function decompressAdaptiveHuffman(payload) {
   ]));
   const model = createAdaptiveModel();
   model.nyt = model.root;
-  const output = [];
+  const output: string[] = [];
   let decodedBits = '';
   const steps = [step('start', 'adaptiveDecodeStart', {
     eventCount: events.length,
@@ -484,7 +510,7 @@ export function decompressAdaptiveHuffman(payload) {
       if (event.nytPath.length > 512 || !/^[01]*$/.test(event.nytPath)) {
         throw new RangeError(`Adaptive Huffman event ${index + 1} has an invalid NYT path.`);
       }
-      const expectedPath = adaptiveCode(model.nyt);
+      const expectedPath = adaptiveCode(model.nyt ?? model.root);
       if (event.nytPath !== expectedPath) {
         throw new RangeError(`Adaptive Huffman event ${index + 1} does not match the current NYT path.`);
       }
@@ -500,7 +526,7 @@ export function decompressAdaptiveHuffman(payload) {
       if (event.path.length > 512) {
         throw new RangeError(`Adaptive Huffman event ${index + 1} path is too long.`);
       }
-      let node = model.root;
+      let node: AdaptiveNode | null = model.root;
       for (const bit of event.path) {
         if (bit !== '0' && bit !== '1') throw new TypeError('Adaptive Huffman paths contain only 0 and 1.');
         node = bit === '0' ? node.left : node.right;

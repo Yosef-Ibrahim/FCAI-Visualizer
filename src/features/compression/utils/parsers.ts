@@ -12,7 +12,7 @@ export class CompressionInputError extends Error {
    * @param {string} key Translation key under `compression:errors`.
    * @param {string} [detail]
    */
-  constructor(key, detail = '') {
+  constructor(key: string, detail = '') {
     super(detail || key);
     this.name = 'CompressionInputError';
     this.key = key;
@@ -25,7 +25,7 @@ const SEPARATORS = /[\s,;]+/;
  * @param {string} value
  * @returns {number[]}
  */
-export function parseSignalText(value) {
+export function parseSignalText(value: string) {
   const parts = value.trim().split(SEPARATORS).filter(Boolean);
   if (!parts.length) throw new CompressionInputError('signalEmpty');
   if (parts.length > WAVEFORM_LIMITS.maxSamples) throw new CompressionInputError('signalTooLong');
@@ -42,7 +42,7 @@ export function parseSignalText(value) {
  * @param {number} [size]
  * @returns {number[][]}
  */
-export function parseBlockText(value, size = IMAGE_LIMITS.blockSize) {
+export function parseBlockText(value: string, size: number = IMAGE_LIMITS.blockSize) {
   const rows = value.trim().split(/\r?\n/).map((row) => row.trim()).filter(Boolean);
   if (rows.length !== size) throw new CompressionInputError('blockShape');
   const block = rows.map((row) => {
@@ -62,7 +62,7 @@ export function parseBlockText(value, size = IMAGE_LIMITS.blockSize) {
  * @param {string} value
  * @returns {Record<string, number>}
  */
-export function parseFrequencyJson(value) {
+export function parseFrequencyJson(value: string) {
   let parsed;
   try {
     parsed = JSON.parse(value);
@@ -86,7 +86,7 @@ export function parseFrequencyJson(value) {
  * @param {string} value
  * @returns {number[]}
  */
-export function parseCoefficientsText(value) {
+export function parseCoefficientsText(value: string) {
   const parts = value.trim().split(SEPARATORS).filter(Boolean);
   const coefficients = parts.map(Number);
   if (coefficients.length < 1 || coefficients.length > 4
@@ -100,7 +100,7 @@ export function parseCoefficientsText(value) {
  * @param {string} value
  * @returns {unknown}
  */
-export function parseEncodedJson(value) {
+export function parseEncodedJson(value: string) {
   if (value.length > TEXT_LIMITS.maxEncodedLength) throw new CompressionInputError('encodedTooLong');
   try {
     return JSON.parse(value);
@@ -115,7 +115,7 @@ export function parseEncodedJson(value) {
  * @param {unknown} error
  * @returns {{ key: string, detail: string }}
  */
-export function describeError(error) {
+export function describeError(error: unknown) {
   if (error instanceof CompressionInputError) {
     return { key: error.key, detail: error.message };
   }

@@ -11,24 +11,46 @@
  * @param {Array<{ symbol: string, code: string, weight?: number }>} leaves
  * @returns {{ nodes: HuffmanNode[], rootId: string|null, leafBySymbol: Map<string, string>, maxDepth: number }}
  */
-export function treeFromLeaves(leaves) {
+export interface HuffmanLeaf {
+  symbol: string | null;
+  code: string;
+  weight?: number;
+  order?: number;
+}
+export interface TreeVizNode {
+  id: string;
+  code: string;
+  symbol?: string | null;
+  weight: number;
+  depth?: number;
+  isLeaf?: boolean;
+  isNYT?: boolean;
+  order?: number;
+  left?: string | null;
+  right?: string | null;
+  x?: number;
+  y?: number;
+  [key: string]: unknown;
+}
+
+export function treeFromLeaves(leaves: readonly HuffmanLeaf[]) {
   if (!leaves.length) {
     return { nodes: [], rootId: null, leafBySymbol: new Map(), maxDepth: 0 };
   }
 
   /** @type {HuffmanNode[]} */
-  const nodes = [];
+  const nodes: TreeVizNode[] = [];
   const byId = new Map();
   let counter = 0;
   const leafBySymbol = new Map();
 
-  const addNode = (node) => {
+  const addNode = (node: TreeVizNode) => {
     nodes.push(node);
     byId.set(node.id, node);
     return node;
   };
 
-  const makeLeaf = (leaf) => {
+  const makeLeaf = (leaf: HuffmanLeaf) => {
     counter += 1;
     const node = addNode({
       id: `leaf-${counter}`,
@@ -43,7 +65,7 @@ export function treeFromLeaves(leaves) {
     return node;
   };
 
-  const makeInternal = (code) => {
+  const makeInternal = (code: string) => {
     counter += 1;
     return addNode({
       id: `node-${counter}`,
@@ -85,7 +107,7 @@ export function treeFromLeaves(leaves) {
     maxDepth = Math.max(maxDepth, code.length);
   });
 
-  const accumulate = (id) => {
+  const accumulate = (id: string): number => {
     const node = byId.get(id);
     if (!node) return 0;
     if (node.isLeaf) return node.weight;
@@ -102,7 +124,7 @@ export function treeFromLeaves(leaves) {
  * @param {Record<string, number>} codebook
  * @param {Record<string, number>} [frequencies]
  */
-export function leavesFromCodebook(codebook, frequencies = {}) {
+export function leavesFromCodebook(codebook: Record<string, string>, frequencies: Record<string, number> = {}) {
   return Object.entries(codebook).map(([symbol, code]) => ({
     symbol,
     code,
@@ -113,7 +135,7 @@ export function leavesFromCodebook(codebook, frequencies = {}) {
 /**
  * @param {Array<{ symbol: string, code: string, weight: number }>} model
  */
-export function leavesFromAdaptiveModel(model) {
+export function leavesFromAdaptiveModel(model: Array<{ symbol: string | null; code: string; weight?: number; order?: number }>) {
   return model.map((leaf) => ({
     symbol: leaf.symbol,
     code: leaf.code,

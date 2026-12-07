@@ -21,7 +21,7 @@ const TEXTS = [
 ];
 
 /** The lecture LZW implementation only accepts 7-bit ASCII. */
-const isAscii = (text) => [...text].every((character) => character.codePointAt(0) <= 127);
+const isAscii = (text: string) => [...text].every((character) => character.codePointAt(0) <= 127);
 
 describe('Huffman coding', () => {
   it.each(TEXTS)('round-trips $name', ({ text }) => {

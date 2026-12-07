@@ -1,13 +1,13 @@
 const MAX_WINDOW_SIZE = 64;
 const MAX_INPUT_LENGTH = 256;
 
-function validateWindowSize(value, label) {
+function validateWindowSize(value: number, label: string) {
   if (!Number.isInteger(value) || value < 1 || value > MAX_WINDOW_SIZE) {
     throw new RangeError(`${label} must be an integer between 1 and ${MAX_WINDOW_SIZE}.`);
   }
 }
 
-function validateText(text) {
+function validateText(text: string) {
   if (typeof text !== 'string') {
     throw new TypeError('Input text must be a string.');
   }
@@ -18,11 +18,11 @@ function validateText(text) {
   return symbols;
 }
 
-function createStep(type, msgKey, msgParams, state = {}) {
+function createStep(type: string, msgKey: string, msgParams: Record<string, unknown>, state: Record<string, unknown> = {}) {
   return { type, msgKey: `catalog:compression.steps.${msgKey}`, msgParams, ...state };
 }
 
-export function compressLZ77(text, {
+export function compressLZ77(text: string, {
   searchBufferSize = 13,
   lookaheadBufferSize = 11,
 } = {}) {
@@ -185,7 +185,7 @@ export function compressLZ77(text, {
   return { tokens, steps };
 }
 
-function validateTokens(tokens) {
+function validateTokens(tokens: Array<{ offset: number; length: number; nextChar: string | null }>) {
   if (!Array.isArray(tokens)) {
     throw new TypeError('Compressed data must be an array of LZ77 tokens.');
   }
@@ -210,7 +210,7 @@ function validateTokens(tokens) {
   });
 }
 
-export function parseLZ77Tokens(source) {
+export function parseLZ77Tokens(source: string) {
   if (typeof source !== 'string') {
     throw new TypeError('Enter LZ77 tags as text.');
   }
@@ -255,9 +255,9 @@ export function parseLZ77Tokens(source) {
   return validateTokens(tokens);
 }
 
-export function decompressLZ77(tokens) {
+export function decompressLZ77(tokens: Array<{ offset: number; length: number; nextChar: string | null }>) {
   const validTokens = validateTokens(tokens);
-  const output = [];
+  const output: string[] = [];
   const steps = [
     createStep('start', 'decompressStart', { tokens: validTokens.length }, {
       tokenIndex: -1,

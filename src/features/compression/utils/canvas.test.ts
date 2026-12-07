@@ -4,15 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { drawError, drawGrayscale } from './canvas';
 
 function fakeContext() {
-  const painted = [];
+  const painted: Array<{ image: { width: number; height: number; data: Uint8ClampedArray }; x: number; y: number }> = [];
   return {
     painted,
     /** @param {number} width @param {number} height */
-    createImageData(width, height) {
+    createImageData(width: number, height: number) {
       return { width, height, data: new Uint8ClampedArray(width * height * 4) };
     },
     /** @param {ImageData} image @param {number} x @param {number} y */
-    putImageData(image, x, y) {
+    putImageData(image: { width: number; height: number; data: Uint8ClampedArray }, x: number, y: number) {
       painted.push({ image, x, y });
     },
   };

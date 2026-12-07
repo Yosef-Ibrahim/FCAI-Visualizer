@@ -55,7 +55,7 @@ export const DEFAULT_GROUP_BY_PART = Object.freeze({ lossless: 'dictionary', los
  * @param {string} algoId
  * @returns {object}
  */
-export function defaultInputFor(algoId) {
+export function defaultInputFor(algoId: string) {
   switch (algoId) {
     case 'lz77':
       return {
@@ -108,7 +108,7 @@ export function defaultInputFor(algoId) {
  * @param {string} algoId
  * @returns {object}
  */
-export function defaultParamsFor(algoId) {
+export function defaultParamsFor(algoId: string) {
   const base = { mode: 'compress' };
   if (algoId === 'dpcm' || algoId === 'linear') {
     return { ...base, stepSize: 2, coefficientsText: '0.75, -0.25' };
@@ -131,15 +131,15 @@ export const ALGORITHMS = {
     inputKind: 'lz77',
     limits: { text: LZ77_LIMITS.maxInputLength, window: LZ77_LIMITS.maxWindowSize },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressLZ77(input.text, {
+      const result = compressLZ77(String(input.text ?? ""), {
         searchBufferSize: Number(input.search),
         lookaheadBufferSize: Number(input.lookahead),
       });
       return { result, steps: result.steps };
     },
-    decode: (payload) => {
+    decode: (payload: unknown) => {
       const tokens = typeof payload === 'string' ? parseLZ77Tokens(payload) : payload;
-      return decompressLZ77(tokens);
+      return decompressLZ77(tokens as Array<{ offset: number; length: number; nextChar: string | null }>);
     },
     decodeKind: 'tokens',
   },
@@ -153,10 +153,10 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressLZ78(input.text);
+      const result = compressLZ78(String(input.text ?? ""));
       return { result, steps: result.steps };
     },
-    decode: (payload) => decompressLZ78(Array.isArray(payload) ? payload : payload?.tokens),
+    decode: (payload: unknown) => { const p = payload as { tokens?: Array<{ index: number; nextChar: string | null }> } | Array<{ index: number; nextChar: string | null }>; return decompressLZ78(Array.isArray(p) ? p : (p?.tokens ?? [])); },
     decodeKind: 'json',
   },
   lzw: {
@@ -169,14 +169,15 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressLZW(input.text);
+      const result = compressLZW(String(input.text ?? ""));
       return { result, steps: result.steps };
     },
-    decode: (payload) => {
-      if (!payload || !Array.isArray(payload.codes)) {
+    decode: (payload: unknown) => {
+      const p = payload as { codes?: number[] } | null;
+      if (!p || !Array.isArray(p.codes)) {
         throw new TypeError('LZW data must contain an array of codes.');
       }
-      return decompressLZW(payload.codes);
+      return decompressLZW(p.codes);
     },
     decodeKind: 'json',
   },
@@ -190,14 +191,15 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressHuffman(input.text);
+      const result = compressHuffman(String(input.text ?? ""));
       return { result, steps: result.steps };
     },
-    decode: (payload) => {
-      if (!payload || typeof payload.bits !== 'string') {
+    decode: (payload: unknown) => {
+      const p0 = payload as { bits?: string; codebook?: Record<string, string> } | null;
+      if (!p0 || typeof p0.bits !== 'string') {
         throw new TypeError('Huffman data must contain a bit string and codebook.');
       }
-      return decompressHuffman(payload.bits, payload.codebook);
+      const p = payload as { bits: string; codebook: Record<string, string> }; return decompressHuffman(p.bits, p.codebook);
     },
     decodeKind: 'json',
   },
@@ -211,14 +213,15 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength, threshold: 1 },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressModifiedHuffman(input.text, Number(input.threshold));
+      const result = compressModifiedHuffman(String(input.text ?? ""), Number(input.threshold));
       return { result, steps: result.steps };
     },
-    decode: (payload) => {
-      if (!payload || typeof payload.bits !== 'string') {
+    decode: (payload: unknown) => {
+      const p0 = payload as { bits?: string; codebook?: Record<string, string> } | null;
+      if (!p0 || typeof p0.bits !== 'string') {
         throw new TypeError('Huffman data must contain a bit string and codebook.');
       }
-      return decompressHuffman(payload.bits, payload.codebook);
+      const p = payload as { bits: string; codebook: Record<string, string> }; return decompressHuffman(p.bits, p.codebook);
     },
     decodeKind: 'json',
   },
@@ -232,10 +235,10 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressAdaptiveHuffman(input.text);
+      const result = compressAdaptiveHuffman(String(input.text ?? ""));
       return { result, steps: result.steps };
     },
-    decode: (payload) => decompressAdaptiveHuffman(payload),
+    decode: (payload: unknown) => decompressAdaptiveHuffman(payload as Parameters<typeof decompressAdaptiveHuffman>[0]),
     decodeKind: 'json',
   },
   arithmetic: {
@@ -248,10 +251,10 @@ export const ALGORITHMS = {
     inputKind: 'text',
     limits: { text: TEXT_LIMITS.maxTextLength },
     run: (input: Record<string, unknown>, _params?: Record<string, unknown>) => {
-      const result = compressArithmetic(String(input.text), input.frequencies as Record<string, number> | undefined);
+      const result = compressArithmetic(String(String(input.text ?? "")), input.frequencies as Record<string, number> | undefined);
       return { result, steps: result.steps };
     },
-    decode: (payload) => decompressArithmetic(payload),
+    decode: (payload: unknown) => decompressArithmetic(payload as Parameters<typeof decompressArithmetic>[0]),
     decodeKind: 'json',
   },
   dpcm: {
@@ -263,8 +266,8 @@ export const ALGORITHMS = {
     scene: 'waveform',
     inputKind: 'signal',
     limits: { samples: WAVEFORM_LIMITS.maxSamples, magnitude: LOSSY_LIMITS.maxSampleMagnitude },
-    run: (input, params) => {
-      const result = compressSignalSeries('dpcm', input.samples, { stepSize: Number(params.stepSize) });
+    run: (input: Record<string, unknown>, params: Record<string, unknown> = {}) => {
+      const result = compressSignalSeries('dpcm', input.samples as number[], { stepSize: Number(params.stepSize) });
       return { result, steps: result.steps };
     },
     decode: null,
@@ -278,10 +281,10 @@ export const ALGORITHMS = {
     scene: 'waveform',
     inputKind: 'signal',
     limits: { samples: WAVEFORM_LIMITS.maxSamples, magnitude: LOSSY_LIMITS.maxSampleMagnitude },
-    run: (input, params) => {
-      const result = compressSignalSeries('linear', input.samples, {
+    run: (input: Record<string, unknown>, params: Record<string, unknown> = {}) => {
+      const result = compressSignalSeries('linear', input.samples as number[], {
         stepSize: Number(params.stepSize),
-        coefficients: input.coefficients,
+        coefficients: input.coefficients as number[],
       });
       return { result, steps: result.steps };
     },
@@ -296,11 +299,11 @@ export const ALGORITHMS = {
     scene: 'dct',
     inputKind: 'dct',
     limits: { image: IMAGE_LIMITS.maxSize, block: LOSSY_LIMITS.dctSize },
-    run: (input, params) => {
+    run: (input: Record<string, unknown>, params: Record<string, unknown> = {}) => {
       const stepSize = Number(params.stepSize);
       const result = input.source === 'block'
-        ? compressDCT(input.block, stepSize)
-        : compressDCTImage(input.image, stepSize);
+        ? compressDCT(input.block as number[][], stepSize)
+        : compressDCTImage(input.image as { width: number; height: number; data: number[] | Uint8ClampedArray }, stepSize);
       return { result, steps: result.steps };
     },
     decode: null,
@@ -308,15 +311,15 @@ export const ALGORITHMS = {
 };
 
 /** @param {string} algoId */
-export function algorithmFor(algoId) {
-  const algorithm = ALGORITHMS[algoId];
+export function algorithmFor(algoId: string) {
+  const algorithm = (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[algoId];
   if (!algorithm) throw new RangeError(`Unknown compression algorithm "${algoId}".`);
   return algorithm;
 }
 
 /** @param {string} part */
-export function algorithmsForPart(part) {
-  return (PART_ALGORITHMS[part] ?? PART_ALGORITHMS.lossless).map((id) => ALGORITHMS[id]);
+export function algorithmsForPart(part: string) {
+  return ((PART_ALGORITHMS as Record<string, readonly string[]>)[part] ?? PART_ALGORITHMS.lossless).map((id: string) => (ALGORITHMS as Record<string, typeof ALGORITHMS[keyof typeof ALGORITHMS]>)[id]);
 }
 
 export { makeTestImage, makeTestWaveform };

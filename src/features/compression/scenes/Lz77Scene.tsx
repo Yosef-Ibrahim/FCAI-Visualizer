@@ -16,7 +16,7 @@ const TRACK_Y = 52;
  * @param {string} text
  * @param {number} index
  */
-function cellPosition(text, index) {
+function cellPosition(text: string, index: number) {
   const row = Math.floor(index / COLS);
   const col = index % COLS;
   return { x: PAD_X + col * CELL_W, y: TRACK_Y + row * CELL_H, row, col };
@@ -29,7 +29,29 @@ function cellPosition(text, index) {
  * @param {object|null} props.step
  * @param {{ search: number, lookahead: number }} props.window
  */
-export default function Lz77Scene({ text, result, step, window }) {
+interface Lz77Token {
+  offset: number;
+  length: number;
+  nextChar: string | null;
+}
+interface Lz77Result {
+  tokens?: Lz77Token[];
+  [key: string]: unknown;
+}
+interface Lz77Step {
+  cursor?: number;
+  searchStart?: number;
+  lookaheadBuffer?: string;
+  candidateStart?: number | null;
+  matchedPrefix?: string;
+  bestStart?: number | null;
+  tokenIndex?: number;
+  tokens?: Lz77Token[];
+  type?: string;
+  [key: string]: unknown;
+}
+
+export default function Lz77Scene({ text, result, step, window }: { text: string; result: Lz77Result | null; step: Lz77Step | null; window: { search: number; lookahead: number } }) {
   const t = useT();
   const { locale } = useLocale();
   const symbols = useMemo(() => Array.from(text ?? ''), [text]);
@@ -37,15 +59,15 @@ export default function Lz77Scene({ text, result, step, window }) {
   const width = Math.max(560, PAD_X * 2 + COLS * CELL_W);
   const height = TRACK_Y + rows * CELL_H + 56;
 
-  const cursor = Number.isInteger(step?.cursor) ? step.cursor : -1;
-  const searchStart = Number.isInteger(step?.searchStart) ? step.searchStart : -1;
+  const cursor = Number.isInteger(step?.cursor) ? (step!.cursor as number) : -1;
+  const searchStart = Number.isInteger(step?.searchStart) ? (step!.searchStart as number) : -1;
   const lookaheadLength = (step?.lookaheadBuffer ?? '').length;
-  const candidateStart = Number.isInteger(step?.candidateStart) ? step.candidateStart : -1;
+  const candidateStart = Number.isInteger(step?.candidateStart) ? (step!.candidateStart as number) : -1;
   const matchedLength = (step?.matchedPrefix ?? '').length;
-  const bestStart = Number.isInteger(step?.bestStart) ? step.bestStart : -1;
+  const bestStart = Number.isInteger(step?.bestStart) ? (step!.bestStart as number) : -1;
 
   const tokens = result?.tokens ?? [];
-  const activeToken = Number.isInteger(step?.tokenIndex) ? step.tokenIndex : -1;
+  const activeToken = Number.isInteger(step?.tokenIndex) ? (step!.tokenIndex as number) : -1;
   const bits = result
     ? lz77TagBits(tokens, window)
     : 0;
