@@ -9,7 +9,7 @@ interface QuickRow {
   state: string;
 }
 
-/** @typedef {import('./bubbleSort.js').SortingStep} SortingStep */
+/** @typedef {import('./bubbleSort').SortingStep} SortingStep */
 
 /**
  * Pure Quick Sort strategy.

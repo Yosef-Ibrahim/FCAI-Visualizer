@@ -9,7 +9,7 @@ import { heapSortStrategy } from './heapSort';
 import { countingSortStrategy } from './countingSort';
 import { radixSortStrategy } from './radixSort';
 
-/** @typedef {import('./bubbleSort.js').SortingStep} SortingStep */
+/** @typedef {import('./bubbleSort').SortingStep} SortingStep */
 
 /**
  * @typedef {(input: readonly number[]) => SortingStep[]} SortingStrategyFn

@@ -1,7 +1,7 @@
 import type { HeapStepMeta, SortingStep } from './bubbleSort';
 
-/** @typedef {import('./bubbleSort.js').SortingStep} SortingStep */
-/** @typedef {import('./bubbleSort.js').HeapStepMeta} HeapStepMeta */
+/** @typedef {import('./bubbleSort').SortingStep} SortingStep */
+/** @typedef {import('./bubbleSort').HeapStepMeta} HeapStepMeta */
 
 /**
  * Pure Heap Sort strategy.

@@ -7,7 +7,7 @@ import {
   resolveSortingPalette,
 } from './sortingEchartsMapper';
 
-/** @typedef {import('../application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
+/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

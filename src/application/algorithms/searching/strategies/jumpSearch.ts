@@ -1,6 +1,6 @@
 // @ts-check
 
-/** @typedef {import('./linearSearch.js').SearchingStep} SearchingStep */
+/** @typedef {import('./linearSearch').SearchingStep} SearchingStep */
 
 /**
  * Pure Jump Search strategy — O(√n).

@@ -16,8 +16,8 @@ export interface SearchingMapperOptions {
 
 import { computeAnimationDuration, resolveChartFontSizes } from './sortingEchartsMapper';
 
-/** @typedef {import('../application/algorithms/searching/strategies/index.js').SearchingStep} SearchingStep */
-/** @typedef {import('../application/algorithms/searching/strategies/index.js').SearchingStrategyKey} SearchingStrategyKey */
+/** @typedef {import('../application/algorithms/searching/strategies/index').SearchingStep} SearchingStep */
+/** @typedef {import('../application/algorithms/searching/strategies/index').SearchingStrategyKey} SearchingStrategyKey */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

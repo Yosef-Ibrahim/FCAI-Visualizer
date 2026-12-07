@@ -9,7 +9,7 @@ import {
 } from './itemFactories';
 
 /**
- * @typedef {import('../createCourseFactory.js').CourseFactory} CourseFactory
+ * @typedef {import('../createCourseFactory').CourseFactory} CourseFactory
  */
 
 /**

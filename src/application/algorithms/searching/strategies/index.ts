@@ -28,7 +28,7 @@ import { linearSearchStrategy } from './linearSearch';
 import { binarySearchStrategy } from './binarySearch';
 import { jumpSearchStrategy } from './jumpSearch';
 
-/** @typedef {import('./linearSearch.js').SearchingStep} SearchingStep */
+/** @typedef {import('./linearSearch').SearchingStep} SearchingStep */
 /** @typedef {'linear-search' | 'binary-search' | 'jump-search'} SearchingStrategyKey */
 /** @typedef {(input: readonly number[], target: number) => SearchingStep[]} SearchingStrategyFn */
 

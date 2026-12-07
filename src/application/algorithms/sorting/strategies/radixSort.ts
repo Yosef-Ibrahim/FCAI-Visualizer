@@ -1,6 +1,6 @@
 import type { SortingStep } from './bubbleSort';
 
-/** @typedef {import('./bubbleSort.js').SortingStep} SortingStep */
+/** @typedef {import('./bubbleSort').SortingStep} SortingStep */
 
 /**
  * Pure Radix Sort strategy (LSD base-10).

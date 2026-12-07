@@ -14,11 +14,11 @@ import {
   Layers,
   Users,
 } from 'lucide-react';
-import { DS_ROUTES } from '../features/data-structures/routes.js';
-import { SORTING_ROUTES } from '../features/sorting/routes.js';
-import { SEARCHING_ROUTES } from '../features/searching/routes.js';
-import { GRAPH_ROUTES } from '../features/graphs/routes.js';
-import { HASHING_ROUTES } from '../features/hashing/routes.js';
+import { DS_ROUTES } from '../features/data-structures/routes';
+import { SORTING_ROUTES } from '../features/sorting/routes';
+import { SEARCHING_ROUTES } from '../features/searching/routes';
+import { GRAPH_ROUTES } from '../features/graphs/routes';
+import { HASHING_ROUTES } from '../features/hashing/routes';
 import { TREE_ROUTES } from '../features/trees/routes.js';
 import { SUFFIX_ROUTES } from '../features/suffix/routes.js';
 import { ALGORITHM_DESIGN_ROUTES } from '../features/algorithm-design/routes.js';
@@ -26,8 +26,8 @@ import { SCHEDULING_ROUTES } from '../features/scheduling/routes.js';
 import { COMPRESSION_ROUTES } from '../features/compression/routes.js';
 import { FILE_MANAGEMENT_ROUTES } from '../features/file-management/routes.js';
 import { PRACTICE_ROUTES } from '../features/practice/routes.js';
-import { COMPARE_ROUTES } from '../features/compare/routes.js';
-import { HOME_ROUTES } from '../features/home/routes.js';
+import { COMPARE_ROUTES } from '../features/compare/routes';
+import { HOME_ROUTES } from '../features/home/routes';
 import { COURSES } from '../data/courses';
 
 /** @typedef {import('./routeUtils').RouteEntry} RouteEntry */
@@ -38,7 +38,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-data-structure',
     path: '/courses/data-structure',
-    load: () => import('../pages/courses/DataStructure/DataStructureHome.jsx'),
+    load: () => import('../pages/courses/DataStructure/DataStructureHome'),
     titleKey: 'routes.data-structure',
     nav: {
       group: 'courses',
@@ -52,7 +52,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-advanced-data-structure',
     path: '/courses/advanced-data-structure',
-    load: () => import('../pages/courses/AdvancedDataStructure/AdvancedHome.jsx'),
+    load: () => import('../pages/courses/AdvancedDataStructure/AdvancedHome'),
     titleKey: 'routes.advanced-data-structure',
     nav: {
       group: 'courses',
@@ -66,7 +66,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-algorithms',
     path: '/courses/algorithms',
-    load: () => import('../pages/courses/AlgorithmDesign/AlgorithmDesignHome.jsx'),
+    load: () => import('../pages/courses/AlgorithmDesign/AlgorithmDesignHome'),
     titleKey: 'catalog:course.algorithms.title',
     nav: {
       group: 'courses',
@@ -80,7 +80,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-operating-systems',
     path: '/courses/operating-systems',
-    load: () => import('../pages/courses/OperatingSystems/OperatingSystemsHome.jsx'),
+    load: () => import('../pages/courses/OperatingSystems/OperatingSystemsHome'),
     titleKey: 'catalog:course.operating-systems.title',
     nav: {
       group: 'courses',
@@ -94,7 +94,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-information-theory-compression',
     path: '/courses/information-theory-compression',
-    load: () => import('../pages/courses/InformationTheoryCompression/InformationTheoryHome.jsx'),
+    load: () => import('../pages/courses/InformationTheoryCompression/InformationTheoryHome'),
     titleKey: 'catalog:course.information-theory-compression.title',
     nav: {
       group: 'courses',
@@ -108,7 +108,7 @@ const COURSE_HOME_ROUTES = [
   {
     id: 'course-file-management',
     path: '/courses/file-management',
-    load: () => import('../pages/courses/FileManagement/FileManagementHome.jsx'),
+    load: () => import('../pages/courses/FileManagement/FileManagementHome'),
     titleKey: 'routes.file-management',
     nav: {
       group: 'courses',
@@ -126,7 +126,7 @@ const ABOUT_ROUTES = [
   {
     id: 'about',
     path: '/about',
-    load: () => import('../pages/About.jsx'),
+    load: () => import('../pages/About'),
     titleKey: 'routes.about',
     nav: {
       group: 'workspace',
@@ -139,7 +139,7 @@ const ABOUT_ROUTES = [
   {
     id: 'team',
     path: '/team',
-    load: () => import('../pages/About.jsx'),
+    load: () => import('../pages/About'),
     titleKey: 'routes.about',
   },
 ];
@@ -149,7 +149,7 @@ const FALLBACK_ROUTES = [
   {
     id: 'not-found',
     path: '*',
-    load: () => import('../features/home/NotFound.jsx'),
+    load: () => import('../features/home/NotFound'),
     titleKey: 'notFound.title',
   },
 ];

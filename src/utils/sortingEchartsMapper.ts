@@ -21,8 +21,8 @@ export interface SortingMapperOptions {
   strategyName?: string;
 }
 
-/** @typedef {import('../application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
-/** @typedef {import('../application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
+/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
+/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStrategyKey} SortingStrategyKey */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

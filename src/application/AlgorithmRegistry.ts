@@ -7,8 +7,8 @@ import type { Step } from '../domain/algorithms/Step';
 import { BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, HeapSort, CountingSort, RadixSort } from './algorithms/sorting';
 import { LinearSearch, BinarySearch, JumpSearch } from './algorithms/searching';
 import { treeAlgorithms } from '../features/trees/registryAdapter.js';
-import { graphAlgorithms } from '../features/graphs/registryAdapter.js';
-import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter.js';
+import { graphAlgorithms } from '../features/graphs/registryAdapter';
+import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter';
 import { schedulingAlgorithms } from '../features/scheduling/registryAdapter.js';
 import { algorithmDesignAlgorithms } from '../features/algorithm-design/registryAdapter.js';
 

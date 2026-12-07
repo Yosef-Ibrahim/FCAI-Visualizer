@@ -9,7 +9,7 @@ interface MergeNode {
   state: string;
 }
 
-/** @typedef {import('./bubbleSort.js').SortingStep} SortingStep */
+/** @typedef {import('./bubbleSort').SortingStep} SortingStep */
 
 /**
  * Pure Merge Sort strategy.

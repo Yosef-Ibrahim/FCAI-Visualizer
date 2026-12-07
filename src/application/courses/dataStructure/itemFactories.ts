@@ -1,4 +1,4 @@
-import { createStructureEngine } from '../../../features/data-structures/engine/index.js';
+import { createStructureEngine } from '../../../features/data-structures/engine/index';
 import {
   HASH_STRATEGIES,
   createTable,
@@ -6,7 +6,7 @@ import {
   remove,
   resize,
   search,
-} from '../../../features/hashing/engine/index.js';
+} from '../../../features/hashing/engine/index';
 import type { CourseItemFactory } from '../createCourseFactory';
 import { createCommandBus } from './commandBus';
 

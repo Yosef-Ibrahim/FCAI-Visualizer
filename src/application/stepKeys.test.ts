@@ -16,7 +16,7 @@ import {
   remove as removeHashKey,
   resize as resizeHashTable,
   search as searchHashKey,
-} from '../features/hashing/engine/index.js';
+} from '../features/hashing/engine/index';
 import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie.js';
 import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray.js';
 import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree.js';
