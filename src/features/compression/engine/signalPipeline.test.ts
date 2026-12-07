@@ -37,8 +37,8 @@ describe('signal pipeline', () => {
     const sampleSteps = result.steps.filter((step) => step.type === 'linearSample');
 
     expect(sampleSteps).toHaveLength(200);
-    expect(sampleSteps[0].index).toBe(0);
-    expect(sampleSteps[199].index).toBe(199);
+    expect((sampleSteps[0] as { index?: number }).index).toBe(0);
+    expect((sampleSteps[199] as { index?: number }).index).toBe(199);
     expect(new Set(sampleSteps.map((step) => (step as { index?: number }).index)).size).toBe(200);
     expect(result.steps.filter((step) => step.type === 'complete')).toHaveLength(1);
   });

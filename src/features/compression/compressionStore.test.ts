@@ -80,14 +80,14 @@ describe('compression store', () => {
     const previous = store.getState().result;
     store.getState().setField('text', 'a'.repeat(257));
     store.getState().run();
-    expect(store.getState().error.key).toBe('textTooLong');
+    expect(store.getState().error?.key).toBe('textTooLong');
     expect(store.getState().result).toBe(previous);
   });
 
   it('rejects out-of-range LZ77 windows', () => {
     store.getState().setField('lookahead', 0);
     store.getState().run();
-    expect(store.getState().error.key).toBe('windowRange');
+    expect(store.getState().error?.key).toBe('windowRange');
   });
 
   it('parses arithmetic frequencies', () => {
@@ -95,32 +95,32 @@ describe('compression store', () => {
     store.getState().setField('text', 'ABBA');
     store.getState().setField('frequenciesText', '{"A":1,"B":1}');
     store.getState().run();
-    expect(store.getState().result.payload.frequencies).toEqual({ A: 1, B: 1 });
-    expect(store.getState().summary.entropy).toBeCloseTo(1);
+    expect((store.getState().result?.payload as { frequencies: Record<string, number> }).frequencies).toEqual({ A: 1, B: 1 });
+    expect(store.getState().summary?.entropy).toBeCloseTo(1);
   });
 
   it('supports custom and preset waveforms', () => {
     store.getState().selectAlgorithm('dpcm');
     store.getState().run();
     expect(store.getState().steps.length).toBeGreaterThan(0);
-    expect(store.getState().summary.sampleCount).toBe(64);
+    expect(store.getState().summary?.sampleCount).toBe(64);
 
     store.getState().setInputSource('custom');
     store.getState().setField('signalText', '1, 2, 4, 8');
     store.getState().run();
-    expect(store.getState().result.samples).toEqual([1, 2, 4, 8]);
+    expect(store.getState().result?.samples).toEqual([1, 2, 4, 8]);
   });
 
   it('validates linear coefficients from params', () => {
     store.getState().selectAlgorithm('linear');
     store.getState().setParam('coefficientsText', '3');
     store.getState().run();
-    expect(store.getState().error.key).toBe('coefficientsInvalid');
+    expect(store.getState().error?.key).toBe('coefficientsInvalid');
 
     store.getState().setParam('coefficientsText', '0.5');
     store.getState().run();
     expect(store.getState().error).toBeNull();
-    expect(store.getState().result.coefficients).toEqual([0.5]);
+    expect(store.getState().result?.coefficients).toEqual([0.5]);
   });
 
   it('runs the image DCT over 64 blocks and recalculates on quality change', () => {
@@ -132,7 +132,7 @@ describe('compression store', () => {
 
     store.getState().setParam('stepSize', 1);
     store.getState().run();
-    expect(store.getState().result.retainedCoefficients)
+    expect(store.getState().result?.retainedCoefficients)
       .toBeGreaterThanOrEqual((coarse.result!.retainedCoefficients as number));
   });
 
@@ -141,7 +141,7 @@ describe('compression store', () => {
     store.getState().setInputSource('block');
     store.getState().setField('blockText', '1 2\n3 4');
     store.getState().run();
-    expect(store.getState().error.key).toBe('blockShape');
+    expect(store.getState().error?.key).toBe('blockShape');
   });
 
   it('switches seeded media presets and sizes', () => {
@@ -150,13 +150,13 @@ describe('compression store', () => {
     expect(store.getState().input.preset).toBe('chirp');
     store.getState().setSampleCount(32);
     store.getState().run();
-    expect(store.getState().result.samples).toHaveLength(32);
+    expect(store.getState().result?.samples).toHaveLength(32);
 
     store.getState().selectAlgorithm('dct');
     store.getState().setMediaPreset('circle');
     store.getState().setImageSize(16);
     store.getState().run();
-    expect(store.getState().result.width).toBe(16);
+    expect(store.getState().result?.width).toBe(16);
   });
 
   it('decodes the edited payload', () => {
@@ -164,24 +164,24 @@ describe('compression store', () => {
     store.getState().setField('text', 'aba');
     store.getState().run();
     store.getState().decode();
-    expect(store.getState().decoded.text).toBe('aba');
+    expect(store.getState().decoded?.text).toBe('aba');
 
     store.getState().setField('encodedText', '{');
     store.getState().decode();
-    expect(store.getState().error.key).toBe('encodedInvalid');
+    expect(store.getState().error?.key).toBe('encodedInvalid');
   });
 
   it('decodes edited LZ77 tags', () => {
     store.getState().setField('encodedText', '<0, 0, A>\n<0, 0, B>');
     store.getState().decode();
-    expect(store.getState().decoded.text).toBe('AB');
-    expect(store.getState().decoded.steps.length).toBeGreaterThan(0);
+    expect(store.getState().decoded?.text).toBe('AB');
+    expect(store.getState().decoded?.steps?.length).toBeGreaterThan(0);
   });
 
   it('reports unsupported decoders', () => {
     store.getState().selectAlgorithm('dct');
     store.getState().decode();
-    expect(store.getState().error.key).toBe('decodeUnsupported');
+    expect(store.getState().error?.key).toBe('decodeUnsupported');
   });
 
   it('controls playback with clamping', () => {

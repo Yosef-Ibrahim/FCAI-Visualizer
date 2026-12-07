@@ -43,7 +43,7 @@ export function compressLZ78(text: string) {
   const symbols = textSymbols(text);
   const dictionary = [''];
   const indices = new Map([['', 0]]);
-  const tokens = [];
+  const tokens: Array<{ index: number; nextChar: string | null }> = [];
   const steps = [step('start', 'lz78Start', { length: symbols.length, cursor: 0, phrase: '' })];
   let phrase = '';
 
@@ -63,7 +63,7 @@ export function compressLZ78(text: string) {
       return;
     }
 
-    const token = { index: indices.get(phrase), nextChar: symbol };
+    const token = { index: indices.get(phrase) ?? 0, nextChar: symbol };
     tokens.push(token);
     dictionary.push(candidate);
     indices.set(candidate, dictionary.length - 1);
@@ -79,7 +79,7 @@ export function compressLZ78(text: string) {
   });
 
   if (phrase) {
-    const token = { index: indices.get(phrase), nextChar: null };
+    const token = { index: indices.get(phrase) ?? 0, nextChar: null };
     tokens.push(token);
     steps.push(step('emit-terminal', 'lz78Terminal', {
       tokenIndex: tokens.length - 1,
@@ -159,7 +159,7 @@ export function compressLZW(text: string) {
   }
   const dictionary = new Map(Array.from({ length: 128 }, (_, code) => [String.fromCharCode(code), code]));
   const phrases = new Map(Array.from({ length: 128 }, (_, code) => [code, String.fromCharCode(code)]));
-  const codes = [];
+  const codes: number[] = [];
   const steps = [step('start', 'lzwStart', {
     firstNewCode: 128,
     alphabetSize: 128,
@@ -202,6 +202,9 @@ export function compressLZW(text: string) {
 
   if (phrase) {
     const code = dictionary.get(phrase);
+    if (code === undefined) {
+      throw new Error('LZW could not find the final phrase in its dictionary.');
+    }
     codes.push(code);
     steps.push(step('lzw-emit-final', 'lzwEmitFinal', {
       phrase,

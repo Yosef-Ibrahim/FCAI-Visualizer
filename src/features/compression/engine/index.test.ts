@@ -67,8 +67,10 @@ describe('ALGORITHMS map', () => {
     const text = encodedPayloadText(id, result);
 
     expect(text).toBeTruthy();
-    const decoded = algorithm.decodeKind === 'tokens' ? text : parsed(text);
-    const output = algorithm.decode(decoded);
+    const decodeKind = 'decodeKind' in algorithm ? algorithm.decodeKind : undefined;
+    const decoded = decodeKind === 'tokens' ? text : parsed(text);
+    expect(algorithm.decode).toBeTypeOf('function');
+    const output = algorithm.decode!(decoded);
     expect(output.text).toBe(input.text);
   });
 
@@ -85,6 +87,6 @@ describe('ALGORITHMS map', () => {
   });
 });
 
-function parsed(text) {
+function parsed(text: string): unknown {
   return JSON.parse(text);
 }

@@ -21,7 +21,7 @@ const TEXTS = [
 ];
 
 /** The lecture LZW implementation only accepts 7-bit ASCII. */
-const isAscii = (text: string) => [...text].every((character) => character.codePointAt(0) <= 127);
+const isAscii = (text: string) => [...text].every((character) => (character.codePointAt(0) ?? 0) <= 127);
 
 describe('Huffman coding', () => {
   it.each(TEXTS)('round-trips $name', ({ text }) => {
@@ -106,7 +106,7 @@ describe('LZ77', () => {
   });
 
   it('rejects a text that is not a string', () => {
-    expect(() => compressLZ77(42)).toThrow(/must be a string/);
+    expect(() => compressLZ77(42 as unknown as string)).toThrow(/must be a string/);
   });
 
   it('publishes its limits', () => {
