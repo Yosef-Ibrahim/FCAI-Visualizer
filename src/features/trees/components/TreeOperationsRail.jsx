@@ -9,6 +9,19 @@ import {
   TRAVERSALS,
 } from '../treesStore.js';
 import { INTERVAL_STRATEGIES } from '../engine/intervalTree.js';
+import {
+  TX_FIELD_CLASS,
+  TX_FORM_ACTIONS_CLASS,
+  TX_FORM_CLASS,
+  TX_HELP_CLASS,
+  TX_NOTICE_CLASS,
+  TX_RAIL_CLASS,
+  TX_RAIL_LABEL_CLASS,
+  TX_SEGMENTED_CLASS,
+  txBtnClass,
+  txInputClass,
+  txSegBtnClass,
+} from '../txStyles.js';
 
 const OPERATION_ICONS = {
   insert: Play,
@@ -42,15 +55,15 @@ export default function TreeOperationsRail({
   const isInterval = type === 'interval';
 
   return (
-    <aside className="tx-rail" aria-label={t('visualizer.controls')}>
+    <aside className={TX_RAIL_CLASS} aria-label={t('visualizer.controls')}>
       {isInterval && (
-        <div className="tx-field">
-          <label className="tx-rail-label" htmlFor="tx-interval-strategy">
+        <div className={TX_FIELD_CLASS}>
+          <label className={TX_RAIL_LABEL_CLASS} htmlFor="tx-interval-strategy">
             {t('visualizer.intervalStrategy')}
           </label>
           <select
             id="tx-interval-strategy"
-            className="tx-input"
+            className={txInputClass(false)}
             value={intervalStrategy}
             onChange={(event) => onIntervalStrategyChange(event.target.value)}
           >
@@ -63,14 +76,14 @@ export default function TreeOperationsRail({
         </div>
       )}
       <form
-        className="tx-form"
+        className={TX_FORM_CLASS}
         onSubmit={(event) => {
           event.preventDefault();
           onRun();
         }}
       >
-        <span className="tx-rail-label" id="tx-operation-label">{t('visualizer.operation')}</span>
-        <div className="tx-segmented" role="group" aria-labelledby="tx-operation-label">
+        <span className={TX_RAIL_LABEL_CLASS} id="tx-operation-label">{t('visualizer.operation')}</span>
+        <div className={TX_SEGMENTED_CLASS} role="group" aria-labelledby="tx-operation-label">
           {(['insert', 'search', 'delete']).map((id) => {
             const Icon = OPERATION_ICONS[id];
             return (
@@ -78,7 +91,7 @@ export default function TreeOperationsRail({
                 type="button"
                 key={id}
                 aria-pressed={operation === id}
-                className={operation === id ? 'is-active' : ''}
+                className={txSegBtnClass(operation === id)}
                 onClick={() => onOperationChange(id)}
               >
                 <Icon size={14} aria-hidden="true" />
@@ -88,7 +101,7 @@ export default function TreeOperationsRail({
           })}
         </div>
 
-        <label className="tx-rail-label" htmlFor="tx-values">
+        <label className={TX_RAIL_LABEL_CLASS} htmlFor="tx-values">
           {isTrie
             ? t(operation === 'insert' ? 'visualizer.words' : 'visualizer.value')
             : isInterval
@@ -98,7 +111,7 @@ export default function TreeOperationsRail({
         {isTrie || (isInterval && operation === 'insert') ? (
           <textarea
             id="tx-values"
-            className={`tx-input${notice ? ' has-error' : ''}`}
+            className={txInputClass(Boolean(notice))}
             rows={4}
             value={draft}
             placeholder={t(isTrie ? 'visualizer.wordsPlaceholder' : 'visualizer.intervalsPlaceholder')}
@@ -109,7 +122,7 @@ export default function TreeOperationsRail({
         ) : (
           <input
             id="tx-values"
-            className={`tx-input${notice ? ' has-error' : ''}`}
+            className={txInputClass(Boolean(notice))}
             type="text"
             inputMode="decimal"
             value={draft}
@@ -125,11 +138,11 @@ export default function TreeOperationsRail({
         )}
 
         {notice ? (
-          <span className="tx-notice" id="tx-input-error" role="alert">
+          <span className={TX_NOTICE_CLASS} id="tx-input-error" role="alert">
             {t(notice.key, notice.params ?? {})}
           </span>
         ) : (
-          <span className="tx-help" id="tx-input-help">
+          <span className={TX_HELP_CLASS} id="tx-input-help">
             {isTrie
               ? t('visualizer.wordHelp', { length: MAX_WORD_LENGTH })
               : isInterval
@@ -138,16 +151,16 @@ export default function TreeOperationsRail({
           </span>
         )}
 
-        <div className="tx-form-actions">
-          <button type="submit" className="tx-btn tx-btn--primary">
+        <div className={TX_FORM_ACTIONS_CLASS}>
+          <button type="submit" className={txBtnClass({ primary: true })}>
             <Play size={15} aria-hidden="true" />
             {t('visualizer.run')}
           </button>
-          <button type="button" className="tx-btn" onClick={onSample}>
+          <button type="button" className={txBtnClass()} onClick={onSample}>
             <Sparkles size={15} aria-hidden="true" />
             {t('visualizer.sample')}
           </button>
-          <button type="button" className="tx-btn tx-btn--ghost" onClick={onClear} disabled={!hasTree}>
+          <button type="button" className={txBtnClass({ ghost: true })} onClick={onClear} disabled={!hasTree}>
             <RotateCcw size={15} aria-hidden="true" />
             {t('visualizer.clear')}
           </button>
@@ -155,13 +168,13 @@ export default function TreeOperationsRail({
       </form>
 
       {isInterval && operation === 'search' && (
-        <div className="tx-field">
-          <label className="tx-rail-label" htmlFor="tx-interval-query-mode">
+        <div className={TX_FIELD_CLASS}>
+          <label className={TX_RAIL_LABEL_CLASS} htmlFor="tx-interval-query-mode">
             {t('visualizer.overlapResults')}
           </label>
           <select
             id="tx-interval-query-mode"
-            className="tx-input"
+            className={txInputClass(false)}
             value={intervalQueryMode}
             onChange={(event) => onIntervalQueryModeChange(event.target.value)}
           >
@@ -173,12 +186,12 @@ export default function TreeOperationsRail({
       )}
 
       {ORDERED_TYPES.includes(type) && (
-        <div className="tx-field">
-          <span className="tx-rail-label" id="tx-ordered-label">{t('visualizer.orderedSearch')}</span>
-          <div className="tx-form-actions" role="group" aria-labelledby="tx-ordered-label">
+        <div className={TX_FIELD_CLASS}>
+          <span className={TX_RAIL_LABEL_CLASS} id="tx-ordered-label">{t('visualizer.orderedSearch')}</span>
+          <div className={TX_FORM_ACTIONS_CLASS} role="group" aria-labelledby="tx-ordered-label">
             <button
               type="button"
-              className="tx-btn"
+              className={txBtnClass()}
               aria-disabled={!hasTree}
               onClick={() => hasTree && onOrderedSearch('predecessor')}
             >
@@ -187,7 +200,7 @@ export default function TreeOperationsRail({
             </button>
             <button
               type="button"
-              className="tx-btn"
+              className={txBtnClass()}
               aria-disabled={!hasTree}
               onClick={() => hasTree && onOrderedSearch('successor')}
             >
@@ -199,11 +212,11 @@ export default function TreeOperationsRail({
       )}
 
       {type === 'btree' && (
-        <div className="tx-field">
-          <label className="tx-rail-label" htmlFor="tx-order">{t('visualizer.order')}</label>
+        <div className={TX_FIELD_CLASS}>
+          <label className={TX_RAIL_LABEL_CLASS} htmlFor="tx-order">{t('visualizer.order')}</label>
           <select
             id="tx-order"
-            className="tx-input"
+            className={txInputClass(false)}
             value={bTreeOrder}
             onChange={(event) => onOrderChange(Number(event.target.value))}
           >
@@ -211,22 +224,22 @@ export default function TreeOperationsRail({
               <option key={order} value={order}>{order}</option>
             ))}
           </select>
-          <span className="tx-help">
+          <span className={TX_HELP_CLASS}>
             {t('visualizer.orderHint', { keys: bTreeOrder - 1 })}
           </span>
         </div>
       )}
 
       {BINARY_TYPES.includes(type) && (
-        <div className="tx-field">
-          <span className="tx-rail-label" id="tx-traversal-label">{t('visualizer.traversal')}</span>
-          <div className="tx-segmented" role="group" aria-labelledby="tx-traversal-label">
+        <div className={TX_FIELD_CLASS}>
+          <span className={TX_RAIL_LABEL_CLASS} id="tx-traversal-label">{t('visualizer.traversal')}</span>
+          <div className={TX_SEGMENTED_CLASS} role="group" aria-labelledby="tx-traversal-label">
             {TRAVERSALS.map((id) => (
               <button
                 type="button"
                 key={id}
                 aria-pressed={traversal === id}
-                className={traversal === id ? 'is-active' : ''}
+                className={txSegBtnClass(traversal === id)}
                 onClick={() => onTraversalChange(id)}
               >
                 {t(`visualizer.traversals.${id}`)}

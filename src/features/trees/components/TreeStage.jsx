@@ -5,6 +5,24 @@ import BinaryScene from './BinaryScene.jsx';
 import BTreeScene from './BTreeScene.jsx';
 import TrieScene from './TrieScene.jsx';
 import IntervalTreeScene from './IntervalTreeScene.jsx';
+import {
+  TX_CANVAS_CLASS,
+  TX_CHIP_CLASS,
+  TX_DEPTH_LEGEND_CLASS,
+  TX_DEPTH_SWATCHES_CLASS,
+  TX_DEPTH_SWATCH_CLASS,
+  TX_EMPTY_CLASS,
+  TX_RAIL_LABEL_CLASS,
+  TX_STAGE_CLASS,
+  TX_STAGE_HEADER_CLASS,
+  TX_STAGE_TITLE_CLASS,
+  TX_STATS_CLASS,
+  TX_STATS_VALUE_CLASS,
+  TX_STATUS_CLASS,
+  TX_STATUS_MSG_CLASS,
+  TX_TRAVERSAL_CLASS,
+  txBtnClass,
+} from '../txStyles.js';
 
 export default function TreeStage({
   type,
@@ -43,24 +61,24 @@ export default function TreeStage({
     : stats.count === 0;
 
   return (
-    <section className="tx-stage" aria-label={tt('visualizer.stage')}>
-      <header className="tx-stage-header">
-        <h2>{tt('visualizer.stage')}</h2>
-        <div className="tx-stats" aria-live="polite">
+    <section className={TX_STAGE_CLASS} aria-label={tt('visualizer.stage')}>
+      <header className={TX_STAGE_HEADER_CLASS}>
+        <h2 className={TX_STAGE_TITLE_CLASS}>{tt('visualizer.stage')}</h2>
+        <div className={TX_STATS_CLASS} aria-live="polite">
           {isInterval && stats.maxEnd !== null && (
-            <span><b>{stats.maxEnd}</b> {tt('visualizer.maxEndpoint')}</span>
+            <span><b className={TX_STATS_VALUE_CLASS}>{stats.maxEnd}</b> {tt('visualizer.maxEndpoint')}</span>
           )}
           {isTrie ? (
             <>
-              <span><b>{displayed?.nodes?.length ?? 0}</b> {tt('visualizer.nodes')}</span>
-              <span><b>{displayed?.words?.length ?? 0}</b> {tt('visualizer.wordsStored')}</span>
-              <span><b>{displayed?.alphabetSize ?? 0}</b> {tt('visualizer.alphabet')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.nodes?.length ?? 0}</b> {tt('visualizer.nodes')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.words?.length ?? 0}</b> {tt('visualizer.wordsStored')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.alphabetSize ?? 0}</b> {tt('visualizer.alphabet')}</span>
             </>
           ) : (
             <>
-              <span><b>{stats.height}</b> {tt('visualizer.height')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{stats.height}</b> {tt('visualizer.height')}</span>
               <span>
-                <b>{stats.count}</b> {type === 'btree' ? tt('visualizer.keys') : tt('visualizer.nodes')}
+                <b className={TX_STATS_VALUE_CLASS}>{stats.count}</b> {type === 'btree' ? tt('visualizer.keys') : tt('visualizer.nodes')}
               </span>
             </>
           )}
@@ -68,7 +86,7 @@ export default function TreeStage({
         {isBinary && (
           <button
             type="button"
-            className={`tx-btn tx-btn--ghost tx-code-toggle${codeOpen ? ' is-open' : ''}`}
+            className={txBtnClass({ ghost: true })}
             aria-pressed={codeOpen}
             onClick={onToggleCode}
           >
@@ -78,12 +96,11 @@ export default function TreeStage({
         )}
       </header>
 
-      <div className="tx-canvas">
+      <div className={TX_CANVAS_CLASS}>
         <SvgCameraViewport
           contentWidth={layout.width}
           contentHeight={layout.height}
           ariaLabel={ariaLabel}
-          className="tx-viewport"
         >
           {isTrie ? (
             <TrieScene snapshot={displayed} layout={layout} step={step} speed={speed} reduceMotion={reduceMotion} />
@@ -101,17 +118,17 @@ export default function TreeStage({
             <BinaryScene root={displayed?.root ?? null} layout={layout} step={step} type={type} speed={speed} reduceMotion={reduceMotion} />
           )}
         </SvgCameraViewport>
-        {empty && <p className="tx-empty">{isTrie ? tt('visualizer.emptyTrie') : tt('visualizer.empty')}</p>}
+        {empty && <p className={TX_EMPTY_CLASS}>{isTrie ? tt('visualizer.emptyTrie') : tt('visualizer.empty')}</p>}
       </div>
 
       {isBinary && (
-        <div className="tx-depth-legend">
-          <span className="tx-rail-label">{tt('visualizer.depth')}</span>
-          <span className="tx-depth-swatches" aria-hidden="true">
+        <div className={TX_DEPTH_LEGEND_CLASS}>
+          <span className={TX_RAIL_LABEL_CLASS}>{tt('visualizer.depth')}</span>
+          <span className={TX_DEPTH_SWATCHES_CLASS} aria-hidden="true">
             {Array.from({ length: 8 }, (_, index) => (
               <i
                 key={index}
-                className="tx-depth-swatch"
+                className={TX_DEPTH_SWATCH_CLASS}
                 style={{ background: `var(--chart-${index + 1})` }}
               />
             ))}
@@ -119,25 +136,25 @@ export default function TreeStage({
         </div>
       )}
 
-      <div className="tx-status" aria-live="polite">
-        <span className="tx-rail-label">{tt('visualizer.status')}</span>
-        <p>{stepMessage}</p>
+      <div className={TX_STATUS_CLASS} aria-live="polite">
+        <span className={TX_RAIL_LABEL_CLASS}>{tt('visualizer.status')}</span>
+        <p className={TX_STATUS_MSG_CLASS}>{stepMessage}</p>
       </div>
 
       {!isTrie && stats.traversalValues.length > 0 && (
         <div
-          className="tx-traversal"
+          className={TX_TRAVERSAL_CLASS}
           aria-label={isBinary ? tt(`visualizer.traversals.${traversal}`) : tt('visualizer.keys')}
         >
           {stats.traversalValues.map((value, index) => (
-            <span className="tx-chip" key={`${value}-${index}`}>{value}</span>
+            <span className={TX_CHIP_CLASS} key={`${value}-${index}`}>{value}</span>
           ))}
         </div>
       )}
       {isTrie && (displayed?.words?.length ?? 0) > 0 && (
-        <div className="tx-traversal" aria-label={tt('visualizer.wordsStored')}>
+        <div className={TX_TRAVERSAL_CLASS} aria-label={tt('visualizer.wordsStored')}>
           {displayed.words.map((word) => (
-            <span className="tx-chip" key={word}>{word}</span>
+            <span className={TX_CHIP_CLASS} key={word}>{word}</span>
           ))}
         </div>
       )}

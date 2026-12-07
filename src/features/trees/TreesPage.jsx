@@ -12,6 +12,7 @@ import { TREE_TYPES, useTreesStore } from './treesStore.js';
 import { useTrees } from './useTrees.js';
 import { layoutFor } from './utils/treeLayouts.js';
 import { statsFor } from './utils/treeStats.js';
+import { TX_MAIN_CLASS, TX_PAGE_CLASS, txBodyClass } from './txStyles.js';
 
 const PARAM_TYPES = Object.freeze({
   bst: 'bst',
@@ -77,7 +78,7 @@ export default function TreesPage({ fixedType }) {
   const isBinary = type !== 'btree' && type !== 'trie' && !isInterval;
 
   return (
-    <div className="tx-page">
+    <div className={TX_PAGE_CLASS}>
       <TreesHeader
         type={type}
         fixed={Boolean(fixedType)}
@@ -98,7 +99,7 @@ export default function TreesPage({ fixedType }) {
         onSpeedChange={(next) => useTreesStore.getState().setSpeed(next)}
       />
 
-      <div className={`tx-body${(isBinary && codeOpen) || isInterval ? ' has-code' : ''}`}>
+      <div className={txBodyClass((isBinary && codeOpen) || isInterval)}>
         <TreeOperationsRail
           type={type}
           operation={operation}
@@ -121,7 +122,7 @@ export default function TreesPage({ fixedType }) {
           onIntervalQueryModeChange={(next) => useTreesStore.getState().setIntervalQueryMode(next)}
         />
 
-        <div className="tx-main">
+        <div className={TX_MAIN_CLASS}>
           <TreeStage
             type={type}
             layout={layout}

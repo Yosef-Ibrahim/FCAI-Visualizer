@@ -2,6 +2,20 @@ import { useState } from 'react';
 import { Check, Clipboard, Code2, X } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
 import { binaryCodeTrace, helperOptions, treeCodeView } from '../utils/treeCodeTrace.js';
+import {
+  TX_CODE_BTN_CLASS,
+  TX_CODE_CLASS,
+  TX_CODE_CLOSE_CLASS,
+  TX_CODE_COPY_CLASS,
+  TX_CODE_GROUP_CLASS,
+  TX_CODE_HEADER_CLASS,
+  TX_CODE_HELPER_CLASS,
+  TX_CODE_LINES_CLASS,
+  TX_CODE_SELECT_CLASS,
+  TX_CODE_TITLE_CLASS,
+  TX_CODE_TOOLBAR_CLASS,
+  txCodeLineClass,
+} from '../txStyles.js';
 
 const LANGUAGES = [
   ['js', 'JS'],
@@ -44,12 +58,13 @@ export default function TreeCodeDrawer({
   };
 
   return (
-    <aside className="tx-code" aria-label={t('codePanel.ariaLabel')}>
-      <header className="tx-code-header">
-        <h2><Code2 size={16} aria-hidden="true" /> {t('codePanel.title')}</h2>
-        <div className="tx-code-modes" role="group" aria-label={t('codePanel.modeLabel')}>
+    <aside className={TX_CODE_CLASS} aria-label={t('codePanel.ariaLabel')}>
+      <header className={TX_CODE_HEADER_CLASS}>
+        <h2 className={TX_CODE_TITLE_CLASS}><Code2 size={16} aria-hidden="true" /> {t('codePanel.title')}</h2>
+        <div className={TX_CODE_GROUP_CLASS} role="group" aria-label={t('codePanel.modeLabel')}>
           <button
             type="button"
+            className={TX_CODE_BTN_CLASS}
             aria-pressed={mode === 'visualizer'}
             onClick={() => setMode('visualizer')}
           >
@@ -57,22 +72,29 @@ export default function TreeCodeDrawer({
           </button>
           <button
             type="button"
+            className={TX_CODE_BTN_CLASS}
             aria-pressed={mode === 'implementation'}
             onClick={() => setMode('implementation')}
           >
             {t('codePanel.fullImplementation')}
           </button>
         </div>
-        <button type="button" className="tx-code-close" onClick={onClose} aria-label={t('actions.close')}>
+        <button
+          type="button"
+          className={`${TX_CODE_BTN_CLASS} ${TX_CODE_CLOSE_CLASS}`}
+          onClick={onClose}
+          aria-label={t('actions.close')}
+        >
           <X size={16} />
         </button>
       </header>
 
-      <div className="tx-code-toolbar">
+      <div className={TX_CODE_TOOLBAR_CLASS}>
         {mode === 'visualizer' && (
-          <label className="tx-code-helper">
+          <label className={TX_CODE_HELPER_CLASS}>
             <span>{t('codePanel.helperLabel')}</span>
             <select
+              className={TX_CODE_SELECT_CLASS}
               value={helper}
               onChange={(event) => setManual({ stepIndex, helper: event.target.value })}
             >
@@ -82,11 +104,12 @@ export default function TreeCodeDrawer({
             </select>
           </label>
         )}
-        <div className="tx-code-langs" role="group" aria-label={t('codePanel.languageLabel')}>
+        <div className={TX_CODE_GROUP_CLASS} role="group" aria-label={t('codePanel.languageLabel')}>
           {LANGUAGES.map(([key, label]) => (
             <button
               type="button"
               key={key}
+              className={TX_CODE_BTN_CLASS}
               aria-pressed={lang === key}
               onClick={() => onLangChange(key)}
             >
@@ -94,17 +117,17 @@ export default function TreeCodeDrawer({
             </button>
           ))}
         </div>
-        <button type="button" className="tx-code-copy" onClick={copySource}>
+        <button type="button" className={`${TX_CODE_BTN_CLASS} ${TX_CODE_COPY_CLASS}`} onClick={copySource}>
           {copyStatus === 'copied' ? <Check size={14} /> : <Clipboard size={14} />}
           <span>{copyStatus === 'copied' ? t('codePanel.copied') : t('codePanel.copy')}</span>
         </button>
       </div>
 
-      <ol className="tx-code-lines">
+      <ol className={TX_CODE_LINES_CLASS}>
         {lines.map((line, index) => (
           <li
             key={`${index}-${line}`}
-            className={index === view.activeLine ? 'is-active' : ''}
+            className={txCodeLineClass(index === view.activeLine)}
             aria-current={index === view.activeLine ? 'step' : undefined}
           >
             <code>{line || ' '}</code>

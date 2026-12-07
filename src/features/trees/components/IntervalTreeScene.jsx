@@ -2,6 +2,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { intervalId, intervalLabel } from '../engine/intervalTree.js';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion.js';
 import { useT } from '../../../hooks/useT';
+import {
+  TX_INTERVAL_HEIGHT_CLASS,
+  TX_INTERVAL_MAX_CLASS,
+  TX_INTERVAL_RANGE_CLASS,
+  txEdgeClass,
+  txIntervalRectClass,
+} from '../txStyles.js';
 
 function collectNodes(root, out = []) {
   if (!root) return out;
@@ -19,20 +26,19 @@ function collectDepths(root, depth = 0, out = new Map()) {
   return out;
 }
 
-function nodeClass(step, node) {
+function nodeFlags(step, node) {
   const id = intervalId(node.interval);
   const roles = step?.roles ?? {};
-  const classes = ['tx-interval-node'];
-  if (roles.path?.includes(id)) classes.push('is-path');
-  if (roles.current === id) classes.push('is-current');
-  if (roles.target === id) classes.push('is-target');
-  if (roles.matched?.includes(id)) classes.push('is-matched');
+  const flags = [];
+  if (roles.path?.includes(id)) flags.push('is-path');
+  if (roles.current === id) flags.push('is-current');
+  if (roles.target === id) flags.push('is-target');
+  if (roles.matched?.includes(id)) flags.push('is-matched');
   if (['insert', 'delete', 'rotate-left', 'rotate-right', 'recolor'].includes(step?.kind)
     && (roles.current === id || step.involved?.includes(id))) {
-    classes.push('is-changed');
+    flags.push('is-changed');
   }
-  if (node.color === 'red') classes.push('is-red');
-  return classes.join(' ');
+  return flags;
 }
 
 export default function IntervalTreeScene({ root, layout, step, speed, reduceMotion }) {
@@ -60,11 +66,11 @@ export default function IntervalTreeScene({ root, layout, step, speed, reduceMot
 
   return (
     <g transform={`translate(${layout.originX} ${layout.originY})`}>
-      <g className="tx-edges" aria-hidden="true">
+      <g aria-hidden="true">
         {edges.map((edge) => (
           <line
             key={edge.id}
-            className={`tx-edge${edge.isPath ? ' is-path' : ''}`}
+            className={txEdgeClass({ isPath: edge.isPath })}
             x1={edge.from.x}
             y1={edge.from.y}
             x2={edge.to.x}
@@ -82,7 +88,6 @@ export default function IntervalTreeScene({ root, layout, step, speed, reduceMot
           return (
             <motion.g
               key={id}
-              className={nodeClass(step, node)}
               initial={ENTER}
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
@@ -93,13 +98,20 @@ export default function IntervalTreeScene({ root, layout, step, speed, reduceMot
                 '--depth-color': `var(--chart-${(depth % 8) + 1})`,
               }}
             >
-              <rect x={-width / 2} y="-27" width={width} height="54" rx="10" />
-              <text className="tx-interval-range" y="-7">{intervalLabel(node.interval)}</text>
-              <text className="tx-interval-max" y="13">
+              <rect
+                className={txIntervalRectClass({ flags: nodeFlags(step, node), red: node.color === 'red' })}
+                x={-width / 2}
+                y="-27"
+                width={width}
+                height="54"
+                rx="10"
+              />
+              <text className={TX_INTERVAL_RANGE_CLASS} y="-7">{intervalLabel(node.interval)}</text>
+              <text className={TX_INTERVAL_MAX_CLASS} y="13">
                 {t('visualizer.intervalMaxLabel', { value: node.maxEnd })}
               </text>
               {node.height !== undefined && (
-                <text className="tx-interval-height" x={width / 2 - 4} y="-19">h{node.height}</text>
+                <text className={TX_INTERVAL_HEIGHT_CLASS} x={width / 2 - 4} y="-19">h{node.height}</text>
               )}
             </motion.g>
           );
