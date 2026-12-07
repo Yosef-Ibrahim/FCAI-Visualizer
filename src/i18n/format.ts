@@ -5,8 +5,9 @@ import {
   DIGITS_STORAGE_KEY,
   getLocaleMeta,
 } from './config';
+import type { DigitsPreference } from './config';
 
-export function readDigitsPreference() {
+export function readDigitsPreference(): DigitsPreference | null {
   try {
     const stored = localStorage.getItem(DIGITS_STORAGE_KEY);
     if (stored === 'latn' || stored === 'arab') return stored;
@@ -15,18 +16,23 @@ export function readDigitsPreference() {
   }
   return null;
 }
+
 /**
  * Build an Intl locale tag honoring the user's digit-prefix preference and the
  * locale's default numbering system (Arabic defaults to Western digits).
  */
-function buildTag(locale) {
+function buildTag(locale: string): string {
   const numberingSystem =
     readDigitsPreference() ?? getLocaleMeta(locale)?.defaultNumberingSystem ?? 'latn';
   return new Intl.Locale(locale, { numberingSystem }).toString();
 }
 
 /** Format a number with the locale's grouping/decimal rules. */
-export function formatNumber(value, locale = DEFAULT_LOCALE, options = {}) {
+export function formatNumber(
+  value: number,
+  locale: string = DEFAULT_LOCALE,
+  options: Intl.NumberFormatOptions = {},
+): string {
   try {
     return new Intl.NumberFormat(buildTag(locale), options).format(value);
   } catch {
@@ -34,20 +40,19 @@ export function formatNumber(value, locale = DEFAULT_LOCALE, options = {}) {
   }
 }
 
-export function formatPercent(value, locale = DEFAULT_LOCALE) {
+export function formatPercent(value: number, locale: string = DEFAULT_LOCALE): string {
   return formatNumber(value, locale, {
     style: 'percent',
     maximumFractionDigits: 0,
   });
 }
 
-/**
- * @param {Date | number} value
- * @param {string} [locale]
- * @param {Intl.DateTimeFormatOptions} [options]
- */
-export function formatDate(value, locale = DEFAULT_LOCALE, options) {
-  const opts = options ?? { dateStyle: 'medium' };
+export function formatDate(
+  value: Date | number,
+  locale: string = DEFAULT_LOCALE,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  const opts: Intl.DateTimeFormatOptions = options ?? { dateStyle: 'medium' };
   try {
     return new Intl.DateTimeFormat(buildTag(locale), opts).format(value);
   } catch {
@@ -55,6 +60,6 @@ export function formatDate(value, locale = DEFAULT_LOCALE, options) {
   }
 }
 
-export function formatTime(value, locale = DEFAULT_LOCALE) {
+export function formatTime(value: Date | number, locale: string = DEFAULT_LOCALE): string {
   return formatDate(value, locale, { hour: '2-digit', minute: '2-digit' });
 }

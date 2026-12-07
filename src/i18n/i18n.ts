@@ -9,7 +9,9 @@ import {
   SUPPORTED_LOCALES,
 } from './config';
 
-const messageModules = import.meta.glob([
+type JsonModule = { default: Record<string, unknown> };
+
+const messageModules = import.meta.glob<JsonModule>([
   './locales/*/*.json',
   '!./locales/*/meta.json',
 ]);
@@ -17,21 +19,13 @@ const messageModules = import.meta.glob([
 const i18n = i18next.createInstance();
 
 i18n.use(
-  resourcesToBackend(
-    /**
-     * @param {string} locale
-     * @param {string} namespace
-     */
-    (locale, namespace) => {
-      const loader = messageModules[`./locales/${locale}/${namespace}.json`];
-      if (!loader) {
-        return Promise.reject(new Error(`No messages for ${locale}/${namespace}`));
-      }
-      /** @type {() => Promise<{ default: object }>} */
-      const load = /** @type {any} */ (loader);
-      return load().then((module) => module.default);
-    },
-  ),
+  resourcesToBackend((locale: string, namespace: string) => {
+    const loader = messageModules[`./locales/${locale}/${namespace}.json`];
+    if (!loader) {
+      return Promise.reject(new Error(`No messages for ${locale}/${namespace}`));
+    }
+    return loader().then((module) => module.default);
+  }),
 );
 
 i18n.init({

@@ -4,8 +4,9 @@ import {
   extractFunction,
   findFunctionStart,
   splitLines,
-} from './listingFragments.js';
-import { INTERVAL_TREE_IMPLEMENTATION } from './intervalTreeImplementation.js';
+} from './listingFragments';
+import type { ListingLanguage } from './listingFragments';
+import { INTERVAL_TREE_IMPLEMENTATION } from './intervalTreeImplementation';
 
 const implementations = {
   interval: INTERVAL_TREE_IMPLEMENTATION,
@@ -706,11 +707,33 @@ const SPECS = {
   suffixArray: { helpers: ['build', 'buildLcp', 'search'], defaultHelper: 'build', stepIds: ['list', 'sort', 'lcp-init', 'lcp', 'complete', 'search-lower', 'search-upper', 'search-found', 'search-miss'] },
 };
 
-function makeStructureCode(key) {
-  const spec = SPECS[key];
-  const source = implementations[key];
-  const helpers = {};
-  const implementationLineMap = {};
+export type AdvancedStructureKey = keyof typeof implementations;
+
+export interface StructureHelperCode {
+  label: string;
+  codeByLang: Record<ListingLanguage, string[]>;
+  lineByStep: Record<ListingLanguage, Record<string, number>>;
+}
+
+export interface StructureCodeBundle {
+  implementations: Record<ListingLanguage, string>;
+  helpers: Record<string, StructureHelperCode>;
+  defaultHelper: string;
+  implementationLineMap: Record<ListingLanguage, Record<string, number>>;
+}
+
+interface StructureSpec {
+  helpers: string[];
+  aliases?: Record<string, Partial<Record<ListingLanguage, string>>>;
+  defaultHelper: string;
+  stepIds: string[];
+}
+
+function makeStructureCode(key: AdvancedStructureKey): StructureCodeBundle {
+  const spec: StructureSpec = SPECS[key];
+  const source: Record<ListingLanguage, string> = implementations[key];
+  const helpers: Record<string, StructureHelperCode> = {};
+  const implementationLineMap = {} as Record<ListingLanguage, Record<string, number>>;
   for (const language of LISTING_LANGUAGES) {
     implementationLineMap[language] = {};
     for (const name of spec.helpers) {
@@ -722,14 +745,14 @@ function makeStructureCode(key) {
     const codeByLang = Object.fromEntries(LISTING_LANGUAGES.map((language) => {
       const methodName = spec.aliases?.[name]?.[language] ?? name;
       return [language, extractFunction(source[language], methodName, language)];
-    }));
+    })) as Record<ListingLanguage, string[]>;
     const lineByStep = Object.fromEntries(LISTING_LANGUAGES.map((language) => [
       language,
       Object.fromEntries(spec.stepIds.map((stepId) => [
         stepId,
         chooseSemanticLine(codeByLang[language], stepId),
       ])),
-    ]));
+    ])) as Record<ListingLanguage, Record<string, number>>;
     helpers[name] = { label: name, codeByLang, lineByStep };
   }
   return { implementations: source, helpers, defaultHelper: spec.defaultHelper, implementationLineMap };

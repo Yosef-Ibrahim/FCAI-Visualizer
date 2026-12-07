@@ -1,14 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
+export type TranslateFn = (key: string, options?: Record<string, unknown>) => string;
+
 /**
  * Translation hook tied to the active locale.
- * @param {string} [namespace] Namespace to scope {@link t} calls to (e.g. 'sorting').
  * Keys are namespaced when no namespace is passed, e.g. t('home:hero.title').
- * @returns {(key: string, options?: Record<string, unknown>) => string}
  */
-export function useT(namespace) {
+export function useT(namespace?: string): TranslateFn {
   const { t } = useTranslation(namespace || 'common');
-  return t;
+  return t as unknown as TranslateFn;
 }
 
 export default useT;

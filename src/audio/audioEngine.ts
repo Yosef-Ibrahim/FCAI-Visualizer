@@ -16,26 +16,40 @@
  *
  * NOT yet connected to the UI — the architecture is ready, just not wired.
  */
+interface WindowWithWebkitAudio extends Window {
+  webkitAudioContext?: typeof AudioContext;
+}
+
 export class AudioEngine {
+  private _ctx: AudioContext | null;
+  private _enabled: boolean;
+  private _masterGain: GainNode | null;
+
   constructor() {
     this._ctx = null;
     this._enabled = false;
     this._masterGain = null;
   }
 
-  get enabled() {
+  get enabled(): boolean {
     return this._enabled;
   }
 
   /** Call this on a user click/toggle to initialise the AudioContext. */
-  enable() {
+  enable(): void {
     if (this._ctx) {
       this._ctx.resume();
       this._enabled = true;
       return;
     }
     try {
-      this._ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const AudioCtx =
+        window.AudioContext || (window as WindowWithWebkitAudio).webkitAudioContext;
+      if (!AudioCtx) {
+        this._enabled = false;
+        return;
+      }
+      this._ctx = new AudioCtx();
       this._masterGain = this._ctx.createGain();
       this._masterGain.gain.value = 0.12; // quiet by default
       this._masterGain.connect(this._ctx.destination);
@@ -47,20 +61,16 @@ export class AudioEngine {
   }
 
   /** Suspend the AudioContext to stop all sound output. */
-  disable() {
+  disable(): void {
     this._enabled = false;
     this._ctx?.suspend();
   }
 
   /**
    * Play a short sine-wave beep proportional to the bar's value.
-   * @param {number} value      - element value (typically 1–100)
-   * @param {number} minVal     - domain minimum (default 1)
-   * @param {number} maxVal     - domain maximum (default 100)
-   * @param {number} durationMs - beep length in milliseconds (default 80)
    */
-  playTone(value, minVal = 1, maxVal = 100, durationMs = 80) {
-    if (!this._enabled || !this._ctx) return;
+  playTone(value: number, minVal = 1, maxVal = 100, durationMs = 80): void {
+    if (!this._enabled || !this._ctx || !this._masterGain) return;
 
     const MIN_FREQ = 150;
     const MAX_FREQ = 1200;

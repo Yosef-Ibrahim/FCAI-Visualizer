@@ -1,4 +1,4 @@
-import { LISTING_LANGUAGES, splitLines } from './listingFragments.js';
+import { LISTING_LANGUAGES, splitLines } from './listingFragments';
 
 const implementations = {
   bst: {
@@ -606,20 +606,29 @@ class AVLTree {
   },
 };
 
+export type TreeType = keyof typeof implementations;
+
 export const TREE_IMPLEMENTATION_LANGUAGES = LISTING_LANGUAGES;
 
-export function getTreeImplementation(type, language) {
-  return implementations[type]?.[language] ?? '';
+export function getTreeImplementation(type: string, language: string): string {
+  const impls = implementations as Record<string, Record<string, string> | undefined>;
+  return impls[type]?.[language] ?? '';
 }
 
-export function getTreeImplementationLine(type, helper, language) {
+export function getTreeImplementationLine(
+  type: string,
+  helper: string,
+  language: string,
+): number {
   const source = getTreeImplementation(type, language);
+  const rbtMap: Record<string, string> = { fixAfterInsert: 'balance', fixAfterDelete: 'remove' };
+  const avlMap: Record<string, string> = { fixAfterInsert: 'balance', fixAfterDelete: 'balance' };
   const treeHelper = type === 'rbt'
-    ? ({ fixAfterInsert: 'balance', fixAfterDelete: 'remove' }[helper] ?? helper)
+    ? (rbtMap[helper] ?? helper)
     : type === 'avl'
-      ? ({ fixAfterInsert: 'balance', fixAfterDelete: 'balance' }[helper] ?? helper)
+      ? (avlMap[helper] ?? helper)
       : helper;
-  const functionNames = {
+  const functionNames: Record<string, Record<string, string>> = {
     insert: { js: 'insert(key)', python: 'insert(self, key)', cpp: 'insert(double key)', java: 'insert(double key)', csharp: 'Insert(double key)' },
     delete: { js: 'delete(key)', python: 'delete(self, key)', cpp: 'erase(double key)', java: 'delete(double key)', csharp: 'Delete(double key)' },
     remove: { js: 'remove(h, key)', python: 'remove(self, h, key)', cpp: 'remove(Node* h, double k)', java: 'remove(Node h, double k)', csharp: 'Remove(Node h, double k)' },
@@ -628,7 +637,7 @@ export function getTreeImplementationLine(type, helper, language) {
     rotateRight: { js: 'rotateRight(', python: 'rotate_right(', cpp: 'rotateRight(', java: 'rotateRight(', csharp: 'RotateRight(' },
     balance: { js: 'balance(', python: 'balance(self,', cpp: 'balance(Node*', java: 'balance(Node', csharp: 'Balance(Node' },
   };
-  const rbtFunctionNames = {
+  const rbtFunctionNames: Record<string, Partial<Record<string, string>>> = {
     insert: { cpp: 'insert(double k)', java: 'insert(double k)', csharp: 'Insert(double k)' },
     delete: { cpp: 'erase(double k)', java: 'delete(double k)', csharp: 'Delete(double k)' },
     search: { cpp: 'search(double k)', java: 'search(double k)', csharp: 'Search(double k)' },
@@ -637,5 +646,5 @@ export function getTreeImplementationLine(type, helper, language) {
     ? rbtFunctionNames[treeHelper]?.[language] ?? functionNames[treeHelper]?.[language]
     : functionNames[treeHelper]?.[language];
   if (!target) return -1;
-  return splitLines(source).findIndex(line => line.includes(target));
+  return splitLines(source).findIndex((line) => line.includes(target));
 }

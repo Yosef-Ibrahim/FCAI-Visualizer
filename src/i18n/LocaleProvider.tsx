@@ -3,9 +3,11 @@
 // URL ?lang= param, localStorage persistence, and lazy resource loading.
 // Route content remounts on language change via Layout's key={locale}.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { I18nextProvider } from 'react-i18next';
 import i18n from './i18n';
 import { LocaleContext } from './LocaleContext';
+import type { LocaleContextValue } from './LocaleContext';
 import {
   DEFAULT_DIGITS,
   DEFAULT_LOCALE,
@@ -19,32 +21,43 @@ import {
   isSupportedLocale,
   resolveInitialLocale,
 } from './config';
+import type { DigitsPreference } from './config';
 
-function readDigitsPreference() {
+function isDigitsPreference(value: string | null): value is DigitsPreference {
+  return value !== null && DIGITS_CHOICES.includes(value as DigitsPreference);
+}
+
+function readDigitsPreference(): DigitsPreference {
   try {
     const stored = localStorage.getItem(DIGITS_STORAGE_KEY);
-    if (DIGITS_CHOICES.includes(stored)) return stored;
+    if (isDigitsPreference(stored)) return stored;
   } catch {
     /* ignore */
   }
   return DEFAULT_DIGITS;
 }
 
-export function LocaleProvider({ children }) {
-  const [locale, setLocaleState] = useState(resolveInitialLocale);
-  const [digits, setDigitsState] = useState(readDigitsPreference);
-  const [ready, setReady] = useState(false);
+export interface LocaleProviderProps {
+  children: ReactNode;
+}
+
+export function LocaleProvider({ children }: LocaleProviderProps) {
+  const [locale, setLocaleState] = useState<string>(resolveInitialLocale);
+  const [digits, setDigitsState] = useState<DigitsPreference>(readDigitsPreference);
+  const [ready, setReady] = useState<boolean>(false);
 
   // html lang/dir + font + persistence + URL param, synced before first paint.
   useLayoutEffect(() => {
     const meta = getLocaleMeta(locale) ?? getLocaleMeta(DEFAULT_LOCALE);
     const root = document.documentElement;
     root.lang = locale;
-    root.dir = meta.dir;
-    if (meta.fontFamily) {
-      root.style.setProperty('--font-locale', meta.fontFamily);
-    } else {
-      root.style.removeProperty('--font-locale');
+    if (meta) {
+      root.dir = meta.dir;
+      if (meta.fontFamily) {
+        root.style.setProperty('--font-locale', meta.fontFamily);
+      } else {
+        root.style.removeProperty('--font-locale');
+      }
     }
     try {
       localStorage.setItem(LOCALE_STORAGE_KEY, locale);
@@ -81,12 +94,12 @@ export function LocaleProvider({ children }) {
     };
   }, [locale]);
 
-  const setLocale = useCallback((next) => {
+  const setLocale = useCallback((next: string) => {
     setLocaleState((prev) => (isSupportedLocale(next) ? next : prev));
   }, []);
 
-  const setDigits = useCallback((next) => {
-    const value = DIGITS_CHOICES.includes(next) ? next : DEFAULT_DIGITS;
+  const setDigits = useCallback((next: string) => {
+    const value: DigitsPreference = isDigitsPreference(next) ? next : DEFAULT_DIGITS;
     setDigitsState(value);
     try {
       localStorage.setItem(DIGITS_STORAGE_KEY, value);
@@ -96,11 +109,11 @@ export function LocaleProvider({ children }) {
   }, []);
 
   const meta = getLocaleMeta(locale) ?? getLocaleMeta(DEFAULT_LOCALE);
-  const value = useMemo(
+  const value = useMemo<LocaleContextValue>(
     () => ({
       locale,
       meta,
-      isRTL: meta.dir === 'rtl',
+      isRTL: meta?.dir === 'rtl',
       // Registry entries ({code, nativeName, dir, …}) for pickers/switchers.
       locales: SUPPORTED_LOCALES,
       digits,

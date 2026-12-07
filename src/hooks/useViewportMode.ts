@@ -1,15 +1,11 @@
-// @ts-check
-
 import { useEffect, useState } from 'react';
 
-/** @typedef {'mobile' | 'tablet' | 'desktop'} ViewportMode */
+export type ViewportMode = 'mobile' | 'tablet' | 'desktop';
 
 /**
  * Resolves the current responsive viewport tier from `window.innerWidth`.
- *
- * @returns {ViewportMode}
  */
-export function readViewportMode() {
+export function readViewportMode(): ViewportMode {
   if (typeof window === 'undefined') return 'desktop';
   if (window.innerWidth < 640) return 'mobile';
   if (window.innerWidth < 1024) return 'tablet';
@@ -19,11 +15,9 @@ export function readViewportMode() {
 /**
  * Subscribes to window resize events and returns the active viewport tier
  * (`'mobile' | 'tablet' | 'desktop'`).
- *
- * @returns {ViewportMode}
  */
-export function useViewportMode() {
-  const [mode, setMode] = useState(readViewportMode);
+export function useViewportMode(): ViewportMode {
+  const [mode, setMode] = useState<ViewportMode>(readViewportMode);
 
   useEffect(() => {
     const onResize = () => setMode(readViewportMode());
