@@ -9,7 +9,12 @@ import { dsHighlightOf, dsValuesOf } from '../utils/adapters';
  *
  * @param {{ algorithmId: string, step: any }} props
  */
-export default function CompareDsScene({ algorithmId, step }) {
+export interface CompareDsSceneProps {
+  algorithmId: string;
+  step: Record<string, unknown> | null | undefined;
+}
+
+export default function CompareDsScene({ algorithmId, step }: CompareDsSceneProps) {
   const values = dsValuesOf(step);
   const capacity = Math.max(5, values.length);
   const highlight = dsHighlightOf(step);

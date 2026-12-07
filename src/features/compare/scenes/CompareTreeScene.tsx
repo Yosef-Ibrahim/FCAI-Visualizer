@@ -12,7 +12,13 @@ import { treeRootOf } from '../utils/adapters';
  *
  * @param {{ step: any, type: string, ariaLabel: string }} props
  */
-export default function CompareTreeScene({ step, type, ariaLabel }) {
+export interface CompareTreeSceneProps {
+  step: Record<string, unknown> | null | undefined;
+  type: string;
+  ariaLabel: string;
+}
+
+export default function CompareTreeScene({ step, type, ariaLabel }: CompareTreeSceneProps) {
   const root = treeRootOf(step);
   const reduceMotion = useReducedMotion();
   const layout = useMemo(() => layoutBinary(root), [root]);

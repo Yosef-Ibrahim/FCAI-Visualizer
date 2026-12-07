@@ -1,15 +1,17 @@
-// @ts-check
-
 // Input parsing and validation for Compare. Every failure carries an i18n key
 // (plus params) instead of a translated sentence so the page can resolve it in
 // the active locale when it renders.
 
-/**
- * @param {string} key
- * @param {Record<string, string | number> | null} [params]
- */
-export function i18nError(key, params = null) {
-  const error: Error & { i18nKey?: string; i18nParams?: Record<string, unknown> } = new Error(key);
+export interface ParsedGraph {
+  nodes: string[];
+  edges: [string, string, number][];
+  start: string;
+}
+
+export type CompareOperation = { op: 'insert'; value: number } | { op: 'delete' };
+
+export function i18nError(key: string, params: Record<string, string | number> | null = null) {
+  const error: Error & { i18nKey?: string; i18nParams?: Record<string, string | number> | null } = new Error(key);
   error.i18nKey = key;
   error.i18nParams = params;
   return error;
@@ -19,8 +21,8 @@ const GRAPH_ITEM = /^([A-Za-z0-9]+)\s*-\s*([A-Za-z0-9]+)(?:\s*:\s*(\d+(?:\.\d+)?
 const OPERATION_ITEM = /^(insert|push|enqueue|delete|pop|dequeue)\b\s*(.*)$/i;
 
 /** Node names mentioned by a graph text that has not been validated yet. */
-export function graphNodes(text) {
-  const nodes = new Set();
+export function graphNodes(text: string): string[] {
+  const nodes = new Set<string>();
   for (const item of text.split(/[,\n]+/).map((value) => value.trim()).filter(Boolean)) {
     const match = item.match(GRAPH_ITEM);
     if (match) {
@@ -31,17 +33,12 @@ export function graphNodes(text) {
   return [...nodes];
 }
 
-/**
- * @param {string} text
- * @param {string} start
- * @returns {{ nodes: string[], edges: [string, string, number][], start: string }}
- */
-export function parseGraph(text, start) {
+export function parseGraph(text: string, start: string): ParsedGraph {
   const items = text.split(/[,\n]+/).map((value) => value.trim()).filter(Boolean);
   if (!items.length) throw i18nError('errors.graphEmpty');
-  const nodes = new Set();
-  const edges = [];
-  const seen = new Set();
+  const nodes = new Set<string>();
+  const edges: [string, string, number][] = [];
+  const seen = new Set<string>();
   for (const item of items) {
     const match = item.match(GRAPH_ITEM);
     if (!match) throw i18nError('errors.graphItem', { item });
@@ -66,16 +63,14 @@ export function parseGraph(text, start) {
   };
 }
 
-/** @param {{ nodes: string[], edges: [string, string, number][], start: string }} graph */
-export function graphSummary(graph) {
+export function graphSummary(graph: ParsedGraph): string {
   return `${graph.nodes.length} nodes · ${graph.edges.length} edges · start ${graph.start}`;
 }
 
-/** @returns {{ op: 'insert', value: number }[] | { op: 'delete' }[] } */
-export function parseOperations(text) {
+export function parseOperations(text: string): CompareOperation[] {
   const items = text.split(/[,\n;]+/).map((value) => value.trim()).filter(Boolean);
   if (!items.length) throw i18nError('errors.opEmpty');
-  const operations = [];
+  const operations: CompareOperation[] = [];
   for (const item of items) {
     const match = item.match(OPERATION_ITEM);
     if (!match) throw i18nError('errors.opItem', { item });
@@ -98,16 +93,14 @@ export function parseOperations(text) {
   return operations;
 }
 
-/** @param {{ op: string, value?: number }[]} operations */
-export function operationSummary(operations) {
+export function operationSummary(operations: Array<{ op: string; value?: number }>): string {
   return operations.map((operation) => (
     operation.value === undefined ? operation.op : `${operation.op} ${operation.value}`
   )).join(' → ');
 }
 
-/** @param {number} count */
-export function randomDistinctValues(count) {
-  const values = [];
+export function randomDistinctValues(count: number): string {
+  const values: number[] = [];
   while (values.length < count) {
     const value = Math.floor(Math.random() * 90) + 10;
     if (!values.includes(value)) values.push(value);
@@ -117,11 +110,11 @@ export function randomDistinctValues(count) {
 
 /**
  * Parse a comma-separated array or insertion order.
- * @param {string} text
- * @param {{ max: number, errorKey: string, maxValue?: number, valueKey?: string }} limits
- * @returns {number[]}
  */
-export function parseValues(text, { max, errorKey, maxValue = 99, valueKey }: { max: number; errorKey: string; maxValue?: number; valueKey?: string }) {
+export function parseValues(
+  text: string,
+  { max, errorKey, maxValue = 99, valueKey }: { max: number; errorKey: string; maxValue?: number; valueKey?: string },
+): number[] {
   const parts = text.split(',').map((value) => value.trim());
   if (parts.some((value) => !/^\d+$/.test(value)) || parts.length === 0 || parts.length > max) {
     throw i18nError(errorKey);
@@ -131,8 +124,7 @@ export function parseValues(text, { max, errorKey, maxValue = 99, valueKey }: { 
   return values;
 }
 
-/** @param {string} target */
-export function parseTarget(target) {
+export function parseTarget(target: string): number {
   if (!/^\d+$/.test(target.trim()) || Number(target) > 99) throw i18nError('errors.target');
   return Number(target);
 }

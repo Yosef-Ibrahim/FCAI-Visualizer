@@ -10,7 +10,18 @@ import { CARD_CLASS, LABEL_CLASS, NOTE_CLASS, SELECT_CLASS } from '../compareSty
 /**
  * Compare playback bar above the stage. Props only.
  */
-export default function ComparePlayback({ session, tick, total, isPlaying, speed, onSeek, onTogglePlay, onSpeed }) {
+export interface ComparePlaybackProps {
+  session: unknown;
+  tick: number;
+  total: number;
+  isPlaying: boolean;
+  speed: number;
+  onSeek: (tick: number) => void;
+  onTogglePlay: () => void;
+  onSpeed: (speed: number) => void;
+}
+
+export default function ComparePlayback({ session, tick, total, isPlaying, speed, onSeek, onTogglePlay, onSpeed }: ComparePlaybackProps) {
   const t = useT('compare');
   const { locale } = useLocale();
 

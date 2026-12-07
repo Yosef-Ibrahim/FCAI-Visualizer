@@ -107,10 +107,12 @@ describe('compareStore prepare', () => {
     expect(error).toBeNull();
     expect(session?.[0].algorithm.id).toBe('prim');
     expect(session?.[1].algorithm.id).toBe('kruskal');
-    expect(session?.[0].input.nodes).toEqual(['A', 'B', 'C', 'D', 'E']);
-    expect(session?.[0].input.start).toBe('A');
-    expect(session?.[0].input).not.toBe(session?.[1].input);
-    expect(session?.[0].input.edges).toEqual(session?.[1].input.edges);
+    const inputA = session?.[0].input as import('./utils/parsing').ParsedGraph;
+    const inputB = session?.[1].input as import('./utils/parsing').ParsedGraph;
+    expect(inputA.nodes).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(inputA.start).toBe('A');
+    expect(inputA).not.toBe(inputB);
+    expect(inputA.edges).toEqual(inputB.edges);
   });
 
   it('reports graph validation errors', () => {
@@ -209,7 +211,7 @@ describe('compareStore presets and playback', () => {
     expect(store().tick).toBe(2);
 
     store().seek(9999);
-    const total = Math.max(...store().session.map((run) => run.steps.length));
+    const total = Math.max(...(store().session ?? []).map((run) => run.steps.length));
     expect(store().tick).toBe(total);
 
     store().seek(-4);
@@ -223,7 +225,7 @@ describe('compareStore presets and playback', () => {
     store().togglePlay();
     expect(store().playing).toBe(false);
 
-    const total = Math.max(...store().session.map((run) => run.steps.length));
+    const total = Math.max(...(store().session ?? []).map((run) => run.steps.length));
     store().seek(total);
     store().togglePlay();
     expect(store().tick).toBe(0);

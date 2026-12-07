@@ -71,16 +71,16 @@ export default function ComparePage() {
 
       {session && compare.isSearching && (
         <div className={SHARED_INPUT_CLASS} role="status">
-          <strong>{t('status.searchingFor', { target: formatNumber(session[0].target, locale) })}</strong>
-          <p>{t('status.sortedArray', { values: session[0].input.join(', ') })}</p>
+          <strong>{t('status.searchingFor', { target: formatNumber(session[0].target ?? 0, locale) })}</strong>
+          <p>{t('status.sortedArray', { values: (session[0].input as number[]).join(', ') })}</p>
         </div>
       )}
       {session && compare.isGraph && (
         <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.graph')}</strong>
-          <p>{graphSummary(session[0].input)}</p>
+          <p>{graphSummary(session[0].input as import('./utils/parsing').ParsedGraph)}</p>
           <p>{t('status.edges', {
-            edges: session[0].input.edges
+            edges: (session[0].input as import('./utils/parsing').ParsedGraph).edges
               .map(([from, to, weight]) => `${from}—${to} (${formatNumber(weight, locale)})`)
               .join(', '),
           })}</p>
@@ -89,13 +89,13 @@ export default function ComparePage() {
       {session && compare.isOperations && (
         <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.operations')}</strong>
-          <p>{operationSummary(session[0].input)}</p>
+          <p>{operationSummary(session[0].input as import('./utils/parsing').CompareOperation[])}</p>
         </div>
       )}
       {session && compare.isTrees && (
         <div className={SHARED_INPUT_CLASS} role="status">
           <strong>{t('status.insertionOrder')}</strong>
-          <p>{session[0].input.join(' → ')}</p>
+          <p>{(session[0].input as number[]).join(' → ')}</p>
         </div>
       )}
 

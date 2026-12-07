@@ -16,12 +16,36 @@ import { EYEBROW_CLASS, NOTE_CLASS } from '../compareStyles';
  * One side of the comparison: scene, narration, result, complexity and code.
  * Props only.
  */
-export default function ComparePanel({ run, tick, side }) {
+export interface ComparePanelProps {
+  run: import('../compareStore').CompareRun;
+  tick: number;
+  side: 'A' | 'B';
+}
+
+export default function ComparePanel({ run, tick, side }: ComparePanelProps) {
   const t = useT('compare');
   const { locale } = useLocale();
   const index = Math.min(tick - 1, run.steps.length - 1);
-  const step = run.steps[index];
-  const message = step ? (step.msgKey ? stepText(step) : (step.msg || step.label)) : undefined;
+  interface ComparePanelStep {
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    msg?: string;
+    label?: string;
+    found?: boolean;
+    foundIdx?: number;
+    graph?: { mstEdges?: Array<{ from: string | number; to: string | number; weight: number }>; order?: Array<string | number> };
+    data?: { values?: Array<string | number> };
+    height?: number | string;
+    nodeCount?: number;
+    inOrder?: Array<string | number>;
+    outputArr?: Array<number | null>;
+    arr?: number[];
+    codeLines?: { js?: number };
+    codeLine?: number;
+    [key: string]: unknown;
+  }
+  const step = run.steps[index] as ComparePanelStep | undefined;
+  const message = step ? (step.msgKey ? stepText(step) : String(step.msg || step.label || '')) : undefined;
   const done = tick >= run.steps.length;
   const category = run.algorithm.category;
   const isSorting = category === 'sorting';
@@ -38,15 +62,15 @@ export default function ComparePanel({ run, tick, side }) {
   const result = isSearching
     ? step?.found === true
       ? t('result.searchFound', {
-          value: formatNumber(run.target, locale),
-          index: formatNumber(step.foundIdx, locale),
+          value: formatNumber(run.target ?? 0, locale),
+          index: formatNumber(step.foundIdx ?? 0, locale),
         })
-      : t('result.searchNotFound', { value: formatNumber(run.target, locale) })
+      : t('result.searchNotFound', { value: formatNumber(run.target ?? 0, locale) })
     : isGraph
       ? graph?.mstEdges?.length
         ? t('result.mstEdges', {
             edges: graph.mstEdges
-              .map((/** @type {any} */ edge) => `${edge.from}—${edge.to} (${formatNumber(edge.weight, locale)})`)
+              .map((edge: { from: string | number; to: string | number; weight: number }) => `${edge.from}—${edge.to} (${formatNumber(edge.weight, locale)})`)
               .join(', '),
           })
         : graph?.order?.length
@@ -98,22 +122,22 @@ export default function ComparePanel({ run, tick, side }) {
       <div className="h-[360px] overflow-auto border-y border-border bg-background max-[600px]:h-[300px]">
         {isSorting ? (
           <SortingCompareChart
-            steps={run.steps}
+            steps={run.steps as Array<import('../../../utils/sortingEchartsMapper').SortingStep>}
             stepIndex={index}
-            initialArray={run.input}
+            initialArray={run.input as number[]}
             strategyName={run.algorithm.id}
             ariaLabel={sceneLabel}
           />
         ) : isSearching ? (
           <CompareSearchingChart
-            steps={run.steps}
+            steps={run.steps as Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>}
             stepIndex={index}
-            initialArray={run.input}
+            initialArray={run.input as number[]}
             strategyName={run.algorithm.id}
             ariaLabel={sceneLabel}
           />
         ) : isGraph ? (
-          <CompareGraphScene input={run.input} step={step} />
+          <CompareGraphScene input={run.input as import('../utils/parsing').ParsedGraph} step={step} />
         ) : isDataStructure ? (
           <CompareDsScene algorithmId={run.algorithm.id} step={step} />
         ) : isTrees ? (
@@ -142,7 +166,7 @@ export default function ComparePanel({ run, tick, side }) {
           {metrics.map((metric) => (
             <div key={metric.labelKey} className="rounded-[8px] bg-background p-2.5">
               <dt className="text-[11px] text-muted-foreground">{t(metric.labelKey)}</dt>
-              <dd className="mt-1.5 font-mono text-[13px]">{metric.value}</dd>
+              <dd className="mt-1.5 font-mono text-[13px]">{String(metric.value)}</dd>
             </div>
           ))}
         </dl>

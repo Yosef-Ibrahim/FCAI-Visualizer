@@ -22,7 +22,15 @@ function readDocumentTheme() {
  *   ariaLabel: string,
  * }} props
  */
-export default function CompareSearchingChart({ steps, stepIndex, initialArray, strategyName, ariaLabel }) {
+export interface CompareSearchingChartProps {
+  steps: Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>;
+  stepIndex: number;
+  initialArray: number[];
+  strategyName: string;
+  ariaLabel: string;
+}
+
+export default function CompareSearchingChart({ steps, stepIndex, initialArray, strategyName, ariaLabel }: CompareSearchingChartProps) {
   const [theme, setTheme] = useState(readDocumentTheme);
   const viewportMode = useViewportMode();
 

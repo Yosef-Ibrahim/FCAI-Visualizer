@@ -18,6 +18,32 @@ const INPUT_ROW_CLASS = 'mt-2 flex gap-3 max-[600px]:flex-col';
  * Compare setup form: group, the two algorithm selects, the shared input and
  * the preset row. Props only; the page owns every value.
  */
+type CompareFieldName = 'input' | 'target' | 'graphInput' | 'graphStart' | 'operations';
+
+export interface CompareSetupProps {
+  groupKey: string;
+  algorithms: Array<{ id: string; name: string }>;
+  algoA: string;
+  algoB: string;
+  input: string;
+  target: string;
+  graphInput: string;
+  graphStart: string;
+  operations: string;
+  isGraph: boolean;
+  isOperations: boolean;
+  isTrees: boolean;
+  isSearching: boolean;
+  availableNodes: string[];
+  presets: readonly string[];
+  errorText: string | null;
+  onGroup: (groupKey: string) => void;
+  onAlgorithm: (side: 'A' | 'B', id: string) => void;
+  onField: (name: CompareFieldName, value: string) => void;
+  onPreset: (kind: string) => void;
+  onSubmit: () => void;
+}
+
 export default function CompareSetup({
   groupKey,
   algorithms,
@@ -40,13 +66,13 @@ export default function CompareSetup({
   onField,
   onPreset,
   onSubmit,
-}) {
+}: CompareSetupProps) {
   const t = useT('compare');
 
-  const algorithmName = (algorithm) => t(`algorithms:${algorithm.id}.name`, { defaultValue: algorithm.name });
-  const field = (name) => ({
+  const algorithmName = (algorithm: { id: string; name: string }) => t(`algorithms:${algorithm.id}.name`, { defaultValue: algorithm.name });
+  const field = (name: CompareFieldName) => ({
     value: { input, target, graphInput, graphStart, operations }[name],
-    onChange: (event) => onField(name, event.target.value),
+    onChange: (event: import('react').ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onField(name, event.target.value),
   });
 
   return (
@@ -57,7 +83,7 @@ export default function CompareSetup({
         </select>
       </label>
       <div className="mb-5 grid grid-cols-2 gap-5 max-[600px]:grid-cols-1">
-        {[['A', algoA], ['B', algoB]].map(([side, value]) => (
+        {([['A', algoA], ['B', algoB]] as const).map(([side, value]) => (
           <label key={side} className={LABEL_CLASS}>{t('setup.algorithmSide', { side })}
             <select className={SELECT_CLASS} value={value} onChange={(event) => onAlgorithm(side, event.target.value)}>
               {algorithms.map((algorithm) => (
@@ -143,7 +169,7 @@ export default function CompareSetup({
         <span>{t('setup.tryInput')}</span>
         {presets.map((kind) => (
           <Button key={kind} type="button" variant="outline" size="sm" onClick={() => onPreset(kind)}>
-            {t(PRESET_LABEL_KEYS[kind] ?? kind, { defaultValue: kind })}
+            {t(PRESET_LABEL_KEYS[kind as keyof typeof PRESET_LABEL_KEYS] ?? kind, { defaultValue: kind })}
           </Button>
         ))}
       </div>

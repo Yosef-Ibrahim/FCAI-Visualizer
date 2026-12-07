@@ -40,7 +40,7 @@ describe('parseGraph', () => {
     const nodes = Array.from({ length: 13 }, (_, index) => String.fromCharCode(65 + index));
     const chain = nodes.slice(1).map((node, index) => `${nodes[index]}-${node}`).join(', ');
     expect(() => parseGraph(chain, 'A')).toThrow(/tooManyNodes/);
-    const many = [];
+    const many: string[] = [];
     for (let from = 0; from < 7 && many.length < 25; from += 1) {
       for (let to = from + 1; to < 8 && many.length < 25; to += 1) many.push(`N${from}-N${to}`);
     }

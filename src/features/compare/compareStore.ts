@@ -49,9 +49,11 @@ export function initialCompareState() {
   };
 }
 
-/** @param {unknown} problem @returns {CompareError} */
-function errorPayload(problem) {
-  const error = /** @type {any} */ (problem);
+type GroupKey = keyof typeof GROUPS;
+type GroupConfig = { category: string; defaults: readonly string[]; ids?: readonly string[]; input?: string };
+
+function errorPayload(problem: unknown): { key: string | null; params: Record<string, string | number> | null; message: string | null } {
+  const error = problem as { i18nKey?: unknown; i18nParams?: Record<string, string | number> | null; message?: unknown } | null | undefined;
   return {
     key: typeof error?.i18nKey === 'string' ? error.i18nKey : null,
     params: error?.i18nParams ?? null,
@@ -59,38 +61,53 @@ function errorPayload(problem) {
   };
 }
 
-/** @param {any} group */
-function isGraphGroup(group) {
+function isGraphGroup(group: GroupConfig): boolean {
   return group.input === 'graph';
 }
 
-/** @param {any} group */
-function isOperationsGroup(group) {
+function isOperationsGroup(group: GroupConfig): boolean {
   return group.input === 'operations';
 }
 
-/** @param {any} group */
-function isTreeGroup(group) {
+function isTreeGroup(group: GroupConfig): boolean {
   return group.input === 'tree';
 }
 
-/** @param {string} groupKey */
-function groupDefaults(groupKey) {
-  const group = GROUPS[/** @type {keyof typeof GROUPS} */ (groupKey)];
+function groupDefaults(groupKey: string) {
+  const group = GROUPS[groupKey as GroupKey];
   return { algoA: group.defaults[0], algoB: group.defaults[1] };
 }
 
-/** @param {any} state */
-function totalOf(state) {
-  return state.session ? Math.max(...state.session.map((/** @type {CompareRun} */ run) => run.steps.length)) : 0;
+function totalOf(state: { session: Array<{ steps: unknown[] }> | null }): number {
+  return state.session ? Math.max(...state.session.map((run) => run.steps.length)) : 0;
 }
 
-/** @param {string} id @param {any} engineInput @param {number | null} [target] @param {any} [recordInput] */
-function generateRun(id, engineInput, target = null, recordInput = engineInput) {
+function generateRun(id: string, engineInput: unknown, target: number | null = null, recordInput: unknown = engineInput) {
   const algorithm = getAlgorithm(id);
   const steps = algorithm.generateSteps(engineInput);
   if (!steps.length) throw i18nError('errors.noSteps', { name: algorithm.name });
   return { algorithm, steps, input: recordInput, target };
+}
+
+export interface CompareError {
+  key: string | null;
+  params: Record<string, string | number> | null;
+  message: string | null;
+  msg?: string;
+}
+
+export interface CompareRun {
+  algorithm: {
+    id: string;
+    name: string;
+    category?: string;
+    complexity?: Record<string, unknown>;
+    codeSnippets?: Record<string, string | string[]>;
+    [key: string]: unknown;
+  };
+  steps: Array<Record<string, unknown>>;
+  input?: unknown;
+  target?: number | null;
 }
 
 export interface CompareStoreState {
@@ -104,9 +121,9 @@ export interface CompareStoreState {
   playing: boolean;
   speed: number;
   tick: number;
-  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; input?: { nodes?: unknown[]; edges?: Array<[unknown, unknown, number]>; start?: unknown; join?: (sep?: string) => string; [key: string]: unknown }; target?: number | null; [key: string]: unknown }> | null;
-  graphStart?: string;
-  error: { key?: string; params?: Record<string, unknown>; msg?: string; message?: string; [key: string]: unknown } | null;
+  session: CompareRun[] | null;
+  graphStart: string;
+  error: CompareError | null;
   invalidate: () => void;
   setGroup: (groupKey: string) => void;
   setAlgorithm: (side: 'A' | 'B', id: string) => void;
@@ -128,7 +145,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
 
   /** @param {string} groupKey */
   setGroup: (groupKey) => {
-    const group = GROUPS[/** @type {keyof typeof GROUPS} */ (groupKey)];
+    const group = GROUPS[groupKey as GroupKey];
     const defaults = groupDefaults(groupKey);
     let patch;
     if (isGraphGroup(group)) patch = { graphInput: INITIAL_GRAPH, graphStart: 'A' };
@@ -151,7 +168,7 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
 
   prepare: () => {
     const state = get();
-    const group = GROUPS[/** @type {keyof typeof GROUPS} */ (state.groupKey)];
+    const group = GROUPS[state.groupKey as GroupKey];
     set({ playing: false, session: null, tick: 0, error: null });
     try {
       const pair = /** @type {[string, string]} */ ([state.algoA, state.algoB]);
@@ -217,18 +234,18 @@ export const useCompareStore = create<CompareStoreState>((set, get) => ({
   /** @param {string} kind */
   preset: (kind) => {
     const state = get();
-    const group = GROUPS[/** @type {keyof typeof GROUPS} */ (state.groupKey)];
+    const group = GROUPS[state.groupKey as GroupKey];
     set({ playing: false, session: null, tick: 0, error: null });
     if (isGraphGroup(group)) {
-      set({ graphInput: GRAPH_PRESETS[/** @type {keyof typeof GRAPH_PRESETS} */ (kind)] });
+      set({ graphInput: GRAPH_PRESETS[kind as keyof typeof GRAPH_PRESETS] });
       return;
     }
     if (isOperationsGroup(group)) {
-      set({ operations: OPERATION_PRESETS[/** @type {keyof typeof OPERATION_PRESETS} */ (kind)] });
+      set({ operations: OPERATION_PRESETS[kind as keyof typeof OPERATION_PRESETS] });
       return;
     }
     if (isTreeGroup(group)) {
-      set({ input: kind === 'Random' ? randomDistinctValues(7) : TREE_PRESETS[/** @type {keyof typeof TREE_PRESETS} */ (kind)] });
+      set({ input: kind === 'Random' ? randomDistinctValues(7) : TREE_PRESETS[kind as keyof typeof TREE_PRESETS] });
       return;
     }
     const values = kind === 'Duplicates'

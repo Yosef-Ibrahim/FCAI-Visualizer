@@ -12,7 +12,7 @@ import { graphNodes } from './utils/parsing';
  */
 export function useCompare() {
   const state = useCompareStore();
-  const group = GROUPS[/** @type {keyof typeof GROUPS} */ (state.groupKey)];
+  const group = GROUPS[state.groupKey as keyof typeof GROUPS] as { category: string; defaults: readonly string[]; ids?: readonly string[]; input?: string };
   const total = state.session
     ? Math.max(...state.session.map((/** @type {any} */ run) => run.steps.length))
     : 0;
