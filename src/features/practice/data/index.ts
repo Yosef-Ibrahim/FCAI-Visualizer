@@ -152,7 +152,7 @@ export function buildSessionPool(questions, difficulty = 'mixed') {
  * (oldest first) only if the requested length needs them. Difficulty stays
  * strict, so the session length is capped by the level's available pool.
  */
-export function selectSessionQuestions(questions, options = {}) {
+export function selectSessionQuestions(questions, options: { limit?: number; difficulty?: string; seenIds?: Iterable<string>; [key: string]: unknown } = {}) {
   const { limit = Infinity, difficulty = 'mixed', seenIds = [] } = options;
   const pool = buildSessionPool(questions, difficulty);
   const seen = new Set(seenIds);

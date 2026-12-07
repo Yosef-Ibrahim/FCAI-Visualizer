@@ -1,3 +1,24 @@
+export interface Bucket {
+  index: number;
+  state?: string;
+  key?: number | null;
+  chain?: number[];
+}
+
+export type OpenBucket = Bucket;
+export type ChainBucket = Bucket;
+
+export interface HashTableState {
+  strategy: string;
+  capacity: number;
+  buckets: Bucket[];
+  [key: string]: unknown;
+}
+
+export interface HashStep {
+  [key: string]: unknown;
+}
+
 // @ts-check
 
 // ── Table state, metrics and trace steps ────────────────────────────────────
@@ -82,7 +103,7 @@ import {
  * @param {string} [strategy]
  * @returns {HashTableState}
  */
-export function createTable(size = DEFAULT_TABLE_SIZE, strategy = 'linear') {
+export function createTable(size = DEFAULT_TABLE_SIZE, strategy = 'linear'): HashTableState {
   const safeStrategy = HASH_STRATEGIES.includes(strategy) ? strategy : 'linear';
   const capacity = isPrime(size) ? size : DEFAULT_TABLE_SIZE;
   /** @type {Bucket[]} */

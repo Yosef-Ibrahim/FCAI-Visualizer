@@ -250,7 +250,7 @@ export const SCHEDULING_PRESETS = {
 };
 
 /** @param {unknown} value @param {number} fallback @param {number} min @param {number} [max] */
-function toClampedInt(value, fallback, min, max) {
+function toClampedInt(value: unknown, fallback: number, min: number, max = Number.MAX_SAFE_INTEGER) {
   if (value === '' || value === null || value === undefined) return fallback;
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return fallback;
@@ -496,8 +496,8 @@ function randInt(min, max, rng = Math.random) {
  * @param {number} [count]
  * @param {{ rng?: () => number, quantum?: number, preemptive?: boolean, mlfqQuanta?: [number, number] }} [options]
  */
-export function generateRandomWorkload(algoId = 'fcfs', count = 4, options = {}) {
-  const rng = typeof options.rng === 'function' ? options.rng : Math.random;
+export function generateRandomWorkload(algoId = 'fcfs', count = 4, options: Record<string, unknown> = {}) {
+  const rng = (typeof options.rng === 'function' ? options.rng : Math.random) as () => number;
   const safeCount = Math.min(MAX_PROCESSES, Math.max(2, Math.floor(Number(count) || 4)));
   const isMlfq = algoId === 'mlfq';
   const isMlq = algoId === 'mlq';
@@ -638,8 +638,8 @@ export function runSimulation(rawInput, strategy) {
     running: null,
     runningLevel: 0,
     queues: strategy.createQueues(),
-    push: () => {},
-    completeRunning: () => {},
+    push: (() => {}) as (spec: Record<string, unknown>) => void,
+    completeRunning: (() => {}) as (p: Record<string, unknown>) => void,
   };
 
   const readyQueues = () => strategy.readyQueues(ctx);

@@ -54,7 +54,7 @@ export default function TopicCard({ topic, index = 0 }) {
         {t(`catalog:topic.${topic.id}.description`)}
       </p>
       <div className="mt-3 mb-[11px] flex flex-wrap gap-[5px]">
-        {t(`catalog:topic.${topic.id}.tags`, { returnObjects: true }).map((tag) => (
+        {(t(`catalog:topic.${topic.id}.tags`, { returnObjects: true }) as unknown as string[]).map((tag) => (
           <span key={tag} className={TAG_CLASS}>{tag}</span>
         ))}
       </div>

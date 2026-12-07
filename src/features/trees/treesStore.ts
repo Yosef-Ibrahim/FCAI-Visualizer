@@ -74,11 +74,12 @@ function emptyTree(type, order, intervalStrategy = 'avl') {
   return ENGINES[type].createTree();
 }
 
-function error(key, params) {
+function error(key: string, params?: Record<string, unknown>) {
   return { error: { key, params } };
 }
 
-function parseNumbers(input, type) {
+interface TreeParseResult { error?: { key: string; params?: Record<string, unknown> }; values?: number[]; words?: string[]; intervals?: Array<{ start: number; end: number }>; value?: string | number; }
+function parseNumbers(input: string, type: string): TreeParseResult {
   const tokens = input.split(/[\s,;]+/u).map((token) => token.trim()).filter(Boolean);
   if (!tokens.length) return error('trees:visualizer.notice.emptyInput');
   if (tokens.length > MAX_BATCH) {
@@ -98,7 +99,7 @@ function parseNumbers(input, type) {
   return { values };
 }
 
-function parseWords(input) {
+function parseWords(input: string): TreeParseResult {
   const words = input.split(/\r?\n/u).map((word) => word.trim()).filter(Boolean);
   if (!words.length) return error('trees:visualizer.notice.emptyInput');
   if (words.length > MAX_BATCH) {
@@ -113,7 +114,7 @@ function parseWords(input) {
   return { words };
 }
 
-function parseIntervals(input, single = false) {
+function parseIntervals(input: string, single = false): TreeParseResult {
   const lines = input.split(/\r?\n/u).map((line) => line.trim()).filter(Boolean);
   if (!lines.length) return error('trees:visualizer.notice.emptyInput');
   if (single && lines.length !== 1) return error('trees:visualizer.notice.singleInterval');
@@ -220,17 +221,22 @@ export interface TreesStoreState {
   setIntervalQueryMode: (mode: string) => void;
   setCodeOpen: (open: boolean) => void;
   run: () => void;
-  runTraversal: () => void;
-  randomize: () => void;
-  clear: () => void;
-  play: () => void;
-  pause: () => void;
+  runTraversal?: () => void;
+  randomize?: () => void;
+  clear?: () => void;
+  play?: () => void;
+  pause?: () => void;
   togglePlay: () => void;
-  nextStep: () => void;
-  prevStep: () => void;
+  nextStep?: () => void;
+  prevStep?: () => void;
   seek: (idx: number) => void;
   resetPlayback: () => void;
-  initialize: (type?: string) => void;
+  initialize?: (type?: string) => void;
+  clearTree: (...args: unknown[]) => unknown;
+  next: (...args: unknown[]) => unknown;
+  prev: (...args: unknown[]) => unknown;
+  runOrdered: (...args: unknown[]) => unknown;
+  runSample: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
 

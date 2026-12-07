@@ -100,7 +100,7 @@ function QuestionnaireChoice({
   children,
   className,
   ...props
-}: React.HTMLAttributes<HTMLElement>) {
+}: React.ComponentProps<typeof QuestionnairePrimitive.Choice>) {
   return (
     <QuestionnairePrimitive.Choice
       data-slot="questionnaire-choice"

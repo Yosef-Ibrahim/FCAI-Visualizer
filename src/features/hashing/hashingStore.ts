@@ -1,3 +1,4 @@
+import type { HashTableState } from './engine/table';
 // @ts-check
 
 import { create } from 'zustand';
@@ -102,7 +103,7 @@ function seedTable() {
 export interface HashingStoreState {
   strategy: string;
   tableSize: number;
-  table: Record<string, unknown>;
+  table: HashTableState;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;
@@ -118,20 +119,25 @@ export interface HashingStoreState {
   setOperation: (operation: string) => void;
   setDraft: (value: string) => void;
   runKeyOperation: (operation?: string, rawKey?: string | number) => unknown;
-  runResize: () => unknown;
-  randomize: () => void;
-  clear: () => void;
-  play: () => void;
-  pause: () => void;
+  runResize?: () => unknown;
+  randomize?: () => void;
+  clear?: () => void;
+  play?: () => void;
+  pause?: () => void;
   togglePlay: () => void;
-  nextStep: () => void;
-  prevStep: () => void;
+  nextStep?: () => void;
+  prevStep?: () => void;
   seek: (idx: number) => void;
   resetPlayback: () => void;
   setSpeed: (speed: number) => void;
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
-  initialize: (strategy?: string) => void;
+  initialize?: (strategy?: string) => void;
+  clearTable: (...args: unknown[]) => unknown;
+  next: (...args: unknown[]) => unknown;
+  prev: (...args: unknown[]) => unknown;
+  runRehash: (...args: unknown[]) => unknown;
+  runSample: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
 

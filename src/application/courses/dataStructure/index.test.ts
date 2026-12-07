@@ -43,9 +43,9 @@ describe('Data Structure Abstract Factory', () => {
   });
 
   it('maps linked-list aliases to the right engine variant', () => {
-    expect(dataStructureCourseFactory.createItem('doubly-ll').createEngine().variant).toBe('doubly');
-    expect(dataStructureCourseFactory.createItem('circular-ll').createEngine().variant).toBe('circular');
-    expect(dataStructureCourseFactory.createItem('ordered-ll').createEngine().variant).toBe('ordered');
+    expect((dataStructureCourseFactory.createItem('doubly-ll').createEngine() as { variant: string }).variant).toBe('doubly');
+    expect((dataStructureCourseFactory.createItem('circular-ll').createEngine() as { variant: string }).variant).toBe('circular');
+    expect((dataStructureCourseFactory.createItem('ordered-ll').createEngine() as { variant: string }).variant).toBe('ordered');
     expect(dataStructureCourseFactory.createItem('linkedlist').createEngine().variant).toBe('singly');
   });
 

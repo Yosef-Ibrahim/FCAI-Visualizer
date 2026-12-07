@@ -50,8 +50,8 @@ const GRAPH_CONCEPTS = [
   { lvl: 'medium', q: 'What does a depth-first traversal of a tree produce?', a: 'A pre-order-like visit sequence', d: ['A level-order sequence', 'An ascending order always', 'A sorted order always'], e: 'DFS visits a node then explores its children deeply.' },
 ];
 
-function buildAdjacency(vertices, edges) {
-  const map = new Map(vertices.map((vertex) => [vertex, []]));
+function buildAdjacency(vertices: string[], edges: Array<[string, string]>) {
+  const map = new Map<string, string[]>(vertices.map((vertex) => [vertex, []]));
   for (const [a, b] of edges) {
     map.get(a).push(b);
     map.get(b).push(a);

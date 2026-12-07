@@ -92,14 +92,14 @@ export interface SuffixStoreState {
   draft: string;
   pattern: string;
   mode: string;
-  build: Record<string, unknown>;
+  build: { steps: Array<Record<string, unknown>>; [key: string]: unknown };
   search: Record<string, unknown> | null;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;
   speed: number;
-  error: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
-  patternError: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  error: { key?: string; params?: Record<string, unknown>; msg?: string; maxLen?: number; [key: string]: unknown } | null;
+  patternError: { key?: string; params?: Record<string, unknown>; msg?: string; maxLen?: number; [key: string]: unknown } | null;
   codeOpen: boolean;
   compactLabels: boolean;
   load: (structure: string, rawText?: string) => void;

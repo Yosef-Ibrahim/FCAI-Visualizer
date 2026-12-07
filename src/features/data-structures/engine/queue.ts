@@ -1,3 +1,4 @@
+export interface DsCommandResult<T = { values: number[]; capacity?: number; [key: string]: unknown }> { state: T; steps: Array<Record<string, unknown>>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
 // @ts-check
 
 import { failure, makeStep, normalizeValue, snapshot } from './trace';
@@ -65,7 +66,7 @@ export const queueCode = {
  * @param {QueueState} state
  * @param {{ value?: unknown }} command
  */
-export function enqueue(state, command = {}) {
+export function enqueue(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -127,7 +128,7 @@ export function enqueue(state, command = {}) {
  *
  * @param {QueueState} state
  */
-export function dequeue(state) {
+export function dequeue(state): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Queue underflow: the queue is empty');
@@ -188,7 +189,7 @@ export function dequeue(state) {
  *
  * @param {QueueState} state
  */
-export function peek(state) {
+export function peek(state): DsCommandResult {
   if (state.values.length === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Queue underflow: the queue is empty');
   }
@@ -232,7 +233,7 @@ export function peek(state) {
  * @param {QueueState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command = {}) {
+export function randomFill(state, command: { value?: unknown; index?: unknown; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(QUEUE_CAPACITY, Number(command.count) || 5));
   const random = command.random ?? Math.random;
   const values = Array.from({ length: count }, () => String(Math.floor(random() * 90) + 10));
@@ -255,7 +256,7 @@ export function randomFill(state, command = {}) {
 /**
  * Removes every queued value.
  */
-export function clear() {
+export function clear(): DsCommandResult {
   return {
     state: { values: [] },
     steps: [

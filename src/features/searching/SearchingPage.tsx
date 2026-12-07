@@ -131,7 +131,7 @@ export default function Searching() {
     ? Object.fromEntries(
         Object.entries(metadata.codeSnippets).map(([codeLang, lines]) => [
           codeLang,
-          lines.join('\n'),
+          (Array.isArray(lines) ? lines.join('\n') : String(lines ?? "")),
         ]),
       )
     : null;

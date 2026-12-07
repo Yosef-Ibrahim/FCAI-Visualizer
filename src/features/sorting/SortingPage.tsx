@@ -131,7 +131,7 @@ export default function Sorting() {
       ? Object.fromEntries(
         Object.entries(metadata.codeSnippets).map(([language, lines]) => [
           language,
-          lines.join('\n'),
+          (Array.isArray(lines) ? lines.join('\n') : String(lines ?? "")),
         ]),
       )
       : null),

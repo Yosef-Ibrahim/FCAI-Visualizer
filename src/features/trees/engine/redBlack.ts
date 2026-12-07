@@ -21,7 +21,8 @@ function colorOf(node) {
   return node ? node.color : BLACK;
 }
 
-function roleValues({ current, parent, grandparent, uncle, sibling, nearChild, farChild }) {
+interface RBNodeLike { value: number; left?: RBNodeLike | null; right?: RBNodeLike | null; color?: string; parent?: RBNodeLike | null; [key: string]: unknown }
+function roleValues({ current, parent, grandparent, uncle, sibling, nearChild, farChild }: { current?: RBNodeLike | null; parent?: RBNodeLike | null; grandparent?: RBNodeLike | null; uncle?: RBNodeLike | null; sibling?: RBNodeLike | null; nearChild?: RBNodeLike | null; farChild?: RBNodeLike | null }) {
   return Object.fromEntries(
     Object.entries({ current, parent, grandparent, uncle, sibling, nearChild, farChild })
       .map(([role, node]) => [role, node ? node.value : null]),

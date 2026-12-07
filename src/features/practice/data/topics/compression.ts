@@ -68,7 +68,7 @@ const COMPRESSION_CONCEPTS = [
   { lvl: 'medium', q: 'What does decompression of lossy data produce?', a: 'An approximation of the original', d: ['The exact original', 'A larger file than the original always', 'A compressed file'], e: 'Discarded information cannot be recovered.' },
 ];
 
-function huffman(frequencies) {
+function huffman(frequencies: Record<string, number>) {
   const nodes = Object.entries(frequencies).map(([symbol, weight]) => ({ symbol, weight, left: null, right: null }));
   while (nodes.length > 1) {
     nodes.sort((a, b) => a.weight - b.weight || String(a.symbol).localeCompare(String(b.symbol)));

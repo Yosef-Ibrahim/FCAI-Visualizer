@@ -13,7 +13,7 @@ export interface AlgorithmComplexity {
 
 export type CodeSnippets = Record<string, string | string[]>;
 
-export type AlgorithmExplanation = string | Record<string, unknown>;
+export type AlgorithmExplanation = string | { title?: string; summary?: string; body?: string; keyPoints?: string[]; formulas?: string[]; pros?: string[]; cons?: string[]; [key: string]: unknown };
 
 export class Algorithm {
   constructor() {

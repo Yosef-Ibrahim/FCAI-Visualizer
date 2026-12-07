@@ -1,4 +1,6 @@
+import type { HashStep, HashTableState } from './table';
 export interface HashOperationResult {
+  reason?: string;
   ok: boolean;
   errorKey?: string;
   inserted?: boolean;
@@ -92,7 +94,7 @@ export {
  * @param {unknown} rawKey
  * @returns {{ ok: true, value: number } | { ok: false, errorKey: string, steps: HashStep[], table: HashTableState }}
  */
-function validate(table, rawKey) {
+function validate(table: HashTableState, rawKey: unknown): { ok: true; value: number } | { ok: false; errorKey: string; steps: HashStep[]; table: HashTableState } {
   const parsed = parseHashKey(rawKey);
   if (!parsed.ok) {
     return { ok: false as const, errorKey: (parsed as { ok: false; errorKey: string }).errorKey, steps: [] as HashStep[], table };
@@ -111,8 +113,8 @@ export function insert(table: HashTableState, rawKey: unknown): HashOperationRes
   const parsed = validate(table, rawKey);
   if (!parsed.ok) return parsed as { ok: true; value: number };
   return table.strategy === 'chaining'
-    ? chainInsert(table, parsed.value)
-    : openInsert(table, parsed.value);
+    ? (chainInsert(table, parsed.value) as HashOperationResult)
+    : (openInsert(table, parsed.value) as HashOperationResult);
 }
 
 /**
@@ -126,8 +128,8 @@ export function search(table: HashTableState, rawKey: unknown): HashOperationRes
   const parsed = validate(table, rawKey);
   if (!parsed.ok) return parsed as { ok: true; value: number };
   return table.strategy === 'chaining'
-    ? chainSearch(table, parsed.value)
-    : openSearch(table, parsed.value);
+    ? (chainSearch(table, parsed.value) as HashOperationResult)
+    : (openSearch(table, parsed.value) as HashOperationResult);
 }
 
 /**
@@ -141,8 +143,8 @@ export function remove(table: HashTableState, rawKey: unknown): HashOperationRes
   const parsed = validate(table, rawKey);
   if (!parsed.ok) return parsed as { ok: true; value: number };
   return table.strategy === 'chaining'
-    ? chainRemove(table, parsed.value)
-    : openRemove(table, parsed.value);
+    ? (chainRemove(table, parsed.value) as HashOperationResult)
+    : (openRemove(table, parsed.value) as HashOperationResult);
 }
 
 /**

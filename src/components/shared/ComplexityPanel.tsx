@@ -9,7 +9,8 @@ const COMPACT_LABEL_CLASS = 'text-muted-foreground';
 const COMPACT_VALUE_CLASS = 'font-semibold text-[var(--accent3)] [font-family:var(--font-mono)]';
 
 /** @param {{ complexity?: object, algoId?: string, compact?: boolean }} props */
-export default function ComplexityPanel({ complexity, algoId, compact = false }) {
+export interface ComplexityPanelProps { complexity?: { best?: string; avg?: string; average?: string; worst?: string; space?: string; note?: string; stable?: string; [key: string]: unknown } | null; algoId?: string; compact?: boolean; }
+export default function ComplexityPanel({ complexity, algoId, compact = false }: ComplexityPanelProps) {
   const t = useT();
   if (!complexity) return null;
 

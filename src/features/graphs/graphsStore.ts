@@ -150,6 +150,13 @@ export interface GraphsStoreState {
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
   initialize: (algo?: string) => void;
+  clearAllEdges: (...args: unknown[]) => unknown;
+  clearSelection: (...args: unknown[]) => unknown;
+  createNewGraph: (...args: unknown[]) => unknown;
+  next: (...args: unknown[]) => unknown;
+  prev: (...args: unknown[]) => unknown;
+  resetAll: (...args: unknown[]) => unknown;
+  selectNode: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
 

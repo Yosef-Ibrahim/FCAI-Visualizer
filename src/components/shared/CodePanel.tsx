@@ -19,7 +19,8 @@ const LANG_LABELS = {
   csharp: 'C#',
 };
 
-export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 'js', setLang, tabClassName }) {
+export interface CodePanelProps { codeByLang?: Record<string, string>; codeSnippet?: string; activeLine?: number; lang?: string; setLang?: (next: string) => void; tabClassName?: string; }
+export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 'js', setLang, tabClassName }: CodePanelProps) {
   const t = useT();
   // Tabs follow data: only offer languages this algorithm actually has snippets for.
   const availableLangs = codeByLang

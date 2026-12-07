@@ -83,7 +83,7 @@ const MESSAGES = {
   deleted: (word) => `“${word}” has been deleted from the trie.`,
 };
 
-function emit(steps, tree, kind, word, details = {}) {
+function emit(steps, tree, kind, word, details: Record<string, unknown> = {}) {
   insertStep(steps, {
     kind,
     word,

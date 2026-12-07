@@ -11,7 +11,7 @@ import { DEFAULT_SPEED, SPEED_DELAYS, useDataStructuresStore } from './dataStruc
  * @param {{ structureId?: string, variant?: string }} route
  * @returns {{ structureId: string, variant: string, basePath: string }}
  */
-export function useDataStructures(route = {}) {
+export function useDataStructures(route : { structureId?: string; variant?: string } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
   const hasMounted = useRef(false);

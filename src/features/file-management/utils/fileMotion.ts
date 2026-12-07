@@ -29,7 +29,7 @@ export function rowTransition(speed, reduceMotion) {
   if (reduceMotion) return { duration: 0 };
   const scale = speedScale(speed);
   return {
-    type: 'spring',
+    type: 'spring' as const,
     stiffness: 420 * scale,
     damping: 34 * Math.sqrt(scale),
     mass: 0.65,
@@ -51,7 +51,7 @@ export function odometerTransition(speed, reduceMotion) {
   const scale = speedScale(speed);
   return {
     duration: Math.max(0.14, 0.24 / scale),
-    ease: [0.22, 1, 0.36, 1],
+    ease: [0.22, 1, 0.36, 1] as const,
   };
 }
 
@@ -70,7 +70,7 @@ export function arrowDrawTransition(hopIndex, speed, reduceMotion) {
     pathLength: {
       duration: Math.max(0.16, 0.34 / scale),
       delay: (Math.min(hopIndex, 5) * 0.07) / scale,
-      ease: [0.22, 1, 0.36, 1],
+      ease: [0.22, 1, 0.36, 1] as const,
     },
     opacity: {
       duration: Math.max(0.1, 0.16 / scale),
@@ -92,6 +92,6 @@ export function byteSweepTransition(ioRank, speed, reduceMotion) {
   return {
     duration: Math.max(0.12, 0.22 / scale),
     delay: (Math.min(ioRank, 28) * 0.014) / scale,
-    ease: [0.22, 1, 0.36, 1],
+    ease: [0.22, 1, 0.36, 1] as const,
   };
 }

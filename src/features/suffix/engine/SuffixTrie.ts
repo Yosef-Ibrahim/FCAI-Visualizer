@@ -14,7 +14,7 @@ function createNode(id, char, depth) {
     char,
     depth,
     suffixIndex: null,
-    children: new Map(),
+    children: new Map<string, Record<string, unknown>>(),
   };
 }
 

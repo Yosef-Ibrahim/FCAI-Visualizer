@@ -227,8 +227,8 @@ export interface CompressionStoreState {
   algoId: string;
   input: Record<string, unknown>;
   params: Record<string, unknown>;
-  result: Record<string, unknown> | null;
-  decoded: Record<string, unknown> | null;
+  result: { originalBits?: number; compressedBits?: number; frequencies?: Record<string, number>; entropy?: number; sampleCount?: number; blockCount?: number; metrics?: Record<string, number>; summary?: Record<string, unknown>; table?: Record<string, string>; [key: string]: unknown } | null;
+  decoded: { text?: string; tokens?: unknown[]; samples?: number[]; length?: number; [key: string]: unknown } | null;
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;
@@ -236,7 +236,7 @@ export interface CompressionStoreState {
   lang: string;
   reducedMotion: boolean;
   codeOpen: boolean;
-  error: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  error: { key?: string; params?: Record<string, unknown>; msg?: string; detail?: string; [key: string]: unknown } | null;
   setPart: (part: string) => void;
   selectAlgorithm: (algoId: string) => void;
   selectGroup: (groupId: string) => void;

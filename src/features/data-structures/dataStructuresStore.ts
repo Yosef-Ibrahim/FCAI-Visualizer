@@ -168,7 +168,7 @@ export interface DataStructuresStoreState {
   structureId: string;
   variant: string;
   operation: string;
-  state: Record<string, unknown>;
+  state: { values: number[]; variant?: string; [key: string]: unknown };
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;
@@ -183,18 +183,25 @@ export interface DataStructuresStoreState {
   setDraft: (field: string, value: string) => void;
   initialize: (structureId?: string, variant?: string) => void;
   setVariant: (variant: string) => void;
-  randomize: () => void;
+  randomize?: () => void;
   clear: () => void;
   play: () => void;
   pause: () => void;
   togglePlay: () => void;
-  nextStep: () => void;
-  prevStep: () => void;
+  nextStep?: () => void;
+  prevStep?: () => void;
   seek: (idx: number) => void;
-  resetPlayback: () => void;
+  resetPlayback?: () => void;
   setSpeed: (speed: number) => void;
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
+  next: (...args: unknown[]) => unknown;
+  prev: (...args: unknown[]) => unknown;
+  randomFill: (...args: unknown[]) => unknown;
+  reset: (...args: unknown[]) => unknown;
+  resetAll: (...args: unknown[]) => unknown;
+  selectStructure: (...args: unknown[]) => unknown;
+  toggleCode: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
 

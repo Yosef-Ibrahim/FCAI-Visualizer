@@ -175,6 +175,7 @@ export interface FileManagementStoreState {
   setSpeed: (speed: number) => void;
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
+  resetPreset: (...args: unknown[]) => unknown;
   [key: string]: unknown;
 }
 

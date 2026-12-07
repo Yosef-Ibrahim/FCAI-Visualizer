@@ -104,7 +104,7 @@ export interface CompareStoreState {
   playing: boolean;
   speed: number;
   tick: number;
-  session: Record<string, unknown> | null;
+  session: Array<{ algorithm: { id: string; name: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; target?: number | null; [key: string]: unknown }> | null;
   error: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
   invalidate: () => void;
   setGroup: (groupKey: string) => void;

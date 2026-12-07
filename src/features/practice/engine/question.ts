@@ -33,7 +33,7 @@ const LETTERS = Object.freeze(['A', 'B', 'C', 'D']);
  * @param {Partial<Question> & { subtopic?: string|null }} [raw]
  * @returns {Question}
  */
-export function createQuestion(raw = {}) {
+export function createQuestion(raw: Record<string, unknown> = {}) {
   const topic = String(raw.topic ?? '');
   const options = Array.isArray(raw.options) ? raw.options.map(String) : [];
   const tags = Array.isArray(raw.tags) ? raw.tags.map(String) : [];

@@ -23,7 +23,7 @@ function store() {
 
 beforeEach(() => {
   usePracticeStore.setState(initialPracticeState());
-  globalThis.localStorage = {
+  (globalThis as Record<string, unknown>).localStorage = {
     data: new Map(),
     getItem(key) { return this.data.has(key) ? this.data.get(key) : null; },
     setItem(key, value) { this.data.set(key, String(value)); },

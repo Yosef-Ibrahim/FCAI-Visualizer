@@ -118,7 +118,7 @@ const AVAIL_DASH = Object.freeze({ strokeLen: 5, nonStrokeLen: 3 });
 function assignAvailLanes(availArrows, slots) {
   if (!availArrows.length) return { arrows: [], laneCount: 0 };
 
-  const rowByOffset = new Map(slots.map((slot, idx) => [slot.offset, idx]));
+  const rowByOffset = new Map<number, number>(slots.map((slot: { offset: number }, idx: number) => [slot.offset, idx]));
   const internal = availArrows
     .filter((arrow) => arrow.kind === 'avail-next')
     .map((arrow) => {

@@ -108,13 +108,13 @@ export interface AlgorithmDesignStoreState {
   family: string;
   algoId: string;
   formByAlgo: Record<string, Record<string, string>>;
-  steps: Array<Record<string, unknown>>;
+  steps: Array<{ phase?: string; kind?: string; recurrenceText?: string; summary?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; [key: string]: unknown }; rowLabels?: unknown[]; colLabels?: unknown[]; dp?: { phase?: string; recurrenceText?: string; summary?: string; [key: string]: unknown }; greedy?: { kind?: string; phase?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; totalWeight?: number; maxCapacity?: number; usedCoins?: number; target?: number; [key: string]: unknown }; [key: string]: unknown }; result?: Record<string, unknown>; optimalComparison?: Record<string, unknown>; [key: string]: unknown }>;
   stepIdx: number;
   playing: boolean;
   speed: number;
   lang: string;
   codeOpen: boolean;
-  error: { key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  error: string | { key?: string; params?: Record<string, unknown>; msg?: string } | null;
   inspectedCell: Record<string, unknown> | null;
   load: (family: string, requestedId?: string | null) => void;
   selectAlgo: (id: string) => boolean;

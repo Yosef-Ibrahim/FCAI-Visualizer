@@ -119,7 +119,7 @@ export function getStructureSpec(rawId, variant) {
  * @param {string} [rawId]
  * @param {string} [variant]
  */
-export function createStructureEngine(rawId, variant) {
+export function createStructureEngine(rawId: string, variant?: string) {
   const { spec, id, variant: activeVariant, algorithmId } = getStructureSpec(rawId, variant);
   return Object.freeze({
     id,

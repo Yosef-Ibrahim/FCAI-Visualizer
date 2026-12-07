@@ -110,7 +110,7 @@ export default function AdvancedCodeWorkbench({ structure, activeStep, execution
                 });
               }}
             >
-              {Object.entries(data.helpers).map(([key, item]) => (
+              {Object.entries(data.helpers as Record<string, { label?: string }>).map(([key, item]) => (
                 <option key={key} value={key}>{item.label}</option>
               ))}
             </select>
