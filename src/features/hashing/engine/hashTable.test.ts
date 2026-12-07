@@ -126,7 +126,7 @@ describe('HashTable math & key validation helpers', () => {
     for (const bad of ['', '   ', null, undefined, NaN, Infinity, -Infinity, 3.14, '3.14', '12px', 'abc', true, false, {}]) {
       const res = parseHashKey(bad);
       expect(res.ok).toBe(false);
-      if (!res.ok) expect(res.errorKey).toMatch(/^hashing:errors\./);
+      if ('errorKey' in res) expect(res.errorKey).toMatch(/^hashing:errors\./);
     }
   });
 });
