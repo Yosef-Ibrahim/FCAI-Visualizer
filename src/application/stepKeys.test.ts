@@ -5,11 +5,11 @@ import {
   compressHuffman,
   compressModifiedHuffman,
   compressAdaptiveHuffman,
-} from '../features/compression/engine/huffman.js';
-import { compressArithmetic } from '../features/compression/engine/arithmetic.js';
-import { compressLZ77 } from '../features/compression/engine/lz77.js';
-import { compressLZ78, compressLZW } from '../features/compression/engine/dictionary.js';
-import { compressDPCM, compressLinearPrediction, compressDCT } from '../features/compression/engine/lossy.js';
+} from '../features/compression/engine/huffman';
+import { compressArithmetic } from '../features/compression/engine/arithmetic';
+import { compressLZ77 } from '../features/compression/engine/lz77';
+import { compressLZ78, compressLZW } from '../features/compression/engine/dictionary';
+import { compressDPCM, compressLinearPrediction, compressDCT } from '../features/compression/engine/lossy';
 import {
   createTable,
   insert as insertHashKey,
@@ -17,9 +17,9 @@ import {
   resize as resizeHashTable,
   search as searchHashKey,
 } from '../features/hashing/engine/index';
-import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie.js';
-import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray.js';
-import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree.js';
+import { buildSuffixTrie, searchSuffixTrie } from '../features/suffix/engine/SuffixTrie';
+import { buildSuffixArray, searchSuffixArray } from '../features/suffix/engine/SuffixArray';
+import { buildSuffixTree, searchSuffixTree } from '../features/suffix/engine/SuffixTree';
 import {
   coalesceAvail,
   compactFile,
@@ -33,7 +33,7 @@ import {
   setBinding,
   setRemainderPolicy,
   updateRecord,
-} from '../features/file-management/engine/index.js';
+} from '../features/file-management/engine/index';
 
 // `npm run i18n:check` compares the locale bundles with each other. It does
 // not check the other direction: that the keys the code actually emits exist

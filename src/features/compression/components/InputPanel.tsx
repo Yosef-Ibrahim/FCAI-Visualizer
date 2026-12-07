@@ -1,0 +1,434 @@
+// @ts-check
+
+import { Play, RotateCcw } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
+import { useT } from '@/hooks/useT';
+import { useLocale } from '@/hooks/useLocale';
+import { formatNumber } from '@/i18n/format';
+import { LZ77_LIMITS, TEXT_LIMITS, WAVEFORM_LIMITS, IMAGE_LIMITS, QUALITY_LIMITS } from '../engine/limits';
+import { IMAGE_PRESETS } from '../engine/media/image';
+import { WAVEFORM_PRESETS } from '../engine/media/waveform';
+
+const SIGNAL_COUNT_STEPS = [16, 32, 64, 128, 256, 512, 1024, 2048];
+const IMAGE_SIZES = [8, 16, 32, 64];
+
+/**
+ * @param {object} props
+ * @param {string} props.algoId
+ * @param {string} props.inputKind
+ * @param {object} props.input
+ * @param {object} props.params
+ * @param {string} props.mediaPreset
+ * @param {{ key: string }|null} props.error
+ * @param {(field: string, value: unknown) => void} props.onField
+ * @param {(field: string, value: unknown) => void} props.onParam
+ * @param {(preset: string) => void} props.onMediaPreset
+ * @param {(source: string) => void} props.onSource
+ * @param {(count: number) => void} props.onSampleCount
+ * @param {(size: number) => void} props.onImageSize
+ * @param {() => void} props.onRun
+ * @param {() => void} props.onReset
+ */
+export default function InputPanel({
+  algoId,
+  inputKind,
+  input,
+  params,
+  mediaPreset,
+  error,
+  onField,
+  onParam,
+  onMediaPreset,
+  onSource,
+  onSampleCount,
+  onImageSize,
+  onRun,
+  onReset,
+}) {
+  const t = useT();
+  const { locale } = useLocale();
+  const textLength = Array.from(String(input.text ?? '')).length;
+
+  return (
+    <section className="cx-rail-card" aria-labelledby="cx-input-title">
+      <div className="cx-rail-card__head">
+        <h2 id="cx-input-title">{t('compression:visualizer.input.title')}</h2>
+        <span className="cx-limit-chip">
+          {inputKind === 'signal'
+            ? t('compression:visualizer.input.sampleLimit', { max: formatNumber(WAVEFORM_LIMITS.maxSamples, locale) })
+            : inputKind === 'dct'
+              ? t('compression:visualizer.input.imageLimit', { max: IMAGE_LIMITS.maxSize })
+              : t('compression:visualizer.input.textLimit', { max: TEXT_LIMITS.maxTextLength })}
+        </span>
+      </div>
+
+      {inputKind === 'text' ? (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.text')}</span>
+          <textarea
+            className="cx-textarea"
+            rows={3}
+            value={input.text ?? ''}
+            onChange={(event) => onField('text', event.target.value)}
+            aria-describedby="cx-text-count"
+          />
+          <span id="cx-text-count" className={`cx-field__hint${textLength > TEXT_LIMITS.maxTextLength ? ' is-error' : ''}`}>
+            {t('compression:visualizer.input.characters', {
+              count: textLength,
+              max: formatNumber(TEXT_LIMITS.maxTextLength, locale),
+            })}
+          </span>
+        </label>
+      ) : null}
+
+      {inputKind === 'lz77' ? (
+        <>
+          <label className="cx-field">
+            <span className="cx-field__label">{t('compression:visualizer.input.text')}</span>
+            <textarea
+              className="cx-textarea"
+              rows={3}
+              value={input.text ?? ''}
+              onChange={(event) => onField('text', event.target.value)}
+              aria-describedby="cx-text-count"
+            />
+            <span id="cx-text-count" className={`cx-field__hint${textLength > LZ77_LIMITS.maxInputLength ? ' is-error' : ''}`}>
+              {t('compression:visualizer.input.characters', {
+                count: textLength,
+                max: formatNumber(LZ77_LIMITS.maxInputLength, locale),
+              })}
+            </span>
+          </label>
+          <div className="cx-field-row">
+            <label className="cx-field">
+              <span className="cx-field__label">{t('compression:visualizer.input.search')}</span>
+              <Input
+                type="number"
+                min={1}
+                max={LZ77_LIMITS.maxWindowSize}
+                value={input.search ?? 5}
+                onChange={(event) => onField('search', Number(event.target.value))}
+              />
+            </label>
+            <label className="cx-field">
+              <span className="cx-field__label">{t('compression:visualizer.input.lookahead')}</span>
+              <Input
+                type="number"
+                min={1}
+                max={LZ77_LIMITS.maxWindowSize}
+                value={input.lookahead ?? 5}
+                onChange={(event) => onField('lookahead', Number(event.target.value))}
+              />
+            </label>
+          </div>
+          <p className="cx-field__hint">{t('compression:visualizer.input.windowHint', { max: LZ77_LIMITS.maxWindowSize })}</p>
+        </>
+      ) : null}
+
+      {algoId === 'arithmetic' ? (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.frequencies')}</span>
+          <textarea
+            className="cx-textarea cx-textarea--code"
+            rows={2}
+            dir="ltr"
+            value={input.frequenciesText ?? ''}
+            onChange={(event) => onField('frequenciesText', event.target.value)}
+          />
+          <span className="cx-field__hint">{t('compression:visualizer.input.frequenciesHint')}</span>
+        </label>
+      ) : null}
+
+      {algoId === 'modifiedHuffman' ? (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.threshold')}</span>
+          <Input
+            type="number"
+            min={0}
+            max={1}
+            step={0.01}
+            value={input.threshold ?? 0.05}
+            onChange={(event) => onField('threshold', Number(event.target.value))}
+          />
+          <span className="cx-field__hint">{t('catalog:compression.visualizer.thresholdHelp')}</span>
+        </label>
+      ) : null}
+
+      {inputKind === 'signal' ? (
+        <SignalFields
+          input={input}
+          params={params}
+          algoId={algoId}
+          mediaPreset={mediaPreset}
+          onMediaPreset={onMediaPreset}
+          onSource={onSource}
+          onSampleCount={onSampleCount}
+          onField={onField}
+          onParam={onParam}
+        />
+      ) : null}
+
+      {inputKind === 'dct' ? (
+        <DctFields
+          input={input}
+          params={params}
+          mediaPreset={mediaPreset}
+          onMediaPreset={onMediaPreset}
+          onSource={onSource}
+          onImageSize={onImageSize}
+          onField={onField}
+          onParam={onParam}
+        />
+      ) : null}
+
+      <div className="cx-rail-card__actions">
+        <Button type="button" size="sm" onClick={onRun}>
+          <Play />
+          {t('compression:visualizer.input.run')}
+        </Button>
+        <Button type="button" size="sm" variant="outline" onClick={onReset}>
+          <RotateCcw />
+          {t('compression:visualizer.input.reset')}
+        </Button>
+      </div>
+
+      {error ? (
+        <p className="cx-error" role="alert">
+          {t(`compression:errors.${error.key}`)}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
+function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSource, onSampleCount, onField, onParam }) {
+  const t = useT();
+  const { locale } = useLocale();
+  const source = input.source ?? 'preset';
+  const count = Number(input.count) || 64;
+
+  return (
+    <>
+      <div className="cx-field">
+        <span className="cx-field__label">{t('compression:visualizer.input.signalSource')}</span>
+        <ToggleGroup
+          type="single"
+          value={source}
+          onValueChange={(value) => { if (value) onSource(value); }}
+          variant="outline"
+          size="sm"
+          aria-label={t('compression:visualizer.input.signalSource')}
+          className="cx-segmented"
+        >
+          <ToggleGroupItem value="preset">{t('compression:visualizer.input.sourcePreset')}</ToggleGroupItem>
+          <ToggleGroupItem value="custom">{t('compression:visualizer.input.sourceCustom')}</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+
+      {source === 'preset' ? (
+        <>
+          <div className="cx-field">
+            <span className="cx-field__label">{t('compression:visualizer.input.waveform')}</span>
+            <ToggleGroup
+              type="single"
+              value={mediaPreset}
+              onValueChange={(value) => { if (value) onMediaPreset(value); }}
+              variant="outline"
+              size="sm"
+              aria-label={t('compression:visualizer.input.waveform')}
+              className="cx-segmented cx-segmented--wrap"
+            >
+              {WAVEFORM_PRESETS.map((preset) => (
+                <ToggleGroupItem key={preset} value={preset}>
+                  {t(`compression:visualizer.presets.${preset}`)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+
+          <div className="cx-field">
+            <div className="cx-field__label-row">
+              <span className="cx-field__label">{t('compression:visualizer.input.samples')}</span>
+              <strong>{formatNumber(count, locale)}</strong>
+            </div>
+            <Slider
+              min={8}
+              max={WAVEFORM_LIMITS.maxSamples}
+              step={8}
+              value={[count]}
+              onValueChange={(values) => {
+                const [value] = values;
+                if (typeof value === 'number') onSampleCount(value);
+              }}
+              aria-label={t('compression:visualizer.input.samples')}
+            />
+            <div className="cx-quick-chips">
+              {SIGNAL_COUNT_STEPS.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  className={`cx-quick-chip${count === size ? ' is-active' : ''}`}
+                  onClick={() => onSampleCount(size)}
+                  aria-pressed={count === size}
+                >
+                  {formatNumber(size, locale)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      ) : (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.customSamples')}</span>
+          <textarea
+            className="cx-textarea cx-textarea--code"
+            rows={3}
+            dir="ltr"
+            value={input.signalText ?? ''}
+            onChange={(event) => onField('signalText', event.target.value)}
+          />
+          <span className="cx-field__hint">{t('compression:visualizer.input.customSamplesHint')}</span>
+        </label>
+      )}
+
+      <QualityField params={params} onParam={onParam} />
+
+      {algoId === 'linear' ? (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.coefficients')}</span>
+          <Input
+            dir="ltr"
+            value={params.coefficientsText ?? ''}
+            onChange={(event) => onParam('coefficientsText', event.target.value)}
+          />
+          <span className="cx-field__hint">{t('catalog:compression.lossy.coefficientsHint')}</span>
+        </label>
+      ) : null}
+    </>
+  );
+}
+
+function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImageSize, onField, onParam }) {
+  const t = useT();
+  const source = input.source ?? 'image';
+  const size = Number(input.imageSize) || IMAGE_LIMITS.maxSize;
+
+  return (
+    <>
+      <div className="cx-field">
+        <span className="cx-field__label">{t('compression:visualizer.input.imageSource')}</span>
+        <ToggleGroup
+          type="single"
+          value={source}
+          onValueChange={(value) => { if (value) onSource(value); }}
+          variant="outline"
+          size="sm"
+          aria-label={t('compression:visualizer.input.imageSource')}
+          className="cx-segmented"
+        >
+          <ToggleGroupItem value="image">{t('compression:visualizer.input.sourceImage')}</ToggleGroupItem>
+          <ToggleGroupItem value="block">{t('compression:visualizer.input.sourceBlock')}</ToggleGroupItem>
+        </ToggleGroup>
+      </div>
+
+      {source === 'image' ? (
+        <>
+          <div className="cx-field">
+            <span className="cx-field__label">{t('compression:visualizer.input.imagePreset')}</span>
+            <ToggleGroup
+              type="single"
+              value={mediaPreset}
+              onValueChange={(value) => { if (value) onMediaPreset(value); }}
+              variant="outline"
+              size="sm"
+              aria-label={t('compression:visualizer.input.imagePreset')}
+              className="cx-segmented cx-segmented--wrap"
+            >
+              {IMAGE_PRESETS.map((preset) => (
+                <ToggleGroupItem key={preset} value={preset}>
+                  {t(`compression:visualizer.presets.${preset}`)}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+          <div className="cx-field">
+            <span className="cx-field__label">{t('compression:visualizer.input.imageSize')}</span>
+            <ToggleGroup
+              type="single"
+              value={String(size)}
+              onValueChange={(value) => { if (value) onImageSize(Number(value)); }}
+              variant="outline"
+              size="sm"
+              aria-label={t('compression:visualizer.input.imageSize')}
+              className="cx-segmented"
+            >
+              {IMAGE_SIZES.map((value) => (
+                <ToggleGroupItem key={value} value={String(value)}>
+                  {value}×{value}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </div>
+        </>
+      ) : (
+        <label className="cx-field">
+          <span className="cx-field__label">{t('compression:visualizer.input.blockText')}</span>
+          <textarea
+            className="cx-textarea cx-textarea--code"
+            rows={8}
+            dir="ltr"
+            value={input.blockText ?? ''}
+            onChange={(event) => onField('blockText', event.target.value)}
+          />
+          <span className="cx-field__hint">{t('catalog:compression.lossy.blockHint')}</span>
+        </label>
+      )}
+
+      <QualityField params={params} onParam={onParam} dct />
+    </>
+  );
+}
+
+function QualityField({ params, onParam, dct = false }) {
+  const t = useT();
+  const { locale } = useLocale();
+  const step = Number(params.stepSize) || (dct ? 8 : 1);
+  const presets = dct ? QUALITY_LIMITS.presets : [1, 2, 4, 8];
+
+  return (
+    <div className="cx-field">
+      <div className="cx-field__label-row">
+        <span className="cx-field__label">{t('compression:visualizer.input.quality')}</span>
+        <strong>{formatNumber(step, locale, { maximumFractionDigits: 2 })}</strong>
+      </div>
+      <Slider
+        min={dct ? 1 : 0.5}
+        max={dct ? 64 : 16}
+        step={dct ? 1 : 0.5}
+        value={[step]}
+        onValueChange={(values) => {
+          const [value] = values;
+          if (typeof value === 'number') onParam('stepSize', value);
+        }}
+        aria-label={t('compression:visualizer.input.quality')}
+      />
+      <div className="cx-quick-chips">
+        {presets.map((preset) => (
+          <button
+            key={preset}
+            type="button"
+            className={`cx-quick-chip${step === preset ? ' is-active' : ''}`}
+            onClick={() => onParam('stepSize', preset)}
+            aria-pressed={step === preset}
+          >
+            {formatNumber(preset, locale)}
+          </button>
+        ))}
+      </div>
+      <span className="cx-field__hint">{t('compression:visualizer.input.qualityHint')}</span>
+    </div>
+  );
+}

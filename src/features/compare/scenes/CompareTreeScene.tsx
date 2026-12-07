@@ -3,8 +3,8 @@
 import { useMemo } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport';
-import BinaryScene from '../../trees/components/BinaryScene.jsx';
-import { layoutBinary } from '../../trees/utils/treeLayouts.js';
+import BinaryScene from '../../trees/components/BinaryScene';
+import { layoutBinary } from '../../trees/utils/treeLayouts';
 import { treeRootOf } from '../utils/adapters';
 
 /**
