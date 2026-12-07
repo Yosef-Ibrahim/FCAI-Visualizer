@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { FAMILY_IDS, FAMILY_STRATEGIES } from '../engine/index';
 import { DEFAULT_ALGO_BY_FAMILY } from '../routes';
 import { formFromInput, parseForm } from '../utils/forms';
+import type { AlgorithmDesignStep, InspectedCell } from '../engine/types';
 
 /** @typedef {'dp' | 'greedy'} AlgorithmFamily */
 /** @typedef {import('../engine/index').AlgorithmStrategy} AlgorithmStrategy */
@@ -34,7 +35,7 @@ function readStoredCodeLang() {
 }
 
 /** @param {string} lang */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string) {
   if (!VALID_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -50,14 +51,14 @@ function persistCodeLang(lang) {
  * @param {AlgorithmFamily} family
  * @param {string | null | undefined} requestedId
  */
-function createFamilyState(family, requestedId) {
+function createFamilyState(family: 'dp' | 'greedy', requestedId: string | null | undefined) {
   const strategies = FAMILY_STRATEGIES[family];
   const ids = FAMILY_IDS[family];
 
   /** @type {InputMap} */
-  const inputByAlgo = {};
+  const inputByAlgo: Record<string, Record<string, unknown>> = {};
   /** @type {FormMap} */
-  const formByAlgo = {};
+  const formByAlgo: Record<string, Record<string, string>> = {};
   for (const id of ids) {
     const input = /** @type {Record<string, any>} */ (strategies[id].defaultInput());
     inputByAlgo[id] = input;
@@ -66,7 +67,7 @@ function createFamilyState(family, requestedId) {
 
   const algoId = requestedId && ids.includes(requestedId)
     ? requestedId
-    : DEFAULT_ALGO_BY_FAMILY[family];
+    : (DEFAULT_ALGO_BY_FAMILY as Record<string, string>)[family];
 
   return {
     family,
@@ -84,7 +85,7 @@ function createFamilyState(family, requestedId) {
 /**
  * @returns {AlgorithmFamily}
  */
-function initialFamily() {
+function initialFamily(): 'dp' | 'greedy' {
   return 'dp';
 }
 
@@ -105,19 +106,19 @@ function initialFamily() {
  */
 
 export interface AlgorithmDesignStoreState {
-  family: string;
-  inputByAlgo?: Record<string, { capacity?: number; amount?: number; [key: string]: unknown }>;
+  family: 'dp' | 'greedy';
+  inputByAlgo: Record<string, Record<string, unknown>>;
   algoId: string;
   formByAlgo: Record<string, Record<string, string>>;
-  steps: Array<{ msg?: string; msgKey?: string; msgParams?: Record<string, unknown>; phase?: string; kind?: string; recurrenceText?: string; summary?: string; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; [key: string]: unknown }; rowLabels?: unknown[]; colLabels?: unknown[]; dp?: { phase?: string; recurrenceText?: string; summary?: string; [key: string]: unknown }; greedy?: { kind?: string; phase?: string; optimalComparison?: { greedyCount?: number; optimalCount?: number; isOptimal?: boolean; [key: string]: unknown }; metrics?: { selectedCount?: number; totalCount?: number; lastEnd?: number | null; usedWeight?: number; capacity?: number; totalValue?: number; coinCount?: number; remaining?: number; totalWeight?: number; maxCapacity?: number; usedCoins?: number; target?: number; [key: string]: unknown }; [key: string]: unknown }; result?: Record<string, unknown>; optimalComparison?: { greedyCount?: number; optimalCount?: number; isOptimal?: boolean; [key: string]: unknown }; [key: string]: unknown }>;
+  steps: AlgorithmDesignStep[];
   stepIdx: number;
   playing: boolean;
   speed: number;
   lang: string;
   codeOpen: boolean;
-  error: string | { key?: string; params?: Record<string, unknown>; msg?: string } | null;
-  inspectedCell: Record<string, unknown> | null;
-  load: (family: string, requestedId?: string | null) => void;
+  error: string;
+  inspectedCell: InspectedCell | null;
+  load: (family: 'dp' | 'greedy', requestedId?: string | null) => void;
   selectAlgo: (id: string) => boolean;
   setFormField: (field: string, value: string) => void;
   applyForm: () => boolean;
@@ -132,7 +133,7 @@ export interface AlgorithmDesignStoreState {
   setSpeed: (speed: number) => void;
   setLang: (lang: string) => void;
   setCodeOpen: (open: boolean) => void;
-  setInspectedCell: (cell: Record<string, unknown> | null) => void;
+  setInspectedCell: (cell: InspectedCell | null) => void;
   [key: string]: unknown;
 }
 
@@ -149,7 +150,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
    * @param {AlgorithmFamily} family
    * @param {string | null} [requestedId]
    */
-  load: (family, requestedId = null) => {
+  load: (family: 'dp' | 'greedy', requestedId: string | null = null) => {
     if (!FAMILY_STRATEGIES[family]) return;
     set({ ...createFamilyState(family, requestedId), speed: DEFAULT_SPEED, codeOpen: false });
   },
@@ -158,7 +159,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
    * @param {string} id
    * @returns {boolean}
    */
-  selectAlgo: (id) => {
+  selectAlgo: (id: string) => {
     const state = get();
     const strategy = FAMILY_STRATEGIES[state.family]?.[id];
     if (!strategy) return false;
@@ -177,7 +178,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
    * @param {string} field
    * @param {string} value
    */
-  setFormField: (field, value) => set((state) => ({
+  setFormField: (field: string, value: string) => set((state) => ({
     formByAlgo: {
       ...state.formByAlgo,
       [state.algoId]: { ...state.formByAlgo[state.algoId], [field]: value },
@@ -283,7 +284,7 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
   },
 
   /** @param {number} index */
-  seek: (index) => {
+  seek: (index: number) => {
     const { steps } = get();
     if (!steps.length) return;
     set({ stepIdx: Math.min(steps.length - 1, Math.max(0, index)), playing: false });
@@ -299,20 +300,20 @@ export const useAlgorithmDesignStore = create<AlgorithmDesignStoreState>((set, g
   },
 
   /** @param {number} speed */
-  setSpeed: (speed) => {
+  setSpeed: (speed: number) => {
     if (!SPEED_OPTIONS.includes(speed)) return;
     set({ speed });
   },
 
   /** @param {string} lang */
-  setLang: (lang) => {
+  setLang: (lang: string) => {
     if (!VALID_LANGS.includes(lang)) return;
     persistCodeLang(lang);
     set({ lang });
   },
 
   /** @param {boolean} open */
-  setCodeOpen: (open) => set({ codeOpen: Boolean(open) }),
+  setCodeOpen: (open: boolean) => set({ codeOpen: Boolean(open) }),
 
   /** @param {{ row: number, col: number } | null} cell */
   setInspectedCell: (cell) => set({ inspectedCell: cell }),

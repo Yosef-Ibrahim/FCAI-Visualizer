@@ -15,12 +15,12 @@ import { SPEED_DELAYS, useAlgorithmDesignStore } from '../store/algorithmDesignS
  * @param {'dp' | 'greedy'} family
  * @returns {{ selectAlgo: (id: string) => void }}
  */
-export function useAlgorithmDesign(family) {
+export function useAlgorithmDesign(family: 'dp' | 'greedy') {
   const { algo: urlAlgo } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   /** @type {import('react').MutableRefObject<number | null>} */
-  const timerRef = useRef(null);
+  const timerRef = useRef<number | null>(null);
 
   const playing = useAlgorithmDesignStore((state) => state.playing);
   const stepIdx = useAlgorithmDesignStore((state) => state.stepIdx);
@@ -50,7 +50,7 @@ export function useAlgorithmDesign(family) {
 
     const reducedMotion = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delay = reducedMotion ? 0 : (SPEED_DELAYS[speed] ?? SPEED_DELAYS[1]);
+    const delay = reducedMotion ? 0 : ((SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[1]);
 
     timerRef.current = window.setTimeout(() => {
       const state = useAlgorithmDesignStore.getState();
@@ -76,7 +76,7 @@ export function useAlgorithmDesign(family) {
    *
    * @param {string} id
    */
-  const selectAlgo = (id) => {
+  const selectAlgo = (id: string) => {
     if (!useAlgorithmDesignStore.getState().selectAlgo(id)) return;
     const prefix = FAMILY_PATHS[family];
     if (location.pathname.startsWith(prefix)) {

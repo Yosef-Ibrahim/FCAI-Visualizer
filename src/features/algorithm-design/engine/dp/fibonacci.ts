@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { DpStep } from '../types';
 import { metaFor } from './meta';
 
 /** @typedef {{ n: number }} FibonacciInput */
@@ -13,7 +14,7 @@ const LINES = {
   DONE: { js: 7, python: 6, cpp: 7, java: 7, csharp: 7 },
 };
 
-const clone1D = (arr) => [arr.slice()];
+const clone1D = (arr: Array<number | null>) => [arr.slice()];
 
 /** @returns {FibonacciInput} */
 export function defaultInput() {
@@ -23,7 +24,7 @@ export function defaultInput() {
 /**
  * @param {FibonacciInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const rawN = Number(input?.n);
   if (!Number.isInteger(rawN) || rawN < 1 || rawN > 12) {
@@ -34,7 +35,7 @@ export function generateSteps(rawInput) {
   const dp = new Array(n + 1).fill(null);
   const colLabels = Array.from({ length: n + 1 }, (_, i) => `i=${i}`);
   const rowLabels = ['dp[i]'];
-  const steps = [];
+  const steps: Array<DpStep<number | null>> = [];
 
   const pushStep = ({
     activeCell = null,
@@ -48,6 +49,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeCell?: [number, number] | number[] | null;
+    dependencies?: Array<[number, number] | number[]>;
+    traceback?: Array<[number, number] | number[]>;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -68,7 +80,7 @@ export function generateSteps(rawInput) {
         result,
         summary,
       },
-    }));
+    }) as DpStep<number | null>);
   };
 
   pushStep({

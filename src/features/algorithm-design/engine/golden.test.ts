@@ -69,12 +69,12 @@ describe('functional engines reproduce the class traces', () => {
   for (const [family, strategies] of Object.entries(FAMILY_STRATEGIES)) {
     for (const [id, strategy] of Object.entries(strategies)) {
       describe(id, () => {
-        for (const [name, input] of Object.entries(SCENARIOS[id] ?? {})) {
+        for (const [name, input] of Object.entries((SCENARIOS as Record<string, Record<string, Record<string, unknown> | null>>)[id] ?? {})) {
           it(`matches golden steps for "${name}"`, () => {
             const steps = strategy.generateSteps(input ?? strategy.defaultInput());
             const serialized = JSON.parse(JSON.stringify(steps));
-            expect(serialized).toEqual(golden[id][name]);
-            expect(getStrategy(family, id)).toBe(strategy);
+            expect(serialized).toEqual((golden as Record<string, Record<string, unknown>>)[id][name]);
+            expect(getStrategy(family as 'dp' | 'greedy', id)).toBe(strategy);
           });
         }
       });

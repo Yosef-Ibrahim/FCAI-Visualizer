@@ -1,39 +1,27 @@
-// @ts-check
-
 import { DP_STRATEGIES, DP_IDS } from './dp/index';
+import type { AlgorithmStrategy } from './dp/index';
 import { GREEDY_STRATEGIES, GREEDY_IDS } from './greedy/index';
 
-/** @typedef {'dp' | 'greedy'} AlgorithmFamily */
-/** @typedef {import('./dp/index').AlgorithmStrategy} AlgorithmStrategy */
+export type AlgorithmFamily = 'dp' | 'greedy';
+export type { AlgorithmStrategy };
 
-/** @type {Record<AlgorithmFamily, Record<string, AlgorithmStrategy>>} */
-export const FAMILY_STRATEGIES = Object.freeze({
-  dp: DP_STRATEGIES,
-  greedy: GREEDY_STRATEGIES,
+export const FAMILY_STRATEGIES: Readonly<Record<AlgorithmFamily, Readonly<Record<string, AlgorithmStrategy>>>> = Object.freeze({
+  dp: DP_STRATEGIES as unknown as Record<string, AlgorithmStrategy>,
+  greedy: GREEDY_STRATEGIES as unknown as Record<string, AlgorithmStrategy>,
 });
 
-/** @type {Record<AlgorithmFamily, readonly string[]>} */
-export const FAMILY_IDS = Object.freeze({
+export const FAMILY_IDS: Readonly<Record<AlgorithmFamily, readonly string[]>> = Object.freeze({
   dp: DP_IDS,
   greedy: GREEDY_IDS,
 });
 
-/**
- * @param {string} id
- * @returns {AlgorithmFamily | null}
- */
-export function familyOf(id) {
-  if (DP_STRATEGIES[id]) return 'dp';
-  if (GREEDY_STRATEGIES[id]) return 'greedy';
+export function familyOf(id: string): AlgorithmFamily | null {
+  if (id in DP_STRATEGIES) return 'dp';
+  if (id in GREEDY_STRATEGIES) return 'greedy';
   return null;
 }
 
-/**
- * @param {AlgorithmFamily} family
- * @param {string} id
- * @returns {AlgorithmStrategy | null}
- */
-export function getStrategy(family, id) {
+export function getStrategy(family: AlgorithmFamily, id: string): AlgorithmStrategy | null {
   return FAMILY_STRATEGIES[family]?.[id] ?? null;
 }
 

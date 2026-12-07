@@ -21,7 +21,7 @@ import { FAMILY_IDS, FAMILY_STRATEGIES } from './engine/index';
  *   generateSteps: (input?: unknown) => import('../../domain/algorithms/Step').Step[],
  * }}
  */
-export function createAlgorithmDesignAlgorithm(family, id) {
+export function createAlgorithmDesignAlgorithm(family: 'dp' | 'greedy', id: string) {
   const strategy = FAMILY_STRATEGIES[family][id];
   return {
     id,
@@ -31,7 +31,7 @@ export function createAlgorithmDesignAlgorithm(family, id) {
     codeSnippets: strategy.meta.codeSnippets,
     explanation: strategy.meta.explanation,
     getDefaultInput: () => strategy.defaultInput(),
-    generateSteps: (input) => strategy.generateSteps(input),
+    generateSteps: (input?: Record<string, unknown>) => strategy.generateSteps(input),
   };
 }
 

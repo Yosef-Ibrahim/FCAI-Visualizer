@@ -18,11 +18,12 @@ import {
  *   codeSnippets: Record<string, string[]>,
  * }}
  */
-export function metaFor(id) {
+export function metaFor(id: string) {
+  const key = id as keyof typeof dpGreedyAlgoNames;
   return {
-    name: dpGreedyAlgoNames[id],
-    complexity: dpGreedyComplexity[id],
-    explanation: dpGreedyExplanations[id],
-    codeSnippets: dpGreedyCodeSnippets[id],
+    name: dpGreedyAlgoNames[key],
+    complexity: dpGreedyComplexity[key],
+    explanation: dpGreedyExplanations[key],
+    codeSnippets: dpGreedyCodeSnippets[key],
   };
 }

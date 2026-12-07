@@ -63,6 +63,7 @@ import DPMatrixView from '../scenes/DPMatrixView';
 import CoinChangeView from '../scenes/CoinChangeView';
 import IntervalTimelineView from '../scenes/IntervalTimelineView';
 import KnapsackFillView from '../scenes/KnapsackFillView';
+import type { InspectedCell } from '../engine/types';
 
 /**
  * One workbench for both algorithm-design families. The store owns data and
@@ -70,7 +71,7 @@ import KnapsackFillView from '../scenes/KnapsackFillView';
  *
  * @param {{ family: 'dp' | 'greedy' }} props
  */
-export default function AlgorithmDesignShell({ family }) {
+export default function AlgorithmDesignShell({ family }: { family: 'dp' | 'greedy' }) {
   const t = useT(family);
   const { selectAlgo } = useAlgorithmDesign(family);
 
@@ -106,7 +107,7 @@ export default function AlgorithmDesignShell({ family }) {
     );
   }, [strategy]);
 
-  const activeCodeLine = currentStep?.codeLines?.[lang] ?? currentStep?.codeLine ?? -1;
+  const activeCodeLine = (currentStep?.codeLines as Record<string, number> | undefined)?.[lang] ?? currentStep?.codeLine ?? -1;
 
   const complexity = useMemo(() => ({
     ...strategy.meta.complexity,
@@ -201,10 +202,10 @@ export default function AlgorithmDesignShell({ family }) {
             form={form}
             error={error}
             t={t}
-            onChange={(field, value) => useAlgorithmDesignStore.getState().setFormField(field, value)}
+            onChange={(field: string, value: string) => useAlgorithmDesignStore.getState().setFormField(field, value)}
             onApply={() => useAlgorithmDesignStore.getState().applyForm()}
             onResetDefaults={() => useAlgorithmDesignStore.getState().resetDefaults()}
-            onLoadPreset={(preset) => useAlgorithmDesignStore.getState().loadCoinPreset(preset)}
+            onLoadPreset={(preset: { coins: readonly number[]; amount: number }) => useAlgorithmDesignStore.getState().loadCoinPreset(preset)}
           />
         </section>
 
@@ -243,7 +244,7 @@ export default function AlgorithmDesignShell({ family }) {
               <>
                 <div className={TELEMETRY_ITEM_CLASS}>
                   <span className={TELEMETRY_KEY_CLASS}>{t('telemetry.phase')}</span>
-                  <span className={phasePillClass(telemetry.phaseKey)}>
+                  <span className={phasePillClass(telemetry.phaseKey ?? 'init')}>
                     {t(`telemetry.phases.${telemetry.phaseKey}`)}
                   </span>
                 </div>
@@ -279,13 +280,13 @@ export default function AlgorithmDesignShell({ family }) {
             <DPMatrixView
               dp={dpState}
               inspectedCell={inspectedCell}
-              onInspectCell={(cell) => useAlgorithmDesignStore.getState().setInspectedCell(cell)}
+              onInspectCell={(cell: InspectedCell | null) => useAlgorithmDesignStore.getState().setInspectedCell(cell)}
             />
           ) : (
             <>
-              {algoId === 'activity-selection' && <IntervalTimelineView greedy={greedyState} />}
-              {algoId === 'fractional-knapsack' && <KnapsackFillView greedy={greedyState} />}
-              {algoId === 'greedy-coin-change' && <CoinChangeView greedy={greedyState} />}
+              {algoId === 'activity-selection' && <IntervalTimelineView greedy={greedyState as Parameters<typeof IntervalTimelineView>[0]['greedy']} />}
+              {algoId === 'fractional-knapsack' && <KnapsackFillView greedy={greedyState as Parameters<typeof KnapsackFillView>[0]['greedy']} />}
+              {algoId === 'greedy-coin-change' && <CoinChangeView greedy={greedyState as Parameters<typeof CoinChangeView>[0]['greedy']} />}
             </>
           )}
         </div>
@@ -309,7 +310,7 @@ export default function AlgorithmDesignShell({ family }) {
             {codeOpen && (
               <CodePanel
                 codeByLang={codeByLang}
-                activeLine={activeCodeLine}
+                activeLine={typeof activeCodeLine === "number" ? activeCodeLine : -1}
                 lang={lang}
                 tabClassName={CODE_TAB_ACCENT_CLASS}
                 setLang={(next) => useAlgorithmDesignStore.getState().setLang(next)}

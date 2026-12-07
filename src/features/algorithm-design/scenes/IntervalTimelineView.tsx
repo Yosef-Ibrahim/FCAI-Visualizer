@@ -23,7 +23,16 @@ import {
   statusPillClass,
 } from '../adxStyles';
 
-export default function IntervalTimelineView({ greedy }) {
+interface ActivityGreedyState {
+  kind?: string;
+  items?: Array<{ name: string; start: number; end: number; originalIndex?: number }>;
+  activeIndex?: number | null;
+  accepted?: number[];
+  rejected?: number[];
+  metrics?: { minTime?: number; maxTime?: number; lastEnd?: number | null };
+}
+
+export default function IntervalTimelineView({ greedy }: { greedy?: ActivityGreedyState | null }) {
   const t = useT('greedy');
   if (!greedy || greedy.kind !== 'activity') return null;
 
@@ -106,7 +115,7 @@ export default function IntervalTimelineView({ greedy }) {
                       />
                     )}
                     <div
-                      className={ganttBarClass(state)}
+                      className={ganttBarClass(state as 'active' | 'pending' | 'accepted' | 'rejected')}
                       style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
                       title={`${act.name}: [${act.start}, ${act.end}] — ${statusLabel}`}
                     >
@@ -114,7 +123,7 @@ export default function IntervalTimelineView({ greedy }) {
                     </div>
                   </div>
 
-                  <span className={statusPillClass(state)}>
+                  <span className={statusPillClass(state as 'active' | 'pending' | 'accepted' | 'rejected' | 'partial')}>
                     {statusLabel}
                   </span>
                 </div>

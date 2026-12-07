@@ -30,6 +30,17 @@ import {
  *   onLoadPreset: (preset: { coins: number[], amount: number }) => void,
  * }} props
  */
+interface AlgorithmFormProps {
+  algoId: string;
+  form: Record<string, string>;
+  error: string;
+  t: (key: string, options?: Record<string, unknown>) => string;
+  onChange: (field: string, value: string) => void;
+  onApply: () => void;
+  onResetDefaults: () => void;
+  onLoadPreset: (preset: { coins: readonly number[]; amount: number }) => void;
+}
+
 export default function AlgorithmForm({
   algoId,
   form,
@@ -39,10 +50,8 @@ export default function AlgorithmForm({
   onApply,
   onResetDefaults,
   onLoadPreset,
-}) {
-  const canonicalCoins = /** @type {{ coins: number[], amount: number }} */ (
-    GREEDY_STRATEGIES['greedy-coin-change'].defaultInput()
-  );
+}: AlgorithmFormProps) {
+  const canonicalCoins = GREEDY_STRATEGIES['greedy-coin-change'].defaultInput() as { coins: number[]; amount: number };
 
   return (
     <form

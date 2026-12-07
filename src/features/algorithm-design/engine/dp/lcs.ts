@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { DpStep } from '../types';
 import { metaFor } from './meta';
 
 /** @typedef {{ a: string, b: string }} LcsInput */
@@ -12,7 +13,7 @@ const LINES = {
   DONE: { js: 12, python: 9, cpp: 12, java: 12, csharp: 12 },
 };
 
-const clone2D = (matrix) => matrix.map((row) => row.slice());
+const clone2D = (matrix: Array<Array<number | string | null>>) => matrix.map((row) => row.slice());
 
 /** @returns {LcsInput} */
 export function defaultInput() {
@@ -22,7 +23,7 @@ export function defaultInput() {
 /**
  * @param {LcsInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const a = String(input?.a ?? '').trim();
   const b = String(input?.b ?? '').trim();
@@ -36,7 +37,7 @@ export function generateSteps(rawInput) {
   const directions = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(null));
   const rowLabels = ['∅', ...a.split('')];
   const colLabels = ['∅', ...b.split('')];
-  const steps = [];
+  const steps: Array<DpStep<{ length: number; subsequence: string } | null>> = [];
 
   const pushStep = ({
     activeCell = null,
@@ -50,6 +51,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeCell?: [number, number] | number[] | null;
+    dependencies?: Array<[number, number] | number[]>;
+    traceback?: Array<[number, number] | number[]>;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -71,7 +83,7 @@ export function generateSteps(rawInput) {
         result,
         summary,
       },
-    }));
+    }) as DpStep<{ length: number; subsequence: string } | null>);
   };
 
   pushStep({
@@ -190,7 +202,7 @@ export function generateSteps(rawInput) {
   return steps;
 }
 
-function wClamp(val) {
+function wClamp(val: number) {
   return Math.max(0, val);
 }
 

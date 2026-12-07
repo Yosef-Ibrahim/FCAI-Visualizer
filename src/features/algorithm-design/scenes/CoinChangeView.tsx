@@ -32,7 +32,26 @@ import {
   verdictHeadClass,
 } from '../adxStyles';
 
-export default function CoinChangeView({ greedy }) {
+interface CoinChangeGreedyState {
+  kind?: string;
+  items?: Array<{ value: number; count: number }>;
+  activeIndex?: number | null;
+  accepted?: number[];
+  rejected?: number[];
+  metrics?: { target?: number; covered?: number; amount?: number; remaining?: number; coinCount?: number; sum?: number };
+  optimalComparison?: {
+    greedyReachable?: boolean;
+    optimalReachable?: boolean;
+    greedyCount?: number;
+    greedyCoins?: number[];
+    optimalCount?: number | null;
+    optimalCoins?: number[] | null;
+    remaining?: number;
+    isOptimal?: boolean;
+  } | null;
+}
+
+export default function CoinChangeView({ greedy }: { greedy?: CoinChangeGreedyState | null }) {
   const t = useT('greedy');
   if (!greedy || greedy.kind !== 'coin-change') return null;
 
@@ -70,7 +89,7 @@ export default function CoinChangeView({ greedy }) {
       verdictTone = 'fail';
       verdictTitle = t('views.coin.verdictSuboptimalTitle');
       verdictBody = t('views.coin.verdictSuboptimalBody', {
-        first: optimalComparison.greedyCoins[0] ?? '',
+        first: optimalComparison.greedyCoins?.[0] ?? '',
         greedyCount: optimalComparison.greedyCount,
         optCount: optimalComparison.optimalCount,
       });
@@ -170,7 +189,7 @@ export default function CoinChangeView({ greedy }) {
                 {optimalComparison.greedyReachable
                   ? t('views.coin.coinsSummary', {
                     count: optimalComparison.greedyCount,
-                    coins: optimalComparison.greedyCoins.join(', ') || '∅',
+                    coins: (optimalComparison.greedyCoins ?? []).join(', ') || '∅',
                   })
                   : t('views.coin.unreachedSummary', { remaining: optimalComparison.remaining })}
               </span>
@@ -181,7 +200,7 @@ export default function CoinChangeView({ greedy }) {
                 {optimalComparison.optimalReachable
                   ? t('views.coin.coinsSummary', {
                     count: optimalComparison.optimalCount,
-                    coins: optimalComparison.optimalCoins.join(', ') || '∅',
+                    coins: (optimalComparison.optimalCoins ?? []).join(', ') || '∅',
                   })
                   : t('views.coin.impossibleSummary')}
               </span>

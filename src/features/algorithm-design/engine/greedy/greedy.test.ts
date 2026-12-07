@@ -40,7 +40,7 @@ describe('Greedy algorithms Step & Registry contract', () => {
           const line = step.codeLines?.[lang];
           expect(Number.isInteger(line), `${algo.id}[${idx}].codeLines.${lang}`).toBe(true);
           expect(line, `${algo.id}[${idx}].codeLines.${lang} >= 0`).toBeGreaterThanOrEqual(0);
-          expect(line, `${algo.id}[${idx}].codeLines.${lang} < len`).toBeLessThan(snippets[lang].length);
+          expect(line, `${algo.id}[${idx}].codeLines.${lang} < len`).toBeLessThan((snippets as Record<string, string[]>)[lang].length);
         }
 
         for (const field of ['arr', 'compare', 'swap', 'sorted']) {
@@ -133,9 +133,9 @@ describe('GreedyCoinChange', () => {
 
     expect(last.greedy.kind).toBe('coin-change');
     expect(last.greedy.accepted).toEqual([25, 10, 5, 1]);
-    expect(last.greedy.optimalComparison.isOptimal).toBe(true);
-    expect(last.greedy.optimalComparison.greedyCount).toBe(4);
-    expect(last.greedy.optimalComparison.optimalCount).toBe(4);
+    expect(last.greedy.optimalComparison!.isOptimal).toBe(true);
+    expect(last.greedy.optimalComparison!.greedyCount).toBe(4);
+    expect(last.greedy.optimalComparison!.optimalCount).toBe(4);
   });
 
   it('detects suboptimal greedy pick on failing case [1, 3, 4] for target 6', () => {
@@ -143,37 +143,37 @@ describe('GreedyCoinChange', () => {
     const last = steps[steps.length - 1];
 
     expect(last.greedy.accepted).toEqual([4, 1, 1]);
-    expect(last.greedy.optimalComparison.isOptimal).toBe(false);
-    expect(last.greedy.optimalComparison.greedyCount).toBe(3);
-    expect(last.greedy.optimalComparison.optimalCount).toBe(2);
-    expect(last.greedy.optimalComparison.optimalCoins).toEqual([3, 3]);
+    expect(last.greedy.optimalComparison!.isOptimal).toBe(false);
+    expect(last.greedy.optimalComparison!.greedyCount).toBe(3);
+    expect(last.greedy.optimalComparison!.optimalCount).toBe(2);
+    expect(last.greedy.optimalComparison!.optimalCoins).toEqual([3, 3]);
   });
 
   it('keeps the shared failing preset in sync with the DP optimum', () => {
     const greedyLast = algo.generateSteps(FAILING_COIN_PRESET).at(-1);
     const dpLast = DP_STRATEGIES['coin-change-dp'].generateSteps(FAILING_COIN_PRESET).at(-1);
 
-    expect(greedyLast.greedy.optimalComparison.optimalCount).toBe(dpLast.dp.result.minCoins);
-    expect(dpLast.dp.result.minCoins).toBe(2);
-    expect(greedyLast.greedy.optimalComparison.greedyCount).toBeGreaterThan(dpLast.dp.result.minCoins);
+    expect(greedyLast!.greedy.optimalComparison!.optimalCount).toBe(dpLast!.dp.result!.minCoins);
+    expect(dpLast!.dp.result!.minCoins).toBe(2);
+    expect(greedyLast!.greedy.optimalComparison!.greedyCount).toBeGreaterThan(dpLast!.dp.result!.minCoins!);
   });
 
   it('detects when greedy fails to reach exact change while DP succeeds', () => {
     const steps = algo.generateSteps({ coins: [3, 5], amount: 9 });
     const last = steps[steps.length - 1];
 
-    expect(last.greedy.optimalComparison.greedyReachable).toBe(false);
-    expect(last.greedy.optimalComparison.remaining).toBe(1);
-    expect(last.greedy.optimalComparison.optimalReachable).toBe(true);
-    expect(last.greedy.optimalComparison.optimalCount).toBe(3);
-    expect(last.greedy.optimalComparison.isOptimal).toBe(false);
+    expect(last.greedy.optimalComparison!.greedyReachable).toBe(false);
+    expect(last.greedy.optimalComparison!.remaining).toBe(1);
+    expect(last.greedy.optimalComparison!.optimalReachable).toBe(true);
+    expect(last.greedy.optimalComparison!.optimalCount).toBe(3);
+    expect(last.greedy.optimalComparison!.isOptimal).toBe(false);
   });
 
   it('handles impossible target cleanly for both greedy and DP', () => {
     const steps = algo.generateSteps({ coins: [2, 4], amount: 5 });
     const last = steps[steps.length - 1];
 
-    expect(last.greedy.optimalComparison.greedyReachable).toBe(false);
-    expect(last.greedy.optimalComparison.optimalReachable).toBe(false);
+    expect(last.greedy.optimalComparison!.greedyReachable).toBe(false);
+    expect(last.greedy.optimalComparison!.optimalReachable).toBe(false);
   });
 });

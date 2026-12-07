@@ -7,6 +7,6 @@ import AlgorithmDesignShell from './components/AlgorithmDesignShell';
  *
  * @param {{ family: 'dp' | 'greedy' }} props
  */
-export default function AlgorithmDesignPage({ family }) {
+export default function AlgorithmDesignPage({ family }: { family: 'dp' | 'greedy' }) {
   return <AlgorithmDesignShell family={family} />;
 }

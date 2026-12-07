@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { GreedyStep } from '../types';
 import { metaFor } from '../dp/meta';
 
 /** @typedef {{ name?: string, start: number, end: number }} Activity */
@@ -31,14 +32,14 @@ export function defaultInput() {
 /**
  * @param {ActivityInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const rawList = Array.isArray(input?.activities) ? input.activities : [];
   if (rawList.length === 0 || rawList.length > 12) {
     throw new Error('Activity Selection requires between 1 and 12 activities');
   }
 
-  const normalized = rawList.map((act, idx) => {
+  const normalized = rawList.map((act: { name?: string; start?: number; end?: number }, idx: number) => {
     const start = Number(act?.start);
     const end = Number(act?.end);
     if (!Number.isFinite(start) || !Number.isFinite(end) || start >= end) {
@@ -55,10 +56,10 @@ export function generateSteps(rawInput) {
   const minTime = Math.min(...sorted.map((a) => a.start));
   const maxTime = Math.max(...sorted.map((a) => a.end));
 
-  const accepted = [];
-  const rejected = [];
+  const accepted: number[] = [];
+  const rejected: number[] = [];
   let lastEnd = -Infinity;
-  const steps = [];
+  const steps: Array<GreedyStep<{ name: string; start: number; end: number; originalIndex: number }, number>> = [];
 
   const pushStep = ({
     activeIndex = null,
@@ -67,6 +68,17 @@ export function generateSteps(rawInput) {
     msgParams = {},
     codeLines,
     phase = 'scan',
+  }: {
+    phase?: string;
+    activeIndex?: number | null;
+    currentIndex?: number | null;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    verdict?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -90,7 +102,7 @@ export function generateSteps(rawInput) {
           maxTime,
         },
       },
-    }));
+    }) as GreedyStep<{ name: string; start: number; end: number; originalIndex: number }, number>);
   };
 
   pushStep({

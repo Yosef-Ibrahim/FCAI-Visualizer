@@ -26,7 +26,7 @@ describe('load', () => {
   it('honours a valid deep-link algorithm', () => {
     store().load('dp', 'lcs');
     expect(store().algoId).toBe('lcs');
-    expect(store().steps[0].dp.rowLabels[0]).toBe('∅');
+    expect(store().steps[0].dp!.rowLabels[0]).toBe('∅');
   });
 
   it('falls back to the family default for an unknown id', () => {
@@ -39,7 +39,7 @@ describe('load', () => {
     const state = store();
     expect(state.family).toBe('greedy');
     expect(state.algoId).toBe('activity-selection');
-    expect(state.steps[0].greedy.kind).toBe('activity');
+    expect(state.steps[0].greedy!.kind).toBe('activity');
   });
 });
 
@@ -72,7 +72,7 @@ describe('forms', () => {
     store().setFormField('n', '10');
     expect(store().applyForm()).toBe(true);
     expect(store().inputByAlgo['fibonacci-dp']).toEqual({ n: 10 });
-    expect(store().steps.at(-1).dp.result).toBe(55);
+    expect(store().steps.at(-1)!.dp!.result).toBe(55);
     expect(store().error).toBe('');
   });
 
@@ -103,10 +103,10 @@ describe('loadCoinPreset', () => {
     expect(state.inputByAlgo['greedy-coin-change']).toEqual({ coins: [1, 3, 4], amount: 6 });
     expect(state.formByAlgo['greedy-coin-change']).toEqual({ coinsText: '1, 3, 4', amount: '6' });
 
-    const last = state.steps.at(-1);
-    expect(last.greedy.optimalComparison.greedyCount).toBe(3);
-    expect(last.greedy.optimalComparison.optimalCount).toBe(2);
-    expect(last.greedy.optimalComparison.isOptimal).toBe(false);
+    const last = state.steps.at(-1)!;
+    expect(last.greedy!.optimalComparison!.greedyCount).toBe(3);
+    expect(last.greedy!.optimalComparison!.optimalCount).toBe(2);
+    expect(last.greedy!.optimalComparison!.isOptimal).toBe(false);
   });
 
   it('stores the preset without touching another algorithm trace', () => {
@@ -152,7 +152,7 @@ describe('playback', () => {
   it('jumps to the first traceback step', () => {
     store().load('dp', 'knapsack-01');
     store().jumpToTraceback();
-    expect(store().steps[store().stepIdx].dp.phase).toBe('traceback');
+    expect(store().steps[store().stepIdx].dp!.phase).toBe('traceback');
   });
 
   it('ignores jumpToTraceback when no traceback exists', () => {

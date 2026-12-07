@@ -38,7 +38,7 @@ describe('DP algorithms Step & Registry contract', () => {
           const line = step.codeLines?.[lang];
           expect(Number.isInteger(line), `${algo.id}[${idx}].codeLines.${lang}`).toBe(true);
           expect(line, `${algo.id}[${idx}].codeLines.${lang} >= 0`).toBeGreaterThanOrEqual(0);
-          expect(line, `${algo.id}[${idx}].codeLines.${lang} < len`).toBeLessThan(snippets[lang].length);
+          expect(line, `${algo.id}[${idx}].codeLines.${lang} < len`).toBeLessThan((snippets as Record<string, string[]>)[lang].length);
         }
 
         for (const field of ['arr', 'compare', 'swap', 'sorted']) {
@@ -90,9 +90,9 @@ describe('Knapsack01', () => {
     const last = steps[steps.length - 1];
 
     expect(last.dp.phase).toBe('done');
-    expect(last.dp.result.maxValue).toBe(9);
-    expect(last.dp.result.selectedItems.map((i) => i.name)).toEqual(['B', 'C']);
-    expect(last.dp.result.totalWeight).toBe(7);
+    expect(last.dp.result!.maxValue).toBe(9);
+    expect(last.dp.result!.selectedItems.map((i) => i.name)).toEqual(['B', 'C']);
+    expect(last.dp.result!.totalWeight).toBe(7);
 
     const traceSteps = steps.filter((s) => s.dp.phase === 'traceback');
     expect(traceSteps.length).toBeGreaterThan(0);
@@ -105,8 +105,8 @@ describe('Knapsack01', () => {
       items: [{ name: 'A', weight: 2, value: 10 }],
     });
     const last = steps[steps.length - 1];
-    expect(last.dp.result.maxValue).toBe(0);
-    expect(last.dp.result.selectedItems).toEqual([]);
+    expect(last.dp.result!.maxValue).toBe(0);
+    expect(last.dp.result!.selectedItems).toEqual([]);
   });
 
   it('rejects invalid capacities or item counts', () => {
@@ -125,8 +125,8 @@ describe('LCS', () => {
     const last = steps[steps.length - 1];
 
     expect(last.dp.phase).toBe('done');
-    expect(last.dp.result.length).toBe(4);
-    expect(last.dp.result.subsequence).toBe('GTAB');
+    expect(last.dp.result!.length).toBe(4);
+    expect(last.dp.result!.subsequence).toBe('GTAB');
     expect(steps.some((s) => s.dp.phase === 'traceback')).toBe(true);
   });
 
@@ -151,18 +151,18 @@ describe('CoinChangeDP', () => {
     const last = steps[steps.length - 1];
 
     expect(last.dp.phase).toBe('done');
-    expect(last.dp.result.reachable).toBe(true);
-    expect(last.dp.result.minCoins).toBe(2);
-    expect(last.dp.result.coins.reduce((a, b) => a + b, 0)).toBe(6);
-    expect(last.dp.result.coins).toEqual([3, 3]);
+    expect(last.dp.result!.reachable).toBe(true);
+    expect(last.dp.result!.minCoins).toBe(2);
+    expect(last.dp.result!.coins.reduce((a, b) => a + b, 0)).toBe(6);
+    expect(last.dp.result!.coins).toEqual([3, 3]);
   });
 
   it('marks unreachable amounts with ∞ and returns reachable: false', () => {
     const steps = algo.generateSteps({ coins: [2, 5], amount: 3 });
     const last = steps[steps.length - 1];
 
-    expect(last.dp.result.reachable).toBe(false);
-    expect(last.dp.result.minCoins).toBe(-1);
+    expect(last.dp.result!.reachable).toBe(false);
+    expect(last.dp.result!.minCoins).toBe(-1);
     expect(last.dp.table[0][3]).toBe('∞');
   });
 

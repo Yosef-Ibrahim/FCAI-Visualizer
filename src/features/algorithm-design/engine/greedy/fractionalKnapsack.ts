@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { GreedyStep } from '../types';
 import { metaFor } from '../dp/meta';
 
 /** @typedef {{ name?: string, weight: number, value: number }} FractionalItem */
@@ -14,7 +15,7 @@ const LINES = {
   DONE: { js: 13, python: 12, cpp: 13, java: 13, csharp: 13 },
 };
 
-const round2 = (n) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** @returns {FractionalInput} */
 export function defaultInput() {
@@ -32,7 +33,7 @@ export function defaultInput() {
 /**
  * @param {FractionalInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const capacity = Number(input?.capacity);
   if (!Number.isFinite(capacity) || capacity <= 0) {
@@ -44,7 +45,7 @@ export function generateSteps(rawInput) {
     throw new Error('Fractional Knapsack requires between 1 and 10 items');
   }
 
-  const normalized = rawItems.map((item, idx) => {
+  const normalized = rawItems.map((item: { name?: string; weight: number; value: number }, idx: number) => {
     const weight = Number(item?.weight);
     const value = Number(item?.value);
     if (!Number.isFinite(weight) || weight <= 0) {
@@ -67,11 +68,11 @@ export function generateSteps(rawInput) {
     (a, b) => (b.ratio - a.ratio) || (a.originalIndex - b.originalIndex),
   );
 
-  const accepted = [];
-  const rejected = [];
+  const accepted: Array<{ index: number; name: string; takenWeight: number; takenValue: number; fraction: number }> = [];
+  const rejected: number[] = [];
   let remaining = capacity;
   let totalValue = 0;
-  const steps = [];
+  const steps: Array<GreedyStep<{ name: string; weight: number; value: number; ratio: number; originalIndex: number }, { index: number; name: string; takenWeight: number; takenValue: number; fraction: number }>> = [];
 
   const pushStep = ({
     activeIndex = null,
@@ -80,6 +81,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeIndex?: number | null;
+    currentIndex?: number | null;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    verdict?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     const usedWeight = round2(capacity - remaining);
     steps.push(new Step({
@@ -103,7 +115,7 @@ export function generateSteps(rawInput) {
           fillPercent: round2((usedWeight / capacity) * 100),
         },
       },
-    }));
+    }) as GreedyStep<{ name: string; weight: number; value: number; ratio: number; originalIndex: number }, { index: number; name: string; takenWeight: number; takenValue: number; fraction: number }>);
   };
 
   pushStep({

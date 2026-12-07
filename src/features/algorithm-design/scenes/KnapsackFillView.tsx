@@ -23,7 +23,16 @@ import {
 
 const SEGMENT_TONES = ['accent', 'accent3', 'accent4', 'accent2'];
 
-export default function KnapsackFillView({ greedy }) {
+interface KnapsackGreedyState {
+  kind?: string;
+  items?: Array<{ name: string; weight: number; value: number; ratio: number; originalIndex?: number }>;
+  activeIndex?: number | null;
+  accepted?: Array<{ index: number; name: string; takenWeight: number; takenValue: number; fraction: number }>;
+  rejected?: number[];
+  metrics?: { capacity?: number; usedWeight?: number; totalValue?: number; remainingWeight?: number; fillPercent?: number };
+}
+
+export default function KnapsackFillView({ greedy }: { greedy?: KnapsackGreedyState | null }) {
   const t = useT('greedy');
   if (!greedy || greedy.kind !== 'fractional-knapsack') return null;
 
@@ -121,7 +130,7 @@ export default function KnapsackFillView({ greedy }) {
                   <span className={ITEM_GAIN_CLASS}>+{taken.takenValue}</span>
                 )}
               </div>
-              <span className={statusPillClass(rowState)}>{badgeText}</span>
+              <span className={statusPillClass(rowState as 'active' | 'pending' | 'accepted' | 'rejected' | 'partial')}>{badgeText}</span>
             </div>
           );
         })}

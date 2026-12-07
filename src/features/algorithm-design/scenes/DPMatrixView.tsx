@@ -17,11 +17,30 @@ import {
   swatchClass,
 } from '../adxStyles';
 
-function makeCellKey(r, c) {
+function makeCellKey(r: number, c: number) {
   return `${r}:${c}`;
 }
 
-export default function DPMatrixView({ dp, onInspectCell, inspectedCell }) {
+interface DPState {
+  dims?: number;
+  table?: Array<Array<number | string | null>>;
+  directions?: Array<Array<string | null>> | null;
+  rowLabels?: string[];
+  colLabels?: string[];
+  activeCell?: [number, number] | null;
+  dependencies?: Array<[number, number]>;
+  traceback?: Array<[number, number]>;
+}
+
+import type { InspectedCell } from '../engine/types';
+
+interface DPMatrixViewProps {
+  dp?: DPState | null;
+  onInspectCell?: (cell: InspectedCell | null) => void;
+  inspectedCell?: InspectedCell | null;
+}
+
+export default function DPMatrixView({ dp, onInspectCell, inspectedCell }: DPMatrixViewProps) {
   const t = useT('dp');
 
   const { activeKey, depSet, traceSet } = useMemo(() => {

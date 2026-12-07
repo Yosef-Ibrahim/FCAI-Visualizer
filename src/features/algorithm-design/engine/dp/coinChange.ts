@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { DpStep } from '../types';
 import { metaFor } from './meta';
 
 /** @typedef {{ coins: number[], amount: number }} CoinChangeInput */
@@ -12,7 +13,7 @@ const LINES = {
   DONE: { js: 10, python: 7, cpp: 10, java: 10, csharp: 10 },
 };
 
-const formatCell = (v) => (v === Infinity ? '∞' : v);
+const formatCell = (v: number) => (v === Infinity ? '∞' : v);
 
 /** @returns {CoinChangeInput} */
 export function defaultInput() {
@@ -22,7 +23,7 @@ export function defaultInput() {
 /**
  * @param {CoinChangeInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const amount = Number(input?.amount);
   if (!Number.isInteger(amount) || amount < 0 || amount > 20) {
@@ -30,7 +31,7 @@ export function generateSteps(rawInput) {
   }
 
   const rawCoins = Array.isArray(input?.coins) ? input.coins : [];
-  const deduped = [];
+  const deduped: number[] = [];
   for (const c of rawCoins) {
     const coin = Number(c);
     if (!Number.isInteger(coin) || coin <= 0) {
@@ -49,7 +50,7 @@ export function generateSteps(rawInput) {
 
   const rowLabels = ['dp[a]'];
   const colLabels = Array.from({ length: amount + 1 }, (_, a) => `${a}`);
-  const steps = [];
+  const steps: Array<DpStep<{ reachable: boolean; minCoins: number | null; coins: number[] } | null>> = [];
 
   const snapshotTable = () => [dp.map(formatCell)];
 
@@ -65,6 +66,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeCell?: [number, number] | number[] | null;
+    dependencies?: Array<[number, number] | number[]>;
+    traceback?: Array<[number, number] | number[]>;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -85,7 +97,7 @@ export function generateSteps(rawInput) {
         result,
         summary,
       },
-    }));
+    }) as DpStep<{ reachable: boolean; minCoins: number | null; coins: number[] } | null>);
   };
 
   pushStep({

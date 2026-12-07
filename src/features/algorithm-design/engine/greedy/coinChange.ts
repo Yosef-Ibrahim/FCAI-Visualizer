@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { GreedyStep } from '../types';
 import { metaFor } from '../dp/meta';
 
 /** @typedef {{ coins: number[], amount: number }} GreedyCoinInput */
@@ -18,7 +19,7 @@ const LINES = {
  * @param {number[]} coins
  * @param {number} amount
  */
-function solveOptimalCoins(coins, amount) {
+function solveOptimalCoins(coins: number[], amount: number) {
   const dp = new Array(amount + 1).fill(Infinity);
   const parent = new Array(amount + 1).fill(null);
   dp[0] = 0;
@@ -54,7 +55,7 @@ export function defaultInput() {
 /**
  * @param {GreedyCoinInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const amount = Number(input?.amount);
   if (!Number.isInteger(amount) || amount < 0 || amount > 200) {
@@ -62,7 +63,7 @@ export function generateSteps(rawInput) {
   }
 
   const rawCoins = Array.isArray(input?.coins) ? input.coins : [];
-  const deduped = [];
+  const deduped: number[] = [];
   for (const raw of rawCoins) {
     const c = Number(raw);
     if (!Number.isInteger(c) || c <= 0) {
@@ -76,10 +77,10 @@ export function generateSteps(rawInput) {
 
   const sorted = [...deduped].sort((a, b) => b - a);
   const counts = Object.fromEntries(sorted.map((c) => [c, 0]));
-  const picked = [];
-  const rejected = [];
+  const picked: number[] = [];
+  const rejected: number[] = [];
   let remaining = amount;
-  const steps = [];
+  const steps: Array<GreedyStep<{ value: number; count: number }, number>> = [];
 
   const buildItems = () => sorted.map((value) => ({
     value,
@@ -94,6 +95,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeIndex?: number | null;
+    currentIndex?: number | null;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    verdict?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -116,7 +128,7 @@ export function generateSteps(rawInput) {
         },
         optimalComparison,
       },
-    }));
+    }) as GreedyStep<{ value: number; count: number }, number>);
   };
 
   pushStep({

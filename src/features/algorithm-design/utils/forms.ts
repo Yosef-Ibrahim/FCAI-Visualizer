@@ -19,26 +19,26 @@ import {
  * @param {Record<string, any>} input
  * @returns {FormState}
  */
-export function formFromInput(algoId, input) {
+export function formFromInput(algoId: string, input: Record<string, unknown>): Record<string, string> {
   if (algoId === 'fibonacci-dp') {
     return { n: String(input.n) };
   }
   if (algoId === 'knapsack-01') {
-    return { capacity: String(input.capacity), itemsText: formatItemsText(input.items) };
+    return { capacity: String(input.capacity), itemsText: formatItemsText(input.items as Array<{ name: string; weight: number; value: number }>) };
   }
   if (algoId === 'lcs') {
-    return { a: input.a, b: input.b };
+    return { a: String(input.a ?? ''), b: String(input.b ?? '') };
   }
   if (algoId === 'coin-change-dp') {
-    return { coinsText: formatCoinsText(input.coins), amount: String(input.amount) };
+    return { coinsText: formatCoinsText(input.coins as number[]), amount: String(input.amount) };
   }
   if (algoId === 'activity-selection') {
-    return { activitiesText: formatActivitiesText(input.activities) };
+    return { activitiesText: formatActivitiesText(input.activities as Array<{ name: string; start: number; end: number }>) };
   }
   if (algoId === 'fractional-knapsack') {
-    return { capacity: String(input.capacity), itemsText: formatItemsText(input.items) };
+    return { capacity: String(input.capacity), itemsText: formatItemsText(input.items as Array<{ name: string; weight: number; value: number }>) };
   }
-  return { coinsText: formatCoinsText(input.coins), amount: String(input.amount) };
+  return { coinsText: formatCoinsText(input.coins as number[]), amount: String(input.amount) };
 }
 
 /**
@@ -49,7 +49,7 @@ export function formFromInput(algoId, input) {
  * @param {FormState} form
  * @returns {FormParseResult}
  */
-export function parseForm(algoId, form) {
+export function parseForm(algoId: string, form: Record<string, string>) {
   if (algoId === 'fibonacci-dp') {
     const n = Number(form.n);
     if (!Number.isInteger(n) || n < 1 || n > 12) return { errorKey: 'errors.invalidInput' };

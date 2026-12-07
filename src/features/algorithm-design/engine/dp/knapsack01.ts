@@ -1,6 +1,7 @@
 // @ts-check
 
 import { Step } from '../../../../domain/algorithms/Step';
+import type { DpStep } from '../types';
 import { metaFor } from './meta';
 
 /** @typedef {{ name: string, weight: number, value: number }} KnapsackItem */
@@ -13,7 +14,7 @@ const LINES = {
   DONE: { js: 12, python: 9, cpp: 12, java: 12, csharp: 12 },
 };
 
-const clone2D = (matrix) => matrix.map((row) => row.slice());
+const clone2D = (matrix: Array<Array<number | string | null>>) => matrix.map((row) => row.slice());
 
 /** @returns {KnapsackInput} */
 export function defaultInput() {
@@ -31,7 +32,7 @@ export function defaultInput() {
 /**
  * @param {KnapsackInput | null | undefined} [rawInput]
  */
-export function generateSteps(rawInput) {
+export function generateSteps(rawInput?: Record<string, unknown>) {
   const input = rawInput ?? defaultInput();
   const capacity = Number(input?.capacity);
   if (!Number.isInteger(capacity) || capacity < 0 || capacity > 12) {
@@ -43,7 +44,7 @@ export function generateSteps(rawInput) {
     throw new Error('Knapsack requires between 1 and 6 items');
   }
 
-  const items = rawItems.map((item, idx) => {
+  const items = rawItems.map((item: { name?: string; weight: number; value: number }, idx: number) => {
     const weight = Number(item?.weight);
     const value = Number(item?.value);
     if (!Number.isInteger(weight) || weight <= 0) {
@@ -62,9 +63,9 @@ export function generateSteps(rawInput) {
   const n = items.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(0));
   const directions = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(null));
-  const rowLabels = ['∅', ...items.map((it) => `${it.name} (w=${it.weight}, v=${it.value})`)];
+  const rowLabels = ['∅', ...items.map((it: { name: string; weight: number; value: number }) => `${it.name} (w=${it.weight}, v=${it.value})`)];
   const colLabels = Array.from({ length: capacity + 1 }, (_, w) => `w=${w}`);
-  const steps = [];
+  const steps: Array<DpStep<{ maxValue: number; selectedItems: Array<{ name: string; weight: number; value: number }>; totalWeight: number } | null>> = [];
 
   const pushStep = ({
     activeCell = null,
@@ -78,6 +79,17 @@ export function generateSteps(rawInput) {
     msgKey,
     msgParams = {},
     codeLines,
+  }: {
+    phase?: string;
+    activeCell?: [number, number] | number[] | null;
+    dependencies?: Array<[number, number] | number[]>;
+    traceback?: Array<[number, number] | number[]>;
+    msg: string;
+    msgKey?: string;
+    msgParams?: Record<string, unknown>;
+    codeLines: Record<string, number>;
+    result?: Record<string, unknown> | null;
+    [key: string]: unknown;
   }) => {
     steps.push(new Step({
       msg,
@@ -99,7 +111,7 @@ export function generateSteps(rawInput) {
         result,
         summary,
       },
-    }));
+    }) as DpStep<{ maxValue: number; selectedItems: Array<{ name: string; weight: number; value: number }>; totalWeight: number } | null>);
   };
 
   pushStep({
@@ -191,7 +203,7 @@ export function generateSteps(rawInput) {
   }
 
   chosenItems.reverse();
-  const chosenNames = chosenItems.map((it) => it.name);
+  const chosenNames = chosenItems.map((it: { name: string; weight: number; value: number }) => it.name);
   const totalWeight = chosenItems.reduce((sum, it) => sum + it.weight, 0);
   const maxValue = dp[n][capacity];
   const itemsLabel = chosenNames.length ? chosenNames.join(', ') : '∅';

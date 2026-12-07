@@ -14,7 +14,7 @@
  * @param {ParsedItem[]} items
  * @returns {string}
  */
-export function formatItemsText(items) {
+export function formatItemsText(items: Array<{ name: string; weight: number; value: number }>) {
   return items.map((it) => `${it.name}:${it.weight}:${it.value}`).join(', ');
 }
 
@@ -22,7 +22,7 @@ export function formatItemsText(items) {
  * @param {ParsedActivity[]} activities
  * @returns {string}
  */
-export function formatActivitiesText(activities) {
+export function formatActivitiesText(activities: Array<{ name: string; start: number; end: number }>) {
   return activities.map((a) => `${a.name}:${a.start}:${a.end}`).join(', ');
 }
 
@@ -30,7 +30,7 @@ export function formatActivitiesText(activities) {
  * @param {number[]} coins
  * @returns {string}
  */
-export function formatCoinsText(coins) {
+export function formatCoinsText(coins: number[]) {
   return coins.join(', ');
 }
 
@@ -41,7 +41,7 @@ export function formatCoinsText(coins) {
  * @param {{ maxItems?: number, integerWeights?: boolean }} [options]
  * @returns {ParsedItem[] | null}
  */
-export function parseItemsText(raw, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
+export function parseItemsText(raw: string, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
   const { maxItems = 6, integerWeights = true } = options;
   const parts = String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length === 0 || parts.length > maxItems) return null;
@@ -71,13 +71,13 @@ export function parseItemsText(raw, options: { maxItems?: number; integerWeights
  * @param {{ maxCoins?: number }} [options]
  * @returns {number[] | null}
  */
-export function parseCoinsText(raw, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
+export function parseCoinsText(raw: string, options: { maxItems?: number; integerWeights?: boolean; maxCoins?: number; [key: string]: unknown } = {}) {
   const { maxCoins = 6 } = options;
   const parts = String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length === 0 || parts.length > maxCoins) return null;
 
   /** @type {number[]} */
-  const coins = [];
+  const coins: number[] = [];
   for (const part of parts) {
     const num = Number(part);
     if (!Number.isInteger(num) || num <= 0) return null;
@@ -92,7 +92,7 @@ export function parseCoinsText(raw, options: { maxItems?: number; integerWeights
  * @param {string} raw
  * @returns {ParsedActivity[] | null}
  */
-export function parseActivitiesText(raw) {
+export function parseActivitiesText(raw: string) {
   const parts = String(raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   if (parts.length === 0 || parts.length > 12) return null;
 

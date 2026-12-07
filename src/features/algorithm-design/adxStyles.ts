@@ -65,7 +65,7 @@ export const ALGO_DESC_ACTIVE_CLASS = [
 ].join(' ');
 
 /** @param {boolean} selected */
-export function algoButtonClass(selected) {
+export function algoButtonClass(selected: boolean) {
   return selected ? ALGO_BTN_ACTIVE_CLASS : ALGO_BTN_CLASS;
 }
 
@@ -140,8 +140,8 @@ const PHASE_PILLS = {
 };
 
 /** @param {string} phase */
-export function phasePillClass(phase) {
-  return `${PHASE_PILL_BASE} ${PHASE_PILLS[phase] ?? PHASE_PILLS.init}`;
+export function phasePillClass(phase: string) {
+  return `${PHASE_PILL_BASE} ${(PHASE_PILLS as Record<string, string>)[phase] ?? PHASE_PILLS.init}`;
 }
 
 export const RECURRENCE_CLASS = [
@@ -219,7 +219,7 @@ const HEADER_CELLS = {
 /**
  * @param {'corner' | 'colhead' | 'rowhead'} kind
  */
-export function dpHeaderCellClass(kind) {
+export function dpHeaderCellClass(kind: 'corner' | 'colhead' | 'rowhead') {
   return HEADER_CELLS[kind] ?? HEADER_CELLS.colhead;
 }
 
@@ -251,8 +251,8 @@ const DATA_CELL_STATES = {
 };
 
 /** @param {string} state */
-export function dpDataCellClass(state) {
-  return `${DATA_CELL} ${MONO} ${DATA_CELL_STATES[state] ?? DATA_CELL_STATES.plain}`;
+export function dpDataCellClass(state: string) {
+  return `${DATA_CELL} ${MONO} ${(DATA_CELL_STATES as Record<string, string>)[state] ?? DATA_CELL_STATES.plain}`;
 }
 
 export const DP_CELL_DIR_CLASS = [
@@ -282,8 +282,8 @@ const SWATCHES = {
 };
 
 /** @param {'active' | 'dep' | 'trace' | 'empty'} tone */
-export function swatchClass(tone) {
-  return `${SWATCH_BASE} ${SWATCHES[tone] ?? SWATCHES.empty}`;
+export function swatchClass(tone: string) {
+  return `${SWATCH_BASE} ${(SWATCHES as Record<string, string>)[tone] ?? SWATCHES.empty}`;
 }
 
 export const INSPECT_READOUT_CLASS = 'inline-flex items-center gap-1.5 text-muted-foreground';
@@ -310,8 +310,8 @@ const GREEDY_DOTS = {
 };
 
 /** @param {'accepted' | 'rejected' | 'active'} tone */
-export function greedyDotClass(tone) {
-  return `${GREEDY_DOT_BASE} ${GREEDY_DOTS[tone] ?? GREEDY_DOTS.active}`;
+export function greedyDotClass(tone: 'accepted' | 'rejected' | 'active') {
+  return `${GREEDY_DOT_BASE} ${(GREEDY_DOTS as Record<string, string>)[tone] ?? GREEDY_DOTS.active}`;
 }
 
 export const GREEDY_STATS_CLASS = 'flex flex-wrap gap-3 text-[12.5px] text-muted-foreground';
@@ -373,8 +373,8 @@ const GANTT_BARS = {
 };
 
 /** @param {'pending' | 'active' | 'accepted' | 'rejected'} state */
-export function ganttBarClass(state) {
-  return `${GANTT_BAR_BASE} ${GANTT_BARS[state] ?? GANTT_BARS.pending}`;
+export function ganttBarClass(state: 'pending' | 'active' | 'accepted' | 'rejected') {
+  return `${GANTT_BAR_BASE} ${(GANTT_BARS as Record<string, string>)[state] ?? GANTT_BARS.pending}`;
 }
 
 export const GANTT_BAR_TEXT_CLASS = 'truncate';
@@ -416,8 +416,8 @@ const PILLS = {
 };
 
 /** @param {'pending' | 'accepted' | 'partial' | 'rejected' | 'active'} state */
-export function statusPillClass(state) {
-  return `${PILL_BASE} ${PILLS[state] ?? PILLS.pending}`;
+export function statusPillClass(state: 'pending' | 'accepted' | 'partial' | 'rejected' | 'active') {
+  return `${PILL_BASE} ${(PILLS as Record<string, string>)[state] ?? PILLS.pending}`;
 }
 
 /* ── Greedy scene: knapsack fill ──────────────────────────────────────────── */
@@ -453,8 +453,8 @@ const FILL_SEG_FRACTION =
  * @param {'accent' | 'accent3' | 'accent4' | 'accent2'} tone
  * @param {boolean} fraction
  */
-export function fillSegmentClass(tone, fraction) {
-  const paint = FILL_SEG_TONES[tone] ?? FILL_SEG_TONES.accent;
+export function fillSegmentClass(tone: string, fraction = false) {
+  const paint = (FILL_SEG_TONES as Record<string, string>)[tone] ?? FILL_SEG_TONES.accent;
   return `${FILL_SEG_BASE} ${paint}${fraction ? ` ${FILL_SEG_FRACTION}` : ''}`;
 }
 
@@ -559,8 +559,8 @@ const VERDICT_TONES = {
 };
 
 /** @param {'optimal' | 'fail' | 'impossible'} tone */
-export function verdictClass(tone) {
-  return `${VERDICT_BASE} ${VERDICT_TONES[tone] ?? VERDICT_TONES.optimal}`;
+export function verdictClass(tone: string) {
+  return `${VERDICT_BASE} ${(VERDICT_TONES as Record<string, string>)[tone] ?? VERDICT_TONES.optimal}`;
 }
 
 const VERDICT_HEAD_BASE = `inline-flex items-center gap-[7px] text-[13.5px] ${HEAD}`;
@@ -573,8 +573,8 @@ const VERDICT_HEADS = {
 };
 
 /** @param {'optimal' | 'fail' | 'impossible'} tone */
-export function verdictHeadClass(tone) {
-  return `${VERDICT_HEAD_BASE} ${VERDICT_HEADS[tone] ?? VERDICT_HEADS.optimal}`;
+export function verdictHeadClass(tone: string) {
+  return `${VERDICT_HEAD_BASE} ${(VERDICT_HEADS as Record<string, string>)[tone] ?? VERDICT_HEADS.optimal}`;
 }
 
 export const VERDICT_BODY_CLASS = 'm-0 text-[12.5px] leading-[1.5] text-muted-foreground';
