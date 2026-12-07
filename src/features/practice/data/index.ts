@@ -7,6 +7,7 @@
 // is merged into its topic at load time.
 
 import { createQuestion } from '../engine/question';
+import type { Question } from '../engine/question';
 import { TRAINING_QUESTIONS } from './training';
 
 export const PRACTICE_COURSES = [
@@ -80,17 +81,17 @@ const LOADERS = {
   },
 };
 
-const cache = new Map();
+const cache = new Map<string, Question[]>();
 
-const TRAINING_BY_TOPIC = TRAINING_QUESTIONS.reduce((groups, question) => {
+const TRAINING_BY_TOPIC = TRAINING_QUESTIONS.reduce<Record<string, Question[]>>((groups, question) => {
   (groups[question.topic] ??= []).push(question);
   return groups;
 }, {});
 
-const normalizeText = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+const normalizeText = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
 /** Merge migrated training questions into a topic, skipping ids or texts it already has. */
-function withTraining(topicId, questions) {
+function withTraining(topicId: string, questions: Question[]): Question[] {
   const training = TRAINING_BY_TOPIC[topicId] ?? [];
   if (training.length === 0) return questions;
   const ids = new Set(questions.map((question) => question.id));
@@ -106,15 +107,16 @@ function withTraining(topicId, questions) {
   return merged;
 }
 
-export function getPracticeTopic(topicId) {
+export function getPracticeTopic(topicId: string) {
   if (topicId === MIXED_TOPIC.id) return MIXED_TOPIC;
   return PRACTICE_TOPICS.find((topic) => topic.id === topicId) ?? null;
 }
 
 /** Load (and cache) one topic's normalized questions. Returns [] for unknown topic ids. */
-export async function loadPracticeTopic(topicId) {
-  if (cache.has(topicId)) return cache.get(topicId);
-  const loader = LOADERS[topicId];
+export async function loadPracticeTopic(topicId: string): Promise<Question[]> {
+  const cached = cache.get(topicId);
+  if (cached) return cached;
+  const loader = (LOADERS as unknown as Record<string, () => Promise<Array<Record<string, unknown>>>>)[topicId];
   if (!loader) return [];
   const generated = await loader();
   const questions = withTraining(
@@ -128,7 +130,7 @@ export async function loadPracticeTopic(topicId) {
   return questions;
 }
 
-export function shuffleQuestionSet(questions, limit = Infinity) {
+export function shuffleQuestionSet<T>(questions: readonly T[], limit = Infinity): T[] {
   const copy = [...questions];
   for (let i = copy.length - 1; i > 0; i -= 1) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -142,7 +144,7 @@ export function shuffleQuestionSet(questions, limit = Infinity) {
  * falls back to medium or hard questions. When the level runs out of fresh
  * questions we reuse already answered ones rather than changing the level.
  */
-export function buildSessionPool(questions, difficulty = 'mixed') {
+export function buildSessionPool<T extends { difficulty: string }>(questions: T[], difficulty = 'mixed'): T[] {
   if (difficulty === 'mixed') return questions;
   return questions.filter((question) => question.difficulty === difficulty);
 }
@@ -152,7 +154,7 @@ export function buildSessionPool(questions, difficulty = 'mixed') {
  * (oldest first) only if the requested length needs them. Difficulty stays
  * strict, so the session length is capped by the level's available pool.
  */
-export function selectSessionQuestions(questions, options: { limit?: number; difficulty?: string; seenIds?: Iterable<string>; [key: string]: unknown } = {}) {
+export function selectSessionQuestions<T extends { id: string; difficulty: string }>(questions: T[], options: { limit?: number; difficulty?: string; seenIds?: Iterable<string>; [key: string]: unknown } = {}): T[] {
   const { limit = Infinity, difficulty = 'mixed', seenIds = [] } = options;
   const pool = buildSessionPool(questions, difficulty);
   const seen = new Set(seenIds);
@@ -163,8 +165,8 @@ export function selectSessionQuestions(questions, options: { limit?: number; dif
 }
 
 /** Count how many questions each difficulty contributes to a bank. */
-export function countByDifficulty(questions) {
-  return questions.reduce((counts, question) => {
+export function countByDifficulty(questions: readonly Question[]): Record<string, number> {
+  return questions.reduce<Record<string, number>>((counts, question) => {
     counts[question.difficulty] = (counts[question.difficulty] || 0) + 1;
     return counts;
   }, { easy: 0, medium: 0, hard: 0 });

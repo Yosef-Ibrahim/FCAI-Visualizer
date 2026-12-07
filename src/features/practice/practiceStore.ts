@@ -12,6 +12,7 @@ import {
   shuffleQuestionSet,
 } from './data/index';
 import { checkAnswer as evaluateAnswer } from './engine/question';
+import type { Question } from './engine/question';
 import {
   applyAlgorithmAnswer,
   applyTopicAnswer,
@@ -27,6 +28,7 @@ import {
   readProgress,
   writeProgress,
 } from './utils/progressStorage';
+import type { PracticeProgress } from './utils/progressStorage';
 
 const EMPTY_SESSION = Object.freeze({ pool: [], index: 0, selected: null, checked: false, loading: false });
 
@@ -51,7 +53,7 @@ export function initialPracticeState() {
 }
 
 /** @param {any} progress @param {any} question @param {boolean} isCorrect */
-function recordAnswer(progress, question, isCorrect) {
+function recordAnswer(progress: PracticeProgress, question: Question, isCorrect: boolean): PracticeProgress {
   const topicScore = progress.scores[question.topic] ?? { ...emptyScore(), seenQuestionIds: [] };
   const updatedTopic = applyTopicAnswer(topicScore, isCorrect, question.id);
   const algorithms = { ...progress.algorithms };
@@ -92,19 +94,19 @@ export interface PracticeStoreState {
   showTrace: boolean;
   resetArmed: boolean;
   savedLoading: boolean;
-  savedQuestions: Array<Record<string, unknown>>;
+  savedQuestions: Question[];
   session: {
-    loading?: boolean;
-    pool: Array<Record<string, unknown>>;
+    loading: boolean;
+    pool: Question[];
     index: number;
     selected: string | null;
     checked: boolean;
   [key: string]: unknown;
   };
-  answers: Array<Record<string, unknown>>;
+  answers: Array<{ question?: Question; selected?: string; isCorrect: boolean }>;
   score: { correct: number; total: number };
   streak: number;
-  progress: { saved?: Array<{ id: string; topic: string; [key: string]: unknown }>; byTopic?: Record<string, { attempts?: number; correct?: number; [key: string]: unknown }>; scores?: Record<string, { total: number; correct: number; xp: number; [key: string]: unknown }>; history?: Array<Record<string, unknown>>; algorithms?: Record<string, { total: number; correct: number; [key: string]: unknown }>; topics?: Record<string, { attempts?: number; correct?: number; bestStreak?: number; mastered?: boolean; [key: string]: unknown }>; [key: string]: unknown };
+  progress: PracticeProgress;
   setFilter: (filter: string) => void;
   setLevel: (level: string) => void;
   setLength: (length: number | 'all') => void;
@@ -112,14 +114,14 @@ export interface PracticeStoreState {
   setResetArmed: (resetArmed: boolean) => void;
   openTopic: (topic: string) => void;
   backToHub: () => void;
-  loadSavedQuestions: () => Promise<Array<Record<string, unknown>>>;
+  loadSavedQuestions: () => Promise<Question[]>;
   openSaved: () => Promise<void>;
   beginSession: () => Promise<void>;
   startSavedSession: () => Promise<void>;
   selectOption: (letter: string) => void;
   checkAnswer: () => void;
   nextQuestion: () => void;
-  toggleSaved: (question: Record<string, unknown>) => void;
+  toggleSaved: (question: Question) => void;
   isSaved: (questionId: string, topic: string) => boolean;
   resetProgress: () => void;
   hydrateProgress: (value: unknown) => void;
@@ -150,11 +152,11 @@ export const usePracticeStore = create<PracticeStoreState>((set, get) => ({
 
   loadSavedQuestions: async () => {
     const { progress } = get();
-    const banks = new Map();
-    const questions = [];
+    const banks = new Map<string, Question[]>();
+    const questions: Question[] = [];
     for (const entry of progress.saved ?? []) {
       if (!banks.has(entry.topic)) banks.set(entry.topic, await loadPracticeTopic(entry.topic));
-      const question = banks.get(entry.topic).find((item) => item.id === entry.id);
+      const question = banks.get(entry.topic)?.find((item) => item.id === entry.id);
       if (question) questions.push(question);
     }
     return questions;

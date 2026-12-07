@@ -3,10 +3,11 @@
 // postfix evaluation, circular-queue arithmetic) plus reviewed concept items.
 
 import { conceptBatch, list, makeRng, mcq, pick, randInt, uniqueBy } from '../core';
+import type { McqSpec } from '../core';
 
 const TOPIC_IDS = ['arrays', 'stacks', 'queues', 'linked-lists'];
 
-function sequenceArrays(rand, count, length) {
+function sequenceArrays(rand: () => number, count: number, length: number) {
   const arrays = [];
   const seen = new Set();
   let guard = 0;
@@ -50,10 +51,10 @@ const ARRAY_CONCEPTS = [
   { lvl: 'easy', q: 'Which array access pattern is impossible without scanning?', a: 'Fetching the k-th element of a linked list', d: ['Fetching arr[k]', 'Overwriting arr[k]', 'Reading the first element'], e: 'Random access by index exists only for contiguous indexed storage.' },
 ];
 
-function buildArrays(rand) {
-  const qs = [];
+function buildArrays(rand: () => number) {
+  const qs: Array<ReturnType<typeof mcq>> = [];
   let n = 0;
-  const add = (spec) => qs.push(mcq({ ...spec, id: `arrays-g${++n}`, topic: 'arrays' }, rand));
+  const add = (spec: Omit<McqSpec, 'id' | 'topic'>) => qs.push(mcq({ ...spec, id: `arrays-g${++n}`, topic: 'arrays' }, rand));
 
   // Address arithmetic: address = base + index × element size.
   for (let i = 0; i < 26; i += 1) {
@@ -233,10 +234,10 @@ const STACK_EASY_CONCEPTS = [
   { lvl: 'easy', q: 'Which application is a natural fit for a stack?', a: 'Undo in a text editor', d: ['Serving print jobs in order', 'Storing a phone book', 'Scheduling processes round-robin'], e: 'Undo reverses the most recent action first, which is LIFO.' },
 ];
 
-function buildStacks(rand) {
-  const qs = [];
+function buildStacks(rand: () => number) {
+  const qs: Array<ReturnType<typeof mcq>> = [];
   let n = 0;
-  const add = (spec) => qs.push(mcq({ ...spec, id: `stacks-g${++n}`, topic: 'stacks' }, rand));
+  const add = (spec: Omit<McqSpec, 'id' | 'topic'>) => qs.push(mcq({ ...spec, id: `stacks-g${++n}`, topic: 'stacks' }, rand));
 
   // Push/pop traces.
   for (let i = 0; i < 60; i += 1) {
@@ -375,10 +376,10 @@ const QUEUE_EASY_CONCEPTS = [
   { lvl: 'easy', q: 'Which structure naturally supports round-robin CPU scheduling?', a: 'A queue', d: ['A stack', 'A max-heap', 'A sorted array'], e: 'Processes are served in order and re-enqueued at the rear, which rotates service.' },
 ];
 
-function buildQueues(rand) {
-  const qs = [];
+function buildQueues(rand: () => number) {
+  const qs: Array<ReturnType<typeof mcq>> = [];
   let n = 0;
-  const add = (spec) => qs.push(mcq({ ...spec, id: `queues-g${++n}`, topic: 'queues' }, rand));
+  const add = (spec: Omit<McqSpec, 'id' | 'topic'>) => qs.push(mcq({ ...spec, id: `queues-g${++n}`, topic: 'queues' }, rand));
 
   for (let i = 0; i < 60; i += 1) {
     const queue = [];
@@ -492,10 +493,10 @@ const LINKED_LIST_CONCEPTS = [
   { lvl: 'hard', q: 'How can two linked lists be checked for intersection in O(m + n) time and O(1) space?', a: 'Compare lengths, advance the longer list, then walk both together', d: ['Store one list in a hash set', 'Sort both lists', 'Reverse both lists'], e: 'Aligning the starts makes the two pointers meet at the shared suffix.' },
 ];
 
-function buildLinkedLists(rand) {
-  const qs = [];
+function buildLinkedLists(rand: () => number) {
+  const qs: Array<ReturnType<typeof mcq>> = [];
   let n = 0;
-  const add = (spec) => qs.push(mcq({ ...spec, id: `linked-lists-g${++n}`, topic: 'linked-lists' }, rand));
+  const add = (spec: Omit<McqSpec, 'id' | 'topic'>) => qs.push(mcq({ ...spec, id: `linked-lists-g${++n}`, topic: 'linked-lists' }, rand));
 
   for (let i = 0; i < 45; i += 1) {
     const size = randInt(rand, 4, 7);
@@ -560,8 +561,8 @@ const BUILDERS = {
   'linked-lists': buildLinkedLists,
 };
 
-export function buildDataStructureTopic(topicId) {
-  const builder = BUILDERS[topicId];
+export function buildDataStructureTopic(topicId: string) {
+  const builder = (BUILDERS as Record<string, (rand: () => number) => Array<ReturnType<typeof mcq>>>)[topicId];
   if (!builder) throw new Error(`Unknown data-structure practice topic: ${topicId}`);
   const questions = builder(makeRng(0x51f3 + TOPIC_IDS.indexOf(topicId) * 97));
   return uniqueBy(questions, (question) => question.id);

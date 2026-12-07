@@ -111,22 +111,27 @@ const DEFAULT_STEPS = {
   ]
 };
 
-export default function TracePanel({ topic, onComplete }) {
+interface TracePanelProps {
+  topic: string;
+  onComplete?: (topic: string, isCorrect: boolean) => void;
+}
+
+export default function TracePanel({ topic, onComplete }: TracePanelProps) {
   const [currentStep, setCurrentStep] = useState(0);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [feedback, setFeedback] = useState(null);
+  const [feedback, setFeedback] = useState<{ isCorrect: boolean; explanation: string } | null>(null);
   const [score, setScore] = useState(0);
 
-  const availableAlgorithms = TRACING_DATA[topic] || TRACING_DATA.sorting;
+  const availableAlgorithms = (TRACING_DATA as Record<string, Record<string, { name: string; dataType: string; steps: Array<{ state: unknown; action: string; indices: number[]; question: string; options: string[]; answer: string }> }>>)[topic] || TRACING_DATA.sorting;
   const algorithms = Object.keys(availableAlgorithms);
   const [selectedAlgorithm, setSelectedAlgorithm] = useState(algorithms[0] || 'bubbleSort');
   
-  const steps = availableAlgorithms[selectedAlgorithm]?.steps || DEFAULT_STEPS[topic] || DEFAULT_STEPS.sorting;
+  const steps = availableAlgorithms[selectedAlgorithm]?.steps || (DEFAULT_STEPS as Record<string, Array<{ state: unknown; action: string; indices: number[]; question: string; options: string[]; answer: string }>>)[topic] || DEFAULT_STEPS.sorting;
   
   const step = steps[currentStep];
 
-  const handleAnswer = (answer) => {
+  const handleAnswer = (answer: string) => {
     if (submitted) return;
     setSelectedAnswer(answer);
   };
@@ -159,7 +164,7 @@ export default function TracePanel({ topic, onComplete }) {
     }
   };
 
-  const getOptionClass = (option) => {
+  const getOptionClass = (option: string) => {
     const letter = option.charAt(0);
     let classes = 'quiz-option';
     if (submitted) {
@@ -200,9 +205,9 @@ export default function TracePanel({ topic, onComplete }) {
           Step {currentStep + 1}: {step?.action || 'Start'}
         </h3>
 
-        {step?.state && Array.isArray(step.state) && (
+        {Boolean(step?.state) && Array.isArray(step?.state) && (
           <div className="trace-array">
-            {step.state.map((val, idx) => (
+            {(step.state as number[]).map((val: number, idx: number) => (
               <div 
                 key={idx} 
                 className={`trace-element ${step.indices?.includes(idx) ? 'comparing' : ''}`}
@@ -213,7 +218,7 @@ export default function TracePanel({ topic, onComplete }) {
           </div>
         )}
 
-        {step?.state && !Array.isArray(step.state) && (
+        {Boolean(step?.state) && !Array.isArray(step?.state) && (
           <div style={{ 
             background: 'var(--surface2)', 
             padding: '1rem', 
@@ -233,7 +238,7 @@ export default function TracePanel({ topic, onComplete }) {
             </div>
 
             <div className="quiz-options">
-              {step.options?.map((option) => (
+              {step.options?.map((option: string) => (
                 <button
                   key={option}
                   className={getOptionClass(option)}

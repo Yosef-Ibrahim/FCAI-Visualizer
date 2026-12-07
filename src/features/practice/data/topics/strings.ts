@@ -65,8 +65,13 @@ const STRING_CONCEPTS = [
   { lvl: 'medium', q: 'How many internal nodes can a compact suffix tree have at most?', a: 'n − 1', d: ['n', '2n', 'n²'], e: 'With n leaves, a compact tree has at most n − 1 internal nodes.' },
 ];
 
-function buildTrie(words) {
-  const root = { children: {}, terminal: false };
+interface SimpleTrieNode {
+  terminal?: boolean;
+  children: Record<string, SimpleTrieNode>;
+}
+
+function buildTrie(words: string[]) {
+  const root: SimpleTrieNode = { children: {}, terminal: false };
   let nodes = 1;
   for (const word of words) {
     let current = root;
@@ -82,26 +87,25 @@ function buildTrie(words) {
   return { root, nodes };
 }
 
-function countPrefix(root, prefix) {
+function countPrefix(root: SimpleTrieNode, prefix: string) {
   let current = root;
   for (const char of prefix) {
     current = current.children[char];
     if (!current) return 0;
   }
-  interface SimpleTrieNode { terminal?: boolean; children: Record<string, SimpleTrieNode>; }
   const collect = (node: SimpleTrieNode): number => (node.terminal ? 1 : 0)
     + Object.values(node.children).reduce((sum: number, child: SimpleTrieNode) => sum + collect(child), 0);
   return collect(current);
 }
 
-function autocomplete(root, prefix) {
+function autocomplete(root: SimpleTrieNode, prefix: string) {
   let current = root;
   for (const char of prefix) {
     current = current.children[char];
     if (!current) return [];
   }
-  const out = [];
-  const walk = (node, path) => {
+  const out: string[] = [];
+  const walk = (node: SimpleTrieNode, path: string) => {
     if (node.terminal) out.push(path);
     for (const [char, child] of Object.entries(node.children)) walk(child, path + char);
   };
@@ -109,12 +113,12 @@ function autocomplete(root, prefix) {
   return out.sort();
 }
 
-function suffixArray(text) {
+function suffixArray(text: string) {
   return Array.from({ length: text.length }, (_, index) => index)
     .sort((a, b) => text.slice(a).localeCompare(text.slice(b)));
 }
 
-function lcpArray(text, sa) {
+function lcpArray(text: string, sa: number[]) {
   return sa.map((index, position) => {
     if (position === 0) return 0;
     const previous = text.slice(sa[position - 1]);
@@ -125,7 +129,7 @@ function lcpArray(text, sa) {
   });
 }
 
-function occurrences(text, pattern) {
+function occurrences(text: string, pattern: string) {
   let count = 0;
   for (let i = 0; i + pattern.length <= text.length; i += 1) {
     if (text.slice(i, i + pattern.length) === pattern) count += 1;
@@ -140,7 +144,7 @@ export function buildStringQuestions() {
   const qs = [];
 
   for (let i = 0; i < 30; i += 1) {
-    const words = [];
+    const words: string[] = [];
     while (words.length < randInt(rand, 3, 5)) {
       const word = WORDS[randInt(rand, 0, WORDS.length - 1)];
       if (!words.includes(word)) words.push(word);

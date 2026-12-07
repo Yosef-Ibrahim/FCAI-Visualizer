@@ -50,22 +50,22 @@ const GRAPH_CONCEPTS = [
   { lvl: 'medium', q: 'What does a depth-first traversal of a tree produce?', a: 'A pre-order-like visit sequence', d: ['A level-order sequence', 'An ascending order always', 'A sorted order always'], e: 'DFS visits a node then explores its children deeply.' },
 ];
 
-function buildAdjacency(vertices: string[], edges: Array<[string, string]>) {
+function buildAdjacency(vertices: string[], edges: readonly (readonly string[])[]) {
   const map = new Map<string, string[]>(vertices.map((vertex) => [vertex, []]));
   for (const [a, b] of edges) {
-    map.get(a).push(b);
-    map.get(b).push(a);
+    map.get(a)!.push(b);
+    map.get(b)!.push(a);
   }
   for (const list_ of map.values()) list_.sort();
   return map;
 }
 
-function bfs(adj, start) {
+function bfs(adj: Map<string, string[]>, start: string): string[] {
   const order = [];
   const visited = new Set([start]);
   const queue = [start];
   while (queue.length) {
-    const vertex = queue.shift();
+    const vertex = queue.shift()!;
     order.push(vertex);
     for (const next of adj.get(vertex) ?? []) {
       if (visited.has(next)) continue;
@@ -76,24 +76,24 @@ function bfs(adj, start) {
   return order;
 }
 
-function bfsDistances(adj, start) {
+function bfsDistances(adj: Map<string, string[]>, start: string): Map<string, number> {
   const distances = new Map([[start, 0]]);
   const queue = [start];
   while (queue.length) {
-    const vertex = queue.shift();
+    const vertex = queue.shift()!;
     for (const next of adj.get(vertex) ?? []) {
       if (distances.has(next)) continue;
-      distances.set(next, distances.get(vertex) + 1);
+      distances.set(next, (distances.get(vertex) ?? 0) + 1);
       queue.push(next);
     }
   }
   return distances;
 }
 
-function dfs(adj, start) {
-  const order = [];
-  const visited = new Set();
-  const visit = (vertex) => {
+function dfs(adj: Map<string, string[]>, start: string): string[] {
+  const order: string[] = [];
+  const visited = new Set<string>();
+  const visit = (vertex: string) => {
     if (visited.has(vertex)) return;
     visited.add(vertex);
     order.push(vertex);
@@ -103,11 +103,11 @@ function dfs(adj, start) {
   return order;
 }
 
-function dijkstra(vertices, edges, start) {
+function dijkstra(vertices: string[], edges: Array<[string, string, number]>, start: string) {
   const adjacency = new Map<string, Array<[string, number]>>(vertices.map((vertex: string) => [vertex, []]));
   for (const [a, b, weight] of edges) {
-    adjacency.get(a).push([b, weight]);
-    adjacency.get(b).push([a, weight]);
+    adjacency.get(a)!.push([b, weight]);
+    adjacency.get(b)!.push([a, weight]);
   }
   const dist = new Map<string, number>(vertices.map((vertex) => [vertex, Infinity]));
   const settled = new Set();
@@ -116,23 +116,23 @@ function dijkstra(vertices, edges, start) {
     let current = null;
     for (const vertex of vertices) {
       if (settled.has(vertex)) continue;
-      if (current === null || dist.get(vertex) < dist.get(current)) current = vertex;
+      if (current === null || (dist.get(vertex) ?? Infinity) < (dist.get(current) ?? Infinity)) current = vertex;
     }
     if (current === null || dist.get(current) === Infinity) break;
     settled.add(current);
-    for (const [next, weight] of adjacency.get(current)) {
-      if (dist.get(current) + weight < dist.get(next)) dist.set(next, dist.get(current) + weight);
+    for (const [next, weight] of adjacency.get(current) ?? []) {
+      if ((dist.get(current) ?? Infinity) + weight < (dist.get(next) ?? Infinity)) dist.set(next, (dist.get(current) ?? Infinity) + weight);
     }
   }
   return dist;
 }
 
-function mstWeight(vertices, edges) {
-  const parent = new Map(vertices.map((vertex) => [vertex, vertex]));
-  const find = (vertex) => {
+function mstWeight(vertices: string[], edges: Array<[string, string, number]>) {
+  const parent = new Map<string, string>(vertices.map((vertex) => [vertex, vertex]));
+  const find = (vertex: string): string => {
     while (parent.get(vertex) !== vertex) {
-      parent.set(vertex, parent.get(parent.get(vertex)));
-      vertex = parent.get(vertex);
+      parent.set(vertex, parent.get(parent.get(vertex)!)!);
+      vertex = parent.get(vertex)!;
     }
     return vertex;
   };
@@ -149,14 +149,14 @@ function mstWeight(vertices, edges) {
   return used === vertices.length - 1 ? total : null;
 }
 
-function isTree(vertices, edges) {
+function isTree(vertices: string[], edges: readonly (readonly string[])[]) {
   if (edges.length !== vertices.length - 1) return false;
   const adj = buildAdjacency(vertices, edges);
   const order = bfs(adj, vertices[0]);
   return order.length === vertices.length;
 }
 
-function isBipartite(vertices, edges) {
+function isBipartite(vertices: string[], edges: readonly (readonly string[])[]) {
   const adj = buildAdjacency(vertices, edges);
   const color = new Map();
   for (const start of vertices) {
@@ -164,7 +164,7 @@ function isBipartite(vertices, edges) {
     color.set(start, 0);
     const queue = [start];
     while (queue.length) {
-      const vertex = queue.shift();
+      const vertex = queue.shift()!;
       for (const next of adj.get(vertex) ?? []) {
         if (!color.has(next)) {
           color.set(next, 1 - color.get(vertex));
@@ -178,10 +178,10 @@ function isBipartite(vertices, edges) {
   return true;
 }
 
-function hasCycleUndirected(vertices, edges) {
+function hasCycleUndirected(vertices: string[], edges: readonly (readonly string[])[]) {
   const adj = buildAdjacency(vertices, edges);
   const visited = new Set();
-  const walk = (vertex, parent) => {
+  const walk = (vertex: string, parent: string | null): boolean => {
     visited.add(vertex);
     for (const next of adj.get(vertex) ?? []) {
       if (next === parent) continue;
@@ -196,10 +196,10 @@ function hasCycleUndirected(vertices, edges) {
   return false;
 }
 
-function randomGraph(rand, size, extra) {
+function randomGraph(rand: () => number, size: number, extra: number) {
   const vertices = VERTICES.slice(0, size);
-  const edges = [];
-  const key = (a, b) => [a, b].sort().join('');
+  const edges: Array<[string, string]> = [];
+  const key = (a: string, b: string) => [a, b].sort().join('');
   const seen = new Set();
   for (let i = 1; i < vertices.length; i += 1) {
     const parent = vertices[randInt(rand, 0, i - 1)];
@@ -275,7 +275,7 @@ export function buildGraphsQuestions() {
         difficulty: 'hard',
         question: `In the unweighted graph with edges ${graph.edges.map(([a, b]) => `${a}–${b}`).join(', ')}, how many edges are on the shortest path from A to ${target}?`,
         correct: `${distance}`,
-        distractors: [distance + 1, Math.max(0, distance - 1), graph.vertices.length - 1],
+        distractors: [(distance ?? 0) + 1, Math.max(0, (distance ?? 0) - 1), graph.vertices.length - 1],
         explanation: `BFS layers give distance ${distance} from A to ${target}.`,
         algorithm: 'bfs',
       }, rand));
@@ -283,7 +283,7 @@ export function buildGraphsQuestions() {
   });
 
   WEIGHTED.forEach((weighted, i) => {
-    const distances = dijkstra(weighted.vertices, weighted.edges, 'A');
+    const distances = dijkstra(weighted.vertices, weighted.edges as Array<[string, string, number]>, 'A');
     const target = weighted.vertices[weighted.vertices.length - 1];
     qs.push(mcq({
       id: `graphs-dijkstra-${i}`,
@@ -291,11 +291,11 @@ export function buildGraphsQuestions() {
       difficulty: 'hard',
       question: `Weighted edges: ${weighted.edges.map(([a, b, w]) => `${a}–${b} (${w})`).join(', ')}. What is the shortest distance from A to ${target}?`,
       correct: `${distances.get(target)}`,
-      distractors: [distances.get(target) + 1, Math.max(1, distances.get(target) - 1), distances.get(target) + 3],
+      distractors: [(distances.get(target) ?? 0) + 1, Math.max(1, (distances.get(target) ?? 0) - 1), (distances.get(target) ?? 0) + 3],
       explanation: `Dijkstra settles vertices by increasing distance; A to ${target} is ${distances.get(target)}.`,
       algorithm: 'dijkstra',
     }, rand));
-    const mst = mstWeight(weighted.vertices, weighted.edges);
+    const mst = mstWeight(weighted.vertices, weighted.edges as Array<[string, string, number]>);
     if (mst !== null) {
       qs.push(mcq({
         id: `graphs-mst-${i}`,

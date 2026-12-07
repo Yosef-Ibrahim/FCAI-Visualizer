@@ -24,12 +24,27 @@ import {
 } from '../practiceStyles';
 import { optionText } from '../utils/topics';
 
+import type { Question } from '../engine/question';
+
+interface PracticeAnswerRecord {
+  question?: Question;
+  selected?: string;
+  isCorrect: boolean;
+}
+
+interface PracticeResultsProps {
+  answers: readonly PracticeAnswerRecord[];
+  correctCount: number;
+  onRetry: () => void;
+  onBack: () => void;
+}
+
 export default function PracticeResults({
   answers,
   correctCount,
   onRetry,
   onBack,
-}) {
+}: PracticeResultsProps) {
   const t = useT('practice');
   const accuracy = answers.length ? Math.round((correctCount / answers.length) * 100) : 0;
   const missed = answers.filter((answer) => !answer.isCorrect);
@@ -79,21 +94,21 @@ export default function PracticeResults({
             <p className={REVIEW_EMPTY_CLASS}><Check size={16} /> {t('hub.results.noMistakes')}</p>
           ) : (
             missed.map((answer) => {
-              const correctOption = answer.question.options.find(
-                (option) => option.charAt(0) === answer.question.correctAnswer,
+              const correctOption = (answer.question?.options ?? []).find(
+                (option) => option.charAt(0) === answer.question?.correctAnswer,
               );
               return (
-                <article key={`${answer.question.id}-${answer.selected}`} className={REVIEW_ITEM_CLASS}>
-                  <p className={REVIEW_QUESTION_CLASS}>{answer.question.question}</p>
+                <article key={`${answer.question?.id}-${answer.selected}`} className={REVIEW_ITEM_CLASS}>
+                  <p className={REVIEW_QUESTION_CLASS}>{answer.question?.question}</p>
                   <p className={`${REVIEW_ROW_CLASS} ${REVIEW_ROW_TONES.wrong}`}>
                     <X size={15} /> {t('hub.results.yourAnswer')}: {optionText(
-                      answer.question.options.find((option) => option.charAt(0) === answer.selected) ?? '',
+                      answer.question?.options.find((option) => option.charAt(0) === answer.selected) ?? '',
                     )}
                   </p>
                   <p className={`${REVIEW_ROW_CLASS} ${REVIEW_ROW_TONES.right}`}>
                     <Check size={15} /> {t('hub.results.correctAnswer')}: {optionText(correctOption ?? '')}
                   </p>
-                  <p className={REVIEW_EXPLANATION_CLASS}>{answer.question.explanation}</p>
+                  <p className={REVIEW_EXPLANATION_CLASS}>{answer.question?.explanation}</p>
                 </article>
               );
             })

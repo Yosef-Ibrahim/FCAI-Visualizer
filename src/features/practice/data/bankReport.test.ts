@@ -56,7 +56,7 @@ const TRAINING_COUNTS = {
   'trie-suffix': 2,
 };
 
-const normalizeText = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
+const normalizeText = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
 describe('consolidated practice bank report', () => {
   it('documents every retired source', () => {
@@ -65,7 +65,7 @@ describe('consolidated practice bank report', () => {
 
   it('keeps every training id once and well formed', () => {
     const ids = new Set();
-    const counts = {};
+    const counts: Record<string, number> = {};
     for (const question of TRAINING_QUESTIONS) {
       expect(ids.has(question.id)).toBe(false);
       ids.add(question.id);
@@ -81,7 +81,7 @@ describe('consolidated practice bank report', () => {
     expect(PRACTICE_TOPICS).toHaveLength(Object.keys(EXPECTED_COUNTS).length);
     for (const topic of PRACTICE_TOPICS) {
       const questions = await loadPracticeTopic(topic.id);
-      expect(questions).toHaveLength(EXPECTED_COUNTS[topic.id]);
+      expect(questions).toHaveLength((EXPECTED_COUNTS as Record<string, number>)[topic.id]);
       expect(topic.questionCount).toBe(questions.length);
       expect(new Set(questions.map((question) => question.id)).size).toBe(questions.length);
     }

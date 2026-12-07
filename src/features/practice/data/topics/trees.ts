@@ -64,27 +64,34 @@ const TREE_CONCEPTS = [
   { s: 'b-tree', lvl: 'easy', q: 'What does the order of a B-tree measure?', a: 'The maximum number of children a node can have', d: ['The number of keys stored in the tree', 'The height of the tree', 'The minimum number of leaves'], e: 'Order m bounds children at m, hence keys at m − 1.' },
 ];
 
-function node(value) {
+interface TreeNode {
+  v: number;
+  l: TreeNode | null;
+  r: TreeNode | null;
+  h?: number;
+}
+
+function node(value: number): TreeNode {
   return { v: value, l: null, r: null };
 }
 
-function insertBst(root, value) {
+function insertBst(root: TreeNode | null, value: number): TreeNode {
   if (!root) return node(value);
   if (value < root.v) root.l = insertBst(root.l, value);
   else if (value > root.v) root.r = insertBst(root.r, value);
   return root;
 }
 
-function buildBst(values) {
-  return values.reduce((root, value) => insertBst(root, value), null);
+function buildBst(values: number[]): TreeNode | null {
+  return values.reduce<TreeNode | null>((root, value) => insertBst(root, value), null);
 }
 
-function height(root) {
+function height(root: TreeNode | null): number {
   if (!root) return -1;
   return 1 + Math.max(height(root.l), height(root.r));
 }
 
-function inorder(root, out = []) {
+function inorder(root: TreeNode | null, out: number[] = []): number[] {
   if (!root) return out;
   inorder(root.l, out);
   out.push(root.v);
@@ -92,7 +99,7 @@ function inorder(root, out = []) {
   return out;
 }
 
-function preorder(root, out = []) {
+function preorder(root: TreeNode | null, out: number[] = []): number[] {
   if (!root) return out;
   out.push(root.v);
   preorder(root.l, out);
@@ -100,7 +107,7 @@ function preorder(root, out = []) {
   return out;
 }
 
-function postorder(root, out = []) {
+function postorder(root: TreeNode | null, out: number[] = []): number[] {
   if (!root) return out;
   postorder(root.l, out);
   postorder(root.r, out);
@@ -108,18 +115,18 @@ function postorder(root, out = []) {
   return out;
 }
 
-function countNodes(root) {
+function countNodes(root: TreeNode | null): number {
   if (!root) return 0;
   return 1 + countNodes(root.l) + countNodes(root.r);
 }
 
-function countLeaves(root) {
+function countLeaves(root: TreeNode | null): number {
   if (!root) return 0;
   if (!root.l && !root.r) return 1;
   return countLeaves(root.l) + countLeaves(root.r);
 }
 
-function searchComparisons(root, value) {
+function searchComparisons(root: TreeNode | null, value: number) {
   let current = root;
   let comparisons = 0;
   while (current) {
@@ -130,9 +137,9 @@ function searchComparisons(root, value) {
   return { found: false, comparisons };
 }
 
-function bstExtreme(root, direction) {
+function bstExtreme(root: TreeNode | null, direction: string): number {
   let current = root;
-  let value = current.v;
+  let value = current!.v;
   while (current) {
     value = current.v;
     current = direction === 'left' ? current.l : current.r;
@@ -140,16 +147,16 @@ function bstExtreme(root, direction) {
   return value;
 }
 
-function avlHeight(root) {
-  return root ? root.h : -1;
+function avlHeight(root: TreeNode | null): number {
+  return root ? (root.h ?? 0) : -1;
 }
 
-function avlUpdate(root) {
+function avlUpdate(root: TreeNode): void {
   root.h = 1 + Math.max(avlHeight(root.l), avlHeight(root.r));
 }
 
-function rotateLeft(root) {
-  const pivot = root.r;
+function rotateLeft(root: TreeNode): TreeNode {
+  const pivot = root.r!;
   root.r = pivot.l;
   pivot.l = root;
   avlUpdate(root);
@@ -157,8 +164,8 @@ function rotateLeft(root) {
   return pivot;
 }
 
-function rotateRight(root) {
-  const pivot = root.l;
+function rotateRight(root: TreeNode): TreeNode {
+  const pivot = root.l!;
   root.l = pivot.r;
   pivot.r = root;
   avlUpdate(root);
@@ -166,7 +173,7 @@ function rotateRight(root) {
   return pivot;
 }
 
-function insertAvl(root, value, rotations = []) {
+function insertAvl(root: TreeNode | null, value: number, rotations: string[] = []): TreeNode {
   if (!root) return { v: value, l: null, r: null, h: 0 };
   if (value < root.v) root.l = insertAvl(root.l, value, rotations);
   else if (value > root.v) root.r = insertAvl(root.r, value, rotations);
@@ -174,40 +181,40 @@ function insertAvl(root, value, rotations = []) {
   avlUpdate(root);
   const balance = avlHeight(root.l) - avlHeight(root.r);
   if (balance > 1) {
-    if (value < root.l.v) {
+    if (value < root.l!.v) {
       rotations.push('LL');
       return rotateRight(root);
     }
     rotations.push('LR');
-    root.l = rotateLeft(root.l);
+    root.l = rotateLeft(root.l!);
     return rotateRight(root);
   }
   if (balance < -1) {
-    if (value > root.r.v) {
+    if (value > root.r!.v) {
       rotations.push('RR');
       return rotateLeft(root);
     }
     rotations.push('RL');
-    root.r = rotateRight(root.r);
+    root.r = rotateRight(root.r!);
     return rotateLeft(root);
   }
   return root;
 }
 
-function buildAvl(values) {
-  const rotations = [];
+function buildAvl(values: number[]) {
+  const rotations: string[] = [];
   let root = null;
   for (const value of values) root = insertAvl(root, value, rotations);
   return { root, rotations };
 }
 
-function uniqueSequences(rand, count, length, max) {
+function uniqueSequences(rand: () => number, count: number, length: number, max: number): number[][] {
   const out = [];
   const seen = new Set();
   let guard = 0;
   while (out.length < count && guard < count * 60) {
     guard += 1;
-    const values = [];
+    const values: number[] = [];
     while (values.length < length) {
       const value = randInt(rand, 1, max);
       if (!values.includes(value)) values.push(value);
@@ -220,8 +227,8 @@ function uniqueSequences(rand, count, length, max) {
   return out;
 }
 
-function uniqueSizes(rand, count, min, max) {
-  const out = new Set();
+function uniqueSizes(rand: () => number, count: number, min: number, max: number): number[] {
+  const out = new Set<number>();
   let guard = 0;
   while (out.size < count && guard < count * 40) {
     guard += 1;
@@ -238,9 +245,9 @@ const ROTATION_LABEL = {
 };
 
 // ── BST ─────────────────────────────────────────────────────────────────────
-function buildBstQuestions(rand) {
+function buildBstQuestions(rand: () => number) {
   const TOPIC = 'bst';
-  const qs = [];
+  const qs: Array<ReturnType<typeof mcq>> = [];
   const sequences = uniqueSequences(rand, 46, randInt(rand, 6, 8), 99);
 
   sequences.forEach((values, i) => {
@@ -356,7 +363,7 @@ function buildBstQuestions(rand) {
 }
 
 // ── AVL ─────────────────────────────────────────────────────────────────────
-function buildAvlQuestions(rand) {
+function buildAvlQuestions(rand: () => number) {
   const TOPIC = 'avl';
   const qs = [];
   const sequences = uniqueSequences(rand, 52, 7, 90);
@@ -371,9 +378,9 @@ function buildAvlQuestions(rand) {
       subtopic: 'avl',
       difficulty: 'hard',
       question: `Values ${list(values)} are inserted into an empty AVL tree. Which value is at the root afterwards?`,
-      correct: `${root.v}`,
+      correct: `${root!.v}`,
       distractors: [values[0], values[values.length - 1], sorted[Math.floor(sorted.length / 2)]],
-      explanation: `Rotations during insertion leave ${root.v} at the root.`,
+      explanation: `Rotations during insertion leave ${root!.v} at the root.`,
     }, rand));
 
     qs.push(mcq({
@@ -430,9 +437,9 @@ function buildAvlQuestions(rand) {
       subtopic: 'avl',
       difficulty: 'medium',
       question: `Inserting ${list(testCase.values)} into an empty AVL tree triggers which rotation?`,
-      correct: ROTATION_LABEL[rotation],
-      distractors: Object.values(ROTATION_LABEL).filter((label) => label !== ROTATION_LABEL[rotation]),
-      explanation: `The imbalance matches the ${rotation} case, fixed by ${ROTATION_LABEL[rotation].toLowerCase()}.`,
+      correct: (ROTATION_LABEL as Record<string, string>)[rotation],
+      distractors: Object.values(ROTATION_LABEL).filter((label) => label !== (ROTATION_LABEL as Record<string, string>)[rotation]),
+      explanation: `The imbalance matches the ${rotation} case, fixed by ${(ROTATION_LABEL as Record<string, string>)[rotation].toLowerCase()}.`,
     }, rand));
   });
 
@@ -463,7 +470,7 @@ function buildAvlQuestions(rand) {
 }
 
 // ── Red-black ───────────────────────────────────────────────────────────────
-function buildRedBlackQuestions(rand) {
+function buildRedBlackQuestions(rand: () => number) {
   const TOPIC = 'red-black';
   const qs = [];
 
@@ -570,7 +577,7 @@ function buildRedBlackQuestions(rand) {
 }
 
 // ── B-tree ──────────────────────────────────────────────────────────────────
-function buildBTreeQuestions(rand) {
+function buildBTreeQuestions(rand: () => number) {
   const TOPIC = 'b-tree';
   const qs = [];
   const orders = Array.from({ length: 24 }, (_, index) => index + 3);
@@ -678,8 +685,8 @@ const BUILDERS = {
 };
 
 /** Build the question bank for one tree practice topic. */
-export function buildTreeTopic(topicId) {
-  const builder = BUILDERS[topicId];
+export function buildTreeTopic(topicId: string) {
+  const builder = (BUILDERS as Record<string, (rand: () => number) => Array<ReturnType<typeof mcq>>>)[topicId];
   if (!builder) throw new Error(`Unknown tree practice topic: ${topicId}`);
   const seed = 0x35d1 + TREE_TOPIC_IDS.indexOf(topicId) * 977;
   return uniqueBy(builder(makeRng(seed)), (question) => question.id);

@@ -13,7 +13,7 @@ const SEEN_LIMIT = 2000;
  * @param {number} streak consecutive correct answers, including this one
  * @returns {'easy'|'medium'|'hard'}
  */
-export function nextDifficulty(current, isCorrect, streak) {
+export function nextDifficulty(current: string, isCorrect: boolean, streak: number) {
   const index = Math.max(0, DIFFICULTY_LADDER.indexOf(current));
   if (!isCorrect) return DIFFICULTY_LADDER[Math.max(0, index - 1)];
   if (streak >= 5 && current === 'easy') return 'medium';
@@ -25,7 +25,7 @@ export function nextDifficulty(current, isCorrect, streak) {
  * @param {boolean} isCorrect
  * @param {number} streak the updated streak for a correct answer
  */
-export function xpForAnswer(isCorrect, streak) {
+export function xpForAnswer(isCorrect: boolean, streak: number) {
   if (!isCorrect) return 2;
   return 10 + (streak > 0 && streak % 5 === 0 ? 15 : 0);
 }
@@ -48,7 +48,18 @@ export function emptyAlgorithmScore() {
  * @param {string|null} questionId
  * @returns {object} updated topic score
  */
-export function applyTopicAnswer(score, isCorrect, questionId) {
+export interface TopicScore {
+  total: number;
+  correct: number;
+  streak: number;
+  bestStreak: number;
+  xp: number;
+  difficulty?: string;
+  seenQuestionIds?: string[];
+  [key: string]: unknown;
+}
+
+export function applyTopicAnswer(score: Partial<TopicScore>, isCorrect: boolean, questionId: string | null): TopicScore {
   const previous = /** @type {any} */ (score);
   const streak = isCorrect ? (previous.streak || 0) + 1 : 0;
   const seen = Array.isArray(previous.seenQuestionIds) ? previous.seenQuestionIds : [];
@@ -70,7 +81,7 @@ export function applyTopicAnswer(score, isCorrect, questionId) {
  * @param {boolean} isCorrect
  * @param {string|null} questionId
  */
-export function applyAlgorithmAnswer(score, isCorrect, questionId) {
+export function applyAlgorithmAnswer(score: Partial<TopicScore>, isCorrect: boolean, questionId: string | null): TopicScore {
   const previous = /** @type {any} */ (score);
   const streak = isCorrect ? (previous.streak || 0) + 1 : 0;
   const seen = Array.isArray(previous.seenQuestionIds) ? previous.seenQuestionIds : [];
@@ -90,7 +101,7 @@ export function applyAlgorithmAnswer(score, isCorrect, questionId) {
  * @param {Iterable<string>} existing
  * @returns {string[]}
  */
-export function collectAchievements(scores, algorithms, existing = []) {
+export function collectAchievements(scores: Record<string, { correct?: number }>, algorithms: Record<string, { bestStreak?: number }>, existing: Iterable<string> = []): string[] {
   const achievements = new Set(existing);
   const totalCorrect = (Object.values(scores) as Array<{ correct: number; total: number; xp?: number; bestStreak?: number }>).reduce((sum, score) => sum + (score.correct ?? 0), 0);
   if (totalCorrect >= 1) achievements.add('first-correct');

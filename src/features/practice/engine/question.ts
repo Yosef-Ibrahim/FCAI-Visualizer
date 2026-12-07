@@ -33,26 +33,43 @@ const LETTERS = Object.freeze(['A', 'B', 'C', 'D']);
  * @param {Partial<Question> & { subtopic?: string|null }} [raw]
  * @returns {Question}
  */
-export function createQuestion(raw: Record<string, unknown> = {}) {
+export interface Question {
+  id: string;
+  type: 'mcq';
+  difficulty: 'easy' | 'medium' | 'hard';
+  topic: string;
+  subTopic: string;
+  questionMode: 'general' | 'code' | 'complexity';
+  question: string;
+  options: readonly string[];
+  correctAnswer: string;
+  explanation: string;
+  algorithm: string | null;
+  language: string | null;
+  tags: readonly string[];
+  source: string;
+}
+
+export function createQuestion(raw: Record<string, unknown> = {}): Question {
   const topic = String(raw.topic ?? '');
   const options = Array.isArray(raw.options) ? raw.options.map(String) : [];
   const tags = Array.isArray(raw.tags) ? raw.tags.map(String) : [];
-  return /** @type {Question} */ (Object.freeze({
+  return Object.freeze({
     id: String(raw.id ?? ''),
-    type: raw.type ?? 'mcq',
-    difficulty: raw.difficulty ?? 'easy',
+    type: (raw.type ?? 'mcq') as 'mcq',
+    difficulty: (raw.difficulty ?? 'easy') as 'easy' | 'medium' | 'hard',
     topic,
-    subTopic: raw.subTopic ?? raw.subtopic ?? topic,
-    questionMode: raw.questionMode ?? 'general',
+    subTopic: String(raw.subTopic ?? raw.subtopic ?? topic),
+    questionMode: (raw.questionMode ?? 'general') as 'general' | 'code' | 'complexity',
     question: String(raw.question ?? ''),
     options: Object.freeze(options),
-    correctAnswer: raw.correctAnswer ?? '',
+    correctAnswer: String(raw.correctAnswer ?? ''),
     explanation: String(raw.explanation ?? ''),
-    algorithm: raw.algorithm ?? null,
-    language: raw.language ?? null,
+    algorithm: raw.algorithm ? String(raw.algorithm) : null,
+    language: raw.language ? String(raw.language) : null,
     tags: Object.freeze(tags),
-    source: raw.source ?? 'bank',
-  }));
+    source: String(raw.source ?? 'bank'),
+  });
 }
 
 /**
@@ -62,18 +79,18 @@ export function createQuestion(raw: Record<string, unknown> = {}) {
  * @param {Partial<Question>} question
  * @returns {string[]}
  */
-export function validateQuestion(question) {
+export function validateQuestion(question: Partial<Question>): string[] {
   const issues = [];
   if (!question || typeof question !== 'object') return ['question is not an object'];
   if (typeof question.id !== 'string' || question.id.length === 0) issues.push('id is empty');
   if (typeof question.topic !== 'string' || question.topic.length === 0) issues.push('topic is empty');
-  if (!QUESTION_TYPES.includes(/** @type {string} */ (question.type))) {
+  if (!QUESTION_TYPES.includes(String(question.type ?? ''))) {
     issues.push(`unknown type "${question.type}"`);
   }
-  if (!DIFFICULTIES.includes(/** @type {string} */ (question.difficulty))) {
+  if (!DIFFICULTIES.includes(String(question.difficulty ?? ''))) {
     issues.push(`unknown difficulty "${question.difficulty}"`);
   }
-  if (!QUESTION_MODES.includes(/** @type {string} */ (question.questionMode))) {
+  if (!QUESTION_MODES.includes(String(question.questionMode ?? ''))) {
     issues.push(`unknown question mode "${question.questionMode}"`);
   }
   if (typeof question.subTopic !== 'string' || question.subTopic.length === 0) {
@@ -96,7 +113,7 @@ export function validateQuestion(question) {
     }
   });
 
-  const answer = /** @type {string} */ (question.correctAnswer);
+  const answer = String(question.correctAnswer ?? '');
   if (!LETTERS.includes(answer)) {
     issues.push(`correctAnswer "${answer}" is not A-D`);
   } else {
@@ -112,7 +129,7 @@ export function validateQuestion(question) {
 /** Dispatch table so answer checking never branches on the question type. */
 export const ANSWER_CHECKS = Object.freeze({
   /** @type {AnswerCheck} */
-  mcq: (question, selected) => selected === question.correctAnswer,
+  mcq: (question: Question, selected: unknown): boolean => selected === question.correctAnswer,
 });
 
 /**
@@ -120,7 +137,7 @@ export const ANSWER_CHECKS = Object.freeze({
  * @param {unknown} selected
  * @returns {boolean}
  */
-export function checkAnswer(question, selected) {
+export function checkAnswer(question: Question, selected: unknown): boolean {
   const check = ANSWER_CHECKS[/** @type {'mcq'} */ (question.type)];
   return check ? check(question, selected) : false;
 }

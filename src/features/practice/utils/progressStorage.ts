@@ -16,7 +16,23 @@ export const TRACKED_TOPICS = Object.freeze([
 ]);
 
 /** @returns {any} */
-export function createDefaultProgress() {
+export interface SavedQuestionEntry {
+  id: string;
+  topic: string;
+  savedAt: number;
+}
+
+export interface PracticeProgress {
+  scores: Record<string, { total: number; correct: number; streak: number; bestStreak: number; xp: number; difficulty?: string; seenQuestionIds?: string[]; [key: string]: unknown }>;
+  algorithms: Record<string, { total: number; correct: number; streak: number; bestStreak: number; xp: number; seenQuestionIds?: string[]; [key: string]: unknown }>;
+  history: Array<Record<string, unknown>>;
+  achievements: string[];
+  saved: SavedQuestionEntry[];
+  settings: { soundEnabled: boolean; showHints: boolean; autoAdvance: boolean; [key: string]: unknown };
+  [key: string]: unknown;
+}
+
+export function createDefaultProgress(): PracticeProgress {
   return {
     scores: Object.fromEntries(TRACKED_TOPICS.map((topic) => [topic, {
       total: 0, correct: 0, streak: 0, bestStreak: 0, xp: 0, difficulty: 'easy',
@@ -30,7 +46,7 @@ export function createDefaultProgress() {
 }
 
 /** @param {unknown} value */
-function normalizeSaved(value) {
+function normalizeSaved(value: unknown) {
   if (!Array.isArray(value)) return [];
   const seen = new Set();
   return value
@@ -46,10 +62,10 @@ function normalizeSaved(value) {
 }
 
 /** @param {unknown} value */
-export function normalizeProgress(value) {
+export function normalizeProgress(value: unknown): PracticeProgress {
   const defaults = createDefaultProgress();
   if (!value || typeof value !== 'object') return defaults;
-  const input = /** @type {any} */ (value);
+  const input = value as Partial<PracticeProgress>;
   return {
     ...defaults,
     ...input,

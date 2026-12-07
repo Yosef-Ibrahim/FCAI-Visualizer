@@ -13,12 +13,12 @@ import { STORAGE_KEY, normalizeProgress, readProgress } from './utils/progressSt
  */
 export function usePractice() {
   const state = usePracticeStore();
-  const resetTimer = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     usePracticeStore.getState().hydrateProgress(readProgress());
 
-    const syncFromAnotherTab = (event) => {
+    const syncFromAnotherTab = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY || !event.newValue) return;
       try {
         usePracticeStore.getState().hydrateProgress(normalizeProgress(JSON.parse(event.newValue)));
@@ -37,8 +37,8 @@ export function usePractice() {
 
   useEffect(() => {
     if (state.view !== 'session') return undefined;
-    const handleKey = (event) => {
-      const tag = event.target?.tagName;
+    const handleKey = (event: KeyboardEvent) => {
+      const tag = (event.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       // Let a focused button handle Enter through its native click so the
       // shortcut does not advance twice (handler + click) on the same press.
@@ -73,7 +73,7 @@ export function usePractice() {
     store.resetProgress();
   };
 
-  const topic = state.topic === 'saved' ? SAVED_TOPIC : getPracticeTopic(state.topic);
+  const topic = state.topic === 'saved' ? SAVED_TOPIC : (state.topic ? getPracticeTopic(state.topic) : null);
   const current = state.session.pool[state.session.index] ?? null;
   const topicScore = state.topic && state.topic !== 'saved'
     ? state.progress.scores[state.topic] ?? null

@@ -33,6 +33,25 @@ import {
 } from '../practiceStyles';
 import { optionText } from '../utils/topics';
 
+import type { Question } from '../engine/question';
+
+interface PracticeSessionProps {
+  topic: { id: string; labelKey: string; [key: string]: unknown } | null;
+  current: Question | null;
+  index: number;
+  poolLength: number;
+  selected: string | null;
+  checked: boolean;
+  currentSaved: boolean;
+  correctCount: number;
+  answerCount: number;
+  onSelect: (letter: string) => void;
+  onSubmit: () => void;
+  onNext: () => void;
+  onExit: () => void;
+  onToggleSaved: (question: Question) => void;
+}
+
 export default function PracticeSession({
   topic,
   current,
@@ -48,7 +67,7 @@ export default function PracticeSession({
   onNext,
   onExit,
   onToggleSaved,
-}) {
+}: PracticeSessionProps) {
   const t = useT('practice');
 
   return (
@@ -58,7 +77,7 @@ export default function PracticeSession({
           <ArrowLeft size={16} className="rtl-flip" /> {t('hub.session.exit')}
         </button>
         <div className={SESSION_TOPIC_CLASS}>
-          <strong className={SESSION_TOPIC_NAME_CLASS}>{t(topic.labelKey)}</strong>
+          <strong className={SESSION_TOPIC_NAME_CLASS}>{t(topic?.labelKey ?? '')}</strong>
           <span className={SESSION_STEP_CLASS}>{t('hub.session.question', { current: index + 1, total: poolLength })}</span>
         </div>
         <div className={SESSION_SCORE_CLASS}>
@@ -76,7 +95,7 @@ export default function PracticeSession({
       ) : (
         <section className={CARD_CLASS}>
           <div className={CARD_META_CLASS}>
-            <span className={LEVEL_TONES[current.difficulty] ?? LEVEL_CLASS}>
+            <span className={(LEVEL_TONES as Record<string, string>)[current.difficulty] ?? LEVEL_CLASS}>
               {t(`hub.levels.${current.difficulty}`)}
             </span>
             {current.subTopic && <span className={TAG_CLASS}>{current.subTopic}</span>}
@@ -107,7 +126,7 @@ export default function PracticeSession({
                 <button
                   key={option}
                   type="button"
-                  className={OPTION_STATES[state]}
+                  className={(OPTION_STATES as Record<string, string>)[state]}
                   onClick={() => !checked && onSelect(letter)}
                   aria-pressed={letter === selected}
                 >

@@ -25,22 +25,22 @@ const TOPIC_COLORS_DARK = {
   graphs: { bg: 'color-mix(in srgb, var(--accent4) 14%, var(--surface))', text: 'var(--accent4)', border: 'var(--accent4)' },
 };
 
-function getTopicColor(topic) {
+function getTopicColor(topic: string) {
   const colors = document.documentElement.getAttribute('data-theme') === 'dark'
     ? TOPIC_COLORS_DARK
     : TOPIC_COLORS_LIGHT;
-  return colors[topic] || colors.sorting;
+  return (colors as Record<string, { bg: string; text: string; border: string }>)[topic] || colors.sorting;
 }
 
-function inferAlgorithm(question, algos) {
+function inferAlgorithm(question: { question: string; explanation?: string }, algos: readonly string[]) {
   const text = `${question.question} ${question.explanation || ''}`.toLowerCase();
   return algos.find((algo) => {
-    const name = algoNames[algo];
+    const name = (algoNames as Record<string, string>)[algo];
     return name && text.includes(name.toLowerCase());
   }) || algos[0];
 }
 
-function CodeBlock({ question }) {
+function CodeBlock({ question }: { question: string }) {
   const codeBlockMatch = question.match(/```[\s\S]*?```/);
   const codeBlock = codeBlockMatch ? codeBlockMatch[0].replace(/```\w*\n?/g, '').trim() : '';
   
@@ -105,7 +105,7 @@ function CodeBlock({ question }) {
   );
 }
 
-function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficulty = 'easy') {
+function getRandomQuestion(topic: string, questionType = 'general', lang = 'js', difficulty = 'easy') {
   const levels = ['easy', 'medium', 'hard'];
   const requestedDifficulty = levels.includes(difficulty) ? difficulty : 'easy';
   const typeKey = questionType === 'code' ? 'code' : questionType === 'complexity' ? 'complexity' : 'general';
@@ -117,11 +117,11 @@ function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficu
     graphs: ['bfs', 'dfs', 'dijkstra', 'prim', 'kruskal']
   };
 
-  const algos = topicAlgos[topic] || topicAlgos.sorting;
+  const algos = (topicAlgos as Record<string, string[]>)[topic] || topicAlgos.sorting;
   const randomAlgo = algos[Math.floor(Math.random() * algos.length)];
 
   if (questionType === 'complexity') {
-    const comp = complexity[randomAlgo];
+    const comp = (complexity as Record<string, { best?: string; avg?: string; worst?: string; space?: string; note?: string }>)[randomAlgo];
     if (comp) {
       const candidates = generateComplexityQuestions(randomAlgo, comp)
         .filter((item) => item.level === requestedDifficulty);
@@ -181,7 +181,7 @@ function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficu
   // If this topic has no questions at the requested difficulty, choose the
   // nearest available tier instead of always falling back to easy.
   const fallbackLevel = levels.find((level) => trainingQuestions(topic, typeKey, level).length);
-  const fallback = trainingQuestions(topic, typeKey, fallbackLevel)[0]
+  const fallback = trainingQuestions(topic, typeKey, fallbackLevel ?? 'easy')[0]
     ?? trainingQuestions('sorting', 'general', 'easy')[0];
 
   return {
@@ -197,12 +197,12 @@ function getRandomQuestion(topic, questionType = 'general', lang = 'js', difficu
   };
 }
 
-function generateComplexityQuestions(algoKey, comp) {
+function generateComplexityQuestions(algoKey: string, comp: { best?: string; avg?: string; worst?: string; space?: string; note?: string }) {
   const questions = [];
   
   if (comp.best) {
     questions.push({
-      q: `What is the best case time complexity of ${algoNames[algoKey] || algoKey}?`,
+      q: `What is the best case time complexity of ${(algoNames as Record<string, string>)[algoKey] || algoKey}?`,
       options: [`A) ${comp.best}`, `B) ${comp.avg}`, `C) ${comp.worst}`, `D) O(1)`],
       answer: 'A',
       exp: `Best case: ${comp.best} - ${comp.note || 'optimal input conditions'}`,
@@ -212,7 +212,7 @@ function generateComplexityQuestions(algoKey, comp) {
   
   if (comp.avg) {
     questions.push({
-      q: `What is the average case time complexity of ${algoNames[algoKey] || algoKey}?`,
+      q: `What is the average case time complexity of ${(algoNames as Record<string, string>)[algoKey] || algoKey}?`,
       options: [`A) ${comp.avg}`, `B) ${comp.best}`, `C) ${comp.worst}`, `D) O(1)`],
       answer: 'A',
       exp: `Average case: ${comp.avg} - typical input performance`,
@@ -222,7 +222,7 @@ function generateComplexityQuestions(algoKey, comp) {
   
   if (comp.worst) {
     questions.push({
-      q: `What is the worst case time complexity of ${algoNames[algoKey] || algoKey}?`,
+      q: `What is the worst case time complexity of ${(algoNames as Record<string, string>)[algoKey] || algoKey}?`,
       options: [`A) ${comp.worst}`, `B) ${comp.avg}`, `C) ${comp.best}`, `D) O(1)`],
       answer: 'A',
       exp: `Worst case: ${comp.worst} - ${comp.note || 'unfavorable input conditions'}`,
@@ -232,7 +232,7 @@ function generateComplexityQuestions(algoKey, comp) {
   
   if (comp.space) {
     questions.push({
-      q: `What is the space complexity of ${algoNames[algoKey] || algoKey}?`,
+      q: `What is the space complexity of ${(algoNames as Record<string, string>)[algoKey] || algoKey}?`,
       options: [`A) ${comp.space}`, `B) O(n)`, `C) O(1)`, `D) O(log n)`],
       answer: 'A',
       exp: `Space complexity: ${comp.space}`,
@@ -245,7 +245,7 @@ function generateComplexityQuestions(algoKey, comp) {
     if (stabilityMatch) {
       const isStable = stabilityMatch[0].toLowerCase() === 'stable';
       questions.push({
-        q: `${algoNames[algoKey] || algoKey} is a ___ sort?`,
+        q: `${(algoNames as Record<string, string>)[algoKey] || algoKey} is a ___ sort?`,
         options: ['A) Stable', 'B) Unstable', 'C) Adaptive', 'D) Distribution'],
         answer: isStable ? 'A' : 'B',
         exp: comp.note,
@@ -256,7 +256,7 @@ function generateComplexityQuestions(algoKey, comp) {
     const inPlaceMatch = comp.note.match(/in-place/i);
     if (inPlaceMatch) {
       questions.push({
-        q: `${algoNames[algoKey] || algoKey} is an in-place algorithm?`,
+        q: `${(algoNames as Record<string, string>)[algoKey] || algoKey} is an in-place algorithm?`,
         options: ['A) Yes', 'B) No', 'C) Depends', 'D) Sometimes'],
         answer: 'A',
         exp: comp.note,
@@ -268,15 +268,15 @@ function generateComplexityQuestions(algoKey, comp) {
   return questions;
 }
 
-function generateCodeQuestions(algoKey, topic, lang = 'js') {
+function generateCodeQuestions(algoKey: string, topic: string, lang = 'js') {
   const questions = [];
   const langMap = { js: 'JavaScript', python: 'Python', cpp: 'C++', java: 'Java' };
-  const langName = langMap[lang] || 'JavaScript';
-  const code = codeSnippets[algoKey]?.[lang];
+  const langName = (langMap as Record<string, string>)[lang] || 'JavaScript';
+  const code = (codeSnippets as Record<string, Record<string, string[]>>)[algoKey]?.[lang];
   
   if (code && code.length > 0) {
     const codeText = code.join('\n');
-    const algoName = algoNames[algoKey] || algoKey;
+    const algoName = (algoNames as Record<string, string>)[algoKey] || algoKey;
     const algoChoice = generateAlgoOptions(algoKey);
 
     questions.push({
@@ -377,7 +377,7 @@ function generateCodeQuestions(algoKey, topic, lang = 'js') {
   return questions;
 }
 
-function generateAlgoOptions(correctAlgo) {
+function generateAlgoOptions(correctAlgo: string) {
   const sortingAlgos = ['Bubble Sort', 'Selection Sort', 'Insertion Sort', 'Merge Sort', 'Quick Sort', 'Heap Sort'];
   const searchingAlgos = ['Linear Search', 'Binary Search', 'Jump Search'];
   const graphAlgos = ['BFS', 'DFS', 'Dijkstra', 'Prim', 'Kruskal'];
@@ -404,17 +404,36 @@ function generateAlgoOptions(correctAlgo) {
   };
 }
 
-export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
+interface QuizQuestionState {
+  question: string;
+  options: readonly string[];
+  correctAnswer: string;
+  explanation?: string;
+  topic?: string;
+  source?: string;
+  level?: string;
+  questionType?: string;
+  algorithm?: string | null;
+  language?: string | null;
+}
+
+interface QuizPanelProps {
+  topic: string;
+  onComplete?: (topic: string, isCorrect: boolean) => void;
+  difficulty?: string;
+}
+
+export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: QuizPanelProps) {
   const t = useT('practice');
   const [started, setStarted] = useState(false);
   const [questionLimit, setQuestionLimit] = useState(10);
   const [questionMode, setQuestionMode] = useState('general');
-  const [question, setQuestion] = useState(null);
+  const [question, setQuestion] = useState<QuizQuestionState | null>(null);
   const [loading, setLoading] = useState(false);
-  const [loadingMode, setLoadingMode] = useState(null);
-  const [selectedAnswer, setSelectedAnswer] = useState(null);
+  const [loadingMode, setLoadingMode] = useState<string | null>(null);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
-  const [feedback, setFeedback] = useState(null);
+  const [feedback, setFeedback] = useState<{ isCorrect: boolean } | null>(null);
   const [questionNumber, setQuestionNumber] = useState(1);
   const [score, setScore] = useState(0);
   const [source, setSource] = useState('built-in');
@@ -462,6 +481,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
     console.log('Submit clicked - submitted:', submitted, 'selectedAnswer:', selectedAnswer);
     if (!selectedAnswer || submitted) return;
     setSubmitted(true);
+    if (!question) return;
     const isCorrect = selectedAnswer === question.correctAnswer;
     if (isCorrect) setScore((s) => s + 10);
     setFeedback({ isCorrect });
@@ -473,7 +493,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
     console.log('Next clicked - submitted:', submitted, 'questionNumber:', questionNumber);
     
     if (onComplete && submitted) {
-      await Promise.resolve(onComplete(topic, selectedAnswer === question.correctAnswer));
+      await Promise.resolve(onComplete(topic, selectedAnswer === question?.correctAnswer));
     }
 
     if (questionLimit !== 999 && questionNumber >= questionLimit) {
@@ -487,11 +507,11 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
     setIsTransitioning(false);
   };
 
-  const getOptionClass = (option) => {
+  const getOptionClass = (option: string) => {
     const letter = option.charAt(0);
     let classes = 'quiz-option';
     if (submitted) {
-      if (letter === question.correctAnswer) classes += ' correct';
+      if (letter === question?.correctAnswer) classes += ' correct';
       else if (letter === selectedAnswer) classes += ' incorrect';
     } else if (letter === selectedAnswer) {
       classes += ' selected';
@@ -663,7 +683,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }) {
             borderRadius: '4px',
             fontSize: '0.7rem',
             fontWeight: '600'
-          }}>{t(`algorithms:${question.algorithm}.name`, { defaultValue: algoNames[question.algorithm] || question.algorithm })}</span>}
+          }}>{t(`algorithms:${question.algorithm}.name`, { defaultValue: (algoNames as Record<string, string>)[question.algorithm] || question.algorithm })}</span>}
           {question.questionType === 'code' && <span style={{
             ...codeBadgeStyle,
             padding: '0.25rem 0.6rem',

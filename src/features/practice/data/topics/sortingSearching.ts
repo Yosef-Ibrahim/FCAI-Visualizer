@@ -49,7 +49,7 @@ const SORT_CONCEPTS = [
   { lvl: 'easy', q: 'Sorting an array that is already sorted with insertion sort costs which time?', a: 'O(n)', d: ['O(n log n)', 'O(n²)', 'O(1)'], e: 'Each new element is already in place, so the inner loop stops immediately.' },
 ];
 
-function bubbleStats(values) {
+function bubbleStats(values: number[]) {
   const a = [...values];
   let comparisons = 0;
   let swaps = 0;
@@ -67,7 +67,7 @@ function bubbleStats(values) {
   return { comparisons, swaps, passResults, sorted: a };
 }
 
-function selectionStats(values) {
+function selectionStats(values: number[]) {
   const a = [...values];
   let comparisons = 0;
   let swaps = 0;
@@ -87,7 +87,7 @@ function selectionStats(values) {
   return { comparisons, swaps, passResults };
 }
 
-function insertionStats(values) {
+function insertionStats(values: number[]) {
   const a = [...values];
   let comparisons = 0;
   let swaps = 0;
@@ -108,9 +108,9 @@ function insertionStats(values) {
   return { comparisons, swaps, prefixes };
 }
 
-function mergeStats(values) {
+function mergeStats(values: number[]) {
   let comparisons = 0;
-  function sort(a) {
+  function sort(a: number[]): number[] {
     if (a.length <= 1) return a;
     const mid = Math.floor(a.length / 2);
     const left = sort(a.slice(0, mid));
@@ -131,11 +131,11 @@ function mergeStats(values) {
   return comparisons;
 }
 
-function quickStats(values) {
+function quickStats(values: number[]) {
   const a = [...values];
   let comparisons = 0;
   let swaps = 0;
-  function partition(low, high) {
+  function partition(low: number, high: number) {
     const pivot = a[high];
     let i = low;
     for (let j = low; j < high; j += 1) {
@@ -154,7 +154,7 @@ function quickStats(values) {
     if (i !== high) swaps += 1;
     return i;
   }
-  function sort(low, high) {
+  function sort(low: number, high: number) {
     if (low >= high) return;
     const pivot = partition(low, high);
     sort(low, pivot - 1);
@@ -164,10 +164,10 @@ function quickStats(values) {
   return { comparisons, swaps };
 }
 
-function heapStats(values) {
+function heapStats(values: number[]) {
   const a = [...values];
   let comparisons = 0;
-  function heapify(size, root) {
+  function heapify(size: number, root: number) {
     let largest = root;
     const left = 2 * root + 1;
     const right = 2 * root + 2;
@@ -192,7 +192,7 @@ function heapStats(values) {
   return comparisons;
 }
 
-function sampleArrays(rand, count, length) {
+function sampleArrays(rand: () => number, count: number, length: number) {
   const out = [];
   const seen = new Set();
   let guard = 0;
@@ -207,7 +207,7 @@ function sampleArrays(rand, count, length) {
   return out;
 }
 
-function factQuestions(topic, prefix, facts, rand) {
+function factQuestions(topic: string, prefix: string, facts: ReadonlyArray<{ id: string; name: string; best: string; avg: string; worst: string; space: string; stable: string; inPlace: string; [key: string]: string }>, rand: () => number) {
   const qs = [];
   for (const fact of facts) {
     qs.push(mcq({
@@ -278,7 +278,7 @@ function factQuestions(topic, prefix, facts, rand) {
   return qs;
 }
 
-function buildSorting(rand) {
+function buildSorting(rand: () => number) {
   const topic = 'sorting';
   const qs = [...factQuestions(topic, 'sorting-fact', SORT_FACTS, rand)];
   const arrays = sampleArrays(rand, 24, randInt(rand, 5, 7));
@@ -417,7 +417,7 @@ const SEARCH_CONCEPTS = [
   { lvl: 'medium', q: 'What is the cost of sorting an array before running binary search once?', a: 'The sort dominates at O(n log n)', d: ['Binary search dominates', 'Both cost O(n)', 'Both cost O(1)'], e: 'One O(log n) search is cheaper than sorting unless many searches follow.' },
 ];
 
-function binarySearchSteps(sorted, target) {
+function binarySearchSteps(sorted: number[], target: number) {
   let low = 0;
   let high = sorted.length - 1;
   let comparisons = 0;
@@ -433,7 +433,7 @@ function binarySearchSteps(sorted, target) {
   return { found: false, index: -1, comparisons, visited };
 }
 
-function buildSearching(rand) {
+function buildSearching(rand: () => number) {
   const topic = 'searching';
   const qs = [];
 

@@ -30,6 +30,17 @@ import {
 } from '../practiceStyles';
 import { optionText } from '../utils/topics';
 
+import type { Question } from '../engine/question';
+
+interface PracticeSavedProps {
+  savedQuestions: readonly Question[];
+  savedLoading: boolean;
+  loading: boolean;
+  onStart: () => void;
+  onRemove: (question: Question) => void;
+  onBack: () => void;
+}
+
 export default function PracticeSaved({
   savedQuestions,
   savedLoading,
@@ -37,7 +48,7 @@ export default function PracticeSaved({
   onStart,
   onRemove,
   onBack,
-}) {
+}: PracticeSavedProps) {
   const t = useT('practice');
 
   return (
@@ -80,7 +91,7 @@ export default function PracticeSaved({
               return (
                 <article key={`${question.topic}-${question.id}`} className={SAVED_ITEM_CLASS}>
                   <div className={SAVED_META_CLASS}>
-                    <span className={LEVEL_TONES[question.difficulty] ?? LEVEL_CLASS}>
+                    <span className={(LEVEL_TONES as Record<string, string>)[question.difficulty] ?? LEVEL_CLASS}>
                       {t(`hub.levels.${question.difficulty}`)}
                     </span>
                     {sourceTopic && <span className={TAG_CLASS}>{t(sourceTopic.labelKey)}</span>}

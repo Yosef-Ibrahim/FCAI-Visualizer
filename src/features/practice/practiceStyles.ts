@@ -188,7 +188,7 @@ const TOPIC_BASE = [
 ].join(' ');
 
 /** Topic tone pair: one accent per course, the same accent-9% tint in light. */
-const topicTone = (darkColor) => [
+const topicTone = (darkColor: string) => [
   `[--topic-color:var(--accent)] [--topic-tint:color-mix(in_srgb,var(--accent)_9%,var(--surface))]`,
   `dark:[--topic-color:${darkColor}] dark:[--topic-tint:var(--button-secondary)]`,
 ].join(' ');

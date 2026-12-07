@@ -68,16 +68,23 @@ const COMPRESSION_CONCEPTS = [
   { lvl: 'medium', q: 'What does decompression of lossy data produce?', a: 'An approximation of the original', d: ['The exact original', 'A larger file than the original always', 'A compressed file'], e: 'Discarded information cannot be recovered.' },
 ];
 
+interface HuffmanNode {
+  symbol: string | null;
+  weight: number;
+  left: HuffmanNode | null;
+  right: HuffmanNode | null;
+}
+
 function huffman(frequencies: Record<string, number>) {
-  const nodes = (Object.entries(frequencies) as Array<[string, number]>).map(([symbol, weight]) => ({ symbol, weight, left: null, right: null }));
+  const nodes: HuffmanNode[] = (Object.entries(frequencies) as Array<[string, number]>).map(([symbol, weight]) => ({ symbol, weight, left: null, right: null }));
   while (nodes.length > 1) {
     nodes.sort((a, b) => a.weight - b.weight || String(a.symbol).localeCompare(String(b.symbol)));
-    const left = nodes.shift();
-    const right = nodes.shift();
+    const left = nodes.shift()!;
+    const right = nodes.shift()!;
     nodes.push({ symbol: null, weight: left.weight + right.weight, left, right });
   }
   const lengths: Record<string, number> = {};
-  const walk = (node, depth) => {
+  const walk = (node: HuffmanNode | null | undefined, depth: number) => {
     if (!node) return;
     if (node.symbol !== null) {
       lengths[node.symbol] = depth;
@@ -90,7 +97,7 @@ function huffman(frequencies: Record<string, number>) {
   return lengths;
 }
 
-function entropy(frequencies, total) {
+function entropy(frequencies: Record<string, number>, total: number) {
   return Number(
     (Object.values(frequencies) as number[]).reduce((sum, weight) => {
       const probability = weight / total;
@@ -99,7 +106,7 @@ function entropy(frequencies, total) {
   );
 }
 
-function rleLength(text) {
+function rleLength(text: string) {
   let runs = 0;
   for (let i = 0; i < text.length; i += 1) {
     if (i === 0 || text[i] !== text[i - 1]) runs += 1;
@@ -107,7 +114,7 @@ function rleLength(text) {
   return runs;
 }
 
-function lz77TokenCount(text, searchSize = 8, lookaheadSize = 5) {
+function lz77TokenCount(text: string, searchSize = 8, lookaheadSize = 5) {
   let position = 0;
   let tokens = 0;
   while (position < text.length) {
@@ -143,7 +150,7 @@ export function buildCompressionQuestions() {
   // Huffman code lengths and total cost.
   for (let i = 0; i < 32; i += 1) {
     const symbols = ['A', 'B', 'C', 'D'].slice(0, randInt(rand, 3, 4));
-    const frequencies = {};
+    const frequencies: Record<string, number> = {};
     for (const symbol of symbols) frequencies[symbol] = randInt(rand, 1, 12);
     const lengths = huffman(frequencies);
     const target = symbols[randInt(rand, 0, symbols.length - 1)];
@@ -187,7 +194,7 @@ export function buildCompressionQuestions() {
   // Entropy.
   for (let i = 0; i < 18; i += 1) {
     const symbols = ['A', 'B', 'C', 'D'].slice(0, randInt(rand, 2, 4));
-    const frequencies = {};
+    const frequencies: Record<string, number> = {};
     for (const symbol of symbols) frequencies[symbol] = randInt(rand, 1, 10);
     const total = (Object.values(frequencies) as number[]).reduce((sum, weight) => sum + weight, 0);
     const value = entropy(frequencies, total);

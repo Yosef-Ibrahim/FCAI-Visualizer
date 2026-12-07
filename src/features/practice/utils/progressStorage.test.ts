@@ -12,8 +12,8 @@ function memoryStorage(initial = {}) {
   const data = new Map<string, string>(Object.entries(initial) as Array<[string, string]>);
   return {
     getItem: (key: string): string | null => (data.has(key) ? String(data.get(key)) : null),
-    setItem: (key, value) => data.set(key, String(value)),
-    removeItem: (key) => data.delete(key),
+    setItem: (key: string, value: string) => { data.set(key, String(value)); },
+    removeItem: (key: string) => { data.delete(key); },
     data,
   };
 }

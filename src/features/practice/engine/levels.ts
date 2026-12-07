@@ -11,7 +11,7 @@ export const QUESTIONS_PER_LEVEL = QUESTIONS_PER_STAGE * STAGES_PER_LEVEL;
  * @param {string} topic
  * @param {Record<string, readonly object[]>} pools
  */
-export function buildLevelSet(topic, pools = {}) {
+export function buildLevelSet<T = unknown>(topic: string, pools: Record<string, readonly T[]> = {}) {
   const pool = pools[topic] ?? [];
   const levelCount = Math.floor(pool.length / QUESTIONS_PER_LEVEL);
 
@@ -47,7 +47,7 @@ export function buildLevelSet(topic, pools = {}) {
  * @param {number} stageNumber
  * @param {Record<string, readonly object[]>} pools
  */
-export function getStageQuestions(topic, levelNumber, stageNumber, pools = {}) {
+export function getStageQuestions<T = unknown>(topic: string, levelNumber: number, stageNumber: number, pools: Record<string, readonly T[]> = {}) {
   if (!Number.isInteger(levelNumber) || levelNumber < 1) return [];
   if (!Number.isInteger(stageNumber) || stageNumber < 1 || stageNumber > STAGES_PER_LEVEL) return [];
 

@@ -130,7 +130,7 @@ export const TRAINING_QUESTIONS = Object.freeze(
 );
 
 /** Questions migrated for one topic/mode/difficulty slice. */
-export function trainingQuestions(topic, mode, difficulty) {
+export function trainingQuestions(topic: string, mode: string, difficulty: string) {
   return TRAINING_QUESTIONS.filter(
     (question) => question.topic === topic
       && question.questionMode === mode

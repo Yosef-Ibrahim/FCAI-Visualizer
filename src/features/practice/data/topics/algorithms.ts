@@ -102,7 +102,7 @@ const GREEDY_CONCEPTS = [
   { lvl: 'hard', q: 'Which technique can turn a greedy heuristic into an exact algorithm?', a: 'Add backtracking or dynamic programming over choices', d: ['Sort the input again', 'Remove the priority queue', 'Use a bigger hash table'], e: 'Exactness requires exploring alternatives.' },
 ];
 
-function knapsack(items, capacity) {
+function knapsack(items: Array<{ name: string; w: number; v: number }>, capacity: number) {
   const n = items.length;
   const dp = Array.from({ length: n + 1 }, () => new Array(capacity + 1).fill(0));
   for (let i = 1; i <= n; i += 1) {
@@ -123,7 +123,7 @@ function knapsack(items, capacity) {
   return { best: dp[n][capacity], chosen: chosen.reverse() };
 }
 
-function lcs(a, b) {
+function lcs(a: string, b: string) {
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = 1; i <= a.length; i += 1) {
     for (let j = 1; j <= b.length; j += 1) {
@@ -144,7 +144,7 @@ function lcs(a, b) {
   return { length: dp[a.length][b.length], text: chars.reverse().join('') };
 }
 
-function minCoins(coins, amount) {
+function minCoins(coins: number[], amount: number) {
   const dp = new Array(amount + 1).fill(Infinity);
   dp[0] = 0;
   for (let value = 1; value <= amount; value += 1) {
@@ -155,7 +155,7 @@ function minCoins(coins, amount) {
   return dp[amount];
 }
 
-function greedyCoins(coins, amount) {
+function greedyCoins(coins: number[], amount: number) {
   const sorted = [...coins].sort((a, b) => b - a);
   let remaining = amount;
   let used = 0;
@@ -168,7 +168,7 @@ function greedyCoins(coins, amount) {
   return remaining === 0 ? used : Infinity;
 }
 
-function activitySelection(activities) {
+function activitySelection(activities: Array<{ name: string; start: number; finish: number }>) {
   const sorted = [...activities].sort((a, b) => a.finish - b.finish);
   const chosen = [];
   let lastFinish = -Infinity;
@@ -181,7 +181,7 @@ function activitySelection(activities) {
   return chosen;
 }
 
-function fractionalKnapsack(items, capacity) {
+function fractionalKnapsack(items: Array<{ name: string; w: number; v: number }>, capacity: number) {
   const sorted = [...items].sort((a, b) => b.v / b.w - a.v / a.w);
   let remaining = capacity;
   let value = 0;
@@ -296,7 +296,7 @@ export function buildDynamicProgrammingQuestions() {
   });
 
   // Coin change.
-  const COIN_SETS = [
+  const COIN_SETS: Array<[number[], number]> = [
     [[1, 2, 5], 11], [[1, 3, 4], 6], [[2, 5], 9], [[1, 5, 10, 25], 63],
     [[1, 2, 5, 10], 27], [[3, 7], 11], [[1, 4, 5], 8], [[2, 3, 7], 12],
     [[1, 6, 10], 18], [[5, 7], 13], [[1, 9, 10], 18], [[2, 4], 7],
@@ -398,7 +398,7 @@ export function buildGreedyQuestions() {
   }
 
   // Greedy coin change optimality.
-  const COIN_CASES = [
+  const COIN_CASES: Array<[number[], number]> = [
     [[1, 3, 4], 6], [[1, 5, 10], 28], [[1, 5, 10, 25], 63], [[1, 2, 5, 10], 27],
     [[1, 4, 5], 8], [[1, 6, 10], 18], [[2, 5, 7], 15], [[1, 3, 4], 8],
     [[1, 5, 6], 10], [[1, 10, 25], 40], [[3, 5, 8], 14], [[1, 7, 10], 16],

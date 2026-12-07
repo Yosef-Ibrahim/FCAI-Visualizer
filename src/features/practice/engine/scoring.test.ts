@@ -55,7 +55,7 @@ describe('scoring rules', () => {
     const seen = Array.from({ length: 2000 }, (_, index) => `q${index}`);
     const updated = applyTopicAnswer({ ...emptyScore(), seenQuestionIds: seen }, true, 'next');
     expect(updated.seenQuestionIds).toHaveLength(2000);
-    expect(updated.seenQuestionIds.at(-1)).toBe('next');
+    expect(updated.seenQuestionIds!.at(-1)).toBe('next');
     expect(updated.seenQuestionIds).not.toContain('q0');
   });
 

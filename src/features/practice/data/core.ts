@@ -16,15 +16,15 @@ export function makeRng(seed = 1) {
   };
 }
 
-export function randInt(rand, min, max) {
+export function randInt(rand: () => number, min: number, max: number): number {
   return min + Math.floor(rand() * (max - min + 1));
 }
 
-export function pick(rand, list) {
+export function pick<T>(rand: () => number, list: readonly T[]): T {
   return list[Math.floor(rand() * list.length)];
 }
 
-export function shuffle(list, rand) {
+export function shuffle<T>(list: readonly T[], rand: () => number): T[] {
   const out = [...list];
   for (let i = out.length - 1; i > 0; i -= 1) {
     const j = Math.floor(rand() * (i + 1));
@@ -40,7 +40,23 @@ const PADDING_DISTRACTORS = ['None of the above', 'Cannot be determined', 'Not a
  * `correct` and `distractors` are plain strings; the builder shuffles them,
  * prefixes A–D and records the matching answer letter.
  */
-export function mcq(spec, rand = Math.random) {
+export interface McqSpec {
+  id: string;
+  topic: string;
+  difficulty?: 'easy' | 'medium' | 'hard' | string;
+  question: string;
+  correct: unknown;
+  distractors?: readonly unknown[];
+  explanation: string;
+  algorithm?: string | null;
+  subtopic?: string | null;
+  tags?: readonly string[];
+  type?: string;
+  questionMode?: string;
+  language?: string | null;
+}
+
+export function mcq(spec: McqSpec, rand: () => number = Math.random) {
   const correct = String(spec.correct);
   const seen = new Set([correct]);
   const distractors = [];
@@ -80,7 +96,30 @@ export function mcq(spec, rand = Math.random) {
 }
 
 /** Turn a compact concept list into questions, preserving author order. */
-export function conceptBatch({ topic, prefix, concepts, rand, subtopic = null }) {
+export interface ConceptSpec {
+  lvl?: 'easy' | 'medium' | 'hard' | string;
+  q: string;
+  a: unknown;
+  d?: readonly unknown[];
+  e: string;
+  algo?: string | null;
+  subtopic?: string | null;
+  tags?: readonly string[];
+}
+
+export function conceptBatch({
+  topic,
+  prefix,
+  concepts,
+  rand,
+  subtopic = null,
+}: {
+  topic: string;
+  prefix: string;
+  concepts: readonly ConceptSpec[];
+  rand: () => number;
+  subtopic?: string | null;
+}) {
   return concepts.map((concept, index) => mcq(
     {
       id: `${prefix}-c${index + 1}`,
@@ -99,12 +138,12 @@ export function conceptBatch({ topic, prefix, concepts, rand, subtopic = null })
 }
 
 /** Readable array literal, e.g. [4, 7, 2] — used in question prompts. */
-export function list(values) {
+export function list(values: readonly unknown[]): string {
   return `[${values.join(', ')}]`;
 }
 
 /** Shuffle once, then take a fixed number of distinct generated items. */
-export function uniqueBy(items, keyOf) {
+export function uniqueBy<T, K>(items: readonly T[], keyOf: (item: T) => K): T[] {
   const seen = new Set();
   const out = [];
   for (const item of items) {

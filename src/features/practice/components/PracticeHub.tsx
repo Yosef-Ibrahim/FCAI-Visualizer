@@ -58,6 +58,29 @@ import {
   TOPIC_TOP_CLASS,
 } from '../practiceStyles';
 
+import type { PracticeProgress } from '../utils/progressStorage';
+
+interface PracticeTopicItem {
+  id: string;
+  course: string;
+  icon: string;
+  labelKey: string;
+  descriptionKey: string;
+  questionCount: number;
+}
+
+interface PracticeHubProps {
+  filter: string;
+  onFilter: (course: string) => void;
+  stats: { totalQuestions: number; totalCorrect: number; accuracy: number; bestStreak: number; totalXp: number; savedCount: number; [key: string]: unknown };
+  progress: PracticeProgress;
+  topics: readonly PracticeTopicItem[];
+  resetArmed: boolean;
+  onReset: () => void;
+  onOpenSaved: () => void;
+  onOpenTopic: (topicId: string) => void;
+}
+
 export default function PracticeHub({
   filter,
   onFilter,
@@ -68,7 +91,7 @@ export default function PracticeHub({
   onReset,
   onOpenSaved,
   onOpenTopic,
-}) {
+}: PracticeHubProps) {
   const t = useT('practice');
   const { locale } = useLocale();
 
@@ -175,14 +198,14 @@ export default function PracticeHub({
           </button>
         )}
         {topics.map((entry) => {
-          const Icon = TOPIC_ICONS[entry.icon] ?? TOPIC_ICONS.fallback;
+          const Icon = (TOPIC_ICONS as Record<string, typeof TOPIC_ICONS.fallback>)[entry.icon] ?? TOPIC_ICONS.fallback;
           const score = progress.scores[entry.id] ?? { total: 0, correct: 0 };
           const accuracy = accuracyOf(score);
           return (
             <button
               key={entry.id}
               type="button"
-              className={`${TOPIC_CLASS} ${TOPIC_TONES[entry.course] ?? ''}`}
+              className={`${TOPIC_CLASS} ${(TOPIC_TONES as Record<string, string>)[entry.course] ?? ''}`}
               onClick={() => onOpenTopic(entry.id)}
             >
               <span className={TOPIC_TOP_CLASS}>

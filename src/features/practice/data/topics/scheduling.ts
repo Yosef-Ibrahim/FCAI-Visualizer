@@ -66,14 +66,30 @@ const SCHEDULING_CONCEPTS = [
   { lvl: 'medium', q: 'A process has turnaround time 12 and burst time 5. What is its waiting time?', a: '7', d: ['17', '5', '12'], e: 'Waiting = turnaround − burst = 12 − 5 = 7.' },
 ];
 
-function simulate(processes, pickNext, { quantum = null, preemptive = false } = {}) {
-  const remaining = processes.map((process) => ({ ...process, left: process.burst, firstStart: null, completion: null }));
-  const timeline = [];
+interface Proc {
+  name: string;
+  arrival: number;
+  burst: number;
+  priority: number;
+}
+interface SimProc extends Proc {
+  left: number;
+  firstStart: number | null;
+  completion: number | null;
+}
+
+function simulate(
+  processes: Proc[],
+  pickNext: ((candidates: SimProc[]) => SimProc) | null,
+  { quantum = null, preemptive = false }: { quantum?: number | null; preemptive?: boolean } = {},
+) {
+  const remaining: SimProc[] = processes.map((process) => ({ ...process, left: process.burst, firstStart: null, completion: null }));
+  const timeline: Array<{ idle?: boolean; process?: SimProc; start: number; end: number }> = [];
   let time = 0;
-  let current = null;
-  let quantumLeft = quantum;
-  const finished = [];
-  const ready = [];
+  let current: SimProc | null = null;
+  let quantumLeft: number | null = quantum;
+  const finished: SimProc[] = [];
+  const ready: SimProc[] = [];
 
   const arrived = () => remaining.filter((process) => process.arrival <= time && process.completion === null);
 
@@ -105,7 +121,7 @@ function simulate(processes, pickNext, { quantum = null, preemptive = false } = 
     if (!current) continue;
     if (current.firstStart === null) current.firstStart = time;
     current.left -= 1;
-    quantumLeft = quantum === null ? null : quantumLeft - 1;
+    quantumLeft = quantum === null ? null : (quantumLeft ?? 0) - 1;
     timeline.push({ process: current, start: time, end: time + 1 });
     time += 1;
     if (current.left === 0) {
@@ -127,22 +143,22 @@ function simulate(processes, pickNext, { quantum = null, preemptive = false } = 
     arrival: process.arrival,
     burst: process.burst,
     completion: process.completion,
-    waiting: process.completion - process.arrival - process.burst,
-    turnaround: process.completion - process.arrival,
-    response: process.firstStart - process.arrival,
+    waiting: (process.completion ?? 0) - process.arrival - process.burst,
+    turnaround: (process.completion ?? 0) - process.arrival,
+    response: (process.firstStart ?? 0) - process.arrival,
   }));
   return { metrics, timeline, finished };
 }
 
-function average(list, key) {
-  return Number((list.reduce((sum, item) => sum + item[key], 0) / list.length).toFixed(2));
+function average(list: Array<Record<string, number | string | null>>, key: string) {
+  return Number((list.reduce((sum, item) => sum + Number(item[key] ?? 0), 0) / list.length).toFixed(2));
 }
 
-function completionOrder(result) {
+function completionOrder(result: { metrics: Array<{ name: string }> }) {
   return result.metrics.map((metric) => metric.name).join(' → ');
 }
 
-function makeProcesses(rand) {
+function makeProcesses(rand: () => number): Proc[] {
   return Array.from({ length: 4 }, (_, index) => ({
     name: NAMES[index],
     arrival: randInt(rand, 0, 5),
@@ -151,9 +167,9 @@ function makeProcesses(rand) {
   }));
 }
 
-const byArrival = (a, b) => a.arrival - b.arrival || a.name.localeCompare(b.name);
-const byBurst = (a, b) => a.burst - b.burst || a.arrival - b.arrival;
-const byPriority = (a, b) => a.priority - b.priority || a.arrival - b.arrival;
+const byArrival = (a: Proc, b: Proc) => a.arrival - b.arrival || a.name.localeCompare(b.name);
+const byBurst = (a: Proc, b: Proc) => a.burst - b.burst || a.arrival - b.arrival;
+const byPriority = (a: Proc, b: Proc) => a.priority - b.priority || a.arrival - b.arrival;
 
 export function buildSchedulingQuestions() {
   const rand = makeRng(0x74b9);
@@ -163,7 +179,7 @@ export function buildSchedulingQuestions() {
     const processes = makeProcesses(rand);
     const description = processes.map((process) => `${process.name}(arr ${process.arrival}, burst ${process.burst}, prio ${process.priority})`).join(', ');
 
-    const fcfs = simulate(processes, (candidates) => [...candidates].sort(byArrival)[0]);
+    const fcfs = simulate(processes, (candidates: SimProc[]) => [...candidates].sort(byArrival)[0]);
     qs.push(mcq({
       id: `sched-fcfs-wait-${i}`,
       topic: TOPIC,
@@ -181,15 +197,15 @@ export function buildSchedulingQuestions() {
         question: `Processes: ${description}. What is the FCFS completion order?`,
         correct: completionOrder(fcfs),
         distractors: [
-          completionOrder(simulate(processes, (candidates) => [...candidates].sort(byBurst)[0])),
-          completionOrder(simulate(processes, (candidates) => [...candidates].sort(byPriority)[0])),
+          completionOrder(simulate(processes, (candidates: SimProc[]) => [...candidates].sort(byBurst)[0])),
+          completionOrder(simulate(processes, (candidates: SimProc[]) => [...candidates].sort(byPriority)[0])),
           processes.map((process) => process.name).reverse().join(' → '),
         ],
         explanation: 'FCFS serves the earliest arrival first.',
       }, rand));
     }
 
-    const sjf = simulate(processes, (candidates) => [...candidates].sort(byBurst)[0]);
+    const sjf = simulate(processes, (candidates: SimProc[]) => [...candidates].sort(byBurst)[0]);
     qs.push(mcq({
       id: `sched-sjf-wait-${i}`,
       topic: TOPIC,
@@ -200,7 +216,7 @@ export function buildSchedulingQuestions() {
       explanation: `SJF always runs the shortest available burst, giving waiting times ${sjf.metrics.map((metric) => `${metric.name}=${metric.waiting}`).join(', ')}.`,
     }, rand));
 
-    const priority = simulate(processes, (candidates) => [...candidates].sort(byPriority)[0]);
+    const priority = simulate(processes, (candidates: SimProc[]) => [...candidates].sort(byPriority)[0]);
     qs.push(mcq({
       id: `sched-priority-wait-${i}`,
       topic: TOPIC,

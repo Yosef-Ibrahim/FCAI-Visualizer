@@ -45,7 +45,7 @@ const HASH_CONCEPTS = [
   { lvl: 'medium', q: 'What does a collision resolution strategy need to guarantee?', a: 'Every inserted key can still be found', d: ['Keys stay in insertion order', 'The table never grows', 'Keys are unique integers'], e: 'Correctness of lookup is the core requirement.' },
 ];
 
-function linearProbeTrace(keys, capacity) {
+function linearProbeTrace(keys: number[], capacity: number) {
   const table = new Array(capacity).fill(null);
   const slots = [];
   for (const key of keys) {
@@ -61,8 +61,8 @@ function linearProbeTrace(keys, capacity) {
   return { table, slots };
 }
 
-function chainingTrace(keys, capacity) {
-  const buckets = Array.from({ length: capacity }, () => []);
+function chainingTrace(keys: number[], capacity: number) {
+  const buckets: number[][] = Array.from({ length: capacity }, () => []);
   let collisions = 0;
   for (const key of keys) {
     const index = ((key % capacity) + capacity) % capacity;
@@ -72,7 +72,7 @@ function chainingTrace(keys, capacity) {
   return { buckets, collisions };
 }
 
-function isPrime(value) {
+function isPrime(value: number) {
   if (value < 2) return false;
   for (let divisor = 2; divisor * divisor <= value; divisor += 1) {
     if (value % divisor === 0) return false;
@@ -80,7 +80,7 @@ function isPrime(value) {
   return true;
 }
 
-function nextPrime(value) {
+function nextPrime(value: number) {
   let candidate = value + 1;
   while (!isPrime(candidate)) candidate += 1;
   return candidate;

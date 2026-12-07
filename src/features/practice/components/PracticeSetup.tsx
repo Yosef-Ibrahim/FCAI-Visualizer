@@ -29,6 +29,19 @@ import {
   accuracyOf,
 } from '../utils/topics';
 
+interface PracticeSetupProps {
+  topic: { id: string; course: string; icon: string; labelKey: string; descriptionKey: string; questionCount: number };
+  topicId: string | null;
+  topicScore: { total?: number; correct?: number; bestStreak?: number } | null;
+  level: string;
+  length: number | 'all';
+  loading: boolean;
+  onLevel: (level: string) => void;
+  onLength: (length: number | 'all') => void;
+  onBegin: () => void;
+  onBack: () => void;
+}
+
 export default function PracticeSetup({
   topic,
   topicId,
@@ -40,9 +53,9 @@ export default function PracticeSetup({
   onLength,
   onBegin,
   onBack,
-}) {
+}: PracticeSetupProps) {
   const t = useT('practice');
-  const Icon = TOPIC_ICONS[topic.icon] ?? TOPIC_ICONS.fallback;
+  const Icon = (TOPIC_ICONS as Record<string, typeof TOPIC_ICONS.fallback>)[topic.icon] ?? TOPIC_ICONS.fallback;
   const accuracy = accuracyOf(topicScore);
 
   return (
@@ -53,7 +66,7 @@ export default function PracticeSetup({
 
       <section className={SETUP_CLASS}>
         <div className={SETUP_HEAD_CLASS}>
-          <span className={`${TOPIC_ICON_CLASS} ${TOPIC_TONES[topic.course] ?? ''}`}><Icon size={26} strokeWidth={1.7} /></span>
+          <span className={`${TOPIC_ICON_CLASS} ${(TOPIC_TONES as Record<string, string>)[topic.course] ?? ''}`}><Icon size={26} strokeWidth={1.7} /></span>
           <div>
             <span className={EYEBROW_CLASS}>{t('hub.setup.kicker')}</span>
             <h1 className={SETUP_TITLE_CLASS}>{t(topic.labelKey)}</h1>
@@ -93,7 +106,7 @@ export default function PracticeSetup({
                 key={value}
                 type="button"
                 className={SEGMENTED_BTN_CLASS}
-                onClick={() => onLength(value)}
+                onClick={() => onLength(value as number | 'all')}
                 aria-pressed={length === value}
               >
                 {value === 'all' ? t('hub.setup.all') : value}

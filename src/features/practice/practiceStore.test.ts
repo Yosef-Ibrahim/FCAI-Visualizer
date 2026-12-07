@@ -27,14 +27,14 @@ beforeEach(() => {
   (globalThis as Record<string, unknown>).localStorage = {
     data,
     
-    getItem(key) { return data.has(key) ? data.get(key) : null; },
-    setItem(key, value) { data.set(key, String(value)); },
-    removeItem(key) { data.delete(key); },
+    getItem(key: string) { return data.has(key) ? data.get(key) : null; },
+    setItem(key: string, value: string) { data.set(key, String(value)); },
+    removeItem(key: string) { data.delete(key); },
   };
 });
 
 afterEach(() => {
-  delete globalThis.localStorage;
+  Reflect.deleteProperty(globalThis, "localStorage");
 });
 
 describe('practice store navigation', () => {
@@ -92,7 +92,7 @@ describe('practice store answering', () => {
     expect(state.progress.history[0]).toMatchObject({
       topic: 'arrays', questionId: 'q-1', isCorrect: true, difficulty: 'easy', xpEarned: 10,
     });
-    expect(JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY)).scores.arrays.total).toBe(1);
+    expect(JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY)!).scores.arrays.total).toBe(1);
   });
 
   it('resets the streak and difficulty on a wrong answer', () => {
@@ -169,7 +169,7 @@ describe('practice store saved questions', () => {
     store().toggleSaved(item);
     expect(store().progress.saved).toHaveLength(1);
     expect(store().isSaved('q-1', 'sorting')).toBe(true);
-    expect(JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY)).saved).toHaveLength(1);
+    expect(JSON.parse(globalThis.localStorage.getItem(STORAGE_KEY)!).saved).toHaveLength(1);
 
     store().toggleSaved(item);
     expect(store().progress.saved).toHaveLength(0);
@@ -180,7 +180,7 @@ describe('practice store saved questions', () => {
     const sorting = await loadPracticeTopic('sorting');
     const target = sorting.find((entry) => entry.id === 'sort-001');
     const progress = createDefaultProgress();
-    progress.saved = [{ id: target.id, topic: 'sorting', savedAt: 1 }];
+    progress.saved = [{ id: target!.id, topic: 'sorting', savedAt: 1 }];
     usePracticeStore.setState({ progress });
 
     const loaded = await store().loadSavedQuestions();

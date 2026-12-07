@@ -3,7 +3,12 @@ import { useT } from '../../hooks/useT';
 import { useLocale } from '../../hooks/useLocale';
 import { formatNumber, formatPercent } from '../../i18n/format';
 
-export default function ScoreBoard({ stats, onClear }) {
+interface ScoreBoardProps {
+  stats: { totalQuestions: number; totalCorrect: number; accuracy: number; bestStreak: number; totalXp?: number; [key: string]: unknown };
+  onClear: () => void;
+}
+
+export default function ScoreBoard({ stats, onClear }: ScoreBoardProps) {
   const [showConfirm, setShowConfirm] = useState(false);
   const t = useT('practice');
   const { locale } = useLocale();
