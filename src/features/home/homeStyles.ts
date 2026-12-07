@@ -13,8 +13,8 @@ const COURSE_LIGHT = [
   '[--course-tint:color-mix(in_srgb,var(--accent)_9%,var(--surface))]',
 ].join(' ');
 
-/** @param {string} darkColor Accent used for this course in the dark theme. */
-const courseTone = (darkColor) => [
+/** Accent used for this course in the dark theme. */
+const courseTone = (darkColor: string) => [
   COURSE_LIGHT,
   `dark:[--course-color:${darkColor}]`,
   'dark:[--course-tint:var(--button-secondary)]',

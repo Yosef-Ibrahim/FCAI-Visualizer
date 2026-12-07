@@ -1,3 +1,4 @@
+import type { Course } from '../../data/courses';
 import { ArrowLeft, BookOpen, Sparkles } from 'lucide-react';
 import { Link } from 'react-router';
 import TopicCard from './TopicCard';
@@ -48,12 +49,18 @@ const META_CLASS = [
   '[&_svg]:text-[var(--overview-color)]',
 ].join(' ');
 
-export default function CourseOverview({ course, backTo = '/', backLabelKey = 'catalog:back' }) {
+export interface CourseOverviewProps {
+  course: Course;
+  backTo?: string;
+  backLabelKey?: string;
+}
+
+export default function CourseOverview({ course, backTo = '/', backLabelKey = 'catalog:back' }: CourseOverviewProps) {
   const t = useT();
   const Icon = course.icon;
 
   return (
-    <div className={`page animate-in pt-[23px] pb-16 max-sm:pt-[19px] ${OVERVIEW_TONES[course.color]}`}>
+    <div className={`page animate-in pt-[23px] pb-16 max-sm:pt-[19px] ${OVERVIEW_TONES[course.color as keyof typeof OVERVIEW_TONES] ?? ''}`}>
       <Link
         className="mb-[18px] inline-flex items-center gap-[7px] text-[11px] font-[750] text-muted-foreground hover:text-link"
         to={backTo}

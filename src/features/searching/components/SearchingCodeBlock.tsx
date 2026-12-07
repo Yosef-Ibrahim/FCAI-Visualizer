@@ -23,27 +23,24 @@ const LANG_LABELS = {
   csharp: 'C#',
 };
 
-/**
- * @typedef {Object} SearchingCodeBlockProps
- * @property {Record<string, string> | null} codeByLang Language-keyed source snippets.
- * @property {string} codeLang
- * @property {number} activeCodeLine
- * @property {(language: string) => void} onCodeLangChange
- */
+export interface SearchingCodeBlockProps {
+  /** Language-keyed source snippets. */
+  codeByLang: Record<string, string> | null | undefined;
+  codeLang: string;
+  activeCodeLine: number;
+  onCodeLangChange: (language: string) => void;
+}
 
 /**
  * Implementation block for Searching Visualizer built with `ui/code-block`
  * and driven by Zustand `codeLang` & `activeCodeLine`.
- *
- * @param {SearchingCodeBlockProps} props
- * @returns {import('react').ReactElement | null}
  */
 export default function SearchingCodeBlock({
   codeByLang,
   codeLang,
   activeCodeLine,
   onCodeLangChange,
-}) {
+}: SearchingCodeBlockProps) {
   const t = useT();
 
   const availableLangs = useMemo(
@@ -80,9 +77,9 @@ export default function SearchingCodeBlock({
               variant={effectiveLang === key ? 'secondary' : 'ghost'}
               size="xs"
               onClick={() => onCodeLangChange(key)}
-              title={t('codePanel.viewIn', { lang: LANG_LABELS[key] })}
+              title={t('codePanel.viewIn', { lang: LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key })}
             >
-              {LANG_LABELS[key]}
+              {LANG_LABELS[key as keyof typeof LANG_LABELS] ?? key}
             </Button>
           ))}
         </div>
@@ -96,7 +93,7 @@ export default function SearchingCodeBlock({
         lineNumbers
         className="max-h-72 text-[11px] !border-0 !rounded-none !bg-transparent"
       >
-        {lines.map((line, idx) => (
+        {lines.map((line: string, idx: number) => (
           <CodeBlockLine
             key={`${effectiveLang}-${idx}`}
             variant={activeCodeLine === idx ? 'highlighted' : 'default'}

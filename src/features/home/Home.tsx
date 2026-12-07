@@ -96,12 +96,16 @@ const FOOTER_CLASS = [
   'max-sm:flex-wrap max-sm:gap-x-2.5 max-sm:gap-y-[5px] max-sm:leading-[1.6]',
 ].join(' ');
 
-function LearningToolCard({ tool }) {
+interface LearningToolCardProps {
+  tool: { id: string; color: string; icon: import('react').ComponentType<{ size?: number }> };
+}
+
+function LearningToolCard({ tool }: LearningToolCardProps) {
   const t = useT();
   const Icon = tool.icon;
 
   return (
-    <Link to={toolRoute(tool.id)} className={`${TOOL_CARD_CLASS} ${TOOL_TONES[tool.color]}`}>
+    <Link to={toolRoute(tool.id)} className={`${TOOL_CARD_CLASS} ${TOOL_TONES[tool.color as keyof typeof TOOL_TONES] ?? ''}`}>
       <span className={TOOL_ICON_CLASS}><Icon size={21} /></span>
       <span className={TOOL_COPY_CLASS}>
         <strong className="text-xs text-foreground">{t(`catalog:tool.${tool.id}.title`)}</strong>

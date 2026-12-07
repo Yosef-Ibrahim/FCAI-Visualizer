@@ -1,3 +1,4 @@
+import type { CourseTopic } from '../../data/courses';
 import { ArrowUpRight, CheckCircle2, Clock3 } from 'lucide-react';
 import { Link } from 'react-router';
 import { useT } from '../../hooks/useT';
@@ -31,7 +32,12 @@ const TAG_CLASS = [
   'rounded-[6px] bg-surface-2 px-[7px] py-1 text-[9px] font-[650] text-muted-foreground',
 ].join(' ');
 
-export default function TopicCard({ topic, index = 0 }) {
+export interface TopicCardProps {
+  topic: CourseTopic & { route: string; comingSoon?: boolean };
+  index?: number;
+}
+
+export default function TopicCard({ topic, index = 0 }: TopicCardProps) {
   const t = useT();
   const Icon = topic.icon;
   const StatusIcon = topic.comingSoon ? Clock3 : CheckCircle2;

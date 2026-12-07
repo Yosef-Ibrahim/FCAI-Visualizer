@@ -268,3 +268,6 @@ export const COURSES = Object.freeze([
   informationTheoryCourse,
   fileManagementCourse,
 ]);
+
+export type Course = (typeof COURSES)[number];
+export type CourseTopic = Course['topics'][number];

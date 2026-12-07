@@ -90,8 +90,7 @@ export default function Searching() {
     return () => clearTimeout(timer);
   }, [isPlaying, stepIndex, speedMs, nextStep]);
 
-  /** @param {string} nextAlgo */
-  const handleStrategyChange = (nextAlgo) => {
+  const handleStrategyChange = (nextAlgo: string) => {
     if (!searchAlgorithms[nextAlgo]) return;
     setStrategy(nextAlgo);
     const base = location.pathname.startsWith('/courses/data-structure/searching')

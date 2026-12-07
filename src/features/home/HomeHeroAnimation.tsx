@@ -356,7 +356,7 @@ function SortingScene() {
   const targetPositions = values
     .map((height, index) => ({ height, index }))
     .sort((left, right) => left.height - right.height)
-    .reduce((positions, item, targetIndex) => {
+    .reduce<number[]>((positions, item, targetIndex) => {
       positions[item.index] = targetIndex;
       return positions;
     }, []);
@@ -654,13 +654,13 @@ export default function HomeHeroAnimation() {
     () => document.visibilityState === 'visible',
   );
   const activeScene = SCENES[sceneIndex];
-  const Scene = SCENE_COMPONENTS[activeScene.id];
+  const Scene = SCENE_COMPONENTS[activeScene.id as keyof typeof SCENE_COMPONENTS];
   const Icon = activeScene.icon;
   const shouldAnimate = !reducedMotion && isInView && isPageVisible;
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleChange = (event) => setReducedMotion(event.matches);
+    const handleChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
     preference.addEventListener('change', handleChange);
     return () => preference.removeEventListener('change', handleChange);
   }, []);
@@ -677,7 +677,7 @@ export default function HomeHeroAnimation() {
         threshold: 0.1,
       })
       : null;
-    observer?.observe(visual);
+    if (visual) observer?.observe(visual);
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);

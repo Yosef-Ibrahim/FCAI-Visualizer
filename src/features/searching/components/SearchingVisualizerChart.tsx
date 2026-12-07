@@ -16,16 +16,22 @@ import {
  *
  * @returns {'light' | 'dark'}
  */
-function readDocumentTheme() {
+function readDocumentTheme(): 'light' | 'dark' {
   if (typeof document === 'undefined') return 'dark';
   return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+
+export interface SearchingVisualizerChartProps {
+  strategyName: string;
+  initialArray: number[];
+  speedMs: number;
+  stepIndex: number;
+  steps: Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>;
 }
 
 /**
  * Apache ECharts visualization for the Searching module.
  * Renders the playback frame owned by the searching Zustand store.
- *
- * @returns {import('react').ReactElement}
  */
 export default function SearchingVisualizerChart({
   strategyName,
@@ -33,7 +39,7 @@ export default function SearchingVisualizerChart({
   speedMs,
   stepIndex,
   steps,
-}) {
+}: SearchingVisualizerChartProps) {
   const t = useT();
   const viewportMode = useViewportMode();
   const [theme, setTheme] = useState(readDocumentTheme);

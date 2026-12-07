@@ -87,6 +87,32 @@ const MISSING_BADGE_CLASS = `${RESULT_BADGE_CLASS} border-accent-2 bg-[color-mix
  * @param {SearchingControlsProps} props
  * @returns {import('react').ReactElement}
  */
+export interface SearchingControlsProps {
+  algorithms: Record<string, { name?: string }>;
+  strategyName: string;
+  arraySize: number;
+  target: number | string;
+  isPlaying: boolean;
+  speedLevel: number;
+  stepIndex: number;
+  totalSteps: number;
+  customInput: string;
+  minArraySize: number;
+  maxArraySize: number;
+  activeStep: (import('../../../domain/algorithms/Step').StepParams & { foundIdx?: number | null; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
+  onStrategyChange: (name: string) => void;
+  onArraySizeChange: (size: number) => void;
+  onCustomInputChange: (value: string) => void;
+  onTargetChange: (value: string) => void;
+  onSpeedChange: (speed: number) => void;
+  onGenerateRandomArray: (size: number) => void;
+  onApplyCustomInput: (input: string) => boolean;
+  onTogglePlay: () => void;
+  onReset: () => void;
+  onNextStep: () => void;
+  onPrevStep: () => void;
+}
+
 export default function SearchingControls({
   algorithms,
   strategyName,
@@ -111,10 +137,10 @@ export default function SearchingControls({
   onReset,
   onNextStep,
   onPrevStep,
-}) {
+}: SearchingControlsProps) {
   const t = useT();
   const { locale } = useLocale();
-  const errorTimerRef = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
+  const errorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [inputError, setInputError] = useState(false);
 
   useEffect(() => () => {

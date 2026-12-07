@@ -1,3 +1,4 @@
+import type { Course } from '../../data/courses';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import { useT } from '../../hooks/useT';
@@ -51,12 +52,17 @@ const DECORATION_CLASS = [
   'after:absolute after:inset-[27px] after:rounded-full after:content-[""] after:[border:inherit]',
 ].join(' ');
 
-export default function CourseCard({ course, to }) {
+export interface CourseCardProps {
+  course: Course;
+  to: string;
+}
+
+export default function CourseCard({ course, to }: CourseCardProps) {
   const t = useT();
   const Icon = course.icon;
 
   return (
-    <Link to={to} className={`${CARD_CLASS} ${COURSE_TONES[course.color]}`}>
+    <Link to={to} className={`${CARD_CLASS} ${COURSE_TONES[course.color as keyof typeof COURSE_TONES] ?? ''}`}>
       <div className="flex items-center justify-between">
         <span className={ICON_CLASS}><Icon size={25} strokeWidth={1.8} /></span>
         <span className={CTA_CLASS} aria-hidden="true"><ArrowUpRight size={19} /></span>
