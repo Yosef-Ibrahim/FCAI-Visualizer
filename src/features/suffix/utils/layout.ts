@@ -25,15 +25,21 @@ const TREE_SIBLING_GAP = 18;
 /**
  * @param {SuffixNode|null} root
  */
-function flatten(root) {
-  /** @type {Map<string, SuffixNode>} */
-  const snapshots = new Map();
-  /** @type {{ id: string, children: string[] }[]} */
-  const nodes = [];
-  /** @type {{ from: string, to: string }[]} */
-  const edges = [];
+interface SuffixLayoutNodeInput {
+  id: string;
+  char?: string;
+  depth: number;
+  suffixIndex: number | null;
+  edge?: { start: number; end: number; label: string } | null;
+  children: SuffixLayoutNodeInput[];
+}
 
-  const walk = (node, parentId) => {
+function flatten(root: SuffixLayoutNodeInput | null) {
+  const snapshots = new Map<string, SuffixLayoutNodeInput>();
+  const nodes: Array<{ id: string; children: string[] }> = [];
+  const edges: Array<{ from: string; to: string }> = [];
+
+  const walk = (node: SuffixLayoutNodeInput, parentId: string | null): string => {
     snapshots.set(node.id, node);
     nodes.push({ id: node.id, children: [] });
     const entry = nodes[nodes.length - 1];
@@ -49,14 +55,14 @@ function flatten(root) {
 /**
  * @param {number} text
  */
-export function estimatePillWidth(text) {
+export function estimatePillWidth(text: string): number {
   return Math.max(38, Array.from(text).length * 8.4 + 18);
 }
 
 /**
  * @param {{ start: number, end: number, label: string }|null} edge
  */
-export function formatEdgeLabel(edge, compactLabels) {
+export function formatEdgeLabel(edge: { start: number; end: number; label: string } | null | undefined, compactLabels: boolean): string {
   if (!edge) return '';
   if (compactLabels) return `[${edge.start},${edge.end}]`;
   return edge.label;
@@ -72,7 +78,7 @@ export function formatEdgeLabel(edge, compactLabels) {
  *   edges: Array<{ id: string, fromId: string, toId: string,
  *     fromX: number, fromY: number, toX: number, toY: number }> }}
  */
-export function layoutSuffixTrie(root) {
+export function layoutSuffixTrie(root: import('../engine/SuffixTrie').SuffixTrieSnapshot | null) {
   if (!root) {
     return { width: 640, height: 320, nodes: [], edges: [] };
   }
@@ -119,13 +125,13 @@ export function layoutSuffixTrie(root) {
     const parentPos = placed.get(parentId);
     if (!parentPos) continue;
     for (const child of parent.children) {
-      const childPos = placed.get(child.id);
+      const childPos = placed.get((child as { id: string }).id);
       if (!childPos) continue;
       const parentIsRoot = parentId === rootId;
       laidOutEdges.push({
-        id: `${parentId}:${child.id}`,
+        id: `${parentId}:${(child as { id: string }).id}`,
         fromId: parentId,
-        toId: child.id,
+        toId: (child as { id: string }).id,
         fromX: parentPos.x,
         fromY: parentPos.y + (parentIsRoot ? 19 : 17),
         toX: childPos.x,
@@ -149,7 +155,7 @@ export function layoutSuffixTrie(root) {
  *     x: number, y: number, isRoot: boolean, isLeaf: boolean }>,
  *   edges: Array<Record<string, unknown>> }}
  */
-export function layoutSuffixTree(root, compactLabels) {
+export function layoutSuffixTree(root: SuffixLayoutNodeInput | null, compactLabels = false) {
   if (!root) {
     return { width: 680, height: 360, nodes: [], edges: [] };
   }
@@ -211,15 +217,15 @@ export function layoutSuffixTree(root, compactLabels) {
     const parentIsRoot = parentId === rootId;
     for (const child of parent.children) {
       if (!child.edge) continue;
-      const childPos = placed.get(child.id);
+      const childPos = placed.get((child as { id: string }).id);
       if (!childPos) continue;
-      const { labelText, pillW } = pillMeta.get(child.id) ?? { labelText: '', pillW: 38 };
+      const { labelText, pillW } = pillMeta.get((child as { id: string }).id) ?? { labelText: '', pillW: 38 };
       const fromY = parentPos.y + (parentIsRoot ? 14 : 8);
       const toY = childPos.y - (child.suffixIndex !== null ? 12 : 8);
       laidOutEdges.push({
-        id: `${parentId}:${child.id}`,
+        id: `${parentId}:${(child as { id: string }).id}`,
         fromId: parentId,
-        toId: child.id,
+        toId: (child as { id: string }).id,
         fromX: parentPos.x,
         fromY,
         toX: childPos.x,

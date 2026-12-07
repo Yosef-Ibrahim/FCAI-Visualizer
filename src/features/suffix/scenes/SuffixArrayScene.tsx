@@ -18,7 +18,7 @@ import {
   TEXT_CELL_CLASS,
 } from '../suffixStyles';
 
-function renderSuffixText(suffixStr, highlightLen, highlightKind) {
+function renderSuffixText(suffixStr: string, highlightLen: number, highlightKind: string) {
   const chars = Array.from(suffixStr);
   const head = highlightLen > 0 ? chars.slice(0, highlightLen) : [];
   const tail = highlightLen > 0 ? chars.slice(highlightLen) : chars;
@@ -38,7 +38,7 @@ function renderSuffixText(suffixStr, highlightLen, highlightKind) {
   );
 }
 
-function phaseLabelKey(phase) {
+function phaseLabelKey(phase: string | undefined) {
   if (phase === 'list') return 'array.phaseList';
   if (phase === 'sort') return 'array.phaseSort';
   if (phase === 'lcp-init' || phase === 'lcp') return 'array.phaseLcp';
@@ -46,7 +46,24 @@ function phaseLabelKey(phase) {
   return 'array.phaseDone';
 }
 
-export default function SuffixArrayScene({ build, step, mode, t }) {
+export interface SuffixArraySceneProps {
+  build: { text: string; textWithSentinel: string; sa?: number[]; lcp?: number[]; lrs?: { length?: number; substring?: string; positions?: number[]; rank?: number } | null; [key: string]: unknown };
+  step: {
+    phase?: string;
+    order?: number[];
+    lcp?: Array<number | null>;
+    activeRows?: number[];
+    matchedRows?: number[];
+    lcpHighlightRow?: number;
+    lcpHighlightLen?: number;
+    kasai?: { i: number; r: number; j: number; h: number; prevRank?: number } | null;
+    search?: { bound?: string; lo: number; hi: number; mid: number; cmp?: number; comparedSuffix?: string; pattern?: string; patternLen?: number; lower?: number; upper?: number } | null;
+    [key: string]: unknown;
+  } | null;
+  mode: string;
+  t: (key: string, params?: Record<string, unknown>) => string;
+}
+export default function SuffixArrayScene({ build, step, mode, t }: SuffixArraySceneProps) {
   // The store is shared across structures, so the first paint can still hold
   // the previous structure's build until `useSuffix` hydrates this route.
   const order = Array.isArray(step?.order) ? step.order : (Array.isArray(build.sa) ? build.sa : []);
@@ -105,8 +122,8 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
               const isMatched = matchedRows.has(r);
               const isActive = activeRows.has(r);
               const isLcpPair = (step?.phase === 'lcp' || step?.phase === 'complete')
-                && step.lcpHighlightRow > 0
-                && (r === step.lcpHighlightRow || r === step.lcpHighlightRow - 1);
+                && (step.lcpHighlightRow ?? -1) > 0
+                && (r === (step.lcpHighlightRow ?? -1) || r === (step.lcpHighlightRow ?? -1) - 1);
 
               const isOutOfSearchWindow = searchInfo
                 && searchInfo.bound !== 'done'
@@ -127,10 +144,10 @@ export default function SuffixArrayScene({ build, step, mode, t }) {
               let highlightLen = 0;
               let highlightKind = 'lcp';
               if (isMatched && searchInfo) {
-                highlightLen = searchInfo.patternLen;
+                highlightLen = (searchInfo.patternLen ?? 0);
                 highlightKind = 'match';
-              } else if (isLcpPair && step?.lcpHighlightLen > 0) {
-                highlightLen = step.lcpHighlightLen;
+              } else if (isLcpPair && (step?.lcpHighlightLen ?? 0) > 0) {
+                highlightLen = (step.lcpHighlightLen ?? 0);
                 highlightKind = 'lcp';
               } else if (typeof lcpVal === 'number' && lcpVal > 0 && mode === 'build' && step?.phase === 'complete') {
                 highlightLen = lcpVal;

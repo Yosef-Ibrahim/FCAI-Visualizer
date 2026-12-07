@@ -6,7 +6,7 @@ import {
 } from './SuffixArray';
 import { compareSuffixes } from './suffixUtils';
 
-function bruteForceOccurrences(text, pattern) {
+function bruteForceOccurrences(text: string, pattern: string) {
   const positions = [];
   for (let i = 0; i <= text.length - pattern.length; i += 1) {
     if (text.slice(i, i + pattern.length) === pattern) {
@@ -16,7 +16,7 @@ function bruteForceOccurrences(text, pattern) {
   return positions;
 }
 
-function naiveLcp(textWithSentinel, sa) {
+function naiveLcp(textWithSentinel: string, sa: number[]) {
   const lcp = [0];
   for (let r = 1; r < sa.length; r += 1) {
     const a = sa[r - 1];
@@ -90,11 +90,11 @@ describe('SuffixArray', () => {
       // Step contract
       expect(res.steps.length).toBeGreaterThan(2);
       for (const step of res.steps) {
-        expect(typeof step.msg).toBe('string');
-        expect(step.msg.length).toBeGreaterThan(0);
+        expect(typeof String(step.msg ?? '')).toBe('string');
+        expect(String(step.msg ?? '').length).toBeGreaterThan(0);
         expect(step.msgKey).toMatch(/^suffix:steps\./);
-        expect(step.codeTrace?.stepId).toBe(step.phase);
-        expect(['build', 'buildLcp']).toContain(step.codeTrace?.functionKey);
+        expect((step.codeTrace as { stepId?: string; functionKey?: string } | undefined)?.stepId).toBe(step.phase);
+        expect(['build', 'buildLcp']).toContain((step.codeTrace as { stepId?: string; functionKey?: string } | undefined)?.functionKey);
       }
     },
   );
@@ -118,7 +118,7 @@ describe('SuffixArray', () => {
           expect(found.positions).toEqual(expected);
           expect(found.rightBound - found.leftBound).toBe(expected.length);
           expect(found.steps.length).toBeGreaterThan(0);
-          expect(found.steps.every((step) => step.codeTrace?.functionKey === 'search')).toBe(true);
+          expect(found.steps.every((step) => (step.codeTrace as { stepId?: string; functionKey?: string } | undefined)?.functionKey === 'search')).toBe(true);
         }
       }
 

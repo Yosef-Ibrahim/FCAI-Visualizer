@@ -24,6 +24,28 @@ import {
   TOGGLE_BTN_CLASS,
 } from '../suffixStyles';
 
+export interface SuffixRailProps {
+  structure: string;
+  section: string;
+  maxLen: number;
+  activeText: string;
+  draft: string;
+  error: { key?: string; maxLen?: number; params?: Record<string, unknown> } | null;
+  presets: readonly string[];
+  pattern: string;
+  patternError: string | null;
+  mode: string;
+  search: { found?: boolean; positions?: number[]; pattern?: string; [key: string]: unknown } | null;
+  compactLabels: boolean;
+  narration: string;
+  onDraftChange: (value: string) => void;
+  onBuild: (raw?: string) => void;
+  onPresetSelect: (preset: string) => void;
+  onPatternChange: (value: string) => void;
+  onSearch: () => void;
+  onBackToBuild: () => void;
+  onToggleCompactLabels: () => void;
+}
 export default function SuffixRail({
   structure,
   section,
@@ -45,7 +67,7 @@ export default function SuffixRail({
   onSearch,
   onBackToBuild,
   onToggleCompactLabels,
-}) {
+}: SuffixRailProps) {
   const t = useT('suffix');
   const textId = `${structure}-text`;
   const patternId = `${structure}-pattern`;
@@ -53,12 +75,12 @@ export default function SuffixRail({
   const helpId = `${structure}-help`;
   const patternErrorId = `${structure}-pattern-err`;
 
-  const handleBuild = (event) => {
+  const handleBuild = (event: import('react').FormEvent) => {
     event.preventDefault();
     onBuild(draft);
   };
 
-  const handleSearch = (event) => {
+  const handleSearch = (event: import('react').FormEvent) => {
     event.preventDefault();
     onSearch();
   };
@@ -93,7 +115,7 @@ export default function SuffixRail({
         </div>
         {error ? (
           <span className={ERROR_CLASS} id={errorId} role="alert">
-            {t(error.key.replace(/^suffix:/, ''), { maxLen: error.maxLen ?? maxLen })}
+            {t(error.key ?? ''.replace(/^suffix:/, ''), { maxLen: error.maxLen ?? maxLen })}
           </span>
         ) : (
           <span className={HELP_CLASS} id={helpId}>
@@ -159,7 +181,7 @@ export default function SuffixRail({
           <>
             <div className={search.found ? BADGE_FOUND_CLASS : BADGE_MISS_CLASS}>
               {search.found
-                ? t('common.matchFoundBadge', { positions: search.positions.join(', ') })
+                ? t('common.matchFoundBadge', { positions: (search.positions ?? []).join(', ') })
                 : t('common.matchMissBadge')}
             </div>
             <button

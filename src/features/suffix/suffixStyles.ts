@@ -305,8 +305,8 @@ const TRIE_STATES = {
   ].join(' '),
 };
 
-export function trieNodeClass(state) {
-  return `${TRIE_REST} ${TRIE_STATES[state] ?? TRIE_STATES.plain}`;
+export function trieNodeClass(state: string): string {
+  return `${TRIE_REST} ${(TRIE_STATES as Record<string, string>)[state] ?? TRIE_STATES.plain}`;
 }
 
 export const TRIE_LEAF_CLASS = '[&>circle]:[stroke-dasharray:3_2]';
@@ -330,8 +330,8 @@ const TRIE_BADGE_REST = [
   '[&>text]:[dominant-baseline:central]',
 ].join(' ');
 
-export function trieBadgeClass(state) {
-  return `${TRIE_BADGE_REST} ${BADGE_STATES[state] ?? BADGE_STATES.idle}`;
+export function trieBadgeClass(state: string): string {
+  return `${TRIE_BADGE_REST} ${(BADGE_STATES as Record<string, string>)[state] ?? BADGE_STATES.idle}`;
 }
 
 const PILL_STATES = {
@@ -363,8 +363,8 @@ const EDGE_PILL_REST = [
   '[&>text]:[dominant-baseline:central]',
 ].join(' ');
 
-export function edgePillClass(state) {
-  return `${EDGE_PILL_REST} ${PILL_STATES[state] ?? PILL_STATES.idle}`;
+export function edgePillClass(state: string): string {
+  return `${EDGE_PILL_REST} ${(PILL_STATES as Record<string, string>)[state] ?? PILL_STATES.idle}`;
 }
 
 const TREE_DOT_PAINT = {
@@ -397,8 +397,8 @@ const TREE_DOT_REST = [
 
 // `root` and the transient states coexist: the root keeps its 2.2 stroke and its
 // own paint only while idle, otherwise the state paint wins (legacy layering).
-export function treeDotClass(state, isRoot = false) {
-  const paint = isRoot && state === 'plain' ? TREE_DOT_ROOT_PAINT : (TREE_DOT_PAINT[state] ?? TREE_DOT_PAINT.plain);
+export function treeDotClass(state: string, isRoot = false): string {
+  const paint = isRoot && state === 'plain' ? TREE_DOT_ROOT_PAINT : ((TREE_DOT_PAINT as Record<string, string>)[state] ?? TREE_DOT_PAINT.plain);
   const width = isRoot
     ? '[&>circle]:[stroke-width:2.2px]'
     : state === 'split'
@@ -428,8 +428,8 @@ const TREE_LEAF_REST = [
   '[&>text]:[dominant-baseline:central]',
 ].join(' ');
 
-export function treeLeafClass(state) {
-  return `${TREE_LEAF_REST} ${TREE_LEAF_STATES[state] ?? TREE_LEAF_STATES.idle}`;
+export function treeLeafClass(state: string): string {
+  return `${TREE_LEAF_REST} ${(TREE_LEAF_STATES as Record<string, string>)[state] ?? TREE_LEAF_STATES.idle}`;
 }
 
 /* ── Suffix array ─────────────────────────────────────────────────────────── */

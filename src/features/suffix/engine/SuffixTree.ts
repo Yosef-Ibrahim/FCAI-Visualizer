@@ -1,3 +1,6 @@
+export interface SuffixTreeEdge { start: number; end: number; label: string; }
+export interface SuffixTreeNode { id: string; edge: SuffixTreeEdge | null; suffixIndex: number | null; children: Map<string, SuffixTreeNode>; }
+export interface SuffixTreeSnapshot { id: string; depth: number; suffixIndex: number | null; edge: SuffixTreeEdge | null; children: SuffixTreeSnapshot[]; }
 // ── Suffix Tree (Compressed Suffix Trie MVP) engine (pure JS) ───────────────
 import {
   SENTINEL,
@@ -8,7 +11,7 @@ import {
 
 export const MAX_SUFFIX_TREE_LEN = 16;
 
-function createTreeNode(id, start = -1, end = -1, label = '', suffixIndex = null) {
+function createTreeNode(id: string, start = -1, end = -1, label = '', suffixIndex: number | null = null): SuffixTreeNode {
   return {
     id,
     edge: start >= 0 ? { start, end, label } : null,
@@ -17,8 +20,8 @@ function createTreeNode(id, start = -1, end = -1, label = '', suffixIndex = null
   };
 }
 
-function snapshotNode(node, depth = 0) {
-  const children = (Array.from(node.children.entries()) as Array<[string, Record<string, unknown>]>)
+function snapshotNode(node: SuffixTreeNode, depth = 0): SuffixTreeSnapshot {
+  const children = Array.from(node.children.entries())
     .sort(([charA], [charB]) => compareChar(charA, charB))
     .map(([, child]) => snapshotNode(child, depth + 1));
 
@@ -31,14 +34,14 @@ function snapshotNode(node, depth = 0) {
   };
 }
 
-function countSnapshotStats(root) {
+function countSnapshotStats(root: SuffixTreeSnapshot | null) {
   if (!root) return { nodes: 0, edges: 0, leaves: 0, internal: 0 };
   let nodes = 0;
   let leaves = 0;
   let internal = 0;
   const stack = [root];
   while (stack.length) {
-    const cur = stack.pop();
+    const cur = stack.pop()!;
     nodes += 1;
     if (cur.suffixIndex !== null) {
       leaves += 1;
@@ -50,7 +53,7 @@ function countSnapshotStats(root) {
   return { nodes, edges: Math.max(0, nodes - 1), leaves, internal };
 }
 
-function collectSubtreeLeaves(node, positions, nodeIds) {
+function collectSubtreeLeaves(node: SuffixTreeSnapshot, positions: number[], nodeIds: string[]): void {
   nodeIds.push(node.id);
   if (node.suffixIndex !== null) {
     positions.push(node.suffixIndex);
@@ -69,7 +72,7 @@ function collectSubtreeLeaves(node, positions, nodeIds) {
  *   - Total nodes <= 2 * (n + 1)
  *   - Each edge stores { start, end, label } with inclusive [start, end] indices
  */
-export function buildSuffixTree(rawText) {
+export function buildSuffixTree(rawText: string) {
   const validation = validateSuffixText(rawText, MAX_SUFFIX_TREE_LEN);
   if (!validation.ok) {
     return {
@@ -95,7 +98,7 @@ export function buildSuffixTree(rawText) {
   let nodeCount = 1;
   let leafCount = 0;
   let internalCount = 0;
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
 
   const makeStats = () => ({
     nodes: nodeCount,
@@ -165,8 +168,8 @@ export function buildSuffixTree(rawText) {
       }
 
       // Match as many characters as possible along `child.edge`
-      const edgeStart = child.edge.start;
-      const edgeEnd = child.edge.end;
+      const edgeStart = child.edge!.start;
+      const edgeEnd = child.edge!.end;
       const edgeLen = edgeEnd - edgeStart + 1;
       let matched = 0;
       while (
@@ -195,12 +198,12 @@ export function buildSuffixTree(rawText) {
           matchedNodeIds: [],
           matchRanges: [],
           stats: makeStats(),
-          msg: `Suffix #${suffixIndex} ("${suffixText}"): matched full edge "${child.edge.label}" [${edgeStart}, ${edgeEnd}].`,
+          msg: `Suffix #${suffixIndex} ("${suffixText}"): matched full edge "${child.edge!.label}" [${edgeStart}, ${edgeEnd}].`,
           msgKey: 'suffix:steps.treeTraverseEdge',
           msgParams: {
             suffixIndex,
             suffix: suffixText,
-            label: child.edge.label,
+            label: child.edge!.label,
             start: edgeStart,
             end: edgeEnd,
           },
@@ -275,8 +278,8 @@ export function buildSuffixTree(rawText) {
   });
   steps.forEach((step) => {
     step.codeTrace = {
-      functionKey: step.type.startsWith('search') ? 'search' : 'build',
-      stepId: step.type,
+      functionKey: String(step.type).startsWith('search') ? 'search' : 'build',
+      stepId: String(step.type),
     };
   });
 
@@ -295,7 +298,7 @@ export function buildSuffixTree(rawText) {
  * Search a compressed Suffix Tree for `rawPattern` by matching along multi-character
  * edge labels and collecting all descendant leaf `suffixIndex` values sorted ascending.
  */
-export function searchSuffixTree(root, textWithSentinel, rawPattern) {
+export function searchSuffixTree(root: SuffixTreeSnapshot | null, textWithSentinel: string, rawPattern: string) {
   const validation = validatePattern(rawPattern);
   if (!validation.ok) {
     return {
@@ -319,7 +322,7 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
   const pattern = validation.value;
   const pChars = validation.chars;
   const stats = countSnapshotStats(root);
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
   const path = [root.id];
   let current = root;
   let pIdx = 0;
@@ -344,7 +347,7 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
 
   while (pIdx < pChars.length) {
     const targetChar = pChars[pIdx];
-    const child = current.children.find((node) => {
+    const child = current.children.find((node: SuffixTreeSnapshot) => {
       const first = node.edge ? Array.from(node.edge.label)[0] : '';
       return first === targetChar;
     });
@@ -370,7 +373,7 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
       return { ok: true, errorKey: null, found: false, positions: [], steps };
     }
 
-    const edgeChars = Array.from(child.edge.label);
+    const edgeChars = Array.from(child.edge!.label);
     let k = 0;
     while (k < edgeChars.length && pIdx + k < pChars.length && edgeChars[k] === pChars[pIdx + k]) {
       k += 1;
@@ -379,8 +382,8 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
     path.push(child.id);
 
     if (pIdx + k === pChars.length) {
-      const positions = [];
-      const matchedNodeIds = [];
+      const positions: number[] = [];
+      const matchedNodeIds: string[] = [];
       collectSubtreeLeaves(child, positions, matchedNodeIds);
       positions.sort((a, b) => a - b);
       const matchRanges = positions.map((pos) => [pos, pos + pChars.length]);
@@ -399,7 +402,7 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
         matchRanges,
         positions,
         stats,
-        msg: `Matched "${pattern}" on edge "${child.edge.label}" → ${positions.length} occurrence(s): ${positions.join(', ')}.`,
+        msg: `Matched "${pattern}" on edge "${child.edge!.label}" → ${positions.length} occurrence(s): ${positions.join(', ')}.`,
         msgKey: 'suffix:steps.searchFound',
         msgParams: {
           pattern,
@@ -425,10 +428,10 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
         matchedNodeIds: [],
         matchRanges: [],
         stats,
-        msg: `Mismatch inside edge "${child.edge.label}": expected '${pChars[pIdx + k]}', saw '${edgeChars[k]}'.`,
+        msg: `Mismatch inside edge "${child.edge!.label}": expected '${pChars[pIdx + k]}', saw '${edgeChars[k]}'.`,
         msgKey: 'suffix:steps.treeSearchMismatch',
         msgParams: {
-          label: child.edge.label,
+          label: child.edge!.label,
           expected: pChars[pIdx + k],
           actual: edgeChars[k],
         },
@@ -451,14 +454,14 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
       matchedNodeIds: [],
       matchRanges: [],
       stats,
-      msg: `Matched full edge "${child.edge.label}" (${pIdx}/${pChars.length} chars matched).`,
+      msg: `Matched full edge "${child.edge!.label}" (${pIdx}/${pChars.length} chars matched).`,
       msgKey: 'suffix:steps.treeSearchEdge',
-      msgParams: { label: child.edge.label, matched: pIdx, total: pChars.length },
+      msgParams: { label: child.edge!.label, matched: pIdx, total: pChars.length },
     });
   }
 
   steps.forEach((step) => {
-    step.codeTrace = { functionKey: 'search', stepId: step.type };
+    step.codeTrace = { functionKey: 'search', stepId: String(step.type) };
   });
   return { ok: true, errorKey: null, found: false, positions: [], steps };
 }
@@ -468,7 +471,7 @@ export function searchSuffixTree(root, textWithSentinel, rawPattern) {
  * for any valid string (up to 64 chars) without generating playback snapshots.
  * Returns `{ ok, trieNodes, treeNodes, saLength }`.
  */
-export function computeSuffixSpaceStats(rawText) {
+export function computeSuffixSpaceStats(rawText: string) {
   const validation = validateSuffixText(rawText, 64);
   if (!validation.ok) {
     return { ok: false, trieNodes: 0, treeNodes: 0, saLength: 0 };

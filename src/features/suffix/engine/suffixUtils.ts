@@ -10,7 +10,7 @@ export const SUFFIX_PRESETS = ['banana', 'ababa', 'mississippi', 'gattaca'];
  * Trims surrounding whitespace; rejects empty, internal whitespace, sentinel '$',
  * and strings exceeding `maxLen` Unicode code points.
  */
-export function validateSuffixText(raw, maxLen = 16) {
+export function validateSuffixText(raw: unknown, maxLen = 16) {
   const trimmed = raw == null ? '' : String(raw).trim();
   if (!trimmed) {
     return { ok: false, value: '', chars: [], errorKey: 'suffix:errors.emptyText', maxLen };
@@ -32,7 +32,7 @@ export function validateSuffixText(raw, maxLen = 16) {
  * Validate a substring search pattern.
  * Trims surrounding whitespace; rejects empty or strings containing '$'.
  */
-export function validatePattern(raw) {
+export function validatePattern(raw: unknown) {
   const trimmed = raw == null ? '' : String(raw).trim();
   if (!trimmed) {
     return { ok: false, value: '', chars: [], errorKey: 'suffix:errors.emptyPattern' };
@@ -47,11 +47,11 @@ export function validatePattern(raw) {
  * Deterministic single-character comparator where SENTINEL ('$') is strictly
  * smaller than every other Unicode code point. Never uses localeCompare.
  */
-export function compareChar(a, b) {
+export function compareChar(a: string, b: string): number {
   if (a === b) return 0;
   if (a === SENTINEL) return -1;
   if (b === SENTINEL) return 1;
-  return a.codePointAt(0) - b.codePointAt(0);
+  return (a.codePointAt(0) ?? 0) - (b.codePointAt(0) ?? 0);
 }
 
 /**
@@ -59,7 +59,7 @@ export function compareChar(a, b) {
  * indices `a` and `b` within `textWithSentinel` (string or pre-split char array).
  * Guarantees '$' is strictly smaller than every other character.
  */
-export function compareSuffixes(textWithSentinel, a, b) {
+export function compareSuffixes(textWithSentinel: string | string[], a: number, b: number): number {
   if (a === b) return 0;
   const chars = Array.isArray(textWithSentinel) ? textWithSentinel : Array.from(textWithSentinel);
   const len = chars.length;
@@ -79,7 +79,7 @@ export function compareSuffixes(textWithSentinel, a, b) {
  *     0 if suffix starts with pattern
  *   > 0 if pattern > suffix prefix
  */
-export function comparePatternToSuffix(textWithSentinel, suffixStart, pattern) {
+export function comparePatternToSuffix(textWithSentinel: string | string[], suffixStart: number, pattern: string | string[]): number {
   const chars = Array.isArray(textWithSentinel) ? textWithSentinel : Array.from(textWithSentinel);
   const pChars = Array.isArray(pattern) ? pattern : Array.from(pattern);
   for (let i = 0; i < pChars.length; i += 1) {

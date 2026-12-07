@@ -17,7 +17,15 @@ import {
   trieNodeClass,
 } from '../suffixStyles';
 
-export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, stats }) {
+export interface SuffixTrieSceneProps {
+  layout: { width: number; height: number; nodes: Array<{ id: string; x: number; y: number; depth?: number; isRoot?: boolean; isLeaf?: boolean; char: string; suffixIndex: number | null; [key: string]: unknown }>; edges: Array<{ id: string; fromId: string; toId: string; fromX: number; fromY: number; toX: number; toY: number; [key: string]: unknown }> };
+  step: { activePathNodeIds?: string[]; matchedNodeIds?: string[]; createdNodeId?: string | null; [key: string]: unknown } | null;
+  speed: number;
+  reduceMotion: boolean;
+  t: (key: string, params?: Record<string, unknown>) => string;
+  stats?: { nodes?: number; edges?: number; leaves?: number; internal?: number } | null;
+}
+export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, stats }: SuffixTrieSceneProps) {
   const activePathSet = useMemo(() => new Set(step?.activePathNodeIds ?? []), [step]);
   const matchedSet = useMemo(() => new Set(step?.matchedNodeIds ?? []), [step]);
   const activeEdgeSet = useMemo(() => {
@@ -34,7 +42,7 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
       <SvgCameraViewport
         contentWidth={layout.width}
         contentHeight={layout.height}
-        ariaLabel={t('trie.viewportLabel', { nodes: stats.nodes, leaves: stats.leaves })}
+        ariaLabel={t('trie.viewportLabel', { nodes: stats?.nodes ?? 0, leaves: stats?.leaves ?? 0 })}
       >
         <g aria-hidden="true">
           {layout.edges.map((edge) => {
@@ -98,7 +106,7 @@ export default function SuffixTrieScene({ layout, step, speed, reduceMotion, t, 
       </SvgCameraViewport>
 
       <ul className="sr-only" aria-label={t('common.accessibleTree')}>
-        {step?.root && <AccessibleOutline node={step.root} labelFor={trieNodeLabel} t={t} />}
+        {Boolean(step?.root) && <AccessibleOutline node={step!.root as import('../engine/SuffixTrie').SuffixTrieSnapshot} labelFor={trieNodeLabel} t={t} />}
       </ul>
     </div>
   );

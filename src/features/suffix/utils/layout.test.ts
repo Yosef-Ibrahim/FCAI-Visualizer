@@ -3,12 +3,14 @@ import { buildSuffixTree } from '../engine/SuffixTree';
 import { buildSuffixTrie } from '../engine/SuffixTrie';
 import { estimatePillWidth, formatEdgeLabel, layoutSuffixTree, layoutSuffixTrie } from './layout';
 
-function countNodes(node) {
-  return 1 + node.children.reduce((sum, child) => sum + countNodes(child), 0);
+function countNodes(node: { children: Array<unknown> } | null | undefined): number {
+  if (!node) return 0;
+  return 1 + (node.children as Array<{ children: Array<{ children: unknown[] }> }>).reduce((sum, child) => sum + countNodes(child), 0);
 }
 
-function countEdges(node) {
-  return node.children.reduce((sum, child) => sum + 1 + countEdges(child), 0);
+function countEdges(node: { children: Array<unknown> } | null | undefined): number {
+  if (!node) return 0;
+  return (node.children as Array<{ children: Array<{ children: unknown[] }> }>).reduce((sum, child) => sum + 1 + countEdges(child), 0);
 }
 
 describe('layoutSuffixTrie', () => {

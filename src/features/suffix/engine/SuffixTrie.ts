@@ -1,4 +1,5 @@
-interface SuffixTrieNode { id: number; char: string; depth: number; suffixIndex: number | null; children: Map<string, SuffixTrieNode>; }
+export interface SuffixTrieNode { id: string; char: string; depth: number; suffixIndex: number | null; children: Map<string, SuffixTrieNode>; }
+export interface SuffixTrieSnapshot { id: string; char: string; depth: number; suffixIndex: number | null; children: SuffixTrieSnapshot[]; }
 // ── Suffix Trie engine (pure JS, immutable step snapshots) ──────────────────
 import {
   SENTINEL,
@@ -9,7 +10,7 @@ import {
 
 export const MAX_SUFFIX_TRIE_LEN = 10;
 
-function createNode(id, char, depth) {
+function createNode(id: string, char: string, depth: number): SuffixTrieNode {
   return {
     id,
     char,
@@ -19,7 +20,7 @@ function createNode(id, char, depth) {
   };
 }
 
-function snapshotTree(node) {
+function snapshotTree(node: SuffixTrieNode): SuffixTrieSnapshot {
   const children = (Array.from(node.children.values()) as SuffixTrieNode[])
     .sort((a: { char: string }, b: { char: string }) => compareChar(a.char, b.char))
     .map(snapshotTree);
@@ -32,7 +33,7 @@ function snapshotTree(node) {
   };
 }
 
-function collectSubtree(node, positions, nodeIds) {
+function collectSubtree(node: SuffixTrieSnapshot, positions: number[], nodeIds: string[]): void {
   nodeIds.push(node.id);
   if (node.suffixIndex !== null) {
     positions.push(node.suffixIndex);
@@ -46,7 +47,7 @@ function collectSubtree(node, positions, nodeIds) {
  * Build a Suffix Trie for `rawText` (appending sentinel '$') and record immutable
  * step-by-step snapshots suitable for interactive playback.
  */
-export function buildSuffixTrie(rawText) {
+export function buildSuffixTrie(rawText: string) {
   const validation = validateSuffixText(rawText, MAX_SUFFIX_TRIE_LEN);
   if (!validation.ok) {
     return {
@@ -70,7 +71,7 @@ export function buildSuffixTrie(rawText) {
   const root = createNode(`n${nextId++}`, '', 0);
   let nodeCount = 1;
   let leafCount = 0;
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
 
   const makeStats = () => ({
     nodes: nodeCount,
@@ -174,8 +175,8 @@ export function buildSuffixTrie(rawText) {
   });
   steps.forEach((step) => {
     step.codeTrace = {
-      functionKey: step.type.startsWith('search') ? 'search' : 'build',
-      stepId: step.type,
+      functionKey: String(step.type).startsWith('search') ? 'search' : 'build',
+      stepId: String(step.type),
     };
   });
 
@@ -190,13 +191,13 @@ export function buildSuffixTrie(rawText) {
   };
 }
 
-function countTreeStats(root) {
+function countTreeStats(root: SuffixTrieSnapshot | null) {
   if (!root) return { nodes: 0, edges: 0, leaves: 0 };
   let nodes = 0;
   let leaves = 0;
   const stack = [root];
   while (stack.length) {
-    const node = stack.pop();
+    const node = stack.pop()!;
     nodes += 1;
     if (node.suffixIndex !== null) leaves += 1;
     for (const child of node.children) stack.push(child);
@@ -208,7 +209,7 @@ function countTreeStats(root) {
  * Trace a pattern from the Suffix Trie root char-by-char and collect all
  * descendant leaf `suffixIndex` values sorted ascending.
  */
-export function searchSuffixTrie(treeRoot, textWithSentinel, rawPattern) {
+export function searchSuffixTrie(treeRoot: SuffixTrieSnapshot | null, textWithSentinel: string, rawPattern: string) {
   const validation = validatePattern(rawPattern);
   if (!validation.ok) {
     return {
@@ -232,7 +233,7 @@ export function searchSuffixTrie(treeRoot, textWithSentinel, rawPattern) {
   const pattern = validation.value;
   const pChars = validation.chars;
   const stats = countTreeStats(treeRoot);
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
   const path = [treeRoot.id];
   let current = treeRoot;
 
@@ -255,7 +256,7 @@ export function searchSuffixTrie(treeRoot, textWithSentinel, rawPattern) {
 
   for (let i = 0; i < pChars.length; i += 1) {
     const ch = pChars[i];
-    const next = current.children.find((child) => child.char === ch);
+    const next = current.children.find((child: SuffixTrieSnapshot) => child.char === ch);
     if (!next) {
       steps.push({
         type: 'search-miss',
@@ -302,8 +303,8 @@ export function searchSuffixTrie(treeRoot, textWithSentinel, rawPattern) {
     });
   }
 
-  const positions = [];
-  const matchedNodeIds = [];
+  const positions: number[] = [];
+  const matchedNodeIds: string[] = [];
   collectSubtree(current, positions, matchedNodeIds);
   positions.sort((a, b) => a - b);
 
@@ -331,7 +332,7 @@ export function searchSuffixTrie(treeRoot, textWithSentinel, rawPattern) {
     },
   });
   steps.forEach((step) => {
-    step.codeTrace = { functionKey: 'search', stepId: step.type };
+    step.codeTrace = { functionKey: 'search', stepId: String(step.type) };
   });
 
   return {

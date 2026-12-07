@@ -46,7 +46,7 @@ export const SUFFIX_STRUCTURES = Object.freeze({
     maxLen: MAX_SUFFIX_TRIE_LEN,
     presets: SUFFIX_PRESETS.filter((preset) => Array.from(preset).length <= MAX_SUFFIX_TRIE_LEN),
     build: buildSuffixTrie,
-    search: (build, pattern) => searchSuffixTrie(build.root, build.textWithSentinel, pattern),
+    search: (build: Record<string, unknown>, pattern: string) => searchSuffixTrie(build.root as import('./engine/SuffixTrie').SuffixTrieSnapshot | null, String(build.textWithSentinel ?? ''), pattern),
     stats: ['nodes', 'edges', 'leaves'],
   },
   'suffix-tree': {
@@ -55,7 +55,7 @@ export const SUFFIX_STRUCTURES = Object.freeze({
     maxLen: MAX_SUFFIX_TREE_LEN,
     presets: [...SUFFIX_PRESETS],
     build: buildSuffixTree,
-    search: (build, pattern) => searchSuffixTree(build.root, build.textWithSentinel, pattern),
+    search: (build: Record<string, unknown>, pattern: string) => searchSuffixTree(build.root as import('./engine/SuffixTree').SuffixTreeSnapshot | null, String(build.textWithSentinel ?? ''), pattern),
     stats: ['nodes', 'internal', 'leaves'],
   },
   'suffix-array': {
@@ -64,12 +64,7 @@ export const SUFFIX_STRUCTURES = Object.freeze({
     maxLen: MAX_SUFFIX_ARRAY_LEN,
     presets: [...SUFFIX_PRESETS],
     build: buildSuffixArray,
-    search: (build, pattern) => searchSuffixArray(
-      build.textWithSentinel,
-      build.sa,
-      pattern,
-      build.lcp,
-    ),
+    search: (build: Record<string, unknown>, pattern: string) => searchSuffixArray(String(build.textWithSentinel ?? ''), (build.sa as number[]) ?? [], pattern, (build.lcp as number[]) ?? []),
     stats: [],
   },
 });
@@ -79,8 +74,8 @@ export const SUFFIX_IDS = Object.freeze(
 );
 
 /** @param {string} id */
-function configFor(id) {
-  return SUFFIX_STRUCTURES[/** @type {SuffixStructure} */ (id)] ?? SUFFIX_STRUCTURES['suffix-trie'];
+function configFor(id: string) {
+  return (SUFFIX_STRUCTURES as unknown as Record<string, typeof SUFFIX_STRUCTURES['suffix-trie']>)[id] ?? SUFFIX_STRUCTURES['suffix-trie'];
 }
 
 const INITIAL_BUILD = configFor('suffix-trie').build(DEFAULT_TEXT);
@@ -99,10 +94,10 @@ export interface SuffixStoreState {
   playing: boolean;
   speed: number;
   error: { key?: string; params?: Record<string, unknown>; msg?: string; maxLen?: number; [key: string]: unknown } | null;
-  patternError: { key?: string; params?: Record<string, unknown>; msg?: string; maxLen?: number; [key: string]: unknown } | null;
+  patternError: string | { key?: string; params?: Record<string, unknown>; msg?: string; maxLen?: number; [key: string]: unknown } | null;
   codeOpen: boolean;
   compactLabels: boolean;
-  load: (structure: string, rawText?: string) => void;
+  load: (structure: string, rawText?: string | null) => void;
   setDraft: (text: string) => void;
   setPattern: (pattern: string) => void;
   runBuild: (rawText?: string) => boolean;
@@ -152,7 +147,7 @@ export const useSuffixStore = create<SuffixStoreState>((set, get) => ({
    * @param {SuffixStructure} structure
    * @param {string|null} rawText
    */
-  load: (structure, rawText) => {
+  load: (structure, rawText: string | null = null) => {
     const config = configFor(structure);
     const attempt = rawText ? config.build(rawText) : null;
     if (!attempt) {
@@ -205,30 +200,30 @@ export const useSuffixStore = create<SuffixStoreState>((set, get) => ({
       steps: build.steps,
       stepIdx: Math.max(0, build.steps.length - 1),
       playing: false,
-      error: { key: attempt.errorKey, maxLen: attempt.maxLen },
+      error: { key: attempt.errorKey ?? undefined, maxLen: attempt.maxLen },
       patternError: null,
     });
   },
 
   /** @param {string} text */
-  setDraft: (text) => set({ draft: text, error: null }),
+  setDraft: (text: string) => set({ draft: text, error: null }),
 
   /** @param {string} pattern */
-  setPattern: (pattern) => set({ pattern, patternError: null }),
+  setPattern: (pattern: string) => set({ pattern, patternError: null }),
 
   /**
    * Build the current structure from `rawText` (defaults to the draft).
    * Invalid input reports an error and keeps the previous build.
    * @param {string} [rawText]
    */
-  runBuild: (rawText) => {
+  runBuild: (rawText?: string) => {
     const { structure, draft } = get();
     const source = rawText ?? draft;
     const attempt = configFor(structure).build(source);
     if (!attempt.ok) {
       set({
         draft: String(source),
-        error: { key: attempt.errorKey, maxLen: attempt.maxLen },
+        error: { key: attempt.errorKey ?? undefined, maxLen: attempt.maxLen },
       });
       return false;
     }
@@ -248,7 +243,7 @@ export const useSuffixStore = create<SuffixStoreState>((set, get) => ({
   },
 
   /** @param {string} preset */
-  selectPreset: (preset) => {
+  selectPreset: (preset: string) => {
     const { structure } = get();
     if (!configFor(structure).presets.includes(preset)) return false;
     set({ draft: preset });
@@ -287,13 +282,13 @@ export const useSuffixStore = create<SuffixStoreState>((set, get) => ({
   },
 
   /** @param {number} speed */
-  setSpeed: (speed) => {
+  setSpeed: (speed: number) => {
     if (!SPEED_OPTIONS.includes(speed)) return;
     set({ speed });
   },
 
   /** @param {boolean} open */
-  setCodeOpen: (open) => set({ codeOpen: Boolean(open) }),
+  setCodeOpen: (open: boolean) => set({ codeOpen: Boolean(open) }),
 
   toggleCompactLabels: () => set((state) => ({ compactLabels: !state.compactLabels })),
 
@@ -318,7 +313,7 @@ export const useSuffixStore = create<SuffixStoreState>((set, get) => ({
   },
 
   /** @param {number} index */
-  seek: (index) => {
+  seek: (index: number) => {
     const { steps } = get();
     if (!steps.length) return;
     const clamped = Math.min(steps.length - 1, Math.max(0, index));

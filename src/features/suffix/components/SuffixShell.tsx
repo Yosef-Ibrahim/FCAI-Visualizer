@@ -1,3 +1,5 @@
+import type { SuffixRailProps } from './SuffixRail';
+import type { SuffixStageProps } from './SuffixStage';
 import { useEffect, useRef, useState } from 'react';
 import AdvancedCodeWorkbench from '@/components/shared/AdvancedCodeWorkbench';
 import { useT } from '@/hooks/useT';
@@ -5,6 +7,47 @@ import SuffixRail from './SuffixRail';
 import SuffixStage from './SuffixStage';
 import { PAGE_CLASS, PAGE_CLOSED_CLASS, RESIZE_HANDLE_CLASS } from '../suffixStyles';
 
+export interface SuffixShellProps {
+  structure: string;
+  codeStructure: 'suffixTrie' | 'suffixTree' | 'suffixArray';
+  section: string;
+  maxLen: number;
+  build: SuffixStageProps['build'];
+  step: Record<string, unknown> | null;
+  steps: Array<Record<string, unknown>>;
+  stepIdx: number;
+  playing: boolean;
+  speed: number;
+  mode: string;
+  layout: SuffixStageProps['layout'];
+  stats: SuffixStageProps['stats'];
+  telemetry: SuffixStageProps['telemetry'];
+  spaceStats?: SuffixStageProps['spaceStats'];
+  codeOpen: boolean;
+  compactLabels: boolean;
+  reduceMotion: boolean;
+  draft: string;
+  error: SuffixRailProps['error'];
+  presets: readonly string[];
+  pattern: string;
+  patternError: SuffixRailProps['patternError'];
+  search: SuffixRailProps['search'];
+  narration: string;
+  onDraftChange: (value: string) => void;
+  onBuild: (raw?: string) => void;
+  onPresetSelect: (preset: string) => void;
+  onPatternChange: (value: string) => void;
+  onSearch: () => void;
+  onBackToBuild: () => void;
+  onToggleCompactLabels: () => void;
+  onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSeek: (index: number) => void;
+  onReset: () => void;
+  onSpeedChange: (speed: number) => void;
+  onToggleCode: () => void;
+}
 export default function SuffixShell({
   structure,
   codeStructure,
@@ -45,9 +88,9 @@ export default function SuffixShell({
   onReset,
   onSpeedChange,
   onToggleCode,
-}) {
+}: SuffixShellProps) {
   const t = useT('suffix');
-  const pageRef = useRef(null);
+  const pageRef = useRef<HTMLDivElement | null>(null);
   const [codeWidth, setCodeWidth] = useState(360);
   const [maxCodeWidth, setMaxCodeWidth] = useState(720);
   const displayedCodeWidth = Math.min(codeWidth, maxCodeWidth);
@@ -69,7 +112,7 @@ export default function SuffixShell({
     return () => observer.disconnect();
   }, []);
 
-  const resizeCodePanel = (event) => {
+  const resizeCodePanel = (event: import('react').PointerEvent<HTMLDivElement>) => {
     const page = pageRef.current;
     if (!page) return;
     const bounds = page.getBoundingClientRect();
@@ -78,10 +121,10 @@ export default function SuffixShell({
     setCodeWidth(Math.max(280, Math.min(maxCodeWidth, Math.round(width))));
   };
 
-  const handleResizeKeyDown = (event) => {
+  const handleResizeKeyDown = (event: import('react').KeyboardEvent<HTMLDivElement>) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const isRtl = window.getComputedStyle(pageRef.current).direction === 'rtl';
+    const isRtl = pageRef.current ? window.getComputedStyle(pageRef.current).direction === 'rtl' : false;
     const growsPanel = isRtl ? event.key === 'ArrowRight' : event.key === 'ArrowLeft';
     setCodeWidth((width) => Math.max(
       280,

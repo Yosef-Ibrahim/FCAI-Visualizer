@@ -5,7 +5,7 @@ import {
   searchSuffixTrie,
 } from './SuffixTrie';
 
-function bruteForceOccurrences(text, pattern) {
+function bruteForceOccurrences(text: string, pattern: string) {
   const positions = [];
   for (let i = 0; i <= text.length - pattern.length; i += 1) {
     if (text.slice(i, i + pattern.length) === pattern) {
@@ -15,10 +15,10 @@ function bruteForceOccurrences(text, pattern) {
   return positions;
 }
 
-function collectLeafPaths(node, prefix = '', out = []) {
+function collectLeafPaths(node: import('./SuffixTrie').SuffixTrieSnapshot, prefix = '', out: Array<{ path: string; suffixIndex: number }> = []) {
   const nextPrefix = prefix + node.char;
   if (node.children.length === 0) {
-    out.push({ path: nextPrefix, suffixIndex: node.suffixIndex });
+    out.push({ path: nextPrefix, suffixIndex: node.suffixIndex! });
   } else {
     for (const child of node.children) {
       collectLeafPaths(child, nextPrefix, out);
@@ -50,7 +50,7 @@ describe('SuffixTrie', () => {
       expect(res.stats.edges).toBe(res.stats.nodes - 1);
 
       // Every leaf path must correspond exactly to T[suffixIndex..]$
-      const leafPaths = collectLeafPaths(res.root);
+      const leafPaths = collectLeafPaths(res.root!);
       expect(leafPaths).toHaveLength(n + 1);
       const seenIndices = new Set();
       for (const { path, suffixIndex } of leafPaths) {
@@ -63,13 +63,13 @@ describe('SuffixTrie', () => {
 
       // Step contract & immutability
       expect(res.steps.length).toBeGreaterThan(2);
-      expect(res.steps[0].stats.nodes).toBe(1);
+      expect((res.steps[0].stats as { nodes: number }).nodes).toBe(1);
       expect(res.steps[res.steps.length - 1].stats).toEqual(res.stats);
       for (const step of res.steps) {
-        expect(typeof step.msg).toBe('string');
-        expect(step.msg.length).toBeGreaterThan(0);
+        expect(typeof String(step.msg ?? '')).toBe('string');
+        expect(String(step.msg ?? '').length).toBeGreaterThan(0);
         expect(step.msgKey).toMatch(/^suffix:steps\./);
-        expect(step.root).toBeTruthy();
+        expect((step as { root?: unknown }).root).toBeTruthy();
         expect(step.codeTrace).toMatchObject({ functionKey: 'build', stepId: step.type });
       }
     },
@@ -93,7 +93,7 @@ describe('SuffixTrie', () => {
           expect(found.found).toBe(true);
           expect(found.positions).toEqual(expected);
           expect(found.steps.length).toBeGreaterThan(1);
-          expect(found.steps.every((step) => step.codeTrace?.functionKey === 'search')).toBe(true);
+          expect(found.steps.every((step) => (step.codeTrace as { stepId?: string; functionKey?: string } | undefined)?.functionKey === 'search')).toBe(true);
         }
       }
 

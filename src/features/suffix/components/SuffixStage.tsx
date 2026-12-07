@@ -29,14 +29,25 @@ const SWITCH_LINKS = Object.freeze([
   { structure: 'suffix-array', path: '/courses/advanced-data-structure/suffix-array', labelKey: 'common.linkArray' },
 ]);
 
-function SuffixScene({ structure, build, step, mode, layout, stats, speed, reduceMotion, t }) {
+interface SuffixSceneProps {
+  structure: string;
+  build: SuffixStageProps['build'];
+  step: SuffixStageProps['step'];
+  mode: string;
+  layout: SuffixStageProps['layout'];
+  stats: SuffixStageProps['stats'];
+  speed: number;
+  reduceMotion: boolean;
+  t: (key: string, params?: Record<string, unknown>) => string;
+}
+function SuffixScene({ structure, build, step, mode, layout, stats, speed, reduceMotion, t }: SuffixSceneProps) {
   if (structure === 'suffix-array') {
     return <SuffixArrayScene build={build} step={step} mode={mode} t={t} />;
   }
   if (structure === 'suffix-trie') {
     return (
       <SuffixTrieScene
-        layout={layout}
+        layout={layout as never}
         step={step}
         speed={speed}
         reduceMotion={reduceMotion}
@@ -47,7 +58,7 @@ function SuffixScene({ structure, build, step, mode, layout, stats, speed, reduc
   }
   return (
     <SuffixTreeScene
-      layout={layout}
+      layout={layout as never}
       step={step}
       speed={speed}
       reduceMotion={reduceMotion}
@@ -57,6 +68,29 @@ function SuffixScene({ structure, build, step, mode, layout, stats, speed, reduc
   );
 }
 
+export interface SuffixStageProps {
+  structure: string;
+  build: { text: string; textWithSentinel: string; root?: unknown; sa?: number[]; lcp?: number[]; lrs?: { length?: number; substring?: string; positions?: number[]; rank?: number } | null; [key: string]: unknown };
+  step: { activeSuffixIndex?: number; activeSuffixEnd?: number; cursorIndex?: number; matchRanges?: Array<[number, number]>; root?: unknown; [key: string]: unknown } | null;
+  steps: Array<Record<string, unknown>>;
+  stepIdx: number;
+  playing: boolean;
+  speed: number;
+  mode: string;
+  layout: { width: number; height: number; nodes: Array<Record<string, unknown>>; edges: Array<Record<string, unknown>> } | null;
+  stats: { nodes?: number; edges?: number; leaves?: number; internal?: number; [key: string]: unknown } | null;
+  telemetry: Array<{ labelKey: string; value: string | number; isHighlight?: boolean }>;
+  spaceStats?: { ok?: boolean; trieNodes: number; treeNodes: number; saLength?: number; savedPct?: number; ratio?: string; [key: string]: unknown } | null;
+  codeOpen: boolean;
+  reduceMotion: boolean;
+  onToggleCode: () => void;
+  onTogglePlay: () => void;
+  onPrev: () => void;
+  onNext: () => void;
+  onSeek: (index: number) => void;
+  onReset: () => void;
+  onSpeedChange: (speed: number) => void;
+}
 export default function SuffixStage({
   structure,
   build,
@@ -79,7 +113,7 @@ export default function SuffixStage({
   onSeek,
   onReset,
   onSpeedChange,
-}) {
+}: SuffixStageProps) {
   const t = useT('suffix');
   const query = `?text=${encodeURIComponent(build.text)}`;
   const isTreeLike = structure !== 'suffix-array';
@@ -114,12 +148,12 @@ export default function SuffixStage({
         </div>
 
         <div className={SWITCHER_GROUP_CLASS}>
-          {spaceStats.ok && (
+          {spaceStats?.ok && (
             <span className={SPACE_PILL_CLASS}>
               {t('common.spaceComparison', {
-                trie: spaceStats.trieNodes,
-                tree: spaceStats.treeNodes,
-                sa: spaceStats.saLength,
+                trie: spaceStats?.trieNodes ?? 0,
+                tree: spaceStats?.treeNodes ?? 0,
+                sa: spaceStats?.saLength ?? 0,
               })}
             </span>
           )}
@@ -164,7 +198,7 @@ export default function SuffixStage({
         build={build}
         step={step}
         mode={mode}
-        layout={layout}
+        layout={layout as never}
         stats={stats}
         speed={speed}
         reduceMotion={reduceMotion}

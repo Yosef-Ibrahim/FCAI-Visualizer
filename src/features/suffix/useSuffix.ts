@@ -12,12 +12,12 @@ import { useSuffixStore } from './suffixStore';
 /**
  * @param {'suffix-trie'|'suffix-tree'|'suffix-array'} structure
  */
-export function useSuffix(structure) {
+export function useSuffix(structure: 'suffix-trie'|'suffix-tree'|'suffix-array') {
   const [searchParams, setSearchParams] = useSearchParams();
   /** @type {import('react').MutableRefObject<string|null>} */
-  const syncedTextRef = useRef(null);
+  const syncedTextRef = useRef<string | null>(null);
   /** @type {import('react').MutableRefObject<number|null>} */
-  const timerRef = useRef(null);
+  const timerRef = useRef<number | null>(null);
 
   const playing = useSuffixStore((state) => state.playing);
   const stepIdx = useSuffixStore((state) => state.stepIdx);
@@ -30,7 +30,7 @@ export function useSuffix(structure) {
 
   useEffect(() => {
     const initialParam = searchParams.get('text');
-    useSuffixStore.getState().load(structure, initialParam);
+    useSuffixStore.getState().load(structure, initialParam ?? undefined);
     syncedTextRef.current = useSuffixStore.getState().text;
     // Hydrate once per structure; later URL changes are written by this hook.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -51,7 +51,7 @@ export function useSuffix(structure) {
 
     const reducedMotion = typeof window !== 'undefined'
       && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const delay = reducedMotion ? 0 : (STEP_DELAYS[speed] ?? STEP_DELAYS[1]);
+    const delay = reducedMotion ? 0 : ((STEP_DELAYS as Record<number, number>)[speed] ?? STEP_DELAYS[1]);
 
     timerRef.current = window.setTimeout(() => {
       const state = useSuffixStore.getState();

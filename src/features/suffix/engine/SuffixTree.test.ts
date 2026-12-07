@@ -7,7 +7,7 @@ import {
 } from './SuffixTree';
 import { buildSuffixTrie } from './SuffixTrie';
 
-function bruteForceOccurrences(text, pattern) {
+function bruteForceOccurrences(text: string, pattern: string) {
   const positions = [];
   for (let i = 0; i <= text.length - pattern.length; i += 1) {
     if (text.slice(i, i + pattern.length) === pattern) {
@@ -17,16 +17,16 @@ function bruteForceOccurrences(text, pattern) {
   return positions;
 }
 
-function verifyTreeInvariants(root, textWithSentinel) {
+function verifyTreeInvariants(root: import('./SuffixTree').SuffixTreeSnapshot, textWithSentinel: string) {
   const chars = Array.from(textWithSentinel);
-  const leaves = [];
+  const leaves: Array<{ suffixIndex: number; path: string }> = [];
   let totalNodes = 0;
 
-  function dfs(node, pathLabel, isRoot) {
+  function dfs(node: import("./SuffixTree").SuffixTreeSnapshot, pathLabel: string, isRoot: boolean) {
     totalNodes += 1;
     if (!isRoot) {
       expect(node.edge).toBeTruthy();
-      const { start, end, label } = node.edge;
+      const { start, end, label } = node.edge!;
       expect(start).toBeGreaterThanOrEqual(0);
       expect(end).toBeGreaterThanOrEqual(start);
       expect(end).toBeLessThan(chars.length);
@@ -39,7 +39,7 @@ function verifyTreeInvariants(root, textWithSentinel) {
 
     if (node.children.length === 0) {
       expect(node.suffixIndex).not.toBeNull();
-      leaves.push({ path: nextLabel, suffixIndex: node.suffixIndex });
+      leaves.push({ path: nextLabel, suffixIndex: node.suffixIndex! });
     } else {
       expect(node.suffixIndex).toBeNull();
       // Every non-root internal node must have degree >= 2
@@ -49,7 +49,7 @@ function verifyTreeInvariants(root, textWithSentinel) {
       // Sibling edges must start with distinct characters
       const firstChars = new Set();
       for (const child of node.children) {
-        const first = Array.from(child.edge.label)[0];
+        const first = Array.from(child.edge!.label)[0];
         expect(firstChars.has(first)).toBe(false);
         firstChars.add(first);
         dfs(child, nextLabel, false);
@@ -80,7 +80,7 @@ describe('SuffixTree', () => {
       expect(res.textWithSentinel).toBe(`${input}$`);
 
       const n = input.length;
-      const { totalNodes, leaves } = verifyTreeInvariants(res.root, res.textWithSentinel);
+      const { totalNodes, leaves } = verifyTreeInvariants(res.root!, res.textWithSentinel);
 
       // Leaf count === n + 1 and total nodes <= 2 * (n + 1)
       expect(leaves).toHaveLength(n + 1);
@@ -101,8 +101,8 @@ describe('SuffixTree', () => {
       // Step contract
       expect(res.steps.length).toBeGreaterThan(2);
       for (const step of res.steps) {
-        expect(typeof step.msg).toBe('string');
-        expect(step.msg.length).toBeGreaterThan(0);
+        expect(typeof String(step.msg ?? '')).toBe('string');
+        expect(String(step.msg ?? '').length).toBeGreaterThan(0);
         expect(step.msgKey).toMatch(/^suffix:steps\./);
         expect(step.root).toBeTruthy();
         expect(step.codeTrace).toMatchObject({ functionKey: 'build', stepId: step.type });
@@ -128,7 +128,7 @@ describe('SuffixTree', () => {
           expect(found.found).toBe(true);
           expect(found.positions).toEqual(expected);
           expect(found.steps.length).toBeGreaterThan(1);
-          expect(found.steps.every((step) => step.codeTrace?.functionKey === 'search')).toBe(true);
+          expect(found.steps.every((step) => (step.codeTrace as { stepId?: string; functionKey?: string } | undefined)?.functionKey === 'search')).toBe(true);
         }
       }
 

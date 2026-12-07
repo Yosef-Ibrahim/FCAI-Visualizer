@@ -13,28 +13,29 @@ import { SECTION_KEYS } from './utils/constants';
 import { layoutSuffixTree, layoutSuffixTrie } from './utils/layout';
 import { LOADING_CLASS } from './suffixStyles';
 
-function statLabelKey(section, stat) {
+function statLabelKey(section: string, stat: string) {
   return `${section}.stat${stat.charAt(0).toUpperCase()}${stat.slice(1)}`;
 }
 
-function arrayTelemetry(order, lcp, lrs, noRepeatLabel) {
+function arrayTelemetry(order: number[], lcp: Array<number | null>, lrs: { length?: number; substring?: string } | null | undefined, noRepeatLabel: string) {
   let maxLcp = 0;
   for (const value of lcp) {
     if (typeof value === 'number' && value > maxLcp) maxLcp = value;
   }
-  const hasRepeat = Boolean(lrs && lrs.length > 0);
+  const hasRepeat = Boolean(lrs && (lrs.length ?? 0) > 0);
   return [
     { labelKey: 'array.statSuffixes', value: order.length },
     { labelKey: 'array.statMaxLcp', value: maxLcp },
     {
       labelKey: 'array.statLrs',
-      value: hasRepeat ? `"${lrs.substring}"` : noRepeatLabel,
+      value: hasRepeat ? `"${lrs?.substring ?? ""}"` : noRepeatLabel,
       isHighlight: hasRepeat,
     },
   ];
 }
 
-export default function SuffixPage({ structure = 'suffix-trie' }) {
+export interface SuffixPageProps { structure?: 'suffix-trie' | 'suffix-tree' | 'suffix-array' }
+export default function SuffixPage({ structure = 'suffix-trie' }: SuffixPageProps) {
   const isHydrated = useSuffix(structure);
   const reduceMotion = Boolean(useReducedMotion());
   const t = useT('suffix');
@@ -61,9 +62,9 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
 
   const layout = useMemo(() => {
     if (!isHydrated) return null;
-    if (structure === 'suffix-trie') return layoutSuffixTrie(step?.root ?? build.root);
+    if (structure === 'suffix-trie') return layoutSuffixTrie((step?.root ?? build.root) as import('./engine/SuffixTrie').SuffixTrieSnapshot | null);
     if (structure === 'suffix-tree') {
-      return layoutSuffixTree(step?.root ?? build.root, compactLabels);
+      return layoutSuffixTree((step?.root ?? build.root) as import('./engine/SuffixTree').SuffixTreeSnapshot | null, compactLabels);
     }
     return null;
   }, [isHydrated, structure, step, build.root, compactLabels]);
@@ -74,17 +75,17 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
       return arrayTelemetry(
         Array.isArray(step?.order) ? step.order : (Array.isArray(build.sa) ? build.sa : []),
         Array.isArray(step?.lcp) ? step.lcp : (Array.isArray(build.lcp) ? build.lcp : []),
-        step?.lrs ?? build.lrs,
+        (step?.lrs ?? build.lrs) as { length?: number; substring?: string } | null | undefined,
         t('array.noRepeat'),
       );
     }
     return config.stats.map((stat) => ({
       labelKey: statLabelKey(section, stat),
-      value: stats?.[stat] ?? 0,
+      value: (stats as Record<string, number> | null)?.[stat] ?? 0,
     }));
   }, [isHydrated, structure, step, build, config, section, stats, t]);
 
-  const spaceStats = useMemo(() => computeSuffixSpaceStats(build.text), [build.text]);
+  const spaceStats = useMemo(() => computeSuffixSpaceStats(String(build.text ?? '')), [build.text]);
 
   const actions = useSuffixStore.getState();
 
@@ -99,10 +100,10 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
   return (
     <SuffixShell
       structure={structure}
-      codeStructure={config.codeStructure}
+      codeStructure={config.codeStructure as 'suffixTrie' | 'suffixTree' | 'suffixArray'}
       section={section}
       maxLen={config.maxLen}
-      build={build}
+      build={build as unknown as import('./components/SuffixStage').SuffixStageProps['build']}
       step={step}
       steps={steps}
       stepIdx={stepIdx}
@@ -110,7 +111,7 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
       speed={speed}
       mode={mode}
       layout={layout}
-      stats={stats}
+      stats={stats as import('./components/SuffixStage').SuffixStageProps['stats']}
       telemetry={telemetry}
       spaceStats={spaceStats}
       codeOpen={codeOpen}
@@ -120,11 +121,11 @@ export default function SuffixPage({ structure = 'suffix-trie' }) {
       error={error}
       presets={config.presets}
       pattern={pattern}
-      patternError={patternError}
+      patternError={typeof patternError === 'string' ? patternError : patternError ? String(patternError.key ?? patternError.msg ?? '') : null}
       search={search}
       narration={stepText(step)}
       onDraftChange={(next) => actions.setDraft(next)}
-      onBuild={(raw) => actions.runBuild(raw)}
+      onBuild={(raw?: string) => actions.runBuild(raw)}
       onPresetSelect={(preset) => actions.selectPreset(preset)}
       onPatternChange={(next) => actions.setPattern(next)}
       onSearch={() => actions.runSearch()}

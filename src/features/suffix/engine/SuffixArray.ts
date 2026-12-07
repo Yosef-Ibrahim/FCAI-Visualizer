@@ -16,7 +16,7 @@ export const MAX_SUFFIX_ARRAY_LEN = 24;
  *   2. Lexicographically sorting suffixes into SA
  *   3. Computing Kasai's O(n) LCP array (tracking rank[], h, and Longest Repeated Substring)
  */
-export function buildSuffixArray(rawText) {
+export function buildSuffixArray(rawText: string) {
   const validation = validateSuffixText(rawText, MAX_SUFFIX_ARRAY_LEN);
   if (!validation.ok) {
     return {
@@ -39,7 +39,7 @@ export function buildSuffixArray(rawText) {
   const m = chars.length;
 
   const unsorted = Array.from({ length: m }, (_, i) => i);
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
 
   // Phase 1: list all suffixes (0..n)
   steps.push({
@@ -219,7 +219,7 @@ export function buildSuffixArray(rawText) {
   }
 
   // Final Longest Repeated Substring (LRS)
-  let lrs = { length: 0, substring: '', positions: [], rank: -1 };
+  let lrs: { length: number; substring: string; positions: number[]; rank: number } = { length: 0, substring: '', positions: [], rank: -1 };
   if (bestLen > 0 && bestRank > 0) {
     const substring = chars.slice(sa[bestRank], sa[bestRank] + bestLen).join('');
     // Collect all adjacent suffixes in SA sharing this exact longest repeated substring
@@ -280,7 +280,7 @@ export function buildSuffixArray(rawText) {
  * Perform lower-bound and upper-bound binary search over the Suffix Array `sa`
  * for `rawPattern`, emitting every probe step and returning sorted match indices.
  */
-export function searchSuffixArray(textWithSentinel, sa, rawPattern, lcp = []) {
+export function searchSuffixArray(textWithSentinel: string, sa: number[], rawPattern: string, lcp: number[] = []) {
   const validation = validatePattern(rawPattern);
   if (!validation.ok) {
     return {
@@ -311,7 +311,7 @@ export function searchSuffixArray(textWithSentinel, sa, rawPattern, lcp = []) {
   const chars = Array.from(textWithSentinel);
   const m = sa.length;
   const lcpCopy = lcp.length === m ? [...lcp] : Array(m).fill(null);
-  const steps = [];
+  const steps: Array<Record<string, unknown>> = [];
 
   // Phase 1: lower bound — first index in SA where suffix >= pattern
   let lo = 0;

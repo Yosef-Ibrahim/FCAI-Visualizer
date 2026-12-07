@@ -17,7 +17,15 @@ import {
   treeLeafClass,
 } from '../suffixStyles';
 
-export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, stats }) {
+export interface SuffixTreeSceneProps {
+  layout: { width: number; height: number; nodes: Array<{ id: string; x: number; y: number; depth?: number; isRoot?: boolean; isLeaf?: boolean; suffixIndex: number | null; edge?: { label: string; start: number; end: number } | null; [key: string]: unknown }>; edges: Array<{ id: string; fromId: string; toId: string; fromX: number; fromY: number; toX: number; toY: number; midX: number; midY: number; labelText: string; pillW: number; edge?: { label: string; start: number; end: number } | null; [key: string]: unknown }> };
+  step: { activePathNodeIds?: string[]; matchedNodeIds?: string[]; createdNodeId?: string | null; splitNodeId?: string | null; [key: string]: unknown } | null;
+  speed: number;
+  reduceMotion: boolean;
+  t: (key: string, params?: Record<string, unknown>) => string;
+  stats?: { nodes?: number; edges?: number; leaves?: number; internal?: number } | null;
+}
+export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, stats }: SuffixTreeSceneProps) {
   const activePathSet = useMemo(() => new Set(step?.activePathNodeIds ?? []), [step]);
   const matchedSet = useMemo(() => new Set(step?.matchedNodeIds ?? []), [step]);
   const activeEdgeSet = useMemo(() => {
@@ -34,7 +42,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
       <SvgCameraViewport
         contentWidth={layout.width}
         contentHeight={layout.height}
-        ariaLabel={t('tree.viewportLabel', { nodes: stats.nodes, leaves: stats.leaves })}
+        ariaLabel={t('tree.viewportLabel', { nodes: stats?.nodes ?? 0, leaves: stats?.leaves ?? 0 })}
       >
         <g aria-hidden="true">
           {layout.edges.map((edge) => {
@@ -67,7 +75,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
                   animate={{ x: edge.midX, y: edge.midY }}
                   transition={transition}
                 >
-                  <title>{t('tree.edgeTitle', edge.edge)}</title>
+                  <title>{t('tree.edgeTitle', edge.edge ? { ...edge.edge } : undefined)}</title>
                   <rect x={-edge.pillW / 2} y={-11} width={edge.pillW} height={22} rx={6} />
                   <text y={0.5}>{edge.labelText}</text>
                 </motion.g>
@@ -119,7 +127,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
                   transition={transition}
                   style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
                 >
-                  <title>{node.isRoot ? t('common.rootLabel') : t('tree.edgeTitle', node.edge)}</title>
+                  <title>{node.isRoot ? t('common.rootLabel') : t('tree.edgeTitle', node.edge ? { ...node.edge } : undefined)}</title>
                   <circle r={node.isRoot ? 14 : 7} />
                   {node.isRoot && <text y={0.5}>∅</text>}
                 </motion.g>
@@ -130,7 +138,7 @@ export default function SuffixTreeScene({ layout, step, speed, reduceMotion, t, 
       </SvgCameraViewport>
 
       <ul className="sr-only" aria-label={t('common.accessibleTree')}>
-        {step?.root && <AccessibleOutline node={step.root} labelFor={suffixTreeNodeLabel} t={t} />}
+        {Boolean(step?.root) && <AccessibleOutline node={step!.root as import('../engine/SuffixTree').SuffixTreeSnapshot} labelFor={suffixTreeNodeLabel} t={t} />}
       </ul>
     </div>
   );
