@@ -266,3 +266,177 @@
   0%, 100% { opacity: .52; transform: scale(.82); }
   50% { opacity: 1; transform: scale(1.2); }
 }
+
+/* Catalog hero + miniature scenes (home, course overview, 404). */
+
+@keyframes sceneReveal {
+  from { opacity: 0; transform: translateY(10px) scale(.985); filter: blur(3px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0) rotate(-.4deg); }
+  50% { transform: translateY(-8px) rotate(.4deg); }
+}
+
+@keyframes auroraDrift {
+  from { transform: translate3d(-12px, 8px, 0) scale(1); }
+  to { transform: translate3d(14px, -10px, 0) scale(1.12); }
+}
+
+@keyframes sceneProgress {
+  to { transform: scaleX(1); }
+}
+
+@keyframes nodePop {
+  from { opacity: 0; transform: scale(.7); }
+  68% { opacity: 1; transform: scale(1.08); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes edgeDraw {
+  from { stroke-dashoffset: 120; }
+  66%, to { stroke-dashoffset: 0; }
+}
+
+@keyframes stackSettle {
+  from { opacity: 0; transform: translateY(14px); }
+  34% { opacity: 1; transform: translateY(-3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes sortBarPass {
+  from { opacity: .6; transform: translateX(0) scaleY(.78); }
+  36% { opacity: 1; transform: translateX(0) scaleY(1.08); }
+  72%, to { opacity: 1; transform: translateX(var(--shift)) scaleY(1); }
+}
+
+@keyframes searchTrace {
+  from { stroke-dashoffset: 370; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes searchPointer {
+  0% { transform: translateX(0); }
+  82%, to { transform: translateX(310px); }
+}
+
+@keyframes searchCell {
+  0%, 100% { fill: var(--surface); }
+  28%, 42% { fill: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+}
+
+@keyframes searchFound {
+  0%, 74% { fill: var(--surface); }
+  86%, to { fill: color-mix(in srgb, var(--accent) 24%, var(--surface)); }
+}
+
+@keyframes searchFoundLabel {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes codeLineRun {
+  0% { opacity: 0; transform: translateX(-8px); }
+  35%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes flowNodeRun {
+  from { opacity: .35; transform: scale(.82); border-color: var(--border); background: var(--surface); }
+  to { opacity: 1; transform: scale(1); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); }
+}
+
+@keyframes meterRun {
+  to { transform: scaleX(1); }
+}
+
+@keyframes queueProcess {
+  0% { opacity: .4; transform: translateX(-8px); }
+  45%, 100% { opacity: 1; transform: none; }
+}
+
+@keyframes flowLine {
+  from { opacity: .25; transform: scaleX(.2); }
+  to { opacity: 1; transform: scaleX(1); }
+}
+
+@keyframes blockGrow {
+  from { transform: scaleX(0); opacity: .15; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes playheadSweep {
+  from { left: 0; }
+  to { left: 100%; }
+}
+
+@keyframes bitBlink {
+  from { opacity: .28; }
+  62%, to { opacity: 1; }
+}
+
+@keyframes compressBar {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(.62); }
+}
+
+/* Catalog card illustrations. */
+
+@keyframes art-flow {
+  to { stroke-dashoffset: -18; }
+}
+
+@keyframes art-node-pulse {
+  50% { fill: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+}
+
+@keyframes art-data-packet {
+  50% { transform: translateX(43px); opacity: .45; }
+}
+
+@keyframes art-tree-traversal {
+  0%, 8% { transform: translate(0, 0); }
+  32%, 40% { transform: translate(-43px, 35px); }
+  65%, 73% { transform: translate(-70px, 72px); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes art-sort-bars {
+  50% { transform: scaleY(.72); }
+}
+
+@keyframes art-search-scan {
+  0%, 12% { transform: translateX(0); }
+  72%, 84% { transform: translateX(164px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes art-process-run {
+  0%, 20% { transform: translateX(0); opacity: .6; }
+  55%, 75% { transform: translateX(24px); opacity: 1; }
+  100% { transform: translateX(0); opacity: .6; }
+}
+
+@keyframes art-cpu-pulse {
+  50% { opacity: .35; }
+}
+
+@keyframes art-signal-flow {
+  to { stroke-dashoffset: -40; }
+}
+
+@keyframes art-code-encode {
+  0%, 100% { opacity: .65; transform: scaleY(.88); }
+  50% { opacity: 1; transform: scaleY(1.04); }
+}
+
+@keyframes art-signal-scan {
+  0%, 10% { transform: translate(0, 0); }
+  45%, 60% { transform: translate(80px, 27px); }
+  90%, 100% { transform: translate(170px, 0); }
+}
