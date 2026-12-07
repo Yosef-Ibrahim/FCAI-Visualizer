@@ -26,6 +26,15 @@ import StackScene from '../scenes/StackScene';
  *   onOpenCode: () => void,
  * }} props
  */
+export interface StageProps {
+  structureId: string;
+  variant: string | null;
+  values: Array<string | number>;
+  step?: import('../engine/trace').DsStep | null;
+  capacity: number;
+  onOpenCode: () => void;
+}
+
 export default function Stage({
   structureId,
   variant,
@@ -33,7 +42,7 @@ export default function Stage({
   step,
   capacity,
   onOpenCode,
-}) {
+}: StageProps) {
   const t = useT();
   const narration = step
     ? stepText(step)
@@ -80,7 +89,7 @@ export default function Stage({
         {structureId === 'linked-list' && (
           <LinkedListScene
             values={values}
-            variant={variant}
+            variant={variant ?? 'singly'}
             highlight={step?.highlight ?? -1}
             compare={step?.compare ?? -1}
             found={step?.found ?? -1}

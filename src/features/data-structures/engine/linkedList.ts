@@ -1,4 +1,4 @@
-export interface DsCommandResult<T = { values: Array<number | string>; variant: string; [key: string]: unknown }> { state: T; steps: Array<{ msg: string; state: T; [key: string]: unknown }>; error?: { key?: string; params?: Record<string, unknown>; msg?: string }; [key: string]: unknown; }
+export interface DsCommandResult<T = { values: Array<number | string>; variant: string; [key: string]: unknown }> { state: T; steps: Array<import('./trace').DsStep>; error?: import('./trace').DsError; [key: string]: unknown; }
 // @ts-check
 
 import { failure, makeStep, normalizeIndex, normalizeValue, snapshot } from './trace';
@@ -13,7 +13,7 @@ export const LINKED_LIST_VARIANTS = Object.freeze(['singly', 'doubly', 'circular
  * @param {LinkedListVariant} [variant]
  * @returns {LinkedListState}
  */
-export function createLinkedListState(variant = 'singly') {
+export function createLinkedListState(variant = 'singly'): { values: (string | number)[]; variant: string; [key: string]: unknown } {
   return { values: [], variant: LINKED_LIST_VARIANTS.includes(variant) ? variant : 'singly' };
 }
 
@@ -23,10 +23,8 @@ export function createLinkedListState(variant = 'singly') {
  * @param {unknown} variant
  * @returns {LinkedListVariant}
  */
-export function normalizeVariant(variant) {
-  return LINKED_LIST_VARIANTS.includes(/** @type {LinkedListVariant} */(variant))
-    ? /** @type {LinkedListVariant} */(variant)
-    : 'singly';
+export function normalizeVariant(variant?: string | null): string {
+  return variant && LINKED_LIST_VARIANTS.includes(variant) ? variant : 'singly';
 }
 
 /** Code snippets shared by every linked-list variant. */
@@ -275,8 +273,8 @@ export const linkedListCode = {
  * @param {string} operation
  * @param {number} upto
  */
-function traversalSteps(state, operation, upto) {
-  return state.values.slice(0, Math.max(0, upto)).map((item, index) =>
+function traversalSteps(state: { values: (string | number)[]; variant: string }, operation: string, upto: number) {
+  return state.values.slice(0, Math.max(0, upto)).map((item: string | number, index: number) =>
     makeStep({
       line: 3,
       msgKey: 'dataStructures:visualizer.steps.listScan',
@@ -295,7 +293,7 @@ function traversalSteps(state, operation, upto) {
  * @param {LinkedListState} state
  * @param {{ value?: unknown }} command
  */
-export function insertHead(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function insertHead(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -347,7 +345,7 @@ export function insertHead(state, command: { value?: unknown; index?: unknown; c
  * @param {LinkedListState} state
  * @param {{ value?: unknown }} command
  */
-export function insertTail(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function insertTail(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -393,7 +391,7 @@ export function insertTail(state, command: { value?: unknown; index?: unknown; c
  * @param {LinkedListState} state
  * @param {{ value?: unknown, index?: unknown }} command
  */
-export function insertAt(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function insertAt(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -449,7 +447,7 @@ export function insertAt(state, command: { value?: unknown; index?: unknown; cou
  * @param {LinkedListState} state
  * @param {{ value?: unknown }} command
  */
-export function insertOrdered(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}) {
+export function insertOrdered(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}) {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -510,7 +508,7 @@ export function insertOrdered(state, command: { value?: unknown; index?: unknown
  * @param {LinkedListState} state
  * @param {{ index?: unknown }} command
  */
-export function deleteAt(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function deleteAt(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The list is empty');
@@ -566,7 +564,7 @@ export function deleteAt(state, command: { value?: unknown; index?: unknown; cou
  * @param {LinkedListState} state
  * @param {{ value?: unknown }} command
  */
-export function deleteByValue(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function deleteByValue(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -620,7 +618,7 @@ export function deleteByValue(state, command: { value?: unknown; index?: unknown
  * @param {LinkedListState} state
  * @param {{ value?: unknown }} command
  */
-export function search(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function search(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -629,7 +627,7 @@ export function search(state, command: { value?: unknown; index?: unknown; count
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The list is empty');
   }
   const found = state.values.findIndex((item) => String(item) === value);
-  const steps = state.values.map((item, index) =>
+  const steps = state.values.map((item: string | number, index: number) =>
     makeStep({
       line: 3,
       msgKey: 'dataStructures:visualizer.steps.listCompare',
@@ -662,7 +660,7 @@ export function search(state, command: { value?: unknown; index?: unknown; count
  *
  * @param {LinkedListState} state
  */
-export function reverse(state): DsCommandResult {
+export function reverse(state: { values: (string | number)[]; variant: string; [key: string]: unknown }): DsCommandResult {
   if (state.values.length === 0) {
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The list is empty');
   }
@@ -703,7 +701,7 @@ export function reverse(state): DsCommandResult {
  * @param {LinkedListState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(15, Number(command.count) || 5));
   const random = command.random ?? Math.random;
   const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));
@@ -730,7 +728,7 @@ export function randomFill(state, command: { value?: unknown; index?: unknown; c
  *
  * @param {LinkedListState} state
  */
-export function clear(state): DsCommandResult {
+export function clear(state: { values: (string | number)[]; variant: string; [key: string]: unknown }): DsCommandResult {
   return {
     state: { ...state, values: [] },
     steps: [
@@ -751,9 +749,9 @@ export function clear(state): DsCommandResult {
  * @param {LinkedListState} state
  * @param {{ variant?: unknown }} command
  */
-export function setVariant(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}) {
+export function setVariant(state: { values: (string | number)[]; variant: string; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}) {
   return {
-    state: { ...state, variant: normalizeVariant(command.variant) },
+    state: { ...state, variant: normalizeVariant(typeof command.variant === 'string' ? command.variant : null) },
     steps: [],
   };
 }

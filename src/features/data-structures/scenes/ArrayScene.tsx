@@ -22,7 +22,15 @@ const GAP = 7;
  *   found?: number,
  * }} props
  */
-export default function ArrayScene({ values, capacity, highlight = -1, compare = -1, found = -1 }) {
+export interface ArraySceneProps {
+  values: Array<string | number>;
+  capacity: number;
+  highlight?: number;
+  compare?: number;
+  found?: number;
+}
+
+export default function ArrayScene({ values, capacity, highlight = -1, compare = -1, found = -1 }: ArraySceneProps) {
   const t = useT();
   const total = Math.max(capacity, values.length);
   const visibleCount = Math.min(total, 60);

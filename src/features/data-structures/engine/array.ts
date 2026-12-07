@@ -9,7 +9,7 @@ export const ARRAY_CAPACITY = 12;
 /** @typedef {{ values: unknown[] }} ArrayState */
 
 /** @returns {ArrayState} */
-export function createArrayState() {
+export function createArrayState(): { values: (string | number)[]; capacity?: number; [key: string]: unknown } {
   return { values: [] };
 }
 
@@ -107,7 +107,7 @@ export const arrayCode = {
  * @param {ArrayState} state
  * @param {{ value?: unknown, index?: unknown }} command
  */
-export function insert(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function insert(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -180,7 +180,7 @@ export function insert(state, command: { value?: unknown; index?: unknown; count
  * @param {ArrayState} state
  * @param {{ index?: unknown }} command
  */
-export function remove(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function remove(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The array is empty');
@@ -255,7 +255,7 @@ export function remove(state, command: { value?: unknown; index?: unknown; count
  * @param {ArrayState} state
  * @param {{ value?: unknown, index?: unknown }} command
  */
-export function update(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function update(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -320,7 +320,7 @@ export function update(state, command: { value?: unknown; index?: unknown; count
  * @param {ArrayState} state
  * @param {{ value?: unknown }} command
  */
-export function search(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function search(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -329,7 +329,7 @@ export function search(state, command: { value?: unknown; index?: unknown; count
     return failure(state, 'dataStructures:visualizer.errors.empty', {}, 'The array is empty');
   }
 
-  const steps = state.values.map((item, index) =>
+  const steps = state.values.map((item: string | number, index: number) =>
     makeStep({
       line: 2,
       msgKey: 'dataStructures:visualizer.steps.arrayCompare',
@@ -364,7 +364,7 @@ export function search(state, command: { value?: unknown; index?: unknown; count
  * @param {ArrayState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(50, Number(command.count) || 8));
   const random = command.random ?? Math.random;
   const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));

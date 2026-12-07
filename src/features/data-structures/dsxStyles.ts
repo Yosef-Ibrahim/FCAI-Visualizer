@@ -114,7 +114,7 @@ export const DS_SCENE_EMPTY_CLASS =
  * @param {boolean} ghost
  * @returns {string}
  */
-export function cellClass(state, ghost) {
+export function cellClass(state: 'base' | 'compare' | 'active' | 'found', ghost: boolean): string {
   if (ghost) return DS_CELL_GHOST_CLASS;
   if (state === 'found') return DS_CELL_FOUND_CLASS;
   if (state === 'compare') return DS_CELL_COMPARE_CLASS;
@@ -128,7 +128,7 @@ export function cellClass(state, ghost) {
  * @param {boolean} [ghost]
  * @returns {string}
  */
-export function stageCellClass(index, spots, ghost = false) {
+export function stageCellClass(index: number, spots: { highlight?: number; compare?: number; found?: number }, ghost = false): string {
   if (index === spots.found) return cellClass('found', ghost);
   if (index === spots.compare) return cellClass('compare', ghost);
   if (index === spots.highlight) return cellClass('active', ghost);

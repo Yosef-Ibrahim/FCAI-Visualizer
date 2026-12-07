@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { createQueueState, queueCode, queueCommands, QUEUE_CAPACITY } from './queue';
 
-const valuesOf = (state) => state.values;
+const valuesOf = (state: { values: (string | number)[] }) => state.values;
 
 describe('queue engine', () => {
   it('provides C++ code for every operation', () => {
     for (const operation of ['enqueue', 'dequeue', 'peek']) {
-      expect(queueCode[operation].cpp).toBeDefined();
-      expect(queueCode[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
+      expect((queueCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp).toBeDefined();
+      expect((queueCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
     }
   });
 
@@ -42,7 +42,7 @@ describe('queue engine', () => {
   it('peeks at the front', () => {
     let state = createQueueState();
     for (const value of [1, 2]) state = queueCommands.enqueue(state, { value }).state;
-    expect(queueCommands.peek(state).steps.at(-1).found).toBe(0);
+    expect(queueCommands.peek(state).steps.at(-1)?.found).toBe(0);
   });
 
   it('clears every value', () => {

@@ -16,6 +16,15 @@ import { VIZ_CODE_DRAWER_BODY_CLASS, VIZ_CODE_DRAWER_CLASS } from '@/shared/styl
  *   onLangChange: (lang: string) => void,
  * }} props
  */
+export interface CodeDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  codeByLang: Record<string, string>;
+  activeLine: number;
+  lang: string;
+  onLangChange: (lang: string) => void;
+}
+
 export default function CodeDrawer({
   open,
   onOpenChange,
@@ -23,7 +32,7 @@ export default function CodeDrawer({
   activeLine,
   lang,
   onLangChange,
-}) {
+}: CodeDrawerProps) {
   const t = useT();
   const viewport = useViewportMode();
   const side = viewport === 'mobile' ? 'bottom' : 'right';

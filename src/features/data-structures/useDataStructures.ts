@@ -43,7 +43,7 @@ export function useDataStructures(route : { structureId?: string; variant?: stri
   // Playback loop. `next` pauses itself when the trace is exhausted.
   useEffect(() => {
     if (!playing) return undefined;
-    const delay = SPEED_DELAYS[speed] ?? SPEED_DELAYS[DEFAULT_SPEED];
+    const delay = (SPEED_DELAYS as Record<number, number>)[speed] ?? SPEED_DELAYS[DEFAULT_SPEED];
     const timer = setTimeout(() => next(), delay);
     return () => clearTimeout(timer);
   }, [playing, stepIdx, speed, next]);
@@ -64,7 +64,7 @@ export function useDataStructures(route : { structureId?: string; variant?: stri
    * @param {string} nextStructure
    * @param {string} [nextVariant]
    */
-  function goTo(nextStructure, nextVariant) {
+  function goTo(nextStructure: string, nextVariant?: string | null) {
     const slug = nextStructure === 'linked-list'
       ? `${nextVariant ?? 'singly'}-ll`
       : nextStructure;

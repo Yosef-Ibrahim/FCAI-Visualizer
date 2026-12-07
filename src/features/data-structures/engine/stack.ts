@@ -9,7 +9,7 @@ export const STACK_CAPACITY = 10;
 /** @typedef {{ values: unknown[] }} StackState */
 
 /** @returns {StackState} */
-export function createStackState() {
+export function createStackState(): { values: (string | number)[]; capacity?: number; [key: string]: unknown } {
   return { values: [] };
 }
 
@@ -66,7 +66,7 @@ export const stackCode = {
  * @param {StackState} state
  * @param {{ value?: unknown }} command
  */
-export function push(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function push(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -128,7 +128,7 @@ export function push(state, command: { value?: unknown; index?: unknown; count?:
  *
  * @param {StackState} state
  */
-export function pop(state): DsCommandResult {
+export function pop(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Stack underflow: the stack is empty');
@@ -190,7 +190,7 @@ export function pop(state): DsCommandResult {
  *
  * @param {StackState} state
  */
-export function peek(state): DsCommandResult {
+export function peek(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Stack underflow: the stack is empty');
@@ -236,7 +236,7 @@ export function peek(state): DsCommandResult {
  * @param {StackState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(STACK_CAPACITY, Number(command.count) || 5));
   const random = command.random ?? Math.random;
   const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));

@@ -6,7 +6,7 @@ import {
   linkedListCode,
 } from './linkedList';
 
-const valuesOf = (state) => state.values;
+const valuesOf = (state: { values: (string | number)[] }) => state.values;
 
 describe('linked list engine', () => {
   it('provides C++ code for every operation', () => {
@@ -14,8 +14,8 @@ describe('linked list engine', () => {
       'insertHead', 'insertTail', 'insertAt', 'deleteAt',
       'deleteByValue', 'insertOrdered', 'search', 'reverse',
     ]) {
-      expect(linkedListCode[operation].cpp).toBeDefined();
-      expect(linkedListCode[operation].cpp.join('\n')).toMatch(/\b(void|bool|Node|#include)\b/);
+      expect((linkedListCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp).toBeDefined();
+      expect((linkedListCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp.join('\n')).toMatch(/\b(void|bool|Node|#include)\b/);
     }
   });
 
@@ -80,8 +80,8 @@ describe('linked list engine', () => {
     let state = createLinkedListState('circular');
     for (const value of ['a', 'b', 'c']) state = linkedListCommands.insertTail(state, { value }).state;
 
-    expect(linkedListCommands.search(state, { value: 'c' }).steps.at(-1).found).toBe(2);
-    expect(linkedListCommands.search(state, { value: 'z' }).steps.at(-1).found).toBe(-1);
+    expect(linkedListCommands.search(state, { value: 'c' }).steps.at(-1)?.found).toBe(2);
+    expect(linkedListCommands.search(state, { value: 'z' }).steps.at(-1)?.found).toBe(-1);
   });
 
   it('reverses the list for every variant', () => {

@@ -25,7 +25,15 @@ const GAP = 7;
  *   found?: number,
  * }} props
  */
-export default function StackScene({ values, capacity, highlight = -1, compare = -1, found = -1 }) {
+export interface StackSceneProps {
+  values: Array<string | number>;
+  capacity: number;
+  highlight?: number;
+  compare?: number;
+  found?: number;
+}
+
+export default function StackScene({ values, capacity, highlight = -1, compare = -1, found = -1 }: StackSceneProps) {
   const t = useT();
   const slots = Math.max(capacity, values.length);
   const height = slots * (SLOT_H + GAP) + 90;

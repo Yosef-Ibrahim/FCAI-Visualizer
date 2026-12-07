@@ -11,7 +11,7 @@ import { getStructureSpec } from './engine/index';
  * @param {{ op: string, value?: unknown, index?: number, at?: string }} operation
  * @returns {{ command: string, params: Record<string, unknown> } | null}
  */
-function commandFor(structureId, variant, operation) {
+function commandFor(structureId: string, variant: string, operation: { op: string; value?: unknown; index?: number; at?: string }): { command: string; params: Record<string, unknown> } | null {
   if (structureId === 'array') {
     if (operation.op === 'insert') return { command: 'insert', params: { value: operation.value, index: operation.index } };
     if (operation.op === 'delete') return { command: 'remove', params: { index: operation.index } };
@@ -51,7 +51,7 @@ function commandFor(structureId, variant, operation) {
  * @param {{ highlight?: number }} [step]
  * @returns {{ msgKey?: string, msgParams?: Record<string, string | number> }}
  */
-function registryMessage(structureId, variant, command, state, step) {
+function registryMessage(structureId: string, variant: string, command: string, state: { values: unknown[] }, step?: { highlight?: number }): { msgKey?: string; msgParams?: Record<string, string | number> } {
   const index = step?.highlight ?? -1;
   const value = index >= 0 ? String(state.values[index]) : '';
 
@@ -100,16 +100,16 @@ function registryMessage(structureId, variant, command, state, step) {
  */
 export function createDataStructureAlgorithm(rawId: string, variant?: string) {
   const { spec, id, variant: activeVariant, algorithmId } = getStructureSpec(rawId, variant);
-  const snippets = codeSnippets[algorithmId] ?? {};
+  const snippets = (codeSnippets as Record<string, Record<string, string[]>>)[algorithmId] ?? {};
   const resolvedVariant = activeVariant ?? 'singly';
 
   return {
     id: algorithmId,
-    name: algoNames[algorithmId] ?? algorithmId,
+    name: (algoNames as Record<string, string>)[algorithmId] ?? algorithmId,
     category: 'data-structures',
-    complexity: complexity[algorithmId],
+    complexity: (complexity as Record<string, unknown>)[algorithmId],
     codeSnippets: snippets,
-    explanation: explanations[algorithmId] ?? null,
+    explanation: (explanations as Record<string, unknown>)[algorithmId] ?? null,
 
     getDefaultInput: () => [
       { op: 'insert', value: 42 },
@@ -117,14 +117,14 @@ export function createDataStructureAlgorithm(rawId: string, variant?: string) {
       { op: 'insert', value: 73, index: 2 },
     ],
 
-    generateSteps(input) {
+    generateSteps(input: Array<{ op: string; value?: unknown; index?: number; at?: string }>) {
       let current = spec.createState(activeVariant ?? undefined);
       const steps = [];
 
       for (const operation of input) {
         const mapped = commandFor(id, resolvedVariant, operation);
         if (!mapped) continue;
-        const command = spec.commands[mapped.command];
+        const command = (spec.commands as Record<string, (s: unknown, p?: Record<string, unknown>) => { state: { values: (string | number)[]; [key: string]: unknown }; steps: Array<{ highlight?: number; [key: string]: unknown }>; error?: unknown }>)[mapped.command];
         if (!command) continue;
         const result = command(current, mapped.params);
         if (result.error) continue;

@@ -30,13 +30,21 @@ import {
  *   stats: { label: string, value: string | number }[],
  * }} props
  */
+export interface DsHeaderProps {
+  structureId: string;
+  variant: string | null;
+  onVariantChange: (variant: string) => void;
+  complexity?: { access?: string; search?: string; insert?: string; delete?: string; space?: string; [key: string]: unknown } | null;
+  stats: Array<{ label: string; value: string | number }>;
+}
+
 export default function DsHeader({
   structureId,
   variant,
   onVariantChange,
   complexity,
   stats,
-}) {
+}: DsHeaderProps) {
   const t = useT();
   const isLinkedList = structureId === 'linked-list';
   const title = t(`dataStructures:visualizer.types.${isLinkedList ? variant : structureId}.label`);
@@ -65,7 +73,7 @@ export default function DsHeader({
             <span className={DS_META_LABEL_CLASS}>{t('dataStructures:visualizer.variant')}</span>
             <ToggleGroup
               type="single"
-              value={variant}
+              value={variant ?? 'singly'}
               onValueChange={(value) => {
                 if (value) onVariantChange(value);
               }}

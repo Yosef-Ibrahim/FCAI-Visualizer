@@ -92,7 +92,7 @@ export function resolveStructure(rawId = 'array') {
     'circular-ll': ['linked-list', 'circular'],
     'ordered-ll': ['linked-list', 'ordered'],
   };
-  const [id, variant] = map[rawId] ?? ['array', null];
+  const [id, variant] = map[rawId as keyof typeof map] ?? ['array', null];
   return { id, variant };
 }
 
@@ -103,9 +103,9 @@ export function resolveStructure(rawId = 'array') {
  * @param {string} [variant]
  * @returns {{ spec: StructureSpec, id: string, variant: string | null, algorithmId: string }}
  */
-export function getStructureSpec(rawId, variant) {
+export function getStructureSpec(rawId?: string, variant?: string | null) {
   const resolved = resolveStructure(rawId);
-  const spec = STRUCTURES[resolved.id] ?? STRUCTURES.array;
+  const spec = STRUCTURES[resolved.id as keyof typeof STRUCTURES] ?? STRUCTURES.array;
   const activeVariant = spec.id === 'linked-list'
     ? normalizeVariant(variant ?? resolved.variant ?? 'singly')
     : null;

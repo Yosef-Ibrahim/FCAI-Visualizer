@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { arrayCode, arrayCommands, createArrayState } from './array';
 
-const valuesOf = (state) => state.values;
+const valuesOf = (state: { values: (string | number)[] }) => state.values;
 
 describe('array engine', () => {
   it('provides C++ code for every operation', () => {
     for (const operation of ['insert', 'delete', 'update', 'search']) {
-      expect(arrayCode[operation].cpp).toBeDefined();
-      expect(arrayCode[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
+      expect((arrayCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp).toBeDefined();
+      expect((arrayCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
     }
   });
 
@@ -100,10 +100,10 @@ describe('array engine', () => {
     for (const value of [4, 8, 15]) state = arrayCommands.insert(state, { value }).state;
 
     const hit = arrayCommands.search(state, { value: '15' });
-    expect(hit.steps.at(-1).found).toBe(2);
+    expect(hit.steps.at(-1)?.found).toBe(2);
 
     const miss = arrayCommands.search(state, { value: '99' });
-    expect(miss.steps.at(-1).found).toBe(-1);
+    expect(miss.steps.at(-1)?.found).toBe(-1);
   });
 
   it('gives every step a snapshot and narration', () => {

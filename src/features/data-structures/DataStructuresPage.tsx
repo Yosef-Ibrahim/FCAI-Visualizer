@@ -23,13 +23,14 @@ import { useDataStructures } from './useDataStructures';
  *
  * @param {{ fixedType?: string }} props
  */
-export default function DataStructuresPage({ fixedType }) {
+export interface DataStructuresPageProps { fixedType?: string; }
+export default function DataStructuresPage({ fixedType }: DataStructuresPageProps = {}) {
   const { type } = useParams();
   const t = useT();
   const raw = fixedType ?? type ?? 'array';
   const route = resolveStructure(raw);
 
-  useDataStructures({ structureId: route.id, variant: route.variant ?? 'singly' });
+  useDataStructures({ structureId: route.id ?? 'array', variant: route.variant ?? 'singly' });
 
   const structureId = useDataStructuresStore((state) => state.structureId);
   const variant = useDataStructuresStore((state) => state.variant);
@@ -48,10 +49,10 @@ export default function DataStructuresPage({ fixedType }) {
   const code = useDataStructuresStore((state) => state.code);
   const codeOpen = useDataStructuresStore((state) => state.codeOpen);
 
-  const { spec, algorithmId } = getStructureSpec(structureId, variant);
+  const { spec, algorithmId } = getStructureSpec(structureId, variant ?? undefined);
   const operations = operationsFor(structureId, variant);
 
-  const stats = [{ label: t('dataStructures:visualizer.statsLabels.size'), value: values.length }];
+  const stats: Array<{ label: string; value: string | number }> = [{ label: t('dataStructures:visualizer.statsLabels.size'), value: values.length }];
   if (spec.capacity) {
     stats.push({ label: t('dataStructures:visualizer.statsLabels.capacity'), value: spec.capacity });
   }
@@ -71,7 +72,7 @@ export default function DataStructuresPage({ fixedType }) {
 
   // The store keeps the last executed snippet; fall back to the active
   // operation's source so the drawer is never empty before the first run.
-  const activeSnippets = spec.code[operation] ?? code ?? {};
+  const activeSnippets = (spec.code as Record<string, Record<string, string[]>>)[operation] ?? code ?? {};
   const codeByLang = Object.fromEntries(
     Object.entries(activeSnippets).map(([language, lines]) => [
       language,
@@ -85,7 +86,7 @@ export default function DataStructuresPage({ fixedType }) {
         structureId={structureId}
         variant={variant}
         onVariantChange={(next) => useDataStructuresStore.getState().setVariant(next)}
-        complexity={complexityData[algorithmId]}
+        complexity={(complexityData as Record<string, Record<string, string>>)[algorithmId]}
         stats={stats}
       />
 
@@ -106,11 +107,11 @@ export default function DataStructuresPage({ fixedType }) {
         <OperationsRail
           operations={operations}
           operation={operation}
-          fields={OPERATION_FIELDS[operation]}
+          fields={(OPERATION_FIELDS as Record<string, { value?: boolean; index?: boolean }>)[operation]}
           drafts={drafts}
           notice={notice}
-          onSelect={(next) => useDataStructuresStore.getState().selectOperation(next)}
-          onDraftChange={(field, value) => useDataStructuresStore.getState().setDraft(field, value)}
+          onSelect={(next: string) => useDataStructuresStore.getState().selectOperation(next)}
+          onDraftChange={(field: string, value: string) => useDataStructuresStore.getState().setDraft(field, value)}
           onSubmit={() => useDataStructuresStore.getState().runCommand()}
           onRandom={() => useDataStructuresStore.getState().randomFill()}
           onClear={() => useDataStructuresStore.getState().clear()}
@@ -120,19 +121,19 @@ export default function DataStructuresPage({ fixedType }) {
           structureId={structureId}
           variant={variant}
           values={values}
-          step={step}
-          capacity={spec.capacity}
+          step={step as import('./engine/trace').DsStep | null}
+          capacity={spec.capacity ?? 0}
           onOpenCode={() => useDataStructuresStore.getState().setCodeOpen(true)}
         />
       </div>
 
       <CodeDrawer
         open={codeOpen}
-        onOpenChange={(open) => useDataStructuresStore.getState().setCodeOpen(open)}
+        onOpenChange={(open: boolean) => useDataStructuresStore.getState().setCodeOpen(open)}
         codeByLang={codeByLang}
-        activeLine={step?.line ?? -1}
+        activeLine={Number(step?.line ?? -1)}
         lang={lang}
-        onLangChange={(next) => useDataStructuresStore.getState().setLang(next)}
+        onLangChange={(next: string) => useDataStructuresStore.getState().setLang(next)}
       />
     </div>
   );

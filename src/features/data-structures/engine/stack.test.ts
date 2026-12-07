@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import { createStackState, stackCode, stackCommands, STACK_CAPACITY } from './stack';
 
-const valuesOf = (state) => state.values;
+const valuesOf = (state: { values: (string | number)[] }) => state.values;
 
 describe('stack engine', () => {
   it('provides C++ code for every operation', () => {
     for (const operation of ['push', 'pop', 'peek']) {
-      expect(stackCode[operation].cpp).toBeDefined();
-      expect(stackCode[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
+      expect((stackCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp).toBeDefined();
+      expect((stackCode as Record<string, { js: string[]; python: string[]; cpp: string[] }>)[operation].cpp.join('\n')).toMatch(/\b(void|int|#include)\b/);
     }
   });
 
@@ -44,7 +44,7 @@ describe('stack engine', () => {
     let state = createStackState();
     for (const value of [1, 2]) state = stackCommands.push(state, { value }).state;
     const result = stackCommands.peek(state);
-    expect(result.steps.at(-1).found).toBe(1);
+    expect(result.steps.at(-1)?.found).toBe(1);
     expect(valuesOf(result.state)).toEqual([1, 2]);
   });
 

@@ -36,6 +36,19 @@ import { OPERATION_FIELDS } from '../dataStructuresStore';
  *   onClear: () => void,
  * }} props
  */
+export interface OperationsRailProps {
+  operations: string[];
+  operation: string;
+  fields?: { value?: boolean; index?: boolean };
+  drafts: { value: string; index: string };
+  notice?: { type?: string; key?: string; params?: Record<string, unknown>; msg?: string } | null;
+  onSelect: (op: string) => void;
+  onDraftChange: (field: string, value: string) => void;
+  onSubmit: () => void;
+  onRandom: () => void;
+  onClear: () => void;
+}
+
 export default function OperationsRail({
   operations,
   operation,
@@ -47,10 +60,10 @@ export default function OperationsRail({
   onSubmit,
   onRandom,
   onClear,
-}) {
+}: OperationsRailProps) {
   const t = useT();
   const [confirmClear, setConfirmClear] = useState(false);
-  const activeFields = fields ?? OPERATION_FIELDS[operation] ?? {};
+  const activeFields = fields ?? (OPERATION_FIELDS as Record<string, { value?: boolean; index?: boolean }>)[operation] ?? {};
 
   return (
     <aside className={VIZ_RAIL_CLASS} aria-label={t('dataStructures:visualizer.operationsLabel')}>

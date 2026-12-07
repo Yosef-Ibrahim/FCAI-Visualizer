@@ -24,7 +24,15 @@ const CENTER_Y = 84;
  *   found?: number,
  * }} props
  */
-export default function QueueScene({ values, capacity, highlight = -1, compare = -1, found = -1 }) {
+export interface QueueSceneProps {
+  values: Array<string | number>;
+  capacity: number;
+  highlight?: number;
+  compare?: number;
+  found?: number;
+}
+
+export default function QueueScene({ values, capacity, highlight = -1, compare = -1, found = -1 }: QueueSceneProps) {
   const t = useT();
   const slots = Math.max(capacity, values.length);
   const width = Math.max(slots * (CELL_W + GAP) + GAP, 620);

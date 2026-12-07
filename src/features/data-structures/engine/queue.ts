@@ -9,7 +9,7 @@ export const QUEUE_CAPACITY = 10;
 /** @typedef {{ values: unknown[] }} QueueState */
 
 /** @returns {QueueState} */
-export function createQueueState() {
+export function createQueueState(): { values: (string | number)[]; capacity?: number; [key: string]: unknown } {
   return { values: [] };
 }
 
@@ -66,7 +66,7 @@ export const queueCode = {
  * @param {QueueState} state
  * @param {{ value?: unknown }} command
  */
-export function enqueue(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function enqueue(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const value = normalizeValue(command.value);
   if (value === null) {
     return failure(state, 'dataStructures:visualizer.errors.invalidValue', {}, 'Enter a value first');
@@ -128,7 +128,7 @@ export function enqueue(state, command: { value?: unknown; index?: unknown; coun
  *
  * @param {QueueState} state
  */
-export function dequeue(state): DsCommandResult {
+export function dequeue(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }): DsCommandResult {
   const size = state.values.length;
   if (size === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Queue underflow: the queue is empty');
@@ -189,7 +189,7 @@ export function dequeue(state): DsCommandResult {
  *
  * @param {QueueState} state
  */
-export function peek(state): DsCommandResult {
+export function peek(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }): DsCommandResult {
   if (state.values.length === 0) {
     return failure(state, 'dataStructures:visualizer.errors.underflow', {}, 'Queue underflow: the queue is empty');
   }
@@ -233,7 +233,7 @@ export function peek(state): DsCommandResult {
  * @param {QueueState} state
  * @param {{ count?: number, random?: () => number }} [command]
  */
-export function randomFill(state, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
+export function randomFill(state: { values: (string | number)[]; capacity?: number; [key: string]: unknown }, command: { value?: unknown; index?: unknown; count?: number; random?: () => number; [key: string]: unknown } = {}): DsCommandResult {
   const count = Math.max(1, Math.min(QUEUE_CAPACITY, Number(command.count) || 5));
   const random = command.random ?? Math.random;
   const values = Array.from({ length: count }, () => String(Math.floor((random as () => number)() * 90) + 10));

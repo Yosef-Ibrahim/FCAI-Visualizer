@@ -1,25 +1,43 @@
-// @ts-check
+export interface DsState {
+  values: (string | number)[];
+  capacity?: number;
+  variant?: string;
+  [key: string]: unknown;
+}
 
-/**
- * @typedef {Object} DsStep
- * @property {number} line 0-based line inside the active operation snippet.
- * @property {string} msgKey Translation key for the narration.
- * @property {Record<string, string | number>} [msgParams] Interpolation values.
- * @property {string} msg English fallback narration.
- * @property {{ values: unknown[] }} state Immutable snapshot after this step.
- * @property {number} highlight Index emphasised by the scene.
- * @property {number} compare Index currently compared.
- * @property {number} found Index reported as the search result.
- * @property {string} [operation] Active operation id.
- */
+export interface DsStep {
+  /** 0-based line inside the active operation snippet. */
+  line: number;
+  /** Translation key for the narration. */
+  msgKey: string;
+  /** Interpolation values. */
+  msgParams?: Record<string, string | number>;
+  /** English fallback narration. */
+  msg: string;
+  /** Immutable snapshot after this step. */
+  state: DsState;
+  /** Index emphasised by the scene. */
+  highlight: number;
+  /** Index currently compared. */
+  compare: number;
+  /** Index reported as the search result. */
+  found: number;
+  /** Active operation id. */
+  operation?: string;
+  [key: string]: unknown;
+}
+
+export interface DsError {
+  key: string;
+  params?: Record<string, string | number>;
+  msg?: string;
+  [key: string]: unknown;
+}
 
 /**
  * Builds one playback step whose `state` is already an immutable snapshot.
- *
- * @param {Partial<DsStep> & { msgKey: string, msg: string, state: { values: unknown[] } }} input
- * @returns {DsStep}
  */
-export function makeStep(input) {
+export function makeStep(input: Partial<DsStep> & { msgKey: string; msg: string; state: DsState }): DsStep {
   return {
     line: input.line ?? 0,
     msgKey: input.msgKey,
@@ -35,11 +53,8 @@ export function makeStep(input) {
 
 /**
  * Copies a value list so every step owns its own snapshot.
- *
- * @param {readonly unknown[]} values
- * @returns {{ values: unknown[] }}
  */
-export function snapshot(values) {
+export function snapshot(values: readonly (string | number)[]): { values: (string | number)[] } {
   return { values: [...values] };
 }
 
@@ -47,11 +62,8 @@ export function snapshot(values) {
  * Normalises a submitted value; rejects empty input while keeping `0` valid.
  * Numeric input keeps its number type so engine callers see exactly what they
  * stored; UI strings are trimmed but otherwise untouched.
- *
- * @param {unknown} value
- * @returns {string | number | null}
  */
-export function normalizeValue(value) {
+export function normalizeValue(value: unknown): string | number | null {
   if (value === undefined || value === null) return null;
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   const text = String(value).trim();
@@ -60,12 +72,8 @@ export function normalizeValue(value) {
 
 /**
  * Normalises an optional index. A blank value means "append/end".
- *
- * @param {unknown} index
- * @param {number} size
- * @returns {number | null}
  */
-export function normalizeIndex(index, size) {
+export function normalizeIndex(index: unknown, size: number): number | null {
   if (index === undefined || index === null || String(index).trim() === '') return size;
   const numeric = Number(index);
   if (!Number.isInteger(numeric)) return null;
@@ -74,13 +82,12 @@ export function normalizeIndex(index, size) {
 
 /**
  * Reports a rejected command without mutating the state.
- *
- * @param {{ values: unknown[] }} state
- * @param {string} key
- * @param {Record<string, string | number>} [params]
- * @param {string} [msg]
- * @returns {{ state: { values: unknown[] }, steps: DsStep[], error: { key: string, params?: Record<string, string | number>, msg?: string } }}
  */
-export function failure(state, key, params, msg) {
+export function failure<TState extends DsState = DsState>(
+  state: TState,
+  key: string,
+  params?: Record<string, string | number>,
+  msg?: string,
+): { state: TState; steps: DsStep[]; error: DsError } {
   return { state, steps: [], error: { key, params, msg } };
 }

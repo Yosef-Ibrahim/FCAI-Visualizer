@@ -20,8 +20,8 @@ const TYPE_TITLE_KEYS = {
  * @param {Record<string, string>} params
  * @returns {string | null}
  */
-export function dataStructureTypeTitleKey(params) {
-  const key = TYPE_TITLE_KEYS[params.type];
+export function dataStructureTypeTitleKey(params: Record<string, string>): string | null {
+  const key = TYPE_TITLE_KEYS[params.type as keyof typeof TYPE_TITLE_KEYS];
   return key ? `dataStructures:${key}` : null;
 }
 

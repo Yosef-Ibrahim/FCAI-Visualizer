@@ -26,7 +26,15 @@ const GAP = 22;
  *   found?: number,
  * }} props
  */
-export default function LinkedListScene({ values, variant, highlight = -1, compare = -1, found = -1 }) {
+export interface LinkedListSceneProps {
+  values: Array<string | number>;
+  variant: string;
+  highlight?: number;
+  compare?: number;
+  found?: number;
+}
+
+export default function LinkedListScene({ values, variant, highlight = -1, compare = -1, found = -1 }: LinkedListSceneProps) {
   const t = useT();
   const doubly = variant === 'doubly';
   const nodeW = doubly ? 92 : 74;
@@ -37,7 +45,7 @@ export default function LinkedListScene({ values, variant, highlight = -1, compa
   const last = values.length - 1;
   const spots = { highlight, compare, found };
 
-  const xOf = (index) => GAP + index * (nodeW + GAP);
+  const xOf = (index: number) => GAP + index * (nodeW + GAP);
 
   return (
     <SvgCameraViewport

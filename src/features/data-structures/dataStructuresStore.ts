@@ -79,11 +79,11 @@ export const OPERATION_FIELDS = Object.freeze({
  * @param {string} [variant]
  * @returns {string[]}
  */
-export function operationsFor(structureId, variant = 'singly') {
+export function operationsFor(structureId: string, variant: string | null = 'singly'): string[] {
   if (structureId === 'linked-list') {
     return [...OPERATIONS[variant === 'ordered' ? 'linked-list:ordered' : 'linked-list:default']];
   }
-  return [...(OPERATIONS[structureId] ?? OPERATIONS.array)];
+  return [...((OPERATIONS as Record<string, string[]>)[structureId] ?? OPERATIONS.array)];
 }
 
 /**
@@ -106,7 +106,7 @@ function readStoredCodeLang() {
  *
  * @param {string} lang
  */
-function persistCodeLang(lang) {
+function persistCodeLang(lang: string): void {
   if (!VALID_LANGS.includes(lang)) return;
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang);
@@ -122,10 +122,10 @@ function persistCodeLang(lang) {
  * @param {string} variant
  * @returns {{ values: unknown[] }}
  */
-function seedState(structureId, variant) {
+function seedState(structureId: string, variant?: string | null) {
   const { spec } = getStructureSpec(structureId, variant);
-  const empty = spec.createState(variant);
-  const seeded = spec.commands.randomFill(empty, { count: SEED_SIZE[spec.id] ?? 5 });
+  const empty = spec.createState(variant ?? undefined);
+  const seeded = (spec.commands.randomFill as (s: unknown, p: { count: number }) => { state: { values: (string | number)[]; variant?: string; [key: string]: unknown } })(empty, { count: (SEED_SIZE as Record<string, number>)[spec.id] ?? 5 });
   return seeded.state;
 }
 
@@ -168,7 +168,7 @@ export interface DataStructuresStoreState {
   structureId: string;
   variant: string;
   operation: string;
-  state: { values: number[]; variant?: string; [key: string]: unknown };
+  state: { values: (string | number)[]; variant?: string; [key: string]: unknown };
   steps: Array<Record<string, unknown>>;
   stepIdx: number;
   playing: boolean;
@@ -218,7 +218,7 @@ export const useDataStructuresStore = create<DataStructuresStoreState>((set, get
     const current = get();
     const { spec } = getStructureSpec(current.structureId, current.variant);
     const action = operation ?? current.operation;
-    const command = spec.commands[action];
+    const command = (spec.commands as Record<string, (s: unknown, p?: Record<string, unknown>) => { state: { values: (string | number)[]; variant?: string; [key: string]: unknown }; steps: Array<Record<string, unknown>>; error?: { key?: string; params?: Record<string, unknown>; msg?: string } | null }>)[action];
     if (!command) return;
 
     const input = params ?? { value: current.drafts.value, index: current.drafts.index };
@@ -234,16 +234,16 @@ export const useDataStructuresStore = create<DataStructuresStoreState>((set, get
       return;
     }
 
-    let collected = { code: {}, steps: result.steps };
+    let collected: { code: Record<string, unknown>; steps: readonly Record<string, unknown>[] } = { code: {}, steps: result.steps };
     const runTrace = traceBus.wrap((code, steps) => {
-      collected = { code: code ?? {}, steps };
+      collected = { code: (code ?? {}) as unknown as Record<string, unknown>, steps: steps as unknown as readonly Record<string, unknown>[] };
     });
-    runTrace(spec.code[action] ?? {}, result.steps, { label: action });
+    runTrace(((spec.code as Record<string, Record<string, string[]>>)[action] ?? {}) as unknown as Parameters<typeof runTrace>[0], result.steps as unknown as Parameters<typeof runTrace>[1], { label: action });
 
     set({
       state: result.state,
       operation: action,
-      steps: collected.steps,
+      steps: [...collected.steps],
       stepIdx: collected.steps.length - 1,
       playing: false,
       notice: null,
@@ -311,7 +311,7 @@ export const useDataStructuresStore = create<DataStructuresStoreState>((set, get
 
   randomFill: () => {
     const { structureId } = get();
-    get().runCommand('randomFill', { count: SEED_SIZE[structureId] ?? 5 });
+    get().runCommand('randomFill', { count: (SEED_SIZE as Record<string, number>)[structureId] ?? 5 });
   },
 
   clear: () => {
@@ -378,9 +378,9 @@ export const useDataStructuresStore = create<DataStructuresStoreState>((set, get
  * @param {DataStructuresState} state
  * @returns {{ values: unknown[] }}
  */
-export function selectViewState(state) {
+export function selectViewState(state: DataStructuresStoreState): { values: (string | number)[]; variant?: string; [key: string]: unknown } {
   if (state.stepIdx >= 0 && state.steps[state.stepIdx]) {
-    return state.steps[state.stepIdx].state;
+    return state.steps[state.stepIdx].state as { values: (string | number)[]; variant?: string; [key: string]: unknown };
   }
   return state.state;
 }
