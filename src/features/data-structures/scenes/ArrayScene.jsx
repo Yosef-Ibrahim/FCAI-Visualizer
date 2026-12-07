@@ -2,6 +2,12 @@
 
 import { useT } from '@/hooks/useT';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport.jsx';
+import {
+  DS_INDEX_CLASS,
+  DS_SCENE_EMPTY_CLASS,
+  DS_VALUE_CLASS,
+  stageCellClass,
+} from '../dsxStyles.js';
 
 const CELL_W = 58;
 const CELL_H = 60;
@@ -25,13 +31,7 @@ export default function ArrayScene({ values, capacity, highlight = -1, compare =
   const items = Array.from({ length: visibleCount }, (_, position) => start + position);
   const width = Math.max(visibleCount * (CELL_W + GAP) + GAP, 460);
   const height = 190;
-
-  const classFor = (index) => {
-    if (index === found) return 'dsx-cell is-found';
-    if (index === compare) return 'dsx-cell is-compare';
-    if (index === highlight) return 'dsx-cell is-active';
-    return 'dsx-cell';
-  };
+  const spots = { highlight, compare, found };
 
   return (
     <SvgCameraViewport
@@ -40,7 +40,7 @@ export default function ArrayScene({ values, capacity, highlight = -1, compare =
       ariaLabel={t('dataStructures:visualizer.aria.array', { count: values.length })}
     >
       {values.length === 0 && (
-        <text className="dsx-scene-empty" x={width / 2} y={height / 2} textAnchor="middle">
+        <text className={DS_SCENE_EMPTY_CLASS} x={width / 2} y={height / 2} textAnchor="middle">
           {t('dataStructures:visualizer.labels.empty')}
         </text>
       )}
@@ -51,11 +51,11 @@ export default function ArrayScene({ values, capacity, highlight = -1, compare =
         const ghost = index >= values.length;
         return (
           <g key={index}>
-            <text className="dsx-index" x={x + CELL_W / 2} y={26} textAnchor="middle">
+            <text className={DS_INDEX_CLASS} x={x + CELL_W / 2} y={26} textAnchor="middle">
               {index}
             </text>
             <rect
-              className={`${classFor(index)}${ghost ? ' is-ghost' : ''}`}
+              className={stageCellClass(index, spots, ghost)}
               x={x}
               y={40}
               width={CELL_W}
@@ -63,11 +63,11 @@ export default function ArrayScene({ values, capacity, highlight = -1, compare =
               rx={8}
             />
             {!ghost && (
-              <text className="dsx-value" x={x + CELL_W / 2} y={40 + CELL_H / 2 + 6} textAnchor="middle">
+              <text className={DS_VALUE_CLASS} x={x + CELL_W / 2} y={40 + CELL_H / 2 + 6} textAnchor="middle">
                 {String(value)}
               </text>
             )}
-            <text className="dsx-address" x={x + CELL_W / 2} y={126} textAnchor="middle">
+            <text className={DS_INDEX_CLASS} x={x + CELL_W / 2} y={126} textAnchor="middle">
               {`0x${(index * 4).toString(16).toUpperCase().padStart(2, '0')}`}
             </text>
           </g>

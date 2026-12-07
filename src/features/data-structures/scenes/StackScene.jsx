@@ -2,6 +2,15 @@
 
 import { useT } from '@/hooks/useT';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport.jsx';
+import {
+  DS_BASELINE_CLASS,
+  DS_INDEX_CLASS,
+  DS_POINTER_CLASS,
+  DS_SCENE_EMPTY_CLASS,
+  DS_TAG_CLASS,
+  DS_VALUE_CLASS,
+  stageCellClass,
+} from '../dsxStyles.js';
 
 const SLOT_W = 156;
 const SLOT_H = 44;
@@ -24,13 +33,7 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
   const baseX = 80;
   const baseY = height - 34;
   const top = values.length - 1;
-
-  const classFor = (index) => {
-    if (index === found) return 'dsx-cell is-found';
-    if (index === compare) return 'dsx-cell is-compare';
-    if (index === highlight) return 'dsx-cell is-active';
-    return 'dsx-cell';
-  };
+  const spots = { highlight, compare, found };
 
   return (
     <SvgCameraViewport
@@ -38,7 +41,7 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
       contentHeight={height}
       ariaLabel={t('dataStructures:visualizer.aria.stack', { count: values.length })}
     >
-      <line className="dsx-baseline" x1={baseX - 30} y1={baseY + 8} x2={baseX + SLOT_W + 30} y2={baseY + 8} />
+      <line className={DS_BASELINE_CLASS} x1={baseX - 30} y1={baseY + 8} x2={baseX + SLOT_W + 30} y2={baseY + 8} />
 
       {Array.from({ length: slots }, (_, index) => {
         const y = baseY - index * (SLOT_H + GAP) - SLOT_H;
@@ -47,7 +50,7 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
         return (
           <g key={index}>
             <rect
-              className={`${classFor(index)}${ghost ? ' is-ghost' : ''}`}
+              className={stageCellClass(index, spots, ghost)}
               x={baseX}
               y={y}
               width={SLOT_W}
@@ -55,12 +58,12 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
               rx={6}
             />
             {!ghost && (
-              <text className="dsx-value" x={baseX + SLOT_W / 2} y={y + SLOT_H / 2 + 6} textAnchor="middle">
+              <text className={DS_VALUE_CLASS} x={baseX + SLOT_W / 2} y={y + SLOT_H / 2 + 6} textAnchor="middle">
                 {String(value)}
               </text>
             )}
             {!ghost && (
-              <text className="dsx-index" x={baseX - 10} y={y + SLOT_H / 2 + 4} textAnchor="end">
+              <text className={DS_INDEX_CLASS} x={baseX - 10} y={y + SLOT_H / 2 + 4} textAnchor="end">
                 {index}
               </text>
             )}
@@ -70,11 +73,11 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
 
       {top >= 0 && (
         <g>
-          <text className="dsx-tag" x={baseX + SLOT_W + 14} y={baseY - top * (SLOT_H + GAP) - SLOT_H / 2 + 4}>
+          <text className={DS_TAG_CLASS} x={baseX + SLOT_W + 14} y={baseY - top * (SLOT_H + GAP) - SLOT_H / 2 + 4}>
             {t('dataStructures:visualizer.labels.top')}
           </text>
           <line
-            className="dsx-pointer"
+            className={DS_POINTER_CLASS}
             x1={baseX + SLOT_W + 6}
             y1={baseY - top * (SLOT_H + GAP) - SLOT_H / 2}
             x2={baseX + SLOT_W + 16}
@@ -84,7 +87,7 @@ export default function StackScene({ values, capacity, highlight = -1, compare =
       )}
 
       {values.length === 0 && (
-        <text className="dsx-scene-empty" x={baseX + SLOT_W / 2} y={baseY - 30} textAnchor="middle">
+        <text className={DS_SCENE_EMPTY_CLASS} x={baseX + SLOT_W / 2} y={baseY - 30} textAnchor="middle">
           {t('dataStructures:visualizer.labels.empty')}
         </text>
       )}

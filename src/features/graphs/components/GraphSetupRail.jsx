@@ -5,6 +5,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_FIELD_CLASS,
+  VIZ_NOTICE_CLASS,
+  VIZ_NOTICE_ERROR_CLASS,
+  VIZ_RAIL_CLASS,
+} from '@/shared/styles/vizShell.js';
+import {
+  GX_FIELD_INLINE_CLASS,
+  GX_HINT_CLASS,
+  GX_LABEL_CLASS,
+  GX_ROW_CLASS,
+  GX_RUN_CLASS,
+  GX_SECTION_CLASS,
+  GX_SELECT_CLASS,
+  GX_TOGGLE_CLASS,
+} from '../gxStyles.js';
 import { MAX_NODES, MIN_NODES } from '../utils/graphModel.js';
 
 const NODE_COUNTS = Array.from(
@@ -53,14 +69,14 @@ export default function GraphSetupRail({
   const t = useT('graphs');
 
   return (
-    <aside className="gx-rail" aria-label={t('setup.aria')}>
-      <section className="gx-section">
-        <span className="gx-label">{t('setup.graph')}</span>
-        <div className="gx-row">
-          <label className="gx-field gx-field--inline">
+    <aside className={VIZ_RAIL_CLASS} aria-label={t('setup.aria')}>
+      <section className={GX_SECTION_CLASS}>
+        <span className={GX_LABEL_CLASS}>{t('setup.graph')}</span>
+        <div className={GX_ROW_CLASS}>
+          <label className={GX_FIELD_INLINE_CLASS}>
             <span>{t('setup.nodeCount')}</span>
             <select
-              className="gx-select"
+              className={GX_SELECT_CLASS}
               value={nodeCount}
               onChange={(event) => onNodeCountChange(Number(event.target.value))}
             >
@@ -70,7 +86,7 @@ export default function GraphSetupRail({
             </select>
           </label>
         </div>
-        <div className="gx-row">
+        <div className={GX_ROW_CLASS}>
           <Button type="button" variant="outline" size="sm" onClick={onCreate}>
             {t('setup.create')}
           </Button>
@@ -79,15 +95,15 @@ export default function GraphSetupRail({
             {t('setup.random')}
           </Button>
         </div>
-        <p className="gx-hint">
+        <p className={GX_HINT_CLASS}>
           {pendingSource === null
             ? t('setup.hint')
             : t('setup.pending', { id: pendingSource })}
         </p>
       </section>
 
-      <section className="gx-section">
-        <span className="gx-label">{t('setup.edgeMode')}</span>
+      <section className={GX_SECTION_CLASS}>
+        <span className={GX_LABEL_CLASS}>{t('setup.edgeMode')}</span>
         <ToggleGroup
           type="single"
           value={directed ? 'directed' : 'undirected'}
@@ -96,14 +112,14 @@ export default function GraphSetupRail({
           }}
           variant="outline"
           size="sm"
-          className="gx-toggle"
+          className={GX_TOGGLE_CLASS}
           aria-label={t('setup.edgeMode')}
         >
           <ToggleGroupItem value="undirected">{t('setup.undirected')}</ToggleGroupItem>
           <ToggleGroupItem value="directed">{t('setup.directed')}</ToggleGroupItem>
         </ToggleGroup>
 
-        <label className="gx-field">
+        <label className={VIZ_FIELD_CLASS}>
           <span>{t('setup.weight')}</span>
           <Input
             type="number"
@@ -116,12 +132,12 @@ export default function GraphSetupRail({
         </label>
       </section>
 
-      <section className="gx-section">
-        <span className="gx-label">{t('setup.traversal')}</span>
-        <label className="gx-field">
+      <section className={GX_SECTION_CLASS}>
+        <span className={GX_LABEL_CLASS}>{t('setup.traversal')}</span>
+        <label className={VIZ_FIELD_CLASS}>
           <span>{t('setup.start')}</span>
           <select
-            className="gx-select"
+            className={GX_SELECT_CLASS}
             value={start}
             onChange={(event) => onStartChange(Number(event.target.value))}
           >
@@ -130,14 +146,14 @@ export default function GraphSetupRail({
             ))}
           </select>
         </label>
-        <Button type="button" className="gx-run" onClick={onRun}>
+        <Button type="button" className={GX_RUN_CLASS} onClick={onRun}>
           <Play />
           {t('setup.run')}
         </Button>
       </section>
 
-      <section className="gx-section">
-        <div className="gx-row">
+      <section className={GX_SECTION_CLASS}>
+        <div className={GX_ROW_CLASS}>
           <Button type="button" variant="ghost" size="sm" onClick={onResetEdges}>
             {t('setup.resetEdges')}
           </Button>
@@ -149,7 +165,7 @@ export default function GraphSetupRail({
       </section>
 
       {notice?.type === 'error' && (
-        <p className="gx-notice gx-notice--error" role="alert">
+        <p className={`${VIZ_NOTICE_CLASS} ${VIZ_NOTICE_ERROR_CLASS}`} role="alert">
           {t(notice.key.replace(/^graphs:/, ''))}
         </p>
       )}

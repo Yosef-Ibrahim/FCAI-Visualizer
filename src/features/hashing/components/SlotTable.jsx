@@ -3,6 +3,19 @@
 import { useT } from '@/hooks/useT';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport.jsx';
 import { SLOT_STATE } from '../engine/index.js';
+import {
+  HX_ARC_LABEL_CLASS,
+  HX_ARC_MARKER_CLASS,
+  HX_ARC_PATH_CLASS,
+  HX_ARC_PATH_LATEST_CLASS,
+  HX_ARC_PILL_CLASS,
+  HX_ARC_PILL_LATEST_CLASS,
+  HX_SLOT_INDEX_CLASS,
+  HX_SLOT_KEY_CLASS,
+  HX_SLOT_ORDER_CLASS,
+  HX_SLOT_STATE_CLASS,
+  slotBoxClass,
+} from '../hxStyles.js';
 
 const SLOT_W = 92;
 const SLOT_H = 58;
@@ -90,19 +103,6 @@ export default function SlotTable({ buckets, step }) {
   const width = PAD_X * 2 + columns * (SLOT_W + GAP);
   const height = padTop + rows * (SLOT_H + GAP) + 16;
 
-  /** @param {{ index: number, state: string }} bucket */
-  function statusClass(bucket) {
-    const isActive = activeIndex === bucket.index;
-    if (isActive && (kind === 'collision' || kind === 'cycle' || kind === 'full')) return ' is-collision';
-    if (isActive && kind === 'delete') return ' is-deleted-action';
-    if (isActive && (kind === 'insert' || kind === 'found' || kind === 'rehash-move')) return ' is-success';
-    if (isActive && kind === 'tombstone') return ' is-tombstone-hit';
-    if (isActive) return ' is-active';
-    if (targetIndex === bucket.index && bucket.state === SLOT_STATE.DELETED) return ' is-remembered';
-    if (visitedOrder.has(bucket.index)) return ' is-visited';
-    return '';
-  }
-
   return (
     <SvgCameraViewport
       contentWidth={width}
@@ -111,7 +111,7 @@ export default function SlotTable({ buckets, step }) {
     >
       <defs>
         <marker id="hx-arc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" className="hx-arc-marker" />
+          <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" className={HX_ARC_MARKER_CLASS} />
         </marker>
       </defs>
 
@@ -119,11 +119,22 @@ export default function SlotTable({ buckets, step }) {
         const geometry = arcGeometry(fromIndex, probePath[hopIndex + 1], hopIndex + 1, columns, padTop);
         const isLatest = hopIndex === probePath.length - 2;
         return (
-          <g key={`arc-${hopIndex}`} className={`hx-arc${isLatest ? ' is-latest' : ''}`}>
-            <path d={geometry.d} className="hx-arc__path" markerEnd="url(#hx-arc-arrow)" />
+          <g key={`arc-${hopIndex}`}>
+            <path
+              d={geometry.d}
+              className={isLatest ? HX_ARC_PATH_LATEST_CLASS : HX_ARC_PATH_CLASS}
+              markerEnd="url(#hx-arc-arrow)"
+            />
             <g transform={`translate(${geometry.midX.toFixed(1)} ${geometry.midY.toFixed(1)})`}>
-              <rect x="-13" y="-9" width="26" height="18" rx="9" className="hx-arc__pill" />
-              <text y="4" textAnchor="middle" className="hx-arc__label">#{hopIndex + 1}</text>
+              <rect
+                x="-13"
+                y="-9"
+                width="26"
+                height="18"
+                rx="9"
+                className={isLatest ? HX_ARC_PILL_LATEST_CLASS : HX_ARC_PILL_CLASS}
+              />
+              <text y="4" textAnchor="middle" className={HX_ARC_LABEL_CLASS}>#{hopIndex + 1}</text>
             </g>
           </g>
         );
@@ -132,7 +143,7 @@ export default function SlotTable({ buckets, step }) {
       {buckets.map((bucket) => {
         const position = slotPosition(bucket.index, columns, padTop);
         const order = visitedOrder.get(bucket.index);
-        const state = bucket.state.toLowerCase();
+        const isDeleted = bucket.state === SLOT_STATE.DELETED;
         const ariaLabel = bucket.state === SLOT_STATE.EMPTY
           ? t('stage.slotAriaEmpty', { index: bucket.index })
           : bucket.state === SLOT_STATE.DELETED
@@ -140,40 +151,41 @@ export default function SlotTable({ buckets, step }) {
             : t('stage.slotAriaOccupied', { index: bucket.index, key: bucket.key });
 
         return (
-          <g
-            key={bucket.index}
-            role="group"
-            className={`hx-slot is-${state}${statusClass(bucket)}`}
-            aria-label={ariaLabel}
-          >
+          <g key={bucket.index} role="group" aria-label={ariaLabel}>
             <rect
-              className="hx-slot__box"
+              className={slotBoxClass({
+                isActive: activeIndex === bucket.index,
+                kind,
+                isRemembered: targetIndex === bucket.index && isDeleted,
+                isVisited: visitedOrder.has(bucket.index),
+                isDeleted,
+              })}
               x={position.x}
               y={position.y}
               width={SLOT_W}
               height={SLOT_H}
               rx={10}
             />
-            <text className="hx-slot__index" x={position.x + 9} y={position.y + 17}>
+            <text className={HX_SLOT_INDEX_CLASS} x={position.x + 9} y={position.y + 17}>
               [{bucket.index}]
             </text>
             {order !== undefined && (
-              <text className="hx-slot__order" x={position.x + SLOT_W - 9} y={position.y + 17} textAnchor="end">
+              <text className={HX_SLOT_ORDER_CLASS} x={position.x + SLOT_W - 9} y={position.y + 17} textAnchor="end">
                 #{order}
               </text>
             )}
             {bucket.state === SLOT_STATE.OCCUPIED && (
-              <text className="hx-slot__key" x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 9} textAnchor="middle">
+              <text className={HX_SLOT_KEY_CLASS} x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 9} textAnchor="middle">
                 {String(bucket.key)}
               </text>
             )}
             {bucket.state === SLOT_STATE.EMPTY && (
-              <text className="hx-slot__state" x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 6} textAnchor="middle">
+              <text className={HX_SLOT_STATE_CLASS} x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 6} textAnchor="middle">
                 {t('stage.slotEmpty')}
               </text>
             )}
             {bucket.state === SLOT_STATE.DELETED && (
-              <text className="hx-slot__state" x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 6} textAnchor="middle">
+              <text className={HX_SLOT_STATE_CLASS} x={position.x + SLOT_W / 2} y={position.y + SLOT_H / 2 + 6} textAnchor="middle">
                 {t('stage.slotDeleted')}
               </text>
             )}

@@ -6,6 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_FIELD_CLASS,
+  VIZ_FORM_CLASS,
+  VIZ_NOTICE_CLASS,
+  VIZ_NOTICE_ERROR_CLASS,
+  VIZ_RAIL_CLASS,
+} from '@/shared/styles/vizShell.js';
+import {
+  HX_CONFIRM_CLASS,
+  HX_RUN_CLASS,
+  HX_TABS_LIST_CLASS,
+  HX_TABS_TRIGGER_CLASS,
+  HX_UTILITY_BUTTONS_CLASS,
+} from '../hxStyles.js';
 
 /**
  * @param {{
@@ -37,7 +51,7 @@ export default function HashOperationsRail({
   const [confirmClear, setConfirmClear] = useState(false);
 
   return (
-    <aside className="hx-rail" aria-label={t('controlsAria')}>
+    <aside className={VIZ_RAIL_CLASS} aria-label={t('controlsAria')}>
       <Tabs
         value={operation}
         onValueChange={(value) => {
@@ -46,11 +60,10 @@ export default function HashOperationsRail({
             onOperationChange(value);
           }
         }}
-        className="hx-tabs"
       >
-        <TabsList className="hx-tabs__list">
+        <TabsList className={HX_TABS_LIST_CLASS}>
           {['insert', 'search', 'delete'].map((item) => (
-            <TabsTrigger key={item} value={item} className="hx-tabs__trigger">
+            <TabsTrigger key={item} value={item} className={HX_TABS_TRIGGER_CLASS}>
               {t(`operations.${item}`)}
             </TabsTrigger>
           ))}
@@ -58,14 +71,14 @@ export default function HashOperationsRail({
       </Tabs>
 
       <form
-        className="hx-form"
+        className={VIZ_FORM_CLASS}
         onSubmit={(event) => {
           event.preventDefault();
           onRun();
         }}
         noValidate
       >
-        <label className="hx-field">
+        <label className={VIZ_FIELD_CLASS}>
           <span>{t('operations.label')}</span>
           <Input
             value={draft}
@@ -77,19 +90,19 @@ export default function HashOperationsRail({
           />
         </label>
 
-        <Button type="submit" className="hx-run">
+        <Button type="submit" className={HX_RUN_CLASS}>
           <Play />
           {t(`operations.${operation}`)}
         </Button>
 
         {notice?.type === 'error' && (
-          <p className="hx-notice hx-notice--error" role="alert">
+          <p className={`${VIZ_NOTICE_CLASS} ${VIZ_NOTICE_ERROR_CLASS}`} role="alert">
             {t(notice.key.replace(/^hashing:/, ''))}
           </p>
         )}
       </form>
 
-      <div className="hx-utility-buttons">
+      <div className={HX_UTILITY_BUTTONS_CLASS}>
         <Button
           type="button"
           variant={highLoad ? 'default' : 'outline'}
@@ -104,7 +117,7 @@ export default function HashOperationsRail({
           {t('operations.sample')}
         </Button>
         {confirmClear ? (
-          <div className="hx-confirm" role="group" aria-label={t('operations.clear')}>
+          <div className={HX_CONFIRM_CLASS} role="group" aria-label={t('operations.clear')}>
             <Button
               type="button"
               variant="destructive"

@@ -4,6 +4,19 @@ import { Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
+import {
+  VIZ_NARRATION_CLASS,
+  VIZ_STAGE_CLASS,
+  VIZ_STAGE_LABEL_CLASS,
+  VIZ_STAGE_TOP_CLASS,
+} from '@/shared/styles/vizShell.js';
+import {
+  GX_LEGEND_CLASS,
+  GX_LEGEND_ITEM_CLASS,
+  GX_SCENE_CLASS,
+  GX_STRIPS_CLASS,
+  swatchClass,
+} from '../gxStyles.js';
 import DistanceTable from './DistanceTable.jsx';
 import FrontierStrip from './FrontierStrip.jsx';
 import GraphScene from './GraphScene.jsx';
@@ -37,16 +50,16 @@ export default function GraphStage({
   const legend = LEGEND_BY_ALGO[algo] ?? LEGEND_BY_ALGO.bfs;
 
   return (
-    <section className="gx-stage" aria-label={t('stage.aria')}>
-      <div className="gx-stage__top">
-        <span className="gx-stage__label">{t('stage.visualization')}</span>
+    <section className={VIZ_STAGE_CLASS} aria-label={t('stage.aria')}>
+      <div className={VIZ_STAGE_TOP_CLASS}>
+        <span className={VIZ_STAGE_LABEL_CLASS}>{t('stage.visualization')}</span>
         <Button type="button" variant="outline" size="sm" onClick={onOpenCode}>
           <Code2 />
           {t('code.open')}
         </Button>
       </div>
 
-      <div className="gx-stage__scene [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]">
+      <div className={`${GX_SCENE_CLASS} [--cam-controls-top:10px] [--cam-controls-bottom:auto] [--cam-controls-right:10px]`}>
         <GraphScene
           graph={graph}
           step={step}
@@ -55,21 +68,21 @@ export default function GraphStage({
         />
       </div>
 
-      <div className="gx-strips">
+      <div className={GX_STRIPS_CLASS}>
         <FrontierStrip algo={algo} step={step} />
         <DistanceTable step={step} />
       </div>
 
-      <div className="gx-legend" aria-label={t('legend.aria')}>
+      <div className={GX_LEGEND_CLASS} aria-label={t('legend.aria')}>
         {legend.map((key) => (
-          <span key={key} className="gx-legend__item">
-            <span className={`gx-swatch gx-swatch--${key}`} aria-hidden="true" />
+          <span key={key} className={GX_LEGEND_ITEM_CLASS}>
+            <span className={swatchClass(key)} aria-hidden="true" />
             {t(`legend.${key}`)}
           </span>
         ))}
       </div>
 
-      <p className="gx-narration" role="status" aria-live="polite">
+      <p className={VIZ_NARRATION_CLASS} role="status" aria-live="polite">
         {narration}
       </p>
     </section>

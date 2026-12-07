@@ -6,6 +6,20 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';
+import {
+  VIZ_FIELD_CLASS,
+  VIZ_FORM_CLASS,
+  VIZ_NOTICE_CLASS,
+  VIZ_NOTICE_ERROR_CLASS,
+  VIZ_RAIL_CLASS,
+} from '@/shared/styles/vizShell.js';
+import {
+  DS_CONFIRM_CLASS,
+  DS_RUN_CLASS,
+  DS_SECONDARY_ACTIONS_CLASS,
+  DS_TABS_LIST_CLASS,
+  DS_TABS_TRIGGER_CLASS,
+} from '../dsxStyles.js';
 import { OPERATION_FIELDS } from '../dataStructuresStore.js';
 
 /**
@@ -39,7 +53,7 @@ export default function OperationsRail({
   const activeFields = fields ?? OPERATION_FIELDS[operation] ?? {};
 
   return (
-    <aside className="dsx-rail" aria-label={t('dataStructures:visualizer.operationsLabel')}>
+    <aside className={VIZ_RAIL_CLASS} aria-label={t('dataStructures:visualizer.operationsLabel')}>
       <Tabs
         value={operation}
         onValueChange={(value) => {
@@ -48,11 +62,10 @@ export default function OperationsRail({
             onSelect(value);
           }
         }}
-        className="dsx-tabs"
       >
-        <TabsList className="dsx-tabs__list">
+        <TabsList className={DS_TABS_LIST_CLASS}>
           {operations.map((item) => (
-            <TabsTrigger key={item} value={item} className="dsx-tabs__trigger">
+            <TabsTrigger key={item} value={item} className={DS_TABS_TRIGGER_CLASS}>
               {t(`dataStructures:visualizer.operations.${item}`)}
             </TabsTrigger>
           ))}
@@ -60,14 +73,14 @@ export default function OperationsRail({
       </Tabs>
 
       <form
-        className="dsx-form"
+        className={VIZ_FORM_CLASS}
         onSubmit={(event) => {
           event.preventDefault();
           onSubmit();
         }}
       >
         {activeFields.value && (
-          <label className="dsx-field">
+          <label className={VIZ_FIELD_CLASS}>
             <span>{t('dataStructures:visualizer.form.value')}</span>
             <Input
               value={drafts.value}
@@ -80,7 +93,7 @@ export default function OperationsRail({
         )}
 
         {activeFields.index && (
-          <label className="dsx-field">
+          <label className={VIZ_FIELD_CLASS}>
             <span>{t('dataStructures:visualizer.form.index')}</span>
             <Input
               type="number"
@@ -93,18 +106,18 @@ export default function OperationsRail({
           </label>
         )}
 
-        <Button type="submit" className="dsx-run">
+        <Button type="submit" className={DS_RUN_CLASS}>
           <Play />
           {t('dataStructures:visualizer.form.run')}
         </Button>
 
-        <div className="dsx-secondary-actions">
+        <div className={DS_SECONDARY_ACTIONS_CLASS}>
           <Button type="button" variant="outline" onClick={onRandom}>
             <Shuffle />
             {t('dataStructures:visualizer.form.random')}
           </Button>
           {confirmClear ? (
-            <div className="dsx-confirm" role="group" aria-label={t('dataStructures:visualizer.form.confirmClear')}>
+            <div className={DS_CONFIRM_CLASS} role="group" aria-label={t('dataStructures:visualizer.form.confirmClear')}>
               <Button type="button" variant="destructive" size="sm" onClick={() => { onClear(); setConfirmClear(false); }}>
                 {t('dataStructures:visualizer.form.confirm')}
               </Button>
@@ -121,7 +134,7 @@ export default function OperationsRail({
         </div>
 
         {notice?.type === 'error' && (
-          <p className="dsx-notice dsx-notice--error" role="alert">
+          <p className={`${VIZ_NOTICE_CLASS} ${VIZ_NOTICE_ERROR_CLASS}`} role="alert">
             {notice.key ? t(notice.key, { ...notice.params, defaultValue: notice.msg }) : notice.msg}
           </p>
         )}

@@ -4,6 +4,8 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import CodePanel from '@/components/shared/CodePanel';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
+import { VIZ_CODE_DRAWER_BODY_CLASS, VIZ_CODE_DRAWER_CLASS } from '@/shared/styles/vizShell.js';
+import { HX_CODE_DRAWER_EXTRA_CLASS } from '../hxStyles.js';
 
 /**
  * @param {{
@@ -29,15 +31,12 @@ export default function HashCodeDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side={side}
-        className={side === 'bottom' ? 'hx-code-drawer is-bottom' : 'hx-code-drawer'}
-      >
+      <SheetContent side={side} className={`${VIZ_CODE_DRAWER_CLASS} ${HX_CODE_DRAWER_EXTRA_CLASS}`}>
         <SheetHeader>
           <SheetTitle>{t('code.title')}</SheetTitle>
           <SheetDescription className="sr-only">{t('code.description')}</SheetDescription>
         </SheetHeader>
-        <div className="hx-code-drawer__body">
+        <div className={VIZ_CODE_DRAWER_BODY_CLASS}>
           <CodePanel
             codeByLang={codeByLang}
             activeLine={activeLine}

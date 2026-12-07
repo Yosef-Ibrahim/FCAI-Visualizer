@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import PlaybackDock from '@/components/shared/PlaybackDock';
+import { VIZ_BODY_CLASS, VIZ_PAGE_CLASS } from '@/shared/styles/vizShell.js';
 import HashCodeDrawer from './components/HashCodeDrawer.jsx';
 import HashOperationsRail from './components/HashOperationsRail.jsx';
 import HashStage from './components/HashStage.jsx';
@@ -53,7 +54,7 @@ export default function HashingPage() {
   const highLoad = metrics.loadFactor >= 0.7 || metrics.effectiveLoad >= 0.7;
 
   return (
-    <div className="hx-page">
+    <div className={VIZ_PAGE_CLASS}>
       <HashingHeader
         strategy={strategy}
         onStrategyChange={(next) => useHashingStore.getState().setStrategy(next)}
@@ -76,7 +77,7 @@ export default function HashingPage() {
         onSpeedChange={(next) => useHashingStore.getState().setSpeed(next)}
       />
 
-      <div className="hx-body">
+      <div className={VIZ_BODY_CLASS}>
         <HashOperationsRail
           operation={operation}
           onOperationChange={(next) => useHashingStore.getState().setOperation(next)}
