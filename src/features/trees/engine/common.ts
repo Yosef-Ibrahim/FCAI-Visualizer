@@ -1,11 +1,91 @@
+export const RED = 'red' as const;
+export const BLACK = 'black' as const;
+export type RbColor = typeof RED | typeof BLACK;
+
 export interface BinaryTreeNode {
   value: number;
   left: BinaryTreeNode | null;
   right: BinaryTreeNode | null;
   height?: number;
-  color?: string;
+  color?: RbColor;
   parent?: BinaryTreeNode | null;
-  [key: string]: unknown;
+}
+
+export interface BinaryTree {
+  root: BinaryTreeNode | null;
+}
+
+export interface TreeCodeTrace {
+  functionKey: string;
+  stepId: string;
+}
+
+export interface TreeStepRoles {
+  current?: number | string | null;
+  target?: number | string | null;
+  parent?: number | string | null;
+  child?: number | string | null;
+  successor?: number | string | null;
+  grandparent?: number | string | null;
+  uncle?: number | string | null;
+  sibling?: number | string | null;
+  nearChild?: number | string | null;
+  farChild?: number | string | null;
+  path?: Array<number | string>;
+  matched?: string[];
+}
+
+export interface TreeStepInput<TSnapshot = BinaryTreeNode | null> {
+  kind: string;
+  operation?: string;
+  explanation?: string;
+  msg?: string;
+  msgKey?: string;
+  msgParams?: Record<string, unknown>;
+  involved?: Array<number | string>;
+  roles?: TreeStepRoles;
+  property?: number | 'all' | null;
+  snapshot?: TSnapshot;
+  codeTrace?: TreeCodeTrace;
+  focusIds?: number[];
+  promotedKey?: number;
+  childId?: number;
+  key?: number;
+  predecessor?: number;
+  word?: string;
+  currentNodeId?: string;
+  activeEdgeId?: string | null;
+  focusPath?: string[];
+  character?: string;
+  prefix?: string;
+}
+
+export interface TreeStep<TSnapshot = BinaryTreeNode | null> extends TreeStepInput<TSnapshot> {
+  involved: Array<number | string>;
+  roles: TreeStepRoles;
+  property: number | 'all' | null;
+  msg: string | undefined;
+  snapshot: TSnapshot;
+  tree: TSnapshot;
+}
+
+export type OrderedDirection = 'predecessor' | 'successor';
+
+export interface OrderedNeighbourResult {
+  found: boolean;
+  value: number | null;
+  reason: 'absent' | 'none' | null;
+  steps: TreeStep[];
+}
+
+export interface BinarySearchResult {
+  found: boolean;
+  steps: TreeStep[];
+}
+
+export interface RedBlackValidationResult {
+  valid: boolean;
+  violations: string[];
 }
 
 // Shared helpers for the functional tree engines.
@@ -14,16 +94,13 @@ export interface BinaryTreeNode {
 // the trie. Commands never mutate the tree they receive: they clone it into a
 // working shape, run the algorithm, and record an immutable snapshot per step.
 
-export const RED = 'red';
-export const BLACK = 'black';
-
-export function createTree() {
+export function createTree(): BinaryTree {
   return { root: null };
 }
 
-export function snapshotNode(node) {
+export function snapshotNode(node: BinaryTreeNode | null): BinaryTreeNode | null {
   if (!node) return null;
-  const copy = {
+  const copy: BinaryTreeNode = {
     value: node.value,
     left: snapshotNode(node.left),
     right: snapshotNode(node.right),
@@ -33,7 +110,7 @@ export function snapshotNode(node) {
   return copy;
 }
 
-export function snapshotTree(tree) {
+export function snapshotTree(tree: BinaryTree): BinaryTree {
   return { root: snapshotNode(tree.root) };
 }
 
@@ -41,7 +118,7 @@ export function snapshotTree(tree) {
  * Deep clone into mutable working nodes. Red-Black rotations rely on parent
  * links, so the clone can build them once and drop them in every snapshot.
  */
-export function cloneNode(node, withParent = false) {
+export function cloneNode(node: BinaryTreeNode | null, withParent = false): BinaryTreeNode | null {
   if (!node) return null;
   const copy: BinaryTreeNode = { value: node.value, left: null, right: null };
   if (typeof node.height === 'number') copy.height = node.height;
@@ -56,21 +133,21 @@ export function cloneNode(node, withParent = false) {
   return copy;
 }
 
-export function cloneTree(tree, withParent = false) {
+export function cloneTree(tree: BinaryTree, withParent = false): BinaryTree {
   return { root: cloneNode(tree.root, withParent) };
 }
 
-export function countNodes(node) {
+export function countNodes(node: BinaryTreeNode | null): number {
   return node ? 1 + countNodes(node.left) + countNodes(node.right) : 0;
 }
 
-export function treeHeight(node) {
+export function treeHeight(node: BinaryTreeNode | null): number {
   return node ? 1 + Math.max(treeHeight(node.left), treeHeight(node.right)) : -1;
 }
 
-export function inOrder(node) {
-  const out = [];
-  const walk = (current) => {
+export function inOrder(node: BinaryTreeNode | null): number[] {
+  const out: number[] = [];
+  const walk = (current: BinaryTreeNode | null): void => {
     if (!current) return;
     walk(current.left);
     out.push(current.value);
@@ -80,9 +157,9 @@ export function inOrder(node) {
   return out;
 }
 
-export function preOrder(node) {
-  const out = [];
-  const walk = (current) => {
+export function preOrder(node: BinaryTreeNode | null): number[] {
+  const out: number[] = [];
+  const walk = (current: BinaryTreeNode | null): void => {
     if (!current) return;
     out.push(current.value);
     walk(current.left);
@@ -92,9 +169,9 @@ export function preOrder(node) {
   return out;
 }
 
-export function postOrder(node) {
-  const out = [];
-  const walk = (current) => {
+export function postOrder(node: BinaryTreeNode | null): number[] {
+  const out: number[] = [];
+  const walk = (current: BinaryTreeNode | null): void => {
     if (!current) return;
     walk(current.left);
     walk(current.right);
@@ -104,11 +181,12 @@ export function postOrder(node) {
   return out;
 }
 
-export function breadthFirst(node) {
-  const out = [];
-  const queue = node ? [node] : [];
+export function breadthFirst(node: BinaryTreeNode | null): number[] {
+  const out: number[] = [];
+  const queue: BinaryTreeNode[] = node ? [node] : [];
   while (queue.length) {
     const current = queue.shift();
+    if (!current) continue;
     out.push(current.value);
     if (current.left) queue.push(current.left);
     if (current.right) queue.push(current.right);
@@ -116,7 +194,7 @@ export function breadthFirst(node) {
   return out;
 }
 
-export function findNode(node, value) {
+export function findNode(node: BinaryTreeNode | null, value: number): BinaryTreeNode | null {
   let current = node;
   while (current) {
     if (value === current.value) return current;
@@ -130,12 +208,16 @@ export function findNode(node, value) {
  * Mirrors the legacy contract: absent values have no neighbour, and the
  * minimum/maximum have no predecessor/successor respectively.
  */
-export function orderedNeighbourWithSteps(tree, value, direction) {
+export function orderedNeighbourWithSteps(
+  tree: BinaryTree,
+  value: number,
+  direction: OrderedDirection,
+): OrderedNeighbourResult {
   if (!Number.isFinite(value)) throw new TypeError('Tree values must be finite numbers.');
   const isPredecessor = direction === 'predecessor';
-  const steps = [];
-  const path = [];
-  const emit = (fields) => insertStep(steps, fields, tree.root);
+  const steps: TreeStep[] = [];
+  const path: number[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, tree.root);
 
   emit({
     kind: 'neighbour-start',
@@ -208,20 +290,25 @@ export function orderedNeighbourWithSteps(tree, value, direction) {
   return { found: true, value: result, reason: null, steps };
 }
 
-export function predecessorWithSteps(tree, value) {
+export function predecessorWithSteps(tree: BinaryTree, value: number): OrderedNeighbourResult {
   return orderedNeighbourWithSteps(tree, value, 'predecessor');
 }
 
-export function successorWithSteps(tree, value) {
+export function successorWithSteps(tree: BinaryTree, value: number): OrderedNeighbourResult {
   return orderedNeighbourWithSteps(tree, value, 'successor');
 }
 
 /** Height convention shared by every tree: empty = -1, leaf = 0. */
-export function nodeHeight(node) {
+export function nodeHeight(node: BinaryTreeNode | null): number {
   return node ? (typeof node.height === 'number' ? node.height : treeHeight(node)) : -1;
 }
 
-export function validateBinarySearchTree(node, min = -Infinity, max = Infinity, violations = []) {
+export function validateBinarySearchTree(
+  node: BinaryTreeNode | null,
+  min = -Infinity,
+  max = Infinity,
+  violations: string[] = [],
+): string[] {
   if (!node) return violations;
   if (!(node.value > min && node.value < max)) {
     violations.push(`Search-tree ordering is invalid at ${node.value}.`);
@@ -231,7 +318,10 @@ export function validateBinarySearchTree(node, min = -Infinity, max = Infinity, 
   return violations;
 }
 
-export function validateAvlTree(node, violations = []) {
+export function validateAvlTree(
+  node: BinaryTreeNode | null,
+  violations: string[] = [],
+): string[] {
   if (!node) return violations;
   validateAvlTree(node.left, violations);
   validateAvlTree(node.right, violations);
@@ -247,11 +337,11 @@ export function validateAvlTree(node, violations = []) {
 }
 
 /** Structural Red-Black validation over an immutable snapshot (no parents). */
-export function validateRedBlackTree(node) {
-  const violations = [];
+export function validateRedBlackTree(node: BinaryTreeNode | null): RedBlackValidationResult {
+  const violations: string[] = [];
   if (node && node.color !== BLACK) violations.push('The root must be black.');
 
-  const inspect = (current, min, max) => {
+  const inspect = (current: BinaryTreeNode | null, min: number, max: number): number => {
     if (!current) return 1;
     if (current.color !== RED && current.color !== BLACK) {
       violations.push(`Node ${current.value} has an invalid color.`);
@@ -276,10 +366,10 @@ export function validateRedBlackTree(node) {
 }
 
 /** Step-emitting search shared by every binary tree type. */
-export function binarySearchWithSteps(tree, value) {
+export function binarySearchWithSteps(tree: BinaryTree, value: number): BinarySearchResult {
   if (!Number.isFinite(value)) throw new TypeError('Tree values must be finite numbers.');
-  const steps = [];
-  const emit = (fields) => insertStep(steps, fields, tree.root);
+  const steps: TreeStep[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, tree.root);
   let current = tree.root;
 
   emit({
@@ -334,9 +424,14 @@ export function binarySearchWithSteps(tree, value) {
   return { found: false, steps };
 }
 
-export function insertStep(steps, fields, root) {
-  const fallback = root === undefined ? null : snapshotNode(root);
-  const snapshot = fields.snapshot ?? fallback;
+export function insertStep<TSnapshot = BinaryTreeNode | null>(
+  steps: TreeStep<TSnapshot>[],
+  fields: TreeStepInput<TSnapshot>,
+  root?: BinaryTreeNode | null,
+): void {
+  const snapshot = (fields.snapshot !== undefined
+    ? fields.snapshot
+    : (root === undefined ? null : snapshotNode(root))) as TSnapshot;
   steps.push({
     involved: [],
     roles: {},

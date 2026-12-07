@@ -39,7 +39,7 @@ describe('BST engine', () => {
     const result = insert(root, 10);
 
     expect(result.inserted).toBe(false);
-    expect(result.steps.at(-1).kind).toBe('duplicate');
+    expect(result.steps.at(-1)?.kind).toBe('duplicate');
     expect(countNodes(result.tree.root)).toBe(1);
     expect(inOrder(result.tree.root)).toEqual([10]);
   });
@@ -50,9 +50,9 @@ describe('BST engine', () => {
     const second = insert(first.tree, 30);
 
     expect(first.tree).toEqual(original);
-    expect(second.tree.root.left.value).toBe(30);
-    expect(second.steps[1].tree.left).toBeNull();
-    expect(second.steps.at(-1).tree.left.value).toBe(30);
+    expect(second.tree.root?.left?.value).toBe(30);
+    expect(second.steps[1].tree?.left).toBeNull();
+    expect(second.steps.at(-1)?.tree?.left?.value).toBe(30);
   });
 
   it('finds a stored value and rejects an unknown one', () => {
@@ -101,7 +101,7 @@ describe('BST engine', () => {
     const result = remove(fromArray([50, 30]), 999);
 
     expect(result.deleted).toBe(false);
-    expect(result.steps.at(-1).kind).toBe('not-found');
+    expect(result.steps.at(-1)?.kind).toBe('not-found');
     expect(countNodes(result.tree.root)).toBe(2);
     expect(inOrder(result.tree.root)).toEqual([30, 50]);
   });
@@ -112,7 +112,7 @@ describe('BST engine', () => {
     expect(result.steps.map((step) => step.kind)).toEqual(['insert-start', 'insert-root', 'done']);
     expect(result.steps.every((step) => step.msgKey && step.msg)).toBe(true);
     expect(result.steps[0].tree).toBeNull();
-    expect(result.steps.at(-1).tree.value).toBe(10);
+    expect(result.steps.at(-1)?.tree?.value).toBe(10);
     expect(treeHeight(result.tree.root)).toBe(0);
   });
 

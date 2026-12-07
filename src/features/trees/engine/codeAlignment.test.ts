@@ -7,6 +7,9 @@ import * as redBlack from './redBlack';
 import * as bTree from './bTree';
 import * as trie from './trie';
 import * as intervalTree from './intervalTree';
+import type { BinaryTree, TreeStep } from './common';
+import type { BTreeStep } from './bTree';
+import type { TrieStep } from './trie';
 import { binaryCodeTrace, treeCodeView } from '../utils/treeCodeTrace';
 import { getTreeCode, getTreeCodeLine, TREE_CODE_LANGUAGES } from '../../../algorithms/trees/treeCode';
 import {
@@ -15,17 +18,37 @@ import {
 } from '../../../data/treeImplementations';
 import { ADVANCED_STRUCTURE_CODE } from '../../../data/advancedStructureCode';
 
-const BINARY = [
+interface BinaryEngineLike {
+  createTree: () => BinaryTree;
+  insert: (tree: BinaryTree, value: number) => { tree: BinaryTree };
+}
+
+interface HelperListing {
+  js: string[];
+  python: string[];
+  cpp: string[];
+  java: string[];
+  csharp: string[];
+  semantic?: Record<string, Record<string, number>>;
+}
+
+interface StandaloneIntervalTreeInstance {
+  insert: (start: number, end: number) => boolean;
+  searchOverlaps: (start: number, end: number) => Array<{ start: number; end: number }>;
+  remove: (start: number, end: number) => boolean;
+}
+
+const BINARY: ReadonlyArray<readonly [string, BinaryEngineLike]> = [
   ['bst', bst],
   ['avl', avl],
   ['rbt', redBlack],
 ];
 
-function buildBinary(engine, values) {
+function buildBinary(engine: BinaryEngineLike, values: number[]): BinaryTree {
   return values.reduce((tree, value) => engine.insert(tree, value).tree, engine.createTree());
 }
 
-function linesOf(source) {
+function linesOf(source: string): string[] {
   return source.split('\n');
 }
 
@@ -33,15 +56,17 @@ describe('tree code alignment', () => {
   it('keeps every mapped helper line inside its listing', () => {
     for (const [type, engine] of BINARY) {
       const tree = buildBinary(engine, [50, 30, 70, 20, 40, 60, 80]);
-      const traces = [
-        ...bst.insert(tree, 55).steps.map((step) => ['insert', step]),
-        ...bst.searchWithSteps(tree, 40).steps.map((step) => ['search', step]),
-        ...bst.remove(tree, 30).steps.map((step) => ['delete', step]),
+      const traces: Array<readonly [string, TreeStep]> = [
+        ...bst.insert(tree, 55).steps.map((step) => ['insert', step] as const),
+        ...bst.searchWithSteps(tree, 40).steps.map((step) => ['search', step] as const),
+        ...bst.remove(tree, 30).steps.map((step) => ['delete', step] as const),
       ];
       for (const [operation, step] of traces) {
         const trace = binaryCodeTrace(type, operation, step);
-        const helper = (getTreeCode(String(type)) as Record<string, unknown>)[trace.helper];
+        const codeMap = getTreeCode(type) as Record<string, HelperListing | undefined>;
+        const helper = codeMap[trace.helper];
         expect(helper, `${type}/${operation}: helper ${trace.helper}`).toBeTruthy();
+        if (!helper) continue;
         for (const lang of TREE_CODE_LANGUAGES) {
           const line = getTreeCodeLine(helper, trace.semantic, lang);
           expect(line, `${type}/${operation}/${lang}: ${trace.helper}.${trace.semantic}`)
@@ -55,10 +80,10 @@ describe('tree code alignment', () => {
   it('keeps the implementation line of every trace inside the full source', () => {
     for (const [type, engine] of BINARY) {
       const tree = buildBinary(engine, [50, 30, 70, 20, 40, 60, 80]);
-      const traces = [
-        ...bst.insert(tree, 55).steps.map((step) => ['insert', step]),
-        ...bst.searchWithSteps(tree, 40).steps.map((step) => ['search', step]),
-        ...bst.remove(tree, 30).steps.map((step) => ['delete', step]),
+      const traces: Array<readonly [string, TreeStep]> = [
+        ...bst.insert(tree, 55).steps.map((step) => ['insert', step] as const),
+        ...bst.searchWithSteps(tree, 40).steps.map((step) => ['search', step] as const),
+        ...bst.remove(tree, 30).steps.map((step) => ['delete', step] as const),
       ];
       for (const [operation, step] of traces) {
         const trace = binaryCodeTrace(type, operation, step);
@@ -74,10 +99,10 @@ describe('tree code alignment', () => {
 
   it('resolves the implementation start of every helper it offers', () => {
     for (const [type] of BINARY) {
-      for (const helper of Object.keys(getTreeCode(String(type)))) {
+      for (const helper of Object.keys(getTreeCode(type))) {
         for (const lang of TREE_CODE_LANGUAGES) {
-          const source = getTreeImplementation(String(type), lang);
-          const start = getTreeImplementationLine(String(type), helper, lang);
+          const source = getTreeImplementation(type, lang);
+          const start = getTreeImplementationLine(type, helper, lang);
           expect(start, `${type}/${helper}/${lang}`).toBeGreaterThanOrEqual(0);
           expect(start).toBeLessThan(linesOf(source).length);
         }
@@ -86,29 +111,32 @@ describe('tree code alignment', () => {
   });
 
   it('maps every B-Tree and Trie trace onto a line inside its listing', () => {
-    const engines = {
-      btree: {
+    const bTreeInitial = bTree.createTree(3);
+    const trieInitial = trie.createTree();
+    const cases: Array<{ key: 'btree' | 'trie'; steps: Array<readonly [string, BTreeStep | TrieStep]> }> = [
+      {
         key: 'btree',
-        tree: bTree.createTree(3),
-        steps: (tree) => [
-          ...bTree.insert(tree, 10).steps.map((step) => ['insert', step]),
-          ...bTree.insert(bTree.insert(tree, 10).tree, 20).steps.map((step) => ['insert', step]),
+        steps: [
+          ...bTree.insert(bTreeInitial, 10).steps.map((step) => ['insert', step] as const),
+          ...bTree.insert(bTree.insert(bTreeInitial, 10).tree, 20).steps.map((step) => ['insert', step] as const),
         ],
       },
-      trie: {
+      {
         key: 'trie',
-        tree: trie.createTree(),
-        steps: (tree) => [
-          ...trie.insert(tree, 'car').steps.map((step) => ['insert', step]),
+        steps: [
+          ...trie.insert(trieInitial, 'car').steps.map((step) => ['insert', step] as const),
         ],
       },
-    };
+    ];
 
-    for (const { key, tree, steps } of Object.values(engines)) {
+    for (const { key, steps } of cases) {
       const bundle = ADVANCED_STRUCTURE_CODE[key];
-      for (const [, step] of steps(tree)) {
+      for (const [, step] of steps) {
         const functionKey = step.codeTrace?.functionKey;
         const stepId = step.codeTrace?.stepId;
+        expect(functionKey).toBeTruthy();
+        expect(stepId).toBeTruthy();
+        if (!functionKey || !stepId) continue;
         const helper = bundle.helpers[functionKey];
         expect(helper, `${key}/${stepId}: helper ${functionKey}`).toBeTruthy();
         for (const lang of TREE_CODE_LANGUAGES) {
@@ -136,7 +164,7 @@ describe('tree code alignment', () => {
       }
     }
 
-    for (const strategy of ['avl', 'red-black']) {
+    for (const strategy of ['avl', 'red-black'] as const) {
       const tree = intervalTree.fromArray([
         [40, 50], [20, 30], [60, 70], [10, 15], [25, 45], [5, 8],
       ], strategy);
@@ -147,6 +175,8 @@ describe('tree code alignment', () => {
       ];
 
       for (const step of steps) {
+        expect(step.codeTrace).toBeDefined();
+        if (!step.codeTrace) continue;
         const { functionKey, stepId } = step.codeTrace;
         const helper = bundle.helpers[functionKey];
         expect(helper, `${strategy}/${stepId}: ${functionKey}`).toBeTruthy();
@@ -160,9 +190,9 @@ describe('tree code alignment', () => {
   });
 
   it('executes the standalone JavaScript Interval Tree implementation', () => {
-    const IntervalTree = new Function(
+    const IntervalTree = (new Function(
       `${ADVANCED_STRUCTURE_CODE.interval.implementations.js}\nreturn IntervalTree;`,
-    )();
+    ) as () => new () => StandaloneIntervalTreeInstance)();
     const tree = new IntervalTree();
 
     expect(tree.insert(10, 20)).toBe(true);

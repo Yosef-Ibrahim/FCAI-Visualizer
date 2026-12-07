@@ -48,7 +48,7 @@ describe('Trie engine', () => {
     const result = insert(tree, 'hello');
 
     expect(result.inserted).toBe(false);
-    expect(result.steps.at(-1).kind).toBe('duplicate');
+    expect(result.steps.at(-1)?.kind).toBe('duplicate');
     expect(getSnapshot(result.tree)).toEqual(before);
   });
 
@@ -57,8 +57,8 @@ describe('Trie engine', () => {
 
     expect(result.steps[1].snapshot.nodes).toHaveLength(2);
     expect(result.steps[2].snapshot.nodes).toHaveLength(3);
-    expect(result.steps.at(-1).snapshot.nodes).toHaveLength(4);
-    expect(result.steps.at(-1).snapshot.nodes.at(-1).terminal).toBe(true);
+    expect(result.steps.at(-1)?.snapshot.nodes).toHaveLength(4);
+    expect(result.steps.at(-1)?.snapshot.nodes.at(-1)?.terminal).toBe(true);
   });
 
   it('treats text as case-sensitive Unicode code points', () => {
@@ -76,10 +76,10 @@ describe('Trie engine', () => {
     const second = insert(first.tree, 'abb');
     const third = insert(second.tree, 'abc');
 
-    expect(first.steps.at(-1).snapshot.alphabetSize).toBe(2);
-    expect(second.steps.at(-1).snapshot.alphabetSize).toBe(2);
-    expect(third.steps.at(-1).snapshot.alphabetSize).toBe(3);
-    expect(third.steps.at(-1).snapshot.alphabet).toEqual(['a', 'b', 'c']);
+    expect(first.steps.at(-1)?.snapshot.alphabetSize).toBe(2);
+    expect(second.steps.at(-1)?.snapshot.alphabetSize).toBe(2);
+    expect(third.steps.at(-1)?.snapshot.alphabetSize).toBe(3);
+    expect(third.steps.at(-1)?.snapshot.alphabet).toEqual(['a', 'b', 'c']);
   });
 
   it('traces successful searches and distinguishes a prefix from a complete word', () => {
@@ -99,9 +99,9 @@ describe('Trie engine', () => {
       'found',
     ]);
     expect(prefix.found).toBe(false);
-    expect(prefix.steps.at(-1).kind).toBe('notFound');
+    expect(prefix.steps.at(-1)?.kind).toBe('notFound');
     expect(missing.found).toBe(false);
-    expect(missing.steps.at(-1).kind).toBe('notFound');
+    expect(missing.steps.at(-1)?.kind).toBe('notFound');
     expect(search(tree, 'cart')).toBe(true);
   });
 
@@ -162,7 +162,7 @@ describe('Trie engine', () => {
     expect(getSnapshot(tree)).toEqual(snapshot);
     expect(words(result.tree)).toEqual(['car', 'cart']);
     expect(result.steps[0].snapshot.words).toEqual(['car']);
-    expect(result.steps.at(-1).snapshot.words).toEqual(['car', 'cart']);
+    expect(result.steps.at(-1)?.snapshot.words).toEqual(['car', 'cart']);
   });
 
   it('rejects empty words and strings containing whitespace', () => {
@@ -172,7 +172,7 @@ describe('Trie engine', () => {
       expect(() => insert(tree, word)).toThrow(/non-empty strings without whitespace/i);
       expect(() => search(tree, word)).toThrow(/non-empty strings without whitespace/i);
     }
-    expect(() => insert(tree, null)).toThrow(/non-empty strings without whitespace/i);
+    expect(() => insert(tree, null as unknown as string)).toThrow(/non-empty strings without whitespace/i);
     expect(startsWith(tree, '')).toBe(true);
   });
 });

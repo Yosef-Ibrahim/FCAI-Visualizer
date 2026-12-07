@@ -7,7 +7,7 @@ import {
 } from '../../../data/treeImplementations';
 import { lineRangeEnd, splitLines } from '../../../data/listingFragments';
 
-const ROTATION_HELPERS = Object.freeze({
+const ROTATION_HELPERS: Readonly<Record<string, string>> = Object.freeze({
   'rotate-left': 'rotateLeft',
   'rotate-right': 'rotateRight',
 });
@@ -16,13 +16,43 @@ const FIXUP_KINDS = new Set(['balance', 'imbalance', 'recolor', 'repair']);
 
 // The store/route type is 'red-black'; the legacy code layer is keyed on 'rbt'.
 // Map at this boundary instead of renaming the public type.
-const LEGACY_TYPES = Object.freeze({ 'red-black': 'rbt' });
+const LEGACY_TYPES: Readonly<Record<string, string>> = Object.freeze({ 'red-black': 'rbt' });
 
-export function legacyTreeType(type) {
+export interface BinaryCodeTraceResult {
+  helper: string;
+  semantic: string;
+}
+
+export interface TreeCodeViewOptions {
+  mode: string;
+  helper: string;
+  semantic: string;
+}
+
+export interface TreeCodeViewResult {
+  source: string;
+  activeLine: number;
+}
+
+interface TreeCodeHelperEntry {
+  js: string[];
+  python?: string[];
+  cpp?: string[];
+  java?: string[];
+  csharp?: string[];
+  semantic?: Record<string, Record<string, number>>;
+  [key: string]: unknown;
+}
+
+export function legacyTreeType(type: string): string {
   return LEGACY_TYPES[type] ?? type;
 }
 
-export function binaryCodeTrace(type, operation, step) {
+export function binaryCodeTrace(
+  type: string,
+  operation: string,
+  step: { kind?: string } | null | undefined,
+): BinaryCodeTraceResult {
   const legacy = legacyTreeType(type);
   const kind = step?.kind ?? '';
   if (ROTATION_HELPERS[kind]) {
@@ -73,9 +103,13 @@ export function binaryCodeTrace(type, operation, step) {
   return { helper: 'insert', semantic: 'compare' };
 }
 
-export function treeCodeView(type, lang, { mode, helper, semantic }) {
+export function treeCodeView(
+  type: string,
+  lang: string,
+  { mode, helper, semantic }: TreeCodeViewOptions,
+): TreeCodeViewResult {
   const legacy = legacyTreeType(type);
-  const tree = getTreeCode(legacy);
+  const tree = getTreeCode(legacy) as Record<string, TreeCodeHelperEntry | undefined>;
   const selected = tree[helper] ?? tree.insert;
   const offset = getTreeCodeLine(selected, semantic, lang);
   if (mode === 'implementation') {
@@ -86,12 +120,14 @@ export function treeCodeView(type, lang, { mode, helper, semantic }) {
     const end = lineRangeEnd(lines, start, lang);
     return { source, activeLine: Math.min(start + offset, end) };
   }
+  const langLines = selected?.[lang];
+  const lines = Array.isArray(langLines) ? (langLines as string[]) : (selected?.js ?? []);
   return {
-    source: (selected[lang] ?? selected.js).join('\n'),
+    source: lines.join('\n'),
     activeLine: offset,
   };
 }
 
-export function helperOptions(type) {
+export function helperOptions(type: string): string[] {
   return Object.keys(getTreeCode(legacyTreeType(type)));
 }

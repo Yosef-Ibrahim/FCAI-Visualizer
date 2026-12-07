@@ -35,7 +35,7 @@ export const TX_TYPE_TABS_CLASS = [
   'max-[640px]:w-full max-[640px]:rounded-sm',
 ].join(' ');
 
-export function txTypeTabClass(active) {
+export function txTypeTabClass(active: boolean): string {
   return [
     'cursor-pointer rounded-[999px] [border:none] px-[13px] py-[7px]',
     'text-[13px] font-semibold',
@@ -48,7 +48,7 @@ export function txTypeTabClass(active) {
 
 /* ── Body grid ──────────────────────────────────────────────────────────── */
 
-export function txBodyClass(hasCode) {
+export function txBodyClass(hasCode: boolean): string {
   return [
     'grid [align-items:start] gap-4',
     hasCode
@@ -75,7 +75,7 @@ export const TX_RAIL_LABEL_CLASS =
 export const TX_SEGMENTED_CLASS =
   'flex flex-wrap gap-1 rounded-sm border border-border bg-surface-2 p-1';
 
-export function txSegBtnClass(active) {
+export function txSegBtnClass(active: boolean): string {
   return [
     'inline-flex flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-[7px]',
     '[border:none] px-2 py-[7px] text-[12.5px] font-semibold',
@@ -85,7 +85,7 @@ export function txSegBtnClass(active) {
   ].join(' ');
 }
 
-export function txInputClass(hasError) {
+export function txInputClass(hasError: boolean): string {
   return [
     'w-full resize-y rounded-sm border px-[11px] py-[9px]',
     'bg-[var(--input-bg)] text-foreground [font:500_13.5px_var(--font-mono)]',
@@ -98,7 +98,7 @@ export const TX_HELP_CLASS = 'text-[11.5px] leading-[1.5] text-text-subtle';
 export const TX_NOTICE_CLASS = 'text-[12px] font-semibold text-destructive-text';
 export const TX_FORM_ACTIONS_CLASS = 'mt-0.5 flex flex-wrap gap-1.5';
 
-export function txBtnClass({ primary = false, ghost = false } = {}) {
+export function txBtnClass({ primary = false, ghost = false }: { primary?: boolean; ghost?: boolean } = {}): string {
   const skin = primary
     ? [
       '[border-color:var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]',
@@ -209,7 +209,7 @@ export const TX_CODE_LINES_CLASS = [
   '[font:500_12px/1.7_var(--font-mono)]',
 ].join(' ');
 
-export function txCodeLineClass(active) {
+export function txCodeLineClass(active: boolean): string {
   const base = active
     ? 'text-foreground [border-inline-start:3px_solid_var(--accent)] ps-[9px] pe-3'
     : 'text-text-muted px-3';
@@ -235,7 +235,7 @@ const EDGE_BASE = [
   'stroke-[color-mix(in_srgb,var(--text-muted)_55%,transparent)] stroke-2',
 ].join(' ');
 
-export function txEdgeClass({ isPath = false, isActive = false } = {}) {
+export function txEdgeClass({ isPath = false, isActive = false }: { isPath?: boolean; isActive?: boolean } = {}): string {
   if (isActive) return 'stroke-[var(--accent)] stroke-[3.5]';
   if (isPath) return 'stroke-[color-mix(in_srgb,var(--accent)_70%,var(--text-muted))] stroke-[3]';
   return EDGE_BASE;
@@ -247,9 +247,14 @@ const CIRCLE_SKIN = [
   '[transition:fill_var(--transition-speed),stroke_var(--transition-speed)]',
 ].join(' ');
 
+interface BinaryNodeVisualOptions {
+  flags?: string[];
+  red?: boolean;
+}
+
 /** Same cascade as the old `.tx-node.* circle` rules, resolved in JS. */
-function binaryNodeVisual({ flags = [], red = false } = {}) {
-  const has = (name) => flags.includes(name);
+function binaryNodeVisual({ flags = [], red = false }: BinaryNodeVisualOptions = {}) {
+  const has = (name: string) => flags.includes(name);
   let fill = 'fill-surface';
   let stroke = 'stroke-[color-mix(in_srgb,var(--accent)_52%,var(--border))]';
   let width = 'stroke-2';
@@ -280,14 +285,18 @@ function binaryNodeVisual({ flags = [], red = false } = {}) {
   return { fill, stroke, width };
 }
 
-export function txBinaryCircleClass(options = {}) {
+export function txBinaryCircleClass(options: BinaryNodeVisualOptions = {}): string {
   const { fill, stroke, width } = binaryNodeVisual(options);
   return `${CIRCLE_SKIN} ${fill} ${stroke} ${width}`;
 }
 
 /** Trie nodes reuse the binary skin with their own two overrides. */
-export function txTrieCircleClass({ isPath = false, isTerminal = false, isCurrent = false } = {}) {
-  const flags = [];
+export function txTrieCircleClass({
+  isPath = false,
+  isTerminal = false,
+  isCurrent = false,
+}: { isPath?: boolean; isTerminal?: boolean; isCurrent?: boolean } = {}): string {
+  const flags: string[] = [];
   if (isPath) flags.push('is-path');
   if (isCurrent) flags.push('is-current');
   const visual = binaryNodeVisual({ flags });
@@ -303,8 +312,8 @@ const INTERVAL_SKIN = [
   '[transition:fill_var(--transition-speed),stroke_var(--transition-speed)]',
 ].join(' ');
 
-export function txIntervalRectClass({ flags = [], red = false } = {}) {
-  const has = (name) => flags.includes(name);
+export function txIntervalRectClass({ flags = [], red = false }: BinaryNodeVisualOptions = {}): string {
+  const has = (name: string) => flags.includes(name);
   let fill = 'fill-surface';
   let stroke = 'stroke-[color-mix(in_srgb,var(--accent)_48%,var(--border))]';
   let width = 'stroke-2';
@@ -342,13 +351,13 @@ export const TX_BNODE_RECT_BASE = [
   '[transition:fill_var(--transition-speed),stroke_var(--transition-speed)]',
 ].join(' ');
 
-export function txBNodeRectClass(isCurrent) {
+export function txBNodeRectClass(isCurrent: boolean): string {
   return isCurrent
     ? 'fill-[color-mix(in_srgb,var(--accent)_16%,var(--surface))] stroke-[var(--accent)] stroke-[3]'
     : TX_BNODE_RECT_BASE;
 }
 
-export function txBKeyClass(active) {
+export function txBKeyClass(active: boolean): string {
   const fill = active ? 'fill-[var(--accent)]' : 'fill-[var(--text)]';
   return [
     fill,

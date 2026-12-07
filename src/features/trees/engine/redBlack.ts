@@ -10,6 +10,15 @@ import {
   snapshotNode,
   validateRedBlackTree,
 } from './common';
+import type {
+  BinaryTree,
+  BinaryTreeNode,
+  RbColor,
+  RedBlackValidationResult,
+  TreeStep,
+  TreeStepInput,
+  TreeStepRoles,
+} from './common';
 import { validateValue } from './bst';
 
 export { breadthFirst, inOrder, postOrder, preOrder } from './common';
@@ -17,40 +26,82 @@ export { createTree } from './common';
 export { binarySearchWithSteps as searchWithSteps } from './common';
 export { predecessorWithSteps, successorWithSteps } from './common';
 
-function colorOf(node) {
-  return node ? node.color : BLACK;
+export interface RedBlackInsertResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  inserted: boolean;
 }
 
-interface RBNodeLike { value: number; left?: RBNodeLike | null; right?: RBNodeLike | null; color?: string; parent?: RBNodeLike | null; [key: string]: unknown }
-function roleValues({ current, parent, grandparent, uncle, sibling, nearChild, farChild }: { current?: RBNodeLike | null; parent?: RBNodeLike | null; grandparent?: RBNodeLike | null; uncle?: RBNodeLike | null; sibling?: RBNodeLike | null; nearChild?: RBNodeLike | null; farChild?: RBNodeLike | null }) {
-  return Object.fromEntries(
-    Object.entries({ current, parent, grandparent, uncle, sibling, nearChild, farChild })
-      .map(([role, node]) => [role, node ? node.value : null]),
-  );
+export interface RedBlackRemoveResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  deleted: boolean;
 }
 
-function copy(tree) {
+export interface RedBlackInspectResult {
+  root: BinaryTreeNode | null;
+  count: number;
+  height: number;
+  validation: RedBlackValidationResult;
+}
+
+function colorOf(node: BinaryTreeNode | null | undefined): RbColor {
+  return node?.color ?? BLACK;
+}
+
+interface RoleNodes {
+  current?: BinaryTreeNode | null;
+  parent?: BinaryTreeNode | null;
+  grandparent?: BinaryTreeNode | null;
+  uncle?: BinaryTreeNode | null;
+  sibling?: BinaryTreeNode | null;
+  nearChild?: BinaryTreeNode | null;
+  farChild?: BinaryTreeNode | null;
+}
+
+function roleValues({
+  current,
+  parent,
+  grandparent,
+  uncle,
+  sibling,
+  nearChild,
+  farChild,
+}: RoleNodes): TreeStepRoles {
+  return {
+    current: current ? current.value : null,
+    parent: parent ? parent.value : null,
+    grandparent: grandparent ? grandparent.value : null,
+    uncle: uncle ? uncle.value : null,
+    sibling: sibling ? sibling.value : null,
+    nearChild: nearChild ? nearChild.value : null,
+    farChild: farChild ? farChild.value : null,
+  };
+}
+
+function copy(tree: BinaryTree): BinaryTreeNode | null {
   return cloneTree(tree, true).root;
 }
 
-export function fromArray(values) {
-  return values.reduce((tree, value) => {
+export function fromArray(values: number[]): BinaryTree {
+  return values.reduce<BinaryTree>((tree, value) => {
     const result = insert(tree, value);
     return result.inserted ? result.tree : tree;
   }, { root: null });
 }
 
-export function validateProperties(tree) {
+export function validateProperties(tree: BinaryTree): RedBlackValidationResult {
   return validateRedBlackTree(tree.root);
 }
 
-export function insert(tree, value) {
+export function insert(tree: BinaryTree, value: number): RedBlackInsertResult {
   validateValue(value);
-  const target = { root: copy(tree) };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, fields, target.root);
-  const rotateLeft = (x) => {
+  const target: BinaryTree = { root: copy(tree) };
+  const steps: TreeStep[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
+  const rotateLeft = (x: BinaryTreeNode): void => {
     const y = x.right;
+    if (!y) return;
     x.right = y.left;
     if (y.left) y.left.parent = x;
     y.parent = x.parent;
@@ -60,8 +111,9 @@ export function insert(tree, value) {
     y.left = x;
     x.parent = y;
   };
-  const rotateRight = (x) => {
+  const rotateRight = (x: BinaryTreeNode): void => {
     const y = x.left;
+    if (!y) return;
     x.left = y.right;
     if (y.right) y.right.parent = x;
     y.parent = x.parent;
@@ -82,8 +134,8 @@ export function insert(tree, value) {
     roles: { current: null },
   });
 
-  let parent = null;
-  let current = target.root;
+  let parent: BinaryTreeNode | null = null;
+  let current: BinaryTreeNode | null = target.root;
   while (current) {
     parent = current;
     emit({
@@ -111,7 +163,7 @@ export function insert(tree, value) {
     current = value < current.value ? current.left : current.right;
   }
 
-  const node = { value, left: null, right: null, color: RED, parent };
+  const node: BinaryTreeNode = { value, left: null, right: null, color: RED, parent };
   if (!parent) target.root = node;
   else if (value < parent.value) parent.left = node;
   else parent.right = node;
@@ -128,10 +180,11 @@ export function insert(tree, value) {
   });
 
   // Insert fixup
-  let fixCurrent = node;
+  let fixCurrent: BinaryTreeNode = node;
   while (fixCurrent.parent && fixCurrent.parent.color === RED) {
     const fixParent = fixCurrent.parent;
     const grandparent = fixParent.parent;
+    if (!grandparent) break;
 
     if (fixParent === grandparent.left) {
       const uncle = grandparent.right;
@@ -146,7 +199,7 @@ export function insert(tree, value) {
         property: 4,
       });
 
-      if (colorOf(uncle) === RED) {
+      if (uncle && colorOf(uncle) === RED) {
         fixParent.color = BLACK;
         uncle.color = BLACK;
         grandparent.color = RED;
@@ -165,30 +218,39 @@ export function insert(tree, value) {
         if (fixCurrent === fixParent.right) {
           fixCurrent = fixParent;
           rotateLeft(fixCurrent);
-          emit({
-            kind: 'rotate-left',
-            operation: 'Left rotation (inner case)',
-            explanation: `This is a left-right insertion. Rotate left at ${fixCurrent.value} to convert it into the left-left case.`,
-            msgKey: 'trees:steps.rbtRotateLeftInner',
-            msgParams: { value: fixCurrent.value, parent: fixCurrent.parent.value },
-            involved: [fixCurrent.value, fixCurrent.parent.value],
-            roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent }),
-          });
+          const rotatedParent = fixCurrent.parent;
+          if (rotatedParent) {
+            emit({
+              kind: 'rotate-left',
+              operation: 'Left rotation (inner case)',
+              explanation: `This is a left-right insertion. Rotate left at ${fixCurrent.value} to convert it into the left-left case.`,
+              msgKey: 'trees:steps.rbtRotateLeftInner',
+              msgParams: { value: fixCurrent.value, parent: rotatedParent.value },
+              involved: [fixCurrent.value, rotatedParent.value],
+              roles: roleValues({ current: fixCurrent, parent: rotatedParent, grandparent }),
+            });
+          }
         }
 
-        fixCurrent.parent.color = BLACK;
-        fixCurrent.parent.parent.color = RED;
-        const pivot = fixCurrent.parent.parent;
-        rotateRight(pivot);
-        emit({
-          kind: 'rotate-right',
-          operation: 'Right rotation (outer case)',
-          explanation: `Rotate right at ${pivot.value}. This restores balance while preserving the binary-search-tree order.`,
-          msgKey: 'trees:steps.rbtRotateRightOuter',
-          msgParams: { value: pivot.value, parent: pivot.parent.value },
-          involved: [pivot.value, pivot.parent.value],
-          roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent: pivot }),
-        });
+        const nextParent = fixCurrent.parent;
+        const pivot = nextParent?.parent;
+        if (nextParent && pivot) {
+          nextParent.color = BLACK;
+          pivot.color = RED;
+          rotateRight(pivot);
+          const pivotParent = pivot.parent;
+          if (pivotParent) {
+            emit({
+              kind: 'rotate-right',
+              operation: 'Right rotation (outer case)',
+              explanation: `Rotate right at ${pivot.value}. This restores balance while preserving the binary-search-tree order.`,
+              msgKey: 'trees:steps.rbtRotateRightOuter',
+              msgParams: { value: pivot.value, parent: pivotParent.value },
+              involved: [pivot.value, pivotParent.value],
+              roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent: pivot }),
+            });
+          }
+        }
       }
     } else {
       const uncle = grandparent.left;
@@ -203,7 +265,7 @@ export function insert(tree, value) {
         property: 4,
       });
 
-      if (colorOf(uncle) === RED) {
+      if (uncle && colorOf(uncle) === RED) {
         fixParent.color = BLACK;
         uncle.color = BLACK;
         grandparent.color = RED;
@@ -222,30 +284,39 @@ export function insert(tree, value) {
         if (fixCurrent === fixParent.left) {
           fixCurrent = fixParent;
           rotateRight(fixCurrent);
-          emit({
-            kind: 'rotate-right',
-            operation: 'Right rotation (inner case)',
-            explanation: `This is a right-left insertion. Rotate right at ${fixCurrent.value} to convert it into the right-right case.`,
-            msgKey: 'trees:steps.rbtRotateRightInner',
-            msgParams: { value: fixCurrent.value, parent: fixCurrent.parent.value },
-            involved: [fixCurrent.value, fixCurrent.parent.value],
-            roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent }),
-          });
+          const rotatedParent = fixCurrent.parent;
+          if (rotatedParent) {
+            emit({
+              kind: 'rotate-right',
+              operation: 'Right rotation (inner case)',
+              explanation: `This is a right-left insertion. Rotate right at ${fixCurrent.value} to convert it into the right-right case.`,
+              msgKey: 'trees:steps.rbtRotateRightInner',
+              msgParams: { value: fixCurrent.value, parent: rotatedParent.value },
+              involved: [fixCurrent.value, rotatedParent.value],
+              roles: roleValues({ current: fixCurrent, parent: rotatedParent, grandparent }),
+            });
+          }
         }
 
-        fixCurrent.parent.color = BLACK;
-        fixCurrent.parent.parent.color = RED;
-        const pivot = fixCurrent.parent.parent;
-        rotateLeft(pivot);
-        emit({
-          kind: 'rotate-left',
-          operation: 'Left rotation (outer case)',
-          explanation: `Rotate left at ${pivot.value}. This restores balance while preserving the binary-search-tree order.`,
-          msgKey: 'trees:steps.rbtRotateLeftOuter',
-          msgParams: { value: pivot.value, parent: pivot.parent.value },
-          involved: [pivot.value, pivot.parent.value],
-          roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent: pivot }),
-        });
+        const nextParent = fixCurrent.parent;
+        const pivot = nextParent?.parent;
+        if (nextParent && pivot) {
+          nextParent.color = BLACK;
+          pivot.color = RED;
+          rotateLeft(pivot);
+          const pivotParent = pivot.parent;
+          if (pivotParent) {
+            emit({
+              kind: 'rotate-left',
+              operation: 'Left rotation (outer case)',
+              explanation: `Rotate left at ${pivot.value}. This restores balance while preserving the binary-search-tree order.`,
+              msgKey: 'trees:steps.rbtRotateLeftOuter',
+              msgParams: { value: pivot.value, parent: pivotParent.value },
+              involved: [pivot.value, pivotParent.value],
+              roles: roleValues({ current: fixCurrent, parent: fixCurrent.parent, grandparent: pivot }),
+            });
+          }
+        }
       }
     }
   }
@@ -281,19 +352,20 @@ export function insert(tree, value) {
   return { tree: { root: snapshotNode(target.root) }, steps, inserted: true };
 }
 
-function minimum(node) {
+function minimum(node: BinaryTreeNode): BinaryTreeNode {
   let current = node;
   while (current.left) current = current.left;
   return current;
 }
 
-export function remove(tree, value) {
+export function remove(tree: BinaryTree, value: number): RedBlackRemoveResult {
   validateValue(value);
-  const target = { root: copy(tree) };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, fields, target.root);
-  const rotateLeft = (x) => {
+  const target: BinaryTree = { root: copy(tree) };
+  const steps: TreeStep[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
+  const rotateLeft = (x: BinaryTreeNode): void => {
     const y = x.right;
+    if (!y) return;
     x.right = y.left;
     if (y.left) y.left.parent = x;
     y.parent = x.parent;
@@ -303,8 +375,9 @@ export function remove(tree, value) {
     y.left = x;
     x.parent = y;
   };
-  const rotateRight = (x) => {
+  const rotateRight = (x: BinaryTreeNode): void => {
     const y = x.left;
+    if (!y) return;
     x.left = y.right;
     if (y.right) y.right.parent = x;
     y.parent = x.parent;
@@ -314,7 +387,7 @@ export function remove(tree, value) {
     y.right = x;
     x.parent = y;
   };
-  const transplant = (oldNode, newNode) => {
+  const transplant = (oldNode: BinaryTreeNode, newNode: BinaryTreeNode | null): void => {
     if (!oldNode.parent) target.root = newNode;
     else if (oldNode === oldNode.parent.left) oldNode.parent.left = newNode;
     else oldNode.parent.right = newNode;
@@ -368,24 +441,24 @@ export function remove(tree, value) {
     roles: { current: value, target: value },
   });
 
-  let moved = targetNode;
-  let removedColor = moved.color;
-  let fixNode;
-  let fixParent;
+  let moved: BinaryTreeNode = targetNode;
+  let removedColor: RbColor = colorOf(moved);
+  let fixNode: BinaryTreeNode | null;
+  let fixParent: BinaryTreeNode | null;
 
   if (!targetNode.left) {
     fixNode = targetNode.right;
-    fixParent = targetNode.parent;
+    fixParent = targetNode.parent ?? null;
     transplant(targetNode, targetNode.right);
-    if (fixNode) fixParent = fixNode.parent;
+    if (fixNode) fixParent = fixNode.parent ?? null;
   } else if (!targetNode.right) {
     fixNode = targetNode.left;
-    fixParent = targetNode.parent;
+    fixParent = targetNode.parent ?? null;
     transplant(targetNode, targetNode.left);
-    if (fixNode) fixParent = fixNode.parent;
+    if (fixNode) fixParent = fixNode.parent ?? null;
   } else {
     moved = minimum(targetNode.right);
-    removedColor = moved.color;
+    removedColor = colorOf(moved);
     fixNode = moved.right;
     emit({
       kind: 'successor',
@@ -400,14 +473,14 @@ export function remove(tree, value) {
       fixParent = moved;
       if (fixNode) fixNode.parent = moved;
     } else {
-      fixParent = moved.parent;
+      fixParent = moved.parent ?? null;
       transplant(moved, moved.right);
       moved.right = targetNode.right;
-      moved.right.parent = moved;
+      if (moved.right) moved.right.parent = moved;
     }
     transplant(targetNode, moved);
     moved.left = targetNode.left;
-    moved.left.parent = moved;
+    if (moved.left) moved.left.parent = moved;
     moved.color = targetNode.color;
   }
 
@@ -429,20 +502,20 @@ export function remove(tree, value) {
       explanation: 'A black node was removed. Repair any extra blackness so every path to a NIL leaf still has the same number of black nodes.',
       msgKey: 'trees:steps.rbtBeginRepair',
       msgParams: { value },
-      involved: [fixParent ? fixParent.value : null].filter((item) => item !== null),
+      involved: fixParent ? [fixParent.value] : [],
       roles: { current: fixNode ? fixNode.value : null, parent: fixParent ? fixParent.value : null },
       property: 5,
     });
 
-    let current = fixNode;
-    let currentParent = fixParent;
+    let current: BinaryTreeNode | null = fixNode;
+    let currentParent: BinaryTreeNode | null = fixParent;
 
     while (current !== target.root && colorOf(current) === BLACK) {
       if (!currentParent) break;
 
       if (current === currentParent.left) {
         let sibling = currentParent.right;
-        if (colorOf(sibling) === RED) {
+        if (sibling && colorOf(sibling) === RED) {
           emit({
             kind: 'repair',
             operation: 'Deletion fix: red sibling',
@@ -455,15 +528,17 @@ export function remove(tree, value) {
           sibling.color = BLACK;
           currentParent.color = RED;
           rotateLeft(currentParent);
-          emit({
-            kind: 'rotate-left',
-            operation: 'Left rotation at parent',
-            explanation: `Rotate left at ${currentParent.value}; continue the repair with the new sibling.`,
-            msgKey: 'trees:steps.rbtFixRotate',
-            msgParams: { value: currentParent.value },
-            involved: [currentParent.value, currentParent.parent.value],
-            roles: roleValues({ current, parent: currentParent, sibling: currentParent.right }),
-          });
+          if (currentParent.parent) {
+            emit({
+              kind: 'rotate-left',
+              operation: 'Left rotation at parent',
+              explanation: `Rotate left at ${currentParent.value}; continue the repair with the new sibling.`,
+              msgKey: 'trees:steps.rbtFixRotate',
+              msgParams: { value: currentParent.value },
+              involved: [currentParent.value, currentParent.parent.value],
+              roles: roleValues({ current, parent: currentParent, sibling: currentParent.right }),
+            });
+          }
           sibling = currentParent.right;
         }
 
@@ -483,9 +558,9 @@ export function remove(tree, value) {
           });
           if (sibling) sibling.color = RED;
           current = currentParent;
-          currentParent = current.parent;
-        } else {
-          if (colorOf(sibling ? sibling.right : null) === BLACK) {
+          currentParent = current.parent ?? null;
+        } else if (sibling) {
+          if (colorOf(sibling.right) === BLACK && sibling.left) {
             emit({
               kind: 'repair',
               operation: 'Deletion fix: red near child',
@@ -499,45 +574,51 @@ export function remove(tree, value) {
             sibling.color = RED;
             rotateRight(sibling);
             sibling = currentParent.right;
-            emit({
-              kind: 'rotate-right',
-              operation: 'Right rotation at sibling',
-              explanation: 'The near-child case is now converted to the far-child case.',
-              msgKey: 'trees:steps.rbtFixRotateSibling',
-              msgParams: { value: sibling.parent.value },
-              involved: [sibling.parent.value, sibling.value],
-              roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.left, farChild: sibling.right }),
-            });
+            if (sibling && sibling.parent) {
+              emit({
+                kind: 'rotate-right',
+                operation: 'Right rotation at sibling',
+                explanation: 'The near-child case is now converted to the far-child case.',
+                msgKey: 'trees:steps.rbtFixRotateSibling',
+                msgParams: { value: sibling.parent.value },
+                involved: [sibling.parent.value, sibling.value],
+                roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.left, farChild: sibling.right }),
+              });
+            }
           }
 
-          emit({
-            kind: 'repair',
-            operation: 'Deletion fix: red far child',
-            explanation: "The sibling has a red far child. Copy the parent's color to the sibling, blacken the parent and far child, then rotate to restore black height.",
-            msgKey: 'trees:steps.rbtFixRedFar',
-            msgParams: { parent: currentParent.value, sibling: sibling.value },
-            involved: [currentParent.value, sibling.value, ...(sibling.right ? [sibling.right.value] : [])],
-            roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.left, farChild: sibling.right }),
-          });
-          sibling.color = currentParent.color;
-          currentParent.color = BLACK;
-          if (sibling.right) sibling.right.color = BLACK;
-          rotateLeft(currentParent);
-          emit({
-            kind: 'rotate-left',
-            operation: 'Left rotation completes deletion repair',
-            explanation: 'The rotation redistributes the black height. The extra blackness is resolved.',
-            msgKey: 'trees:steps.rbtFixRotationComplete',
-            msgParams: { value: currentParent.value },
-            involved: [currentParent.value, currentParent.parent.value],
-            roles: roleValues({ current: currentParent.parent, parent: currentParent, sibling }),
-          });
+          if (sibling) {
+            emit({
+              kind: 'repair',
+              operation: 'Deletion fix: red far child',
+              explanation: "The sibling has a red far child. Copy the parent's color to the sibling, blacken the parent and far child, then rotate to restore black height.",
+              msgKey: 'trees:steps.rbtFixRedFar',
+              msgParams: { parent: currentParent.value, sibling: sibling.value },
+              involved: [currentParent.value, sibling.value, ...(sibling.right ? [sibling.right.value] : [])],
+              roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.left, farChild: sibling.right }),
+            });
+            sibling.color = currentParent.color;
+            currentParent.color = BLACK;
+            if (sibling.right) sibling.right.color = BLACK;
+            rotateLeft(currentParent);
+            if (currentParent.parent) {
+              emit({
+                kind: 'rotate-left',
+                operation: 'Left rotation completes deletion repair',
+                explanation: 'The rotation redistributes the black height. The extra blackness is resolved.',
+                msgKey: 'trees:steps.rbtFixRotationComplete',
+                msgParams: { value: currentParent.value },
+                involved: [currentParent.value, currentParent.parent.value],
+                roles: roleValues({ current: currentParent.parent, parent: currentParent, sibling }),
+              });
+            }
+          }
           current = target.root;
           currentParent = null;
         }
       } else {
         let sibling = currentParent.left;
-        if (colorOf(sibling) === RED) {
+        if (sibling && colorOf(sibling) === RED) {
           emit({
             kind: 'repair',
             operation: 'Deletion fix: red sibling (mirror)',
@@ -550,15 +631,17 @@ export function remove(tree, value) {
           sibling.color = BLACK;
           currentParent.color = RED;
           rotateRight(currentParent);
-          emit({
-            kind: 'rotate-right',
-            operation: 'Right rotation at parent',
-            explanation: `Rotate right at ${currentParent.value}; continue the repair with the new sibling.`,
-            msgKey: 'trees:steps.rbtFixRotateMirror',
-            msgParams: { value: currentParent.value },
-            involved: [currentParent.value, currentParent.parent.value],
-            roles: roleValues({ current, parent: currentParent, sibling: currentParent.left }),
-          });
+          if (currentParent.parent) {
+            emit({
+              kind: 'rotate-right',
+              operation: 'Right rotation at parent',
+              explanation: `Rotate right at ${currentParent.value}; continue the repair with the new sibling.`,
+              msgKey: 'trees:steps.rbtFixRotateMirror',
+              msgParams: { value: currentParent.value },
+              involved: [currentParent.value, currentParent.parent.value],
+              roles: roleValues({ current, parent: currentParent, sibling: currentParent.left }),
+            });
+          }
           sibling = currentParent.left;
         }
 
@@ -578,9 +661,9 @@ export function remove(tree, value) {
           });
           if (sibling) sibling.color = RED;
           current = currentParent;
-          currentParent = current.parent;
-        } else {
-          if (colorOf(sibling ? sibling.left : null) === BLACK) {
+          currentParent = current.parent ?? null;
+        } else if (sibling) {
+          if (colorOf(sibling.left) === BLACK && sibling.right) {
             emit({
               kind: 'repair',
               operation: 'Deletion fix: red near child (mirror)',
@@ -594,39 +677,45 @@ export function remove(tree, value) {
             sibling.color = RED;
             rotateLeft(sibling);
             sibling = currentParent.left;
-            emit({
-              kind: 'rotate-left',
-              operation: 'Left rotation at sibling',
-              explanation: 'The mirrored near-child case is now converted to the far-child case.',
-              msgKey: 'trees:steps.rbtFixRotateSiblingMirror',
-              msgParams: { value: sibling.parent.value },
-              involved: [sibling.parent.value, sibling.value],
-              roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.right, farChild: sibling.left }),
-            });
+            if (sibling && sibling.parent) {
+              emit({
+                kind: 'rotate-left',
+                operation: 'Left rotation at sibling',
+                explanation: 'The mirrored near-child case is now converted to the far-child case.',
+                msgKey: 'trees:steps.rbtFixRotateSiblingMirror',
+                msgParams: { value: sibling.parent.value },
+                involved: [sibling.parent.value, sibling.value],
+                roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.right, farChild: sibling.left }),
+              });
+            }
           }
 
-          emit({
-            kind: 'repair',
-            operation: 'Deletion fix: red far child (mirror)',
-            explanation: "The sibling has a red far child. Copy the parent's color to the sibling, blacken the parent and far child, then rotate to restore black height.",
-            msgKey: 'trees:steps.rbtFixRedFarMirror',
-            msgParams: { parent: currentParent.value, sibling: sibling.value },
-            involved: [currentParent.value, sibling.value, ...(sibling.left ? [sibling.left.value] : [])],
-            roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.right, farChild: sibling.left }),
-          });
-          sibling.color = currentParent.color;
-          currentParent.color = BLACK;
-          if (sibling.left) sibling.left.color = BLACK;
-          rotateRight(currentParent);
-          emit({
-            kind: 'rotate-right',
-            operation: 'Right rotation completes deletion repair',
-            explanation: 'The mirrored rotation redistributes the black height. The extra blackness is resolved.',
-            msgKey: 'trees:steps.rbtFixRotationCompleteMirror',
-            msgParams: { value: currentParent.value },
-            involved: [currentParent.value, currentParent.parent.value],
-            roles: roleValues({ current: currentParent.parent, parent: currentParent, sibling }),
-          });
+          if (sibling) {
+            emit({
+              kind: 'repair',
+              operation: 'Deletion fix: red far child (mirror)',
+              explanation: "The sibling has a red far child. Copy the parent's color to the sibling, blacken the parent and far child, then rotate to restore black height.",
+              msgKey: 'trees:steps.rbtFixRedFarMirror',
+              msgParams: { parent: currentParent.value, sibling: sibling.value },
+              involved: [currentParent.value, sibling.value, ...(sibling.left ? [sibling.left.value] : [])],
+              roles: roleValues({ current, parent: currentParent, sibling, nearChild: sibling.right, farChild: sibling.left }),
+            });
+            sibling.color = currentParent.color;
+            currentParent.color = BLACK;
+            if (sibling.left) sibling.left.color = BLACK;
+            rotateRight(currentParent);
+            if (currentParent.parent) {
+              emit({
+                kind: 'rotate-right',
+                operation: 'Right rotation completes deletion repair',
+                explanation: 'The mirrored rotation redistributes the black height. The extra blackness is resolved.',
+                msgKey: 'trees:steps.rbtFixRotationCompleteMirror',
+                msgParams: { value: currentParent.value },
+                involved: [currentParent.value, currentParent.parent.value],
+                roles: roleValues({ current: currentParent.parent, parent: currentParent, sibling }),
+              });
+            }
+          }
           current = target.root;
           currentParent = null;
         }
@@ -670,7 +759,7 @@ export function remove(tree, value) {
   return { tree: { root: snapshotNode(target.root) }, steps, deleted: true };
 }
 
-export function search(tree, value) {
+export function search(tree: BinaryTree, value: number): BinaryTreeNode | null {
   validateValue(value);
   let current = tree.root;
   while (current) {
@@ -680,7 +769,7 @@ export function search(tree, value) {
   return null;
 }
 
-export function inspect(tree) {
+export function inspect(tree: BinaryTree): RedBlackInspectResult {
   return {
     root: snapshotNode(tree.root),
     count: countNodes(tree.root),
@@ -689,6 +778,6 @@ export function inspect(tree) {
   };
 }
 
-function treeHeightSafe(node) {
+function treeHeightSafe(node: BinaryTreeNode | null): number {
   return node ? 1 + Math.max(treeHeightSafe(node.left), treeHeightSafe(node.right)) : 0;
 }

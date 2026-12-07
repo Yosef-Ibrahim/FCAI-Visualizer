@@ -40,7 +40,7 @@ describe.each(INTERVAL_STRATEGIES)('%s interval tree', (strategy) => {
     const sharedStart = insert(tree, { start: 2, end: 8 }, strategy);
 
     expect(duplicate.inserted).toBe(false);
-    expect(duplicate.steps.at(-1).kind).toBe('duplicate');
+    expect(duplicate.steps.at(-1)?.kind).toBe('duplicate');
     expect(inOrder(sharedStart.tree)).toEqual([
       { start: 2, end: 5 },
       { start: 2, end: 8 },

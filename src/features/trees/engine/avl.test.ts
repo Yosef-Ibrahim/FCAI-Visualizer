@@ -9,8 +9,9 @@ import {
   search,
 } from './avl';
 import { countNodes, treeHeight, validateAvlTree } from './common';
+import type { BinaryTree, TreeStep } from './common';
 
-const balanceFactorsOf = (tree) => inOrder(tree.root).map((value) => balanceFactor(tree, value));
+const balanceFactorsOf = (tree: BinaryTree) => inOrder(tree.root).map((value) => balanceFactor(tree, value));
 
 describe('AVL engine', () => {
   it('starts empty', () => {
@@ -31,10 +32,10 @@ describe('AVL engine', () => {
 
   it('uses height zero for leaves and does not rotate a balanced first insertion', () => {
     const first = insert(createTree(), 10);
-    expect(first.tree.root.height).toBe(0);
+    expect(first.tree.root?.height).toBe(0);
 
     const second = insert(first.tree, 5);
-    expect(second.tree.root.height).toBe(1);
+    expect(second.tree.root?.height).toBe(1);
     expect(second.steps.some((step) => step.kind.startsWith('rotate'))).toBe(false);
     expect(inOrder(second.tree.root)).toEqual([5, 10]);
   });
@@ -46,14 +47,14 @@ describe('AVL engine', () => {
     { name: 'RL', values: [10, 30, 20], rotations: ['rotate-right', 'rotate-left'] },
   ])('performs the required $name rotation for a true imbalance', ({ values, rotations }) => {
     let tree = createTree();
-    let steps = [];
+    let steps: TreeStep[] = [];
     values.forEach((value) => {
       const result = insert(tree, value);
       tree = result.tree;
       steps = result.steps;
     });
 
-    expect(tree.root.value).toBe(20);
+    expect(tree.root?.value).toBe(20);
     expect(inOrder(tree.root)).toEqual([10, 20, 30]);
     expect(steps.filter((step) => step.kind.startsWith('rotate')).map((step) => step.kind))
       .toEqual(rotations);
@@ -104,7 +105,7 @@ describe('AVL engine', () => {
     const second = insert(first.tree, 10);
 
     expect(second.inserted).toBe(false);
-    expect(second.steps.at(-1).kind).toBe('duplicate');
+    expect(second.steps.at(-1)?.kind).toBe('duplicate');
     expect(countNodes(second.tree.root)).toBe(1);
   });
 
@@ -126,7 +127,7 @@ describe('AVL engine', () => {
     const result = remove(fromArray([50, 30]), 999);
 
     expect(result.deleted).toBe(false);
-    expect(result.steps.at(-1).kind).toBe('not-found');
+    expect(result.steps.at(-1)?.kind).toBe('not-found');
     expect(countNodes(result.tree.root)).toBe(2);
     expect(inOrder(result.tree.root)).toEqual([30, 50]);
   });

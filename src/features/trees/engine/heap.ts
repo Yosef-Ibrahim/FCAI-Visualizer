@@ -1,5 +1,15 @@
+export interface HeapBuildStep {
+  arr: number[];
+  current: number[];
+  msg: string;
+  msgKey: string;
+  msgParams: { v: number };
+  codeLine: number;
+  codeLines: { js: number; python: number; cpp: number; java: number; csharp: number };
+}
+
 // Heap build steps for the registry/Compare view (no visualizer route).
-export function buildHeapSteps(values) {
+export function buildHeapSteps(values: number[]): HeapBuildStep[] {
   return values.map((value, index) => ({
     arr: values.slice(0, index + 1),
     current: [index],

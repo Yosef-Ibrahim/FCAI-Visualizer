@@ -1,40 +1,108 @@
 // Functional interval-tree commands with AVL, red-black, and unbalanced BST strategies.
-export const INTERVAL_STRATEGIES = Object.freeze(['avl', 'red-black', 'unbalanced']);
+import type { RbColor, TreeCodeTrace, TreeStepRoles } from './common';
 
-const BLACK = 'black';
-const RED = 'red';
+export const INTERVAL_STRATEGIES = Object.freeze(['avl', 'red-black', 'unbalanced'] as const);
+export type IntervalStrategy = (typeof INTERVAL_STRATEGIES)[number];
+export type IntervalQueryMode = 'all' | 'first';
 
-export function createTree(strategy = 'avl') {
+export interface Interval {
+  start: number;
+  end: number;
+}
+
+export type IntervalInput = Interval | readonly [number, number];
+
+export interface IntervalTreeNode {
+  interval: Interval;
+  maxEnd: number;
+  left: IntervalTreeNode | null;
+  right: IntervalTreeNode | null;
+  height?: number;
+  color?: RbColor | null;
+  parent?: IntervalTreeNode | null;
+}
+
+export interface IntervalTree {
+  root: IntervalTreeNode | null;
+  strategy: IntervalStrategy;
+}
+
+interface IntervalTreeTarget {
+  root: IntervalTreeNode | null;
+}
+
+export interface IntervalStepInput {
+  kind: string;
+  operation?: string;
+  explanation?: string;
+  msg?: string;
+  msgKey?: string;
+  msgParams?: Record<string, unknown>;
+  involved?: string[];
+  roles?: TreeStepRoles;
+  codeTrace?: TreeCodeTrace;
+}
+
+export interface IntervalTreeStep extends IntervalStepInput {
+  involved: string[];
+  roles: TreeStepRoles;
+  msg: string | undefined;
+  snapshot: { root: IntervalTreeNode | null };
+  tree: IntervalTreeNode | null;
+}
+
+export interface IntervalInsertResult {
+  tree: IntervalTree;
+  steps: IntervalTreeStep[];
+  inserted: boolean;
+}
+
+export interface IntervalRemoveResult {
+  tree: IntervalTree;
+  steps: IntervalTreeStep[];
+  deleted: boolean;
+}
+
+export interface IntervalSearchResult {
+  found: boolean;
+  matches: Interval[];
+  steps: IntervalTreeStep[];
+}
+
+const BLACK: RbColor = 'black';
+const RED: RbColor = 'red';
+
+export function createTree(strategy: IntervalStrategy = 'avl'): IntervalTree {
   assertStrategy(strategy);
   return { root: null, strategy };
 }
 
-export function validateInterval(interval) {
-  const start = Array.isArray(interval) ? interval[0] : interval?.start;
-  const end = Array.isArray(interval) ? interval[1] : interval?.end;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+export function validateInterval(interval: IntervalInput): Interval {
+  const start = Array.isArray(interval) ? interval[0] : (interval as Interval | null | undefined)?.start;
+  const end = Array.isArray(interval) ? interval[1] : (interval as Interval | null | undefined)?.end;
+  if (typeof start !== 'number' || typeof end !== 'number' || !Number.isFinite(start) || !Number.isFinite(end) || start > end) {
     throw new TypeError('Intervals must have finite endpoints with start <= end.');
   }
   return { start, end };
 }
 
-export function compareIntervals(first, second) {
+export function compareIntervals(first: Interval, second: Interval): number {
   if (first.start !== second.start) return first.start < second.start ? -1 : 1;
   if (first.end !== second.end) return first.end < second.end ? -1 : 1;
   return 0;
 }
 
-export function intervalId(interval) {
+export function intervalId(interval: Interval): string {
   return JSON.stringify([interval.start, interval.end]);
 }
 
-export function intervalLabel(interval) {
+export function intervalLabel(interval: Interval): string {
   return `[${interval.start}, ${interval.end}]`;
 }
 
-export function snapshotNode(node) {
+export function snapshotNode(node: IntervalTreeNode | null): IntervalTreeNode | null {
   if (!node) return null;
-  const result = {
+  const result: IntervalTreeNode = {
     interval: { ...node.interval },
     maxEnd: node.maxEnd,
     left: snapshotNode(node.left),
@@ -45,9 +113,9 @@ export function snapshotNode(node) {
   return result;
 }
 
-export function inOrder(tree) {
-  const intervals = [];
-  const visit = (node) => {
+export function inOrder(tree: Pick<IntervalTree, 'root'>): Interval[] {
+  const intervals: Interval[] = [];
+  const visit = (node: IntervalTreeNode | null): void => {
     if (!node) return;
     visit(node.left);
     intervals.push({ ...node.interval });
@@ -57,18 +125,18 @@ export function inOrder(tree) {
   return intervals;
 }
 
-export function treeHeight(node) {
+export function treeHeight(node: IntervalTreeNode | null): number {
   return node ? 1 + Math.max(treeHeight(node.left), treeHeight(node.right)) : -1;
 }
 
-export function validateTree(tree, strategy = tree.strategy) {
+export function validateTree(tree: IntervalTree, strategy: IntervalStrategy = tree.strategy): string[] {
   assertStrategy(strategy);
-  const violations = [];
+  const violations: string[] = [];
   if (tree.root && strategy === 'red-black' && tree.root.color !== BLACK) {
     violations.push('The root must be black.');
   }
 
-  const inspect = (node, min, max) => {
+  const inspect = (node: IntervalTreeNode | null, min: Interval | null, max: Interval | null): number => {
     if (!node) return strategy === 'red-black' ? 1 : 0;
     const key = node.interval;
     if ((min && compareIntervals(key, min) <= 0) || (max && compareIntervals(key, max) >= 0)) {
@@ -112,15 +180,15 @@ export function validateTree(tree, strategy = tree.strategy) {
   return violations;
 }
 
-function assertStrategy(strategy) {
-  if (!INTERVAL_STRATEGIES.includes(strategy)) {
+function assertStrategy(strategy: string): asserts strategy is IntervalStrategy {
+  if (!(INTERVAL_STRATEGIES as readonly string[]).includes(strategy)) {
     throw new RangeError(`Unknown interval-tree strategy: ${strategy}`);
   }
 }
 
-function cloneNode(node, parent = null) {
+function cloneNode(node: IntervalTreeNode | null, parent: IntervalTreeNode | null = null): IntervalTreeNode | null {
   if (!node) return null;
-  const copy = {
+  const copy: IntervalTreeNode = {
     interval: { ...node.interval },
     maxEnd: node.maxEnd,
     height: node.height,
@@ -134,15 +202,15 @@ function cloneNode(node, parent = null) {
   return copy;
 }
 
-function colorOf(node) {
+function colorOf(node: IntervalTreeNode | null | undefined): RbColor {
   return node?.color ?? BLACK;
 }
 
-function heightOf(node) {
+function heightOf(node: IntervalTreeNode | null | undefined): number {
   return node?.height ?? -1;
 }
 
-function refresh(node) {
+function refresh(node: IntervalTreeNode | null): void {
   if (!node) return;
   node.height = Math.max(heightOf(node.left), heightOf(node.right)) + 1;
   node.maxEnd = Math.max(
@@ -152,19 +220,23 @@ function refresh(node) {
   );
 }
 
-function refreshUp(node) {
-  let current = node;
+function refreshUp(node: IntervalTreeNode | null | undefined): void {
+  let current = node ?? null;
   while (current) {
     refresh(current);
-    current = current.parent;
+    current = current.parent ?? null;
   }
 }
 
-function balanceFactor(node) {
+function balanceFactor(node: IntervalTreeNode): number {
   return heightOf(node.left) - heightOf(node.right);
 }
 
-function makeStep(steps, fields, root) {
+function makeStep(
+  steps: IntervalTreeStep[],
+  fields: IntervalStepInput,
+  root: IntervalTreeNode | null,
+): void {
   const tree = snapshotNode(root);
   const snapshot = { root: tree };
   steps.push({
@@ -177,11 +249,17 @@ function makeStep(steps, fields, root) {
   });
 }
 
-function createRecorder(target, steps) {
-  return (fields) => makeStep(steps, fields, target.root);
+type EmitFn = (fields: IntervalStepInput) => void;
+
+function createRecorder(target: IntervalTreeTarget, steps: IntervalTreeStep[]): EmitFn {
+  return (fields: IntervalStepInput) => makeStep(steps, fields, target.root);
 }
 
-function makeNode(interval, strategy, parent) {
+function makeNode(
+  interval: Interval,
+  strategy: IntervalStrategy,
+  parent: IntervalTreeNode | null,
+): IntervalTreeNode {
   return {
     interval: { ...interval },
     maxEnd: interval.end,
@@ -193,16 +271,21 @@ function makeNode(interval, strategy, parent) {
   };
 }
 
-function replaceAtParent(target, oldRoot, newRoot) {
-  const parent = oldRoot.parent;
+function replaceAtParent(
+  target: IntervalTreeTarget,
+  oldRoot: IntervalTreeNode,
+  newRoot: IntervalTreeNode | null,
+): void {
+  const parent = oldRoot.parent ?? null;
   if (!parent) target.root = newRoot;
   else if (parent.left === oldRoot) parent.left = newRoot;
   else parent.right = newRoot;
   if (newRoot) newRoot.parent = parent;
 }
 
-function rotateLeft(target, pivot) {
+function rotateLeft(target: IntervalTreeTarget, pivot: IntervalTreeNode): IntervalTreeNode {
   const promoted = pivot.right;
+  if (!promoted) return pivot;
   pivot.right = promoted.left;
   if (pivot.right) pivot.right.parent = pivot;
   replaceAtParent(target, pivot, promoted);
@@ -213,8 +296,9 @@ function rotateLeft(target, pivot) {
   return promoted;
 }
 
-function rotateRight(target, pivot) {
+function rotateRight(target: IntervalTreeTarget, pivot: IntervalTreeNode): IntervalTreeNode {
   const promoted = pivot.left;
+  if (!promoted) return pivot;
   pivot.left = promoted.right;
   if (pivot.left) pivot.left.parent = pivot;
   replaceAtParent(target, pivot, promoted);
@@ -225,7 +309,12 @@ function rotateRight(target, pivot) {
   return promoted;
 }
 
-function intervalRoles(current, target, path = [], extra = {}) {
+function intervalRoles(
+  current: IntervalTreeNode | null,
+  target: Interval | null,
+  path: Interval[] = [],
+  extra: Partial<TreeStepRoles> = {},
+): TreeStepRoles {
   return {
     current: current ? intervalId(current.interval) : null,
     target: target ? intervalId(target) : null,
@@ -234,7 +323,12 @@ function intervalRoles(current, target, path = [], extra = {}) {
   };
 }
 
-function recordRotation(emit, direction, pivot, promoted) {
+function recordRotation(
+  emit: EmitFn,
+  direction: 'left' | 'right',
+  pivot: IntervalTreeNode,
+  promoted: IntervalTreeNode,
+): void {
   emit({
     kind: `rotate-${direction}`,
     operation: `${direction === 'left' ? 'Left' : 'Right'} rotation`,
@@ -247,13 +341,17 @@ function recordRotation(emit, direction, pivot, promoted) {
   });
 }
 
-function rebalanceAvl(target, node, emit) {
+function rebalanceAvl(
+  target: IntervalTreeTarget,
+  node: IntervalTreeNode | null,
+  emit: EmitFn,
+): void {
   let current = node;
   while (current) {
     refresh(current);
     let subtreeRoot = current;
     const factor = balanceFactor(current);
-    if (factor > 1) {
+    if (factor > 1 && current.left) {
       if (balanceFactor(current.left) < 0) {
         const pivot = current.left;
         const promoted = rotateLeft(target, pivot);
@@ -262,7 +360,7 @@ function rebalanceAvl(target, node, emit) {
       const pivot = current;
       subtreeRoot = rotateRight(target, pivot);
       recordRotation(emit, 'right', pivot, subtreeRoot);
-    } else if (factor < -1) {
+    } else if (factor < -1 && current.right) {
       if (balanceFactor(current.right) > 0) {
         const pivot = current.right;
         const promoted = rotateRight(target, pivot);
@@ -272,12 +370,17 @@ function rebalanceAvl(target, node, emit) {
       subtreeRoot = rotateLeft(target, pivot);
       recordRotation(emit, 'left', pivot, subtreeRoot);
     }
-    current = subtreeRoot.parent;
+    current = subtreeRoot.parent ?? null;
   }
 }
 
-function findExact(target, interval, emit, operation) {
-  const path = [];
+function findExact(
+  target: IntervalTreeTarget,
+  interval: Interval,
+  emit: EmitFn,
+  operation: string,
+): IntervalTreeNode | null {
+  const path: Interval[] = [];
   let current = target.root;
   while (current) {
     path.push(current.interval);
@@ -300,12 +403,16 @@ function findExact(target, interval, emit, operation) {
   return null;
 }
 
-export function insert(tree, input, strategy = tree.strategy) {
+export function insert(
+  tree: IntervalTree,
+  input: IntervalInput,
+  strategy: IntervalStrategy = tree.strategy,
+): IntervalInsertResult {
   const interval = validateInterval(input);
   assertStrategy(strategy);
   const working = cloneNode(tree.root);
-  const target = { root: working };
-  const steps = [];
+  const target: IntervalTreeTarget = { root: working };
+  const steps: IntervalTreeStep[] = [];
   const emit = createRecorder(target, steps);
   const label = intervalLabel(interval);
   emit({
@@ -318,9 +425,9 @@ export function insert(tree, input, strategy = tree.strategy) {
     codeTrace: { functionKey: 'insert', stepId: 'start' },
   });
 
-  let parent = null;
+  let parent: IntervalTreeNode | null = null;
   let current = target.root;
-  const path = [];
+  const path: Interval[] = [];
   let comparison = 0;
   while (current) {
     parent = current;
@@ -383,14 +490,19 @@ export function insert(tree, input, strategy = tree.strategy) {
   return { tree: { root: snapshotNode(target.root), strategy }, steps, inserted: true };
 }
 
-function fixRedBlackInsert(target, inserted, emit) {
-  let current = inserted;
+function fixRedBlackInsert(
+  target: IntervalTreeTarget,
+  inserted: IntervalTreeNode,
+  emit: EmitFn,
+): void {
+  let current: IntervalTreeNode = inserted;
   while (current.parent?.color === RED) {
     const parent = current.parent;
     const grandparent = parent.parent;
+    if (!grandparent) break;
     if (parent === grandparent.left) {
       const uncle = grandparent.right;
-      if (colorOf(uncle) === RED) {
+      if (uncle && colorOf(uncle) === RED) {
         parent.color = BLACK;
         uncle.color = BLACK;
         grandparent.color = RED;
@@ -412,15 +524,18 @@ function fixRedBlackInsert(target, inserted, emit) {
           const promoted = rotateLeft(target, current);
           recordRotation(emit, 'left', current, promoted);
         }
-        current.parent.color = BLACK;
-        current.parent.parent.color = RED;
-        const pivot = current.parent.parent;
-        const promoted = rotateRight(target, pivot);
-        recordRotation(emit, 'right', pivot, promoted);
+        const nextParent = current.parent;
+        const pivot = nextParent?.parent;
+        if (nextParent && pivot) {
+          nextParent.color = BLACK;
+          pivot.color = RED;
+          const promoted = rotateRight(target, pivot);
+          recordRotation(emit, 'right', pivot, promoted);
+        }
       }
     } else {
       const uncle = grandparent.left;
-      if (colorOf(uncle) === RED) {
+      if (uncle && colorOf(uncle) === RED) {
         parent.color = BLACK;
         uncle.color = BLACK;
         grandparent.color = RED;
@@ -442,15 +557,18 @@ function fixRedBlackInsert(target, inserted, emit) {
           const promoted = rotateRight(target, current);
           recordRotation(emit, 'right', current, promoted);
         }
-        current.parent.color = BLACK;
-        current.parent.parent.color = RED;
-        const pivot = current.parent.parent;
-        const promoted = rotateLeft(target, pivot);
-        recordRotation(emit, 'left', pivot, promoted);
+        const nextParent = current.parent;
+        const pivot = nextParent?.parent;
+        if (nextParent && pivot) {
+          nextParent.color = BLACK;
+          pivot.color = RED;
+          const promoted = rotateLeft(target, pivot);
+          recordRotation(emit, 'left', pivot, promoted);
+        }
       }
     }
   }
-  if (target.root?.color !== BLACK) {
+  if (target.root && target.root.color !== BLACK) {
     target.root.color = BLACK;
     emit({
       kind: 'recolor',
@@ -464,51 +582,65 @@ function fixRedBlackInsert(target, inserted, emit) {
   refreshUp(inserted);
 }
 
-function minimum(node) {
+function minimum(node: IntervalTreeNode): IntervalTreeNode {
   let current = node;
-  while (current?.left) current = current.left;
+  while (current.left) current = current.left;
   return current;
 }
 
-function transplant(target, oldNode, newNode) {
+function transplant(
+  target: IntervalTreeTarget,
+  oldNode: IntervalTreeNode,
+  newNode: IntervalTreeNode | null,
+): void {
   replaceAtParent(target, oldNode, newNode);
 }
 
-function removeUnbalanced(target, node) {
-  let rebalanceFrom;
+function removeUnbalanced(
+  target: IntervalTreeTarget,
+  node: IntervalTreeNode,
+): IntervalTreeNode | null {
+  let rebalanceFrom: IntervalTreeNode | null;
   if (!node.left) {
-    rebalanceFrom = node.parent;
+    rebalanceFrom = node.parent ?? null;
     transplant(target, node, node.right);
     rebalanceFrom ??= target.root;
   } else if (!node.right) {
-    rebalanceFrom = node.parent;
+    rebalanceFrom = node.parent ?? null;
     transplant(target, node, node.left);
     rebalanceFrom ??= target.root;
   } else {
     const successor = minimum(node.right);
     if (successor.parent !== node) {
-      rebalanceFrom = successor.parent;
+      rebalanceFrom = successor.parent ?? null;
       transplant(target, successor, successor.right);
       successor.right = node.right;
-      successor.right.parent = successor;
+      if (successor.right) successor.right.parent = successor;
     } else {
       rebalanceFrom = successor;
     }
     transplant(target, node, successor);
     successor.left = node.left;
-    successor.left.parent = successor;
+    if (successor.left) successor.left.parent = successor;
     refresh(successor);
   }
   refreshUp(rebalanceFrom);
   return rebalanceFrom;
 }
 
-function fixRedBlackDelete(target, current, parent, emit) {
+function fixRedBlackDelete(
+  target: IntervalTreeTarget,
+  initialCurrent: IntervalTreeNode | null,
+  initialParent: IntervalTreeNode | null,
+  emit: EmitFn,
+): void {
+  let current = initialCurrent;
+  let parent = initialParent;
   while (current !== target.root && colorOf(current) === BLACK) {
     if (!parent) break;
     if (current === parent.left) {
       let sibling = parent.right;
-      if (colorOf(sibling) === RED) {
+      if (sibling && colorOf(sibling) === RED) {
         sibling.color = BLACK;
         parent.color = RED;
         const promoted = rotateLeft(target, parent);
@@ -518,7 +650,7 @@ function fixRedBlackDelete(target, current, parent, emit) {
       if (colorOf(sibling?.left) === BLACK && colorOf(sibling?.right) === BLACK) {
         if (sibling) sibling.color = RED;
         current = parent;
-        parent = current.parent;
+        parent = current.parent ?? null;
         emit({
           kind: 'repair',
           operation: 'Move extra blackness upward',
@@ -528,9 +660,9 @@ function fixRedBlackDelete(target, current, parent, emit) {
           codeTrace: { functionKey: 'remove', stepId: 'repair' },
         });
       } else {
-        if (colorOf(sibling?.right) === BLACK) {
-          if (sibling?.left) sibling.left.color = BLACK;
-          if (sibling) sibling.color = RED;
+        if (sibling && colorOf(sibling.right) === BLACK) {
+          if (sibling.left) sibling.left.color = BLACK;
+          sibling.color = RED;
           const pivot = sibling;
           const promoted = rotateRight(target, pivot);
           recordRotation(emit, 'right', pivot, promoted);
@@ -546,7 +678,7 @@ function fixRedBlackDelete(target, current, parent, emit) {
       }
     } else {
       let sibling = parent.left;
-      if (colorOf(sibling) === RED) {
+      if (sibling && colorOf(sibling) === RED) {
         sibling.color = BLACK;
         parent.color = RED;
         const promoted = rotateRight(target, parent);
@@ -556,7 +688,7 @@ function fixRedBlackDelete(target, current, parent, emit) {
       if (colorOf(sibling?.right) === BLACK && colorOf(sibling?.left) === BLACK) {
         if (sibling) sibling.color = RED;
         current = parent;
-        parent = current.parent;
+        parent = current.parent ?? null;
         emit({
           kind: 'repair',
           operation: 'Move extra blackness upward',
@@ -566,9 +698,9 @@ function fixRedBlackDelete(target, current, parent, emit) {
           codeTrace: { functionKey: 'remove', stepId: 'repair' },
         });
       } else {
-        if (colorOf(sibling?.left) === BLACK) {
-          if (sibling?.right) sibling.right.color = BLACK;
-          if (sibling) sibling.color = RED;
+        if (sibling && colorOf(sibling.left) === BLACK) {
+          if (sibling.right) sibling.right.color = BLACK;
+          sibling.color = RED;
           const pivot = sibling;
           const promoted = rotateLeft(target, pivot);
           recordRotation(emit, 'left', pivot, promoted);
@@ -588,11 +720,15 @@ function fixRedBlackDelete(target, current, parent, emit) {
   if (current) current.color = BLACK;
 }
 
-export function remove(tree, input, strategy = tree.strategy) {
+export function remove(
+  tree: IntervalTree,
+  input: IntervalInput,
+  strategy: IntervalStrategy = tree.strategy,
+): IntervalRemoveResult {
   const interval = validateInterval(input);
   assertStrategy(strategy);
-  const target = { root: cloneNode(tree.root) };
-  const steps = [];
+  const target: IntervalTreeTarget = { root: cloneNode(tree.root) };
+  const steps: IntervalTreeStep[] = [];
   const emit = createRecorder(target, steps);
   const label = intervalLabel(interval);
   emit({
@@ -619,41 +755,41 @@ export function remove(tree, input, strategy = tree.strategy) {
     return { tree, steps, deleted: false };
   }
 
-  let rebalanceFrom;
+  let rebalanceFrom: IntervalTreeNode | null;
   if (strategy !== 'red-black') {
     rebalanceFrom = removeUnbalanced(target, node);
     if (strategy === 'avl') rebalanceAvl(target, rebalanceFrom ?? target.root, emit);
   } else {
-    let moved = node;
-    let removedColor = moved.color;
-    let fixNode;
-    let fixParent;
+    let moved: IntervalTreeNode = node;
+    let removedColor: RbColor = colorOf(moved);
+    let fixNode: IntervalTreeNode | null;
+    let fixParent: IntervalTreeNode | null;
     if (!node.left) {
       fixNode = node.right;
-      fixParent = node.parent;
+      fixParent = node.parent ?? null;
       transplant(target, node, node.right);
       fixParent ??= target.root;
     } else if (!node.right) {
       fixNode = node.left;
-      fixParent = node.parent;
+      fixParent = node.parent ?? null;
       transplant(target, node, node.left);
       fixParent ??= target.root;
     } else {
       moved = minimum(node.right);
-      removedColor = moved.color;
+      removedColor = colorOf(moved);
       fixNode = moved.right;
       if (moved.parent === node) {
         fixParent = moved;
         if (fixNode) fixNode.parent = moved;
       } else {
-        fixParent = moved.parent;
+        fixParent = moved.parent ?? null;
         transplant(target, moved, moved.right);
         moved.right = node.right;
-        moved.right.parent = moved;
+        if (moved.right) moved.right.parent = moved;
       }
       transplant(target, node, moved);
       moved.left = node.left;
-      moved.left.parent = moved;
+      if (moved.left) moved.left.parent = moved;
       moved.color = node.color;
       refresh(moved);
     }
@@ -684,18 +820,22 @@ export function remove(tree, input, strategy = tree.strategy) {
   return { tree: { root: snapshotNode(target.root), strategy }, steps, deleted: true };
 }
 
-function overlaps(first, second) {
+function overlaps(first: Interval, second: Interval): boolean {
   return first.start <= second.end && second.start <= first.end;
 }
 
-export function searchOverlaps(tree, input, mode = 'all') {
+export function searchOverlaps(
+  tree: IntervalTree,
+  input: IntervalInput,
+  mode: IntervalQueryMode = 'all',
+): IntervalSearchResult {
   const query = validateInterval(input);
   if (!['first', 'all'].includes(mode)) throw new RangeError(`Unknown overlap result mode: ${mode}`);
-  const steps = [];
-  const matches = [];
-  const path = [];
-  const emit = (fields) => makeStep(steps, fields, tree.root);
-  const recordVisit = (node, kind, messageKey) => {
+  const steps: IntervalTreeStep[] = [];
+  const matches: Interval[] = [];
+  const path: Interval[] = [];
+  const emit = (fields: IntervalStepInput) => makeStep(steps, fields, tree.root);
+  const recordVisit = (node: IntervalTreeNode, kind: 'visit' | 'match', messageKey: string): void => {
     path.push(node.interval);
     emit({
       kind,
@@ -735,9 +875,9 @@ export function searchOverlaps(tree, input, mode = 'all') {
         : current.right;
     }
   } else {
-    const visit = (node) => {
+    const visit = (node: IntervalTreeNode | null): void => {
       if (!node || node.maxEnd < query.start) return;
-      if (node.left?.maxEnd >= query.start) visit(node.left);
+      if (node.left && node.left.maxEnd >= query.start) visit(node.left);
       if (node.interval.start <= query.end) {
         recordVisit(node, 'visit', 'trees:steps.intervalVisit');
         if (overlaps(node.interval, query)) {
@@ -766,7 +906,10 @@ export function searchOverlaps(tree, input, mode = 'all') {
   return { found: matches.length > 0, matches, steps };
 }
 
-export function fromArray(intervals, strategy = 'avl') {
+export function fromArray(
+  intervals: readonly IntervalInput[],
+  strategy: IntervalStrategy = 'avl',
+): IntervalTree {
   let tree = createTree(strategy);
   for (const interval of intervals) {
     tree = insert(tree, interval, strategy).tree;
@@ -774,6 +917,6 @@ export function fromArray(intervals, strategy = 'avl') {
   return tree;
 }
 
-export function countNodes(node) {
+export function countNodes(node: IntervalTreeNode | null): number {
   return node ? 1 + countNodes(node.left) + countNodes(node.right) : 0;
 }

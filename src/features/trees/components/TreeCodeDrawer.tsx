@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check, Clipboard, Code2, X } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
+import type { AnyTreeStep, TreeCodeLang, TreeVisualizerType } from '../treesStore';
 import { binaryCodeTrace, helperOptions, treeCodeView } from '../utils/treeCodeTrace';
 import {
   TX_CODE_BTN_CLASS,
@@ -17,13 +18,23 @@ import {
   txCodeLineClass,
 } from '../txStyles';
 
-const LANGUAGES = [
+const LANGUAGES: ReadonlyArray<readonly [TreeCodeLang, string]> = [
   ['js', 'JS'],
   ['python', 'Python'],
   ['cpp', 'C++'],
   ['csharp', 'C#'],
   ['java', 'Java'],
 ];
+
+export interface TreeCodeDrawerProps {
+  type: TreeVisualizerType;
+  lang: TreeCodeLang;
+  onLangChange: (lang: string) => void;
+  step: AnyTreeStep | null;
+  operation: string;
+  stepIndex: number;
+  onClose: () => void;
+}
 
 export default function TreeCodeDrawer({
   type,
@@ -33,10 +44,10 @@ export default function TreeCodeDrawer({
   operation,
   stepIndex,
   onClose,
-}) {
+}: TreeCodeDrawerProps) {
   const t = useT();
   const [mode, setMode] = useState('visualizer');
-  const [manual, setManual] = useState(null);
+  const [manual, setManual] = useState<{ stepIndex: number; helper: string } | null>(null);
   const [copyStatus, setCopyStatus] = useState('');
   const trace = binaryCodeTrace(type, operation, step);
   const options = helperOptions(type);

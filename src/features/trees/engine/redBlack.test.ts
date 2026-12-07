@@ -9,19 +9,20 @@ import {
   validateProperties,
 } from './redBlack';
 import { countNodes } from './common';
+import type { BinaryTree, TreeStep } from './common';
 
-function expectValid(tree) {
+function expectValid(tree: BinaryTree): void {
   const result = validateProperties(tree);
   expect(result.violations, `Red-Black violations:\n${result.violations.join('\n')}`).toEqual([]);
 }
 
-function permutations(values) {
+function permutations(values: number[]): number[][] {
   if (values.length < 2) return [values];
   return values.flatMap((value, index) => permutations(values.filter((_, i) => i !== index))
     .map((rest) => [value, ...rest]));
 }
 
-function shuffled(values, random) {
+function shuffled(values: number[], random: () => number): number[] {
   const result = [...values];
   for (let index = result.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));
@@ -41,19 +42,19 @@ describe('Red-Black engine', () => {
 
     for (const values of rotationCases) {
       let tree = createTree();
-      let steps = [];
+      let steps: TreeStep[] = [];
       values.forEach((value) => {
         const result = insert(tree, value);
         tree = result.tree;
         steps = result.steps;
         expectValid(tree);
       });
-      expect(tree.root.color).toBe('black');
+      expect(tree.root?.color).toBe('black');
       expect(steps.some((step) => step.kind === 'rotate-left' || step.kind === 'rotate-right')).toBe(true);
     }
 
     let recolorTree = createTree();
-    let recolorSteps = [];
+    let recolorSteps: TreeStep[] = [];
     [10, 5, 15, 1].forEach((value) => {
       const result = insert(recolorTree, value);
       recolorTree = result.tree;
@@ -90,19 +91,19 @@ describe('Red-Black engine', () => {
 
     const result = remove(tree, 20);
     expectValid(result.tree);
-    expect(result.steps.some((step) => step.operation.startsWith('Use successor'))).toBe(true);
+    expect(result.steps.some((step) => step.operation?.startsWith('Use successor'))).toBe(true);
     expect(inOrder(result.tree.root)).toEqual([10, 22, 25, 30, 40]);
   });
 
   it('operation snapshots do not change after later mutations', () => {
     const first = insert(createTree(), 10);
-    const recordedRoot = first.steps.at(-1).tree;
+    const recordedRoot = first.steps.at(-1)?.tree;
     const second = insert(first.tree, 5);
 
-    expect(recordedRoot.value).toBe(10);
-    expect(recordedRoot.left).toBeNull();
-    expect(second.steps.at(-1).tree.left.value).toBe(5);
-    expect(first.tree.root.left).toBeNull();
+    expect(recordedRoot?.value).toBe(10);
+    expect(recordedRoot?.left).toBeNull();
+    expect(second.steps.at(-1)?.tree?.left?.value).toBe(5);
+    expect(first.tree.root?.left).toBeNull();
     expectValid(second.tree);
   });
 
@@ -122,7 +123,7 @@ describe('Red-Black engine', () => {
         const result = remove(tree, value);
         tree = result.tree;
         result.steps.forEach((step) => {
-          if (step.operation.startsWith('Deletion fix:')) observedCases.add(step.operation);
+          if (step.operation?.startsWith('Deletion fix:')) observedCases.add(step.operation);
         });
         expectValid(tree);
       }
@@ -147,7 +148,7 @@ describe('Red-Black engine', () => {
     });
 
     expect(inOrder(tree.root)).toEqual([2, 3, 6, 7, 8, 10, 11, 13, 18, 22, 26]);
-    expect(breadthFirst(tree.root)[0]).toBe(tree.root.value);
+    expect(breadthFirst(tree.root)[0]).toBe(tree.root?.value);
     expectValid(tree);
   });
 });

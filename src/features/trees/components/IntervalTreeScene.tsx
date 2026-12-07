@@ -1,5 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion';
+import type { CSSProperties } from 'react';
 import { intervalId, intervalLabel } from '../engine/intervalTree';
+import type { IntervalTreeNode, IntervalTreeStep } from '../engine/intervalTree';
+import type { TreeNodePosition } from '../../../shared/layout/treeLayout';
+import type { TreeSceneLayout } from '../utils/treeLayouts';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion';
 import { useT } from '../../../hooks/useT';
 import {
@@ -10,7 +14,7 @@ import {
   txIntervalRectClass,
 } from '../txStyles';
 
-function collectNodes(root, out = []) {
+function collectNodes(root: IntervalTreeNode | null, out: IntervalTreeNode[] = []): IntervalTreeNode[] {
   if (!root) return out;
   out.push(root);
   collectNodes(root.left, out);
@@ -18,7 +22,11 @@ function collectNodes(root, out = []) {
   return out;
 }
 
-function collectDepths(root, depth = 0, out = new Map()) {
+function collectDepths(
+  root: IntervalTreeNode | null,
+  depth = 0,
+  out: Map<string, number> = new Map(),
+): Map<string, number> {
   if (!root) return out;
   out.set(intervalId(root.interval), depth);
   collectDepths(root.left, depth + 1, out);
@@ -26,38 +34,46 @@ function collectDepths(root, depth = 0, out = new Map()) {
   return out;
 }
 
-function nodeFlags(step, node) {
+function nodeFlags(step: IntervalTreeStep | null, node: IntervalTreeNode): string[] {
   const id = intervalId(node.interval);
   const roles = step?.roles ?? {};
-  const flags = [];
+  const flags: string[] = [];
   if (roles.path?.includes(id)) flags.push('is-path');
   if (roles.current === id) flags.push('is-current');
   if (roles.target === id) flags.push('is-target');
   if (roles.matched?.includes(id)) flags.push('is-matched');
-  if (['insert', 'delete', 'rotate-left', 'rotate-right', 'recolor'].includes(step?.kind)
+  if (step && ['insert', 'delete', 'rotate-left', 'rotate-right', 'recolor'].includes(step.kind)
     && (roles.current === id || step.involved?.includes(id))) {
     flags.push('is-changed');
   }
   return flags;
 }
 
-export default function IntervalTreeScene({ root, layout, step, speed, reduceMotion }) {
+export interface IntervalTreeSceneProps {
+  root: IntervalTreeNode | null;
+  layout: TreeSceneLayout;
+  step: IntervalTreeStep | null;
+  speed: number;
+  reduceMotion: boolean;
+}
+
+export default function IntervalTreeScene({ root, layout, step, speed, reduceMotion }: IntervalTreeSceneProps) {
   const t = useT('trees');
   const nodes = collectNodes(root);
   const depths = collectDepths(root);
-  const path = new Set(step?.roles?.path ?? []);
-  const edges = [];
+  const path = new Set((step?.roles?.path ?? []).map(String));
+  const edges: Array<{ id: string; from: TreeNodePosition; to: TreeNodePosition; isPath: boolean }> = [];
   for (const entry of layout.nodes) {
     const from = layout.positions.get(entry.id);
     for (const childId of [entry.left, entry.right]) {
-      if (!childId) continue;
+      if (childId === undefined || childId === null) continue;
       const to = layout.positions.get(childId);
       if (from && to) {
         edges.push({
           id: `${entry.id}:${childId}`,
           from,
           to,
-          isPath: path.has(entry.id) && path.has(childId),
+          isPath: path.has(String(entry.id)) && path.has(String(childId)),
         });
       }
     }
@@ -83,8 +99,13 @@ export default function IntervalTreeScene({ root, layout, step, speed, reduceMot
           const id = intervalId(node.interval);
           const position = layout.positions.get(id);
           if (!position) return null;
-          const width = layout.nodeWidths.get(id);
+          const width = layout.nodeWidths?.get(id) ?? 56;
           const depth = depths.get(id) ?? 0;
+          const nodeStyle: CSSProperties & Record<`--${string}`, string> = {
+            transformBox: 'fill-box',
+            transformOrigin: 'center',
+            '--depth-color': `var(--chart-${(depth % 8) + 1})`,
+          };
           return (
             <motion.g
               key={id}
@@ -92,11 +113,7 @@ export default function IntervalTreeScene({ root, layout, step, speed, reduceMot
               animate={{ opacity: SETTLE.opacity, scale: SETTLE.scale, x: position.x, y: position.y }}
               exit={LEAVE}
               transition={transition}
-              style={{
-                transformBox: 'fill-box',
-                transformOrigin: 'center',
-                '--depth-color': `var(--chart-${(depth % 8) + 1})`,
-              }}
+              style={nodeStyle}
             >
               <rect
                 className={txIntervalRectClass({ flags: nodeFlags(step, node), red: node.color === 'red' })}

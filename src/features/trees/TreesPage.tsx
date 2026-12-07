@@ -8,13 +8,19 @@ import TreeOperationsRail from './components/TreeOperationsRail';
 import TreeStage from './components/TreeStage';
 import TreesHeader from './components/TreesHeader';
 import { trie as trieEngine } from './engine/index';
+import type { BinaryTreeNode } from './engine/common';
+import type { BTreeNode } from './engine/bTree';
+import type { IntervalTreeNode } from './engine/intervalTree';
+import type { Trie, TrieSnapshot } from './engine/trie';
 import { TREE_TYPES, useTreesStore } from './treesStore';
+import type { TreeVisualizerType } from './treesStore';
 import { useTrees } from './useTrees';
 import { layoutFor } from './utils/treeLayouts';
+import type { DisplayedTree } from './utils/treeLayouts';
 import { statsFor } from './utils/treeStats';
 import { TX_MAIN_CLASS, TX_PAGE_CLASS, txBodyClass } from './txStyles';
 
-const PARAM_TYPES = Object.freeze({
+const PARAM_TYPES: Readonly<Record<string, TreeVisualizerType>> = Object.freeze({
   bst: 'bst',
   avl: 'avl',
   rbt: 'red-black',
@@ -24,7 +30,11 @@ const PARAM_TYPES = Object.freeze({
   interval: 'interval',
 });
 
-export default function TreesPage({ fixedType }) {
+export interface TreesPageProps {
+  fixedType?: string;
+}
+
+export default function TreesPage({ fixedType }: TreesPageProps) {
   useTrees();
   const { type: routeType } = useParams();
   const reduceMotion = useReducedMotion();
@@ -46,33 +56,37 @@ export default function TreesPage({ fixedType }) {
   const codeOpen = useTreesStore((state) => state.codeOpen);
   const notice = useTreesStore((state) => state.notice);
 
-  const requested = fixedType
-    ? PARAM_TYPES[fixedType] ?? 'bst'
-    : PARAM_TYPES[routeType] ?? (TREE_TYPES.includes(routeType) ? routeType : 'bst');
+  const requested: TreeVisualizerType = fixedType
+    ? (PARAM_TYPES[fixedType] ?? 'bst')
+    : routeType
+      ? (PARAM_TYPES[routeType] ?? ((TREE_TYPES as readonly string[]).includes(routeType) ? (routeType as TreeVisualizerType) : 'bst'))
+      : 'bst';
 
   useEffect(() => {
     useTreesStore.getState().setType(requested);
   }, [requested]);
 
   const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
-  const committed = useMemo(
-    () => (type === 'trie' ? trieEngine.getSnapshot(tree) : tree),
+  const committed = useMemo<DisplayedTree>(
+    () => (type === 'trie' ? trieEngine.getSnapshot(tree as Trie) : tree as DisplayedTree),
     [type, tree],
   );
   const stepTree = step
     ? (type === 'interval' ? step.tree : step.tree ?? step.snapshot ?? null)
     : null;
-  const displayed = useMemo(
-    () => (type === 'trie'
-      ? (stepTree ?? committed)
-      : { root: stepTree ?? (committed as { root?: unknown } | null)?.root ?? null }),
-    [type, stepTree, committed],
-  );
+  const displayed = useMemo<DisplayedTree>(() => {
+    if (type === 'trie') {
+      return (stepTree ?? committed) as TrieSnapshot;
+    }
+    const committedRoot = 'root' in committed ? committed.root : null;
+    const nextRoot = (stepTree ?? committedRoot ?? null) as BinaryTreeNode | BTreeNode | IntervalTreeNode | null;
+    return { root: nextRoot } as DisplayedTree;
+  }, [type, stepTree, committed]);
   const layout = useMemo(() => layoutFor(type, displayed), [type, displayed]);
   const stats = useMemo(() => statsFor(type, displayed, traversal), [type, displayed, traversal]);
 
   const hasTree = type === 'trie'
-    ? ((committed as { words?: string[] } | null)?.words?.length ?? 0) > 0
+    ? ('words' in committed ? committed.words.length : 0) > 0
     : statsFor(type, committed, traversal).count > 0;
   const isInterval = type === 'interval';
   const isBinary = type !== 'btree' && type !== 'trie' && !isInterval;
@@ -135,7 +149,7 @@ export default function TreesPage({ fixedType }) {
             speed={speed}
             reduceMotion={Boolean(reduceMotion)}
           />
-          {!isBinary && !isInterval && (
+          {(type === 'btree' || type === 'trie') && (
             <AdvancedCodeWorkbench
               structure={type}
               activeStep={step}
@@ -145,7 +159,7 @@ export default function TreesPage({ fixedType }) {
           )}
         </div>
 
-        {isInterval && (
+        {type === 'interval' && (
           <AdvancedCodeWorkbench
             structure={type}
             activeStep={step}

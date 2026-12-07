@@ -1,5 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion';
+import type { TrieSnapshot, TrieStep } from '../engine/trie';
+import type { TreeSceneLayout } from '../utils/treeLayouts';
 import {
   TX_NODE_TEXT_CLASS,
   TX_TERMINAL_CIRCLE_CLASS,
@@ -8,7 +10,15 @@ import {
   txTrieCircleClass,
 } from '../txStyles';
 
-export default function TrieScene({ snapshot, layout, step, speed, reduceMotion }) {
+export interface TrieSceneProps {
+  snapshot: TrieSnapshot | null;
+  layout: TreeSceneLayout;
+  step: TrieStep | null;
+  speed: number;
+  reduceMotion: boolean;
+}
+
+export default function TrieScene({ snapshot, layout, step, speed, reduceMotion }: TrieSceneProps) {
   const focusPath = step?.focusPath ?? [];
   const focus = new Set(focusPath);
   const pathEdges = new Set(
@@ -42,7 +52,7 @@ export default function TrieScene({ snapshot, layout, step, speed, reduceMotion 
         {(snapshot?.nodes ?? []).map((node) => {
           const position = layout.positions.get(node.id);
           if (!position) return null;
-          const isRoot = node.id === (snapshot.nodes[0]?.id ?? 'root');
+          const isRoot = node.id === (snapshot?.nodes[0]?.id ?? 'root');
           return (
             <motion.g
               key={node.id}

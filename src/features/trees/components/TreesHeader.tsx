@@ -1,5 +1,6 @@
 import { useT } from '../../../hooks/useT';
 import { TREE_TYPES } from '../treesStore';
+import type { TreeVisualizerType } from '../treesStore';
 import {
   TX_EYEBROW_CLASS,
   TX_HEADER_CLASS,
@@ -9,7 +10,13 @@ import {
   txTypeTabClass,
 } from '../txStyles';
 
-export default function TreesHeader({ type, fixed, onTypeChange }) {
+export interface TreesHeaderProps {
+  type: TreeVisualizerType;
+  fixed: boolean;
+  onTypeChange: (type: TreeVisualizerType) => void;
+}
+
+export default function TreesHeader({ type, fixed, onTypeChange }: TreesHeaderProps) {
   const t = useT('trees');
 
   return (

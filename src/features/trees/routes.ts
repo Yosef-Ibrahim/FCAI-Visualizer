@@ -1,12 +1,10 @@
-// @ts-check
-
 import { TreePine } from 'lucide-react';
+import type { RouteEntry } from '../../app/routeUtils';
 
 const load = () => import('./TreesPage');
-const course = { group: 'courses', course: 'advanced-data-structure' };
+const course = { group: 'courses' as const, course: 'advanced-data-structure' };
 
-/** @type {Record<string, string>} */
-const TYPE_TITLE_KEYS = {
+const TYPE_TITLE_KEYS: Record<string, string> = {
   bst: 'bst',
   avl: 'avl',
   rbt: 'red-black',
@@ -16,11 +14,7 @@ const TYPE_TITLE_KEYS = {
   interval: 'interval',
 };
 
-/**
- * @param {Record<string, string>} params
- * @returns {string | null}
- */
-export function treeTypeTitleKey(params) {
+export function treeTypeTitleKey(params: Record<string, string>): string | null {
   const key = TYPE_TITLE_KEYS[params.type];
   return key ? `trees:visualizer.type.${key}.title` : null;
 }
@@ -28,10 +22,8 @@ export function treeTypeTitleKey(params) {
 /**
  * Route table for the tree feature. `props.fixedType` pins a course route to
  * one tree; the bare `/trees/:type` routes read the type from the URL.
- *
- * @type {import('../../app/routeUtils').RouteEntry[]}
  */
-export const TREE_ROUTES = Object.freeze([
+export const TREE_ROUTES: readonly RouteEntry[] = Object.freeze([
   {
     id: 'trees-bst',
     path: 'courses/advanced-data-structure/trees',

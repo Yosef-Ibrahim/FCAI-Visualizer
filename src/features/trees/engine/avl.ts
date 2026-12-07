@@ -7,6 +7,7 @@ import {
   treeHeight,
   validateAvlTree,
 } from './common';
+import type { BinaryTree, BinaryTreeNode, TreeStep, TreeStepInput } from './common';
 import { validateValue } from './bst';
 
 export { breadthFirst, inOrder, postOrder, preOrder } from './common';
@@ -14,24 +15,44 @@ export { createTree } from './common';
 export { binarySearchWithSteps as searchWithSteps } from './common';
 export { predecessorWithSteps, successorWithSteps } from './common';
 
-function copy(tree) {
+export interface AvlInsertResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  inserted: boolean;
+}
+
+export interface AvlRemoveResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  deleted: boolean;
+}
+
+export interface AvlInspectResult {
+  root: BinaryTreeNode | null;
+  count: number;
+  height: number;
+  violations: string[];
+}
+
+function copy(tree: BinaryTree): BinaryTreeNode | null {
   return cloneTree(tree).root;
 }
 
-function heightOf(node) {
-  return node ? node.height : -1;
+function heightOf(node: BinaryTreeNode | null): number {
+  return node ? (node.height ?? 0) : -1;
 }
 
-function updateHeight(node) {
+function updateHeight(node: BinaryTreeNode): void {
   node.height = Math.max(heightOf(node.left), heightOf(node.right)) + 1;
 }
 
-function balanceFactorOf(node) {
+function balanceFactorOf(node: BinaryTreeNode): number {
   return heightOf(node.left) - heightOf(node.right);
 }
 
-function rotateLeft(z) {
+function rotateLeft(z: BinaryTreeNode): BinaryTreeNode {
   const y = z.right;
+  if (!y) return z;
   const t2 = y.left;
   y.left = z;
   z.right = t2;
@@ -40,8 +61,9 @@ function rotateLeft(z) {
   return y;
 }
 
-function rotateRight(z) {
+function rotateRight(z: BinaryTreeNode): BinaryTreeNode {
   const y = z.left;
+  if (!y) return z;
   const t3 = y.right;
   y.right = z;
   z.left = t3;
@@ -50,14 +72,14 @@ function rotateRight(z) {
   return y;
 }
 
-export function fromArray(values) {
-  return values.reduce((tree, value) => {
+export function fromArray(values: number[]): BinaryTree {
+  return values.reduce<BinaryTree>((tree, value) => {
     const result = insert(tree, value);
     return result.inserted ? result.tree : tree;
   }, { root: null });
 }
 
-export function balanceFactor(tree, value) {
+export function balanceFactor(tree: BinaryTree, value: number): number {
   let current = tree.root;
   while (current) {
     if (value === current.value) return balanceFactorOf(current);
@@ -66,11 +88,11 @@ export function balanceFactor(tree, value) {
   return 0;
 }
 
-export function insert(tree, value) {
+export function insert(tree: BinaryTree, value: number): AvlInsertResult {
   validateValue(value);
-  const target = { root: copy(tree) };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, fields, target.root);
+  const target: BinaryTree = { root: copy(tree) };
+  const steps: TreeStep[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
 
   emit({
     kind: 'insert-start',
@@ -106,8 +128,8 @@ export function insert(tree, value) {
     return { tree: target, steps, inserted: true };
   }
 
-  const path = [];
-  let current = target.root;
+  const path: BinaryTreeNode[] = [];
+  let current: BinaryTreeNode | null = target.root;
   while (current) {
     path.push(current);
     if (value === current.value) {
@@ -123,7 +145,7 @@ export function insert(tree, value) {
       });
       return { tree, steps, inserted: false };
     }
-    const isLeft = value < current.value;
+    const isLeft: boolean = value < current.value;
     emit({
       kind: 'compare',
       operation: `Compare with ${current.value}`,
@@ -168,17 +190,18 @@ export function insert(tree, value) {
       continue;
     }
 
-    let subtreeRoot;
-    if (factor > 1) {
-      if (balanceFactorOf(z.left) >= 0) {
+    let subtreeRoot: BinaryTreeNode = z;
+    if (factor > 1 && z.left) {
+      const leftChild = z.left;
+      if (balanceFactorOf(leftChild) >= 0) {
         emit({
           kind: 'imbalance',
           operation: `LL Imbalance at ${z.value}`,
-          explanation: `The left subtree of ${z.value} is heavy (bf = ${factor}) and left child ${z.left.value} is left-heavy. Perform a right rotation.`,
+          explanation: `The left subtree of ${z.value} is heavy (bf = ${factor}) and left child ${leftChild.value} is left-heavy. Perform a right rotation.`,
           msgKey: 'trees:steps.llImbalance',
-          msgParams: { value: z.value, bf: factor, child: z.left.value },
-          involved: [z.value, z.left.value],
-          roles: { current: z.value, child: z.left.value },
+          msgParams: { value: z.value, bf: factor, child: leftChild.value },
+          involved: [z.value, leftChild.value],
+          roles: { current: z.value, child: leftChild.value },
           property: 1,
         });
         subtreeRoot = rotateRight(z);
@@ -196,22 +219,23 @@ export function insert(tree, value) {
         emit({
           kind: 'imbalance',
           operation: `LR Imbalance at ${z.value}`,
-          explanation: `Left-Right imbalance at ${z.value} (bf = ${factor}). Rotate left on ${z.left.value}, then rotate right on ${z.value}.`,
+          explanation: `Left-Right imbalance at ${z.value} (bf = ${factor}). Rotate left on ${leftChild.value}, then rotate right on ${z.value}.`,
           msgKey: 'trees:steps.lrImbalance',
-          msgParams: { value: z.value, bf: factor, child: z.left.value },
-          involved: [z.value, z.left.value],
-          roles: { current: z.value, child: z.left.value },
+          msgParams: { value: z.value, bf: factor, child: leftChild.value },
+          involved: [z.value, leftChild.value],
+          roles: { current: z.value, child: leftChild.value },
           property: 1,
         });
-        const oldLeft = z.left;
-        z.left = rotateLeft(z.left);
+        const oldLeft = leftChild;
+        const rotatedLeft = rotateLeft(leftChild);
+        z.left = rotatedLeft;
         emit({
           kind: 'rotate-left',
           operation: `Step 1: Rotated Left on ${oldLeft.value}`,
           explanation: `Left rotation on ${oldLeft.value} complete. The imbalance is now a left-left case.`,
           msgKey: 'trees:steps.doubleRotateLeft',
           msgParams: { value: oldLeft.value },
-          involved: [z.value, z.left.value],
+          involved: [z.value, rotatedLeft.value],
           roles: { current: z.value },
         });
         subtreeRoot = rotateRight(z);
@@ -226,61 +250,65 @@ export function insert(tree, value) {
           property: 'all',
         });
       }
-    } else if (balanceFactorOf(z.right) <= 0) {
-      emit({
-        kind: 'imbalance',
-        operation: `RR Imbalance at ${z.value}`,
-        explanation: `The right subtree of ${z.value} is heavy (bf = ${factor}) and right child ${z.right.value} is right-heavy. Perform a left rotation.`,
-        msgKey: 'trees:steps.rrImbalance',
-        msgParams: { value: z.value, bf: factor, child: z.right.value },
-        involved: [z.value, z.right.value],
-        roles: { current: z.value, child: z.right.value },
-        property: 1,
-      });
-      subtreeRoot = rotateLeft(z);
-      emit({
-        kind: 'rotate-left',
-        operation: `Rotated Left around ${z.value}`,
-        explanation: `Left rotation complete. ${subtreeRoot.value} is now the root of this subtree.`,
-        msgKey: 'trees:steps.rotateLeft',
-        msgParams: { value: z.value, root: subtreeRoot.value },
-        involved: [z.value, subtreeRoot.value],
-        roles: { current: subtreeRoot.value },
-        property: 'all',
-      });
-    } else {
-      emit({
-        kind: 'imbalance',
-        operation: `RL Imbalance at ${z.value}`,
-        explanation: `Right-Left imbalance at ${z.value} (bf = ${factor}). Rotate right on ${z.right.value}, then rotate left on ${z.value}.`,
-        msgKey: 'trees:steps.rlImbalance',
-        msgParams: { value: z.value, bf: factor, child: z.right.value },
-        involved: [z.value, z.right.value],
-        roles: { current: z.value, child: z.right.value },
-        property: 1,
-      });
-      const oldRight = z.right;
-      z.right = rotateRight(z.right);
-      emit({
-        kind: 'rotate-right',
-        operation: `Step 1: Rotated Right on ${oldRight.value}`,
-        explanation: `Right rotation on ${oldRight.value} complete. The imbalance is now a right-right case.`,
-        msgKey: 'trees:steps.doubleRotateRightInner',
-        msgParams: { value: oldRight.value },
-        involved: [z.value, z.right.value],
-        roles: { current: z.value },
-      });
-      subtreeRoot = rotateLeft(z);
-      emit({
-        kind: 'rotate-left',
-        operation: `Step 2: Rotated Left on ${z.value}`,
-        explanation: 'The double rotation resolved the imbalance.',
-        msgKey: 'trees:steps.doubleRotateLeftInner',
-        msgParams: { value: z.value, root: subtreeRoot.value },
-        involved: [z.value, subtreeRoot.value],
-        roles: { current: subtreeRoot.value },
-        property: 'all',
-      });
+    } else if (z.right) {
+      const rightChild = z.right;
+      if (balanceFactorOf(rightChild) <= 0) {
+        emit({
+          kind: 'imbalance',
+          operation: `RR Imbalance at ${z.value}`,
+          explanation: `The right subtree of ${z.value} is heavy (bf = ${factor}) and right child ${rightChild.value} is right-heavy. Perform a left rotation.`,
+          msgKey: 'trees:steps.rrImbalance',
+          msgParams: { value: z.value, bf: factor, child: rightChild.value },
+          involved: [z.value, rightChild.value],
+          roles: { current: z.value, child: rightChild.value },
+          property: 1,
+        });
+        subtreeRoot = rotateLeft(z);
+        emit({
+          kind: 'rotate-left',
+          operation: `Rotated Left around ${z.value}`,
+          explanation: `Left rotation complete. ${subtreeRoot.value} is now the root of this subtree.`,
+          msgKey: 'trees:steps.rotateLeft',
+          msgParams: { value: z.value, root: subtreeRoot.value },
+          involved: [z.value, subtreeRoot.value],
+          roles: { current: subtreeRoot.value },
+          property: 'all',
+        });
+      } else {
+        emit({
+          kind: 'imbalance',
+          operation: `RL Imbalance at ${z.value}`,
+          explanation: `Right-Left imbalance at ${z.value} (bf = ${factor}). Rotate right on ${rightChild.value}, then rotate left on ${z.value}.`,
+          msgKey: 'trees:steps.rlImbalance',
+          msgParams: { value: z.value, bf: factor, child: rightChild.value },
+          involved: [z.value, rightChild.value],
+          roles: { current: z.value, child: rightChild.value },
+          property: 1,
+        });
+        const oldRight = rightChild;
+        const rotatedRight = rotateRight(rightChild);
+        z.right = rotatedRight;
+        emit({
+          kind: 'rotate-right',
+          operation: `Step 1: Rotated Right on ${oldRight.value}`,
+          explanation: `Right rotation on ${oldRight.value} complete. The imbalance is now a right-right case.`,
+          msgKey: 'trees:steps.doubleRotateRightInner',
+          msgParams: { value: oldRight.value },
+          involved: [z.value, rotatedRight.value],
+          roles: { current: z.value },
+        });
+        subtreeRoot = rotateLeft(z);
+        emit({
+          kind: 'rotate-left',
+          operation: `Step 2: Rotated Left on ${z.value}`,
+          explanation: 'The double rotation resolved the imbalance.',
+          msgKey: 'trees:steps.doubleRotateLeftInner',
+          msgParams: { value: z.value, root: subtreeRoot.value },
+          involved: [z.value, subtreeRoot.value],
+          roles: { current: subtreeRoot.value },
+          property: 'all',
+        });
+      }
     }
 
     if (!p) {
@@ -305,11 +333,11 @@ export function insert(tree, value) {
   return { tree: target, steps, inserted: true };
 }
 
-export function remove(tree, value) {
+export function remove(tree: BinaryTree, value: number): AvlRemoveResult {
   validateValue(value);
-  const target = { root: copy(tree) };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, fields, target.root);
+  const target: BinaryTree = { root: copy(tree) };
+  const steps: TreeStep[] = [];
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
 
   emit({
     kind: 'delete-start',
@@ -334,11 +362,11 @@ export function remove(tree, value) {
     return { tree, steps, deleted: false };
   }
 
-  const path = [];
-  let current = target.root;
+  const path: BinaryTreeNode[] = [];
+  let current: BinaryTreeNode | null = target.root;
   while (current && current.value !== value) {
     path.push(current);
-    const isLeft = value < current.value;
+    const isLeft: boolean = value < current.value;
     emit({
       kind: 'compare',
       operation: `Compare with ${current.value}`,
@@ -393,7 +421,8 @@ export function remove(tree, value) {
       roles: { parent: parent ? parent.value : null },
     });
   } else if (!current.left || !current.right) {
-    const child = current.left || current.right;
+    const child = current.left ?? current.right;
+    if (!child) return { tree, steps, deleted: false };
     if (!parent) {
       target.root = child;
     } else if (parent.left === current) {
@@ -412,8 +441,8 @@ export function remove(tree, value) {
     });
   } else {
     path.push(current);
-    let successorParent = current;
-    let successor = current.right;
+    let successorParent: BinaryTreeNode = current;
+    let successor: BinaryTreeNode = current.right;
     emit({
       kind: 'successor',
       operation: `Find successor of ${value}`,
@@ -424,7 +453,7 @@ export function remove(tree, value) {
       roles: { target: value, current: successor.value },
     });
 
-    const successorPath = [];
+    const successorPath: BinaryTreeNode[] = [];
     while (successor.left) {
       successorPath.push(successor);
       successorParent = successor;
@@ -490,17 +519,18 @@ export function remove(tree, value) {
       continue;
     }
 
-    let subtreeRoot;
-    if (factor > 1) {
-      if (balanceFactorOf(z.left) >= 0) {
+    let subtreeRoot: BinaryTreeNode = z;
+    if (factor > 1 && z.left) {
+      const leftChild = z.left;
+      if (balanceFactorOf(leftChild) >= 0) {
         emit({
           kind: 'imbalance',
           operation: `LL Imbalance at ${z.value}`,
           explanation: `Imbalance after deletion at ${z.value} (bf = ${factor}). Perform a right rotation.`,
           msgKey: 'trees:steps.llImbalanceDelete',
-          msgParams: { value: z.value, bf: factor, child: z.left.value },
-          involved: [z.value, z.left.value],
-          roles: { current: z.value, child: z.left.value },
+          msgParams: { value: z.value, bf: factor, child: leftChild.value },
+          involved: [z.value, leftChild.value],
+          roles: { current: z.value, child: leftChild.value },
           property: 1,
         });
         subtreeRoot = rotateRight(z);
@@ -518,14 +548,14 @@ export function remove(tree, value) {
         emit({
           kind: 'imbalance',
           operation: `LR Imbalance at ${z.value}`,
-          explanation: `Double rotation needed after deletion at ${z.value}. Left rotate ${z.left.value}, then right rotate ${z.value}.`,
+          explanation: `Double rotation needed after deletion at ${z.value}. Left rotate ${leftChild.value}, then right rotate ${z.value}.`,
           msgKey: 'trees:steps.lrImbalanceDelete',
-          msgParams: { value: z.value, bf: factor, child: z.left.value },
-          involved: [z.value, z.left.value],
-          roles: { current: z.value, child: z.left.value },
+          msgParams: { value: z.value, bf: factor, child: leftChild.value },
+          involved: [z.value, leftChild.value],
+          roles: { current: z.value, child: leftChild.value },
           property: 1,
         });
-        z.left = rotateLeft(z.left);
+        z.left = rotateLeft(leftChild);
         subtreeRoot = rotateRight(z);
         emit({
           kind: 'rotate-right',
@@ -538,51 +568,54 @@ export function remove(tree, value) {
           property: 'all',
         });
       }
-    } else if (balanceFactorOf(z.right) <= 0) {
-      emit({
-        kind: 'imbalance',
-        operation: `RR Imbalance at ${z.value}`,
-        explanation: `Imbalance after deletion at ${z.value} (bf = ${factor}). Perform a left rotation.`,
-        msgKey: 'trees:steps.rrImbalanceDelete',
-        msgParams: { value: z.value, bf: factor, child: z.right.value },
-        involved: [z.value, z.right.value],
-        roles: { current: z.value, child: z.right.value },
-        property: 1,
-      });
-      subtreeRoot = rotateLeft(z);
-      emit({
-        kind: 'rotate-left',
-        operation: `Rebalanced at ${subtreeRoot.value}`,
-        explanation: `Left rotation complete. The subtree root is now ${subtreeRoot.value}.`,
-        msgKey: 'trees:steps.rebalanced',
-        msgParams: { root: subtreeRoot.value },
-        involved: [subtreeRoot.value],
-        roles: { current: subtreeRoot.value },
-        property: 'all',
-      });
-    } else {
-      emit({
-        kind: 'imbalance',
-        operation: `RL Imbalance at ${z.value}`,
-        explanation: `Double rotation needed after deletion at ${z.value}. Right rotate ${z.right.value}, then left rotate ${z.value}.`,
-        msgKey: 'trees:steps.rlImbalanceDelete',
-        msgParams: { value: z.value, bf: factor, child: z.right.value },
-        involved: [z.value, z.right.value],
-        roles: { current: z.value, child: z.right.value },
-        property: 1,
-      });
-      z.right = rotateRight(z.right);
-      subtreeRoot = rotateLeft(z);
-      emit({
-        kind: 'rotate-left',
-        operation: `Rebalanced at ${subtreeRoot.value}`,
-        explanation: `Double rotation complete. The subtree root is now ${subtreeRoot.value}.`,
-        msgKey: 'trees:steps.rebalanced',
-        msgParams: { root: subtreeRoot.value },
-        involved: [subtreeRoot.value],
-        roles: { current: subtreeRoot.value },
-        property: 'all',
-      });
+    } else if (z.right) {
+      const rightChild = z.right;
+      if (balanceFactorOf(rightChild) <= 0) {
+        emit({
+          kind: 'imbalance',
+          operation: `RR Imbalance at ${z.value}`,
+          explanation: `Imbalance after deletion at ${z.value} (bf = ${factor}). Perform a left rotation.`,
+          msgKey: 'trees:steps.rrImbalanceDelete',
+          msgParams: { value: z.value, bf: factor, child: rightChild.value },
+          involved: [z.value, rightChild.value],
+          roles: { current: z.value, child: rightChild.value },
+          property: 1,
+        });
+        subtreeRoot = rotateLeft(z);
+        emit({
+          kind: 'rotate-left',
+          operation: `Rebalanced at ${subtreeRoot.value}`,
+          explanation: `Left rotation complete. The subtree root is now ${subtreeRoot.value}.`,
+          msgKey: 'trees:steps.rebalanced',
+          msgParams: { root: subtreeRoot.value },
+          involved: [subtreeRoot.value],
+          roles: { current: subtreeRoot.value },
+          property: 'all',
+        });
+      } else {
+        emit({
+          kind: 'imbalance',
+          operation: `RL Imbalance at ${z.value}`,
+          explanation: `Double rotation needed after deletion at ${z.value}. Right rotate ${rightChild.value}, then left rotate ${z.value}.`,
+          msgKey: 'trees:steps.rlImbalanceDelete',
+          msgParams: { value: z.value, bf: factor, child: rightChild.value },
+          involved: [z.value, rightChild.value],
+          roles: { current: z.value, child: rightChild.value },
+          property: 1,
+        });
+        z.right = rotateRight(rightChild);
+        subtreeRoot = rotateLeft(z);
+        emit({
+          kind: 'rotate-left',
+          operation: `Rebalanced at ${subtreeRoot.value}`,
+          explanation: `Double rotation complete. The subtree root is now ${subtreeRoot.value}.`,
+          msgKey: 'trees:steps.rebalanced',
+          msgParams: { root: subtreeRoot.value },
+          involved: [subtreeRoot.value],
+          roles: { current: subtreeRoot.value },
+          property: 'all',
+        });
+      }
     }
 
     if (!p) {
@@ -607,7 +640,7 @@ export function remove(tree, value) {
   return { tree: target, steps, deleted: true };
 }
 
-export function search(tree, value) {
+export function search(tree: BinaryTree, value: number): BinaryTreeNode | null {
   validateValue(value);
   let current = tree.root;
   while (current) {
@@ -617,7 +650,7 @@ export function search(tree, value) {
   return null;
 }
 
-export function inspect(tree) {
+export function inspect(tree: BinaryTree): AvlInspectResult {
   return {
     root: snapshotNode(tree.root),
     count: countNodes(tree.root),

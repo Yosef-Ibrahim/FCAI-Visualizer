@@ -1,5 +1,3 @@
-// @ts-check
-
 // ── Playback timer ──────────────────────────────────────────────────────────
 // The store owns every piece of data and playback state; this hook only drives
 // the timer, honours reduced motion and tears itself down on unmount.
@@ -7,9 +5,8 @@
 import { useEffect, useRef } from 'react';
 import { SPEED_DELAYS, useTreesStore } from './treesStore';
 
-export function useTrees() {
-  /** @type {import('react').MutableRefObject<number | null>} */
-  const timerRef = useRef(null);
+export function useTrees(): void {
+  const timerRef = useRef<number | null>(null);
   const playing = useTreesStore((state) => state.playing);
   const stepIdx = useTreesStore((state) => state.stepIdx);
   const steps = useTreesStore((state) => state.steps);

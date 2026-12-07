@@ -8,33 +8,54 @@ import {
   treeHeight,
   validateBinarySearchTree,
 } from './common';
+import type { BinaryTree, BinaryTreeNode, TreeStep, TreeStepInput } from './common';
 
 export { breadthFirst, inOrder, postOrder, preOrder } from './common';
 export { createTree } from './common';
 
-export function validateValue(value) {
+export interface BstInsertResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  inserted: boolean;
+}
+
+export interface BstRemoveResult {
+  tree: BinaryTree;
+  steps: TreeStep[];
+  deleted: boolean;
+}
+
+export interface BstInspectResult {
+  root: BinaryTreeNode | null;
+  count: number;
+  height: number;
+  inOrder: number[];
+  valid: boolean;
+}
+
+export function validateValue(value: number): number {
   if (!Number.isFinite(value)) {
     throw new TypeError('Tree values must be finite numbers.');
   }
   return value;
 }
 
-function copy(tree) {
+function copy(tree: BinaryTree): BinaryTreeNode | null {
   return cloneTree(tree).root;
 }
 
-export function fromArray(values) {
-  return values.reduce((tree, value) => {
+export function fromArray(values: number[]): BinaryTree {
+  return values.reduce<BinaryTree>((tree, value) => {
     const result = insert(tree, value);
     return result.inserted ? result.tree : tree;
   }, { root: null });
 }
 
-export function insert(tree, value) {
+export function insert(tree: BinaryTree, value: number): BstInsertResult {
   validateValue(value);
   const root = copy(tree);
-  const steps = [];
-  const target = { root };
+  const steps: TreeStep[] = [];
+  const target: BinaryTree = { root };
 
   insertStep(steps, {
     kind: 'insert-start',
@@ -46,7 +67,7 @@ export function insert(tree, value) {
     roles: { target: value },
   }, root);
 
-  const emit = (fields) => insertStep(steps, fields, target.root);
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
 
   if (!root) {
     target.root = { value, left: null, right: null };
@@ -72,8 +93,8 @@ export function insert(tree, value) {
     return { tree: target, steps, inserted: true };
   }
 
-  let parent = null;
-  let current = root;
+  let parent: BinaryTreeNode = root;
+  let current: BinaryTreeNode | null = root;
   while (current) {
     parent = current;
     if (value === current.value) {
@@ -89,7 +110,7 @@ export function insert(tree, value) {
       });
       return { tree, steps, inserted: false };
     }
-    const isLeft = value < current.value;
+    const isLeft: boolean = value < current.value;
     emit({
       kind: 'compare',
       operation: `Compare with ${current.value}`,
@@ -126,12 +147,12 @@ export function insert(tree, value) {
   return { tree: target, steps, inserted: true };
 }
 
-export function remove(tree, value) {
+export function remove(tree: BinaryTree, value: number): BstRemoveResult {
   validateValue(value);
   const root = copy(tree);
-  const steps = [];
-  const target = { root };
-  const emit = (fields) => insertStep(steps, fields, target.root);
+  const steps: TreeStep[] = [];
+  const target: BinaryTree = { root };
+  const emit = (fields: TreeStepInput) => insertStep(steps, fields, target.root);
 
   emit({
     kind: 'delete-start',
@@ -156,11 +177,11 @@ export function remove(tree, value) {
     return { tree, steps, deleted: false };
   }
 
-  let parent = null;
-  let current = root;
+  let parent: BinaryTreeNode | null = null;
+  let current: BinaryTreeNode | null = root;
   while (current && current.value !== value) {
     parent = current;
-    const isLeft = value < current.value;
+    const isLeft: boolean = value < current.value;
     emit({
       kind: 'compare',
       operation: `Compare with ${current.value}`,
@@ -218,7 +239,8 @@ export function remove(tree, value) {
   }
 
   if (!current.left || !current.right) {
-    const child = current.left || current.right;
+    const child = current.left ?? current.right;
+    if (!child) return { tree, steps, deleted: false };
     if (!parent) {
       target.root = child;
     } else if (parent.left === current) {
@@ -239,8 +261,8 @@ export function remove(tree, value) {
     return { tree: target, steps, deleted: true };
   }
 
-  let successorParent = current;
-  let successor = current.right;
+  let successorParent: BinaryTreeNode = current;
+  let successor: BinaryTreeNode = current.right;
   emit({
     kind: 'successor',
     operation: `Find successor of ${value}`,
@@ -297,7 +319,7 @@ export function remove(tree, value) {
   return { tree: target, steps, deleted: true };
 }
 
-export function search(tree, value) {
+export function search(tree: BinaryTree, value: number): BinaryTreeNode | null {
   validateValue(value);
   let current = tree.root;
   while (current) {
@@ -310,7 +332,7 @@ export function search(tree, value) {
 export { binarySearchWithSteps as searchWithSteps } from './common';
 export { predecessorWithSteps, successorWithSteps } from './common';
 
-export function inspect(tree) {
+export function inspect(tree: BinaryTree): BstInspectResult {
   return {
     root: snapshotNode(tree.root),
     count: countNodes(tree.root),

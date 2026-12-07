@@ -1,5 +1,50 @@
 // Functional B-Tree engine. Tree value: { root, nextId, order }.
 import { insertStep } from './common';
+import type { TreeStep, TreeStepInput } from './common';
+
+export interface BTreeNode {
+  id: number;
+  keys: number[];
+  children: BTreeNode[];
+}
+
+export interface BTree {
+  root: BTreeNode | null;
+  nextId: number;
+  order: number;
+}
+
+export interface BTreeLimits {
+  order: number;
+  maxKeys: number;
+  minKeys: number;
+}
+
+export type BTreeStep = TreeStep<BTreeNode | null>;
+
+export interface BTreeInsertResult {
+  tree: BTree;
+  steps: BTreeStep[];
+  inserted: boolean;
+}
+
+export interface BTreeSearchResult {
+  found: boolean;
+  steps: BTreeStep[];
+}
+
+export interface BTreeRemoveResult {
+  tree: BTree;
+  steps: BTreeStep[];
+  deleted: boolean;
+}
+
+export interface BTreeInspectResult {
+  root: BTreeNode | null;
+  height: number;
+  keys: number;
+  order: number;
+}
 
 export const BTREE_ORDER = 3;
 export const BTREE_MAX_KEYS = BTREE_ORDER - 1;
@@ -7,34 +52,37 @@ export const BTREE_MIN_KEYS = Math.floor((BTREE_ORDER - 1) / 2);
 export const BTREE_MIN_ORDER = 3;
 export const BTREE_MAX_ORDER = 10;
 
-export function getBTreeLimits(order) {
+export function getBTreeLimits(order: number): BTreeLimits {
   if (!Number.isInteger(order) || order < BTREE_MIN_ORDER || order > BTREE_MAX_ORDER) {
     throw new RangeError(`B-Tree order must be an integer from ${BTREE_MIN_ORDER} to ${BTREE_MAX_ORDER}.`);
   }
   return { order, maxKeys: order - 1, minKeys: Math.floor((order - 1) / 2) };
 }
 
-export function createTree(order = BTREE_ORDER) {
+export function createTree(order = BTREE_ORDER): BTree {
   getBTreeLimits(order);
   return { root: null, nextId: 1, order };
 }
 
-function validateKey(value) {
+function validateKey(value: number): void {
   if (!Number.isSafeInteger(value)) {
     throw new TypeError('B-Tree keys must be safe integers.');
   }
 }
 
-function cloneNode(node) {
-  if (!node) return null;
-  return { id: node.id, keys: [...node.keys], children: node.children.map(cloneNode) };
+function cloneNodeNonNull(node: BTreeNode): BTreeNode {
+  return { id: node.id, keys: [...node.keys], children: node.children.map(cloneNodeNonNull) };
 }
 
-function newWorkingNode(tree, keys = [], children = []) {
+function cloneNode(node: BTreeNode | null): BTreeNode | null {
+  return node ? cloneNodeNonNull(node) : null;
+}
+
+function newWorkingNode(tree: BTree, keys: number[] = [], children: BTreeNode[] = []): BTreeNode {
   return { id: tree.nextId++, keys, children };
 }
 
-export function treeHeight(tree) {
+export function treeHeight(tree: Pick<BTree, 'root'>): number {
   let height = 0;
   let node = tree.root;
   while (node) {
@@ -44,13 +92,13 @@ export function treeHeight(tree) {
   return height;
 }
 
-export function countKeys(node) {
+export function countKeys(node: BTreeNode | null): number {
   return node ? node.keys.length + node.children.reduce((sum, child) => sum + countKeys(child), 0) : 0;
 }
 
-export function inOrder(tree) {
-  const out = [];
-  const walk = (node) => {
+export function inOrder(tree: Pick<BTree, 'root'>): number[] {
+  const out: number[] = [];
+  const walk = (node: BTreeNode | null): void => {
     if (!node) return;
     node.keys.forEach((key, index) => {
       if (node.children.length) walk(node.children[index]);
@@ -62,22 +110,33 @@ export function inOrder(tree) {
   return out;
 }
 
-export function fromArray(values, order = BTREE_ORDER) {
-  return values.reduce((tree, value) => {
+export function fromArray(values: number[], order = BTREE_ORDER): BTree {
+  return values.reduce<BTree>((tree, value) => {
     const result = insert(tree, value);
     return result.inserted ? result.tree : tree;
   }, createTree(order));
 }
 
-export function insert(tree, value) {
+interface BTreeSplitResult {
+  promotedKey: number;
+  right: BTreeNode;
+}
+
+interface BTreeInsertRecursiveResult {
+  duplicate?: boolean;
+  split?: BTreeSplitResult;
+}
+
+export function insert(tree: BTree, value: number): BTreeInsertResult {
   validateKey(value);
   const limits = getBTreeLimits(tree.order);
-  const work = { root: cloneNode(tree.root), nextId: tree.nextId, order: tree.order };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, { ...fields, snapshot: cloneNode(work.root) }, work.root);
-  const snapshotTree = () => ({ root: cloneNode(work.root), nextId: work.nextId, order: work.order });
+  const work: BTree = { root: cloneNode(tree.root), nextId: tree.nextId, order: tree.order };
+  const steps: BTreeStep[] = [];
+  const emit = (fields: TreeStepInput<BTreeNode | null>) =>
+    insertStep<BTreeNode | null>(steps, { ...fields, snapshot: cloneNode(work.root) });
+  const snapshotTree = (): BTree => ({ root: cloneNode(work.root), nextId: work.nextId, order: work.order });
 
-  const split = (node) => {
+  const split = (node: BTreeNode): BTreeSplitResult => {
     const middleIndex = Math.floor(node.keys.length / 2);
     const promotedKey = node.keys[middleIndex];
     const right = newWorkingNode(
@@ -101,7 +160,7 @@ export function insert(tree, value) {
     return { promotedKey, right };
   };
 
-  const insertRecursive = (node, key) => {
+  const insertRecursive = (node: BTreeNode, key: number): BTreeInsertRecursiveResult => {
     let index = 0;
     while (index < node.keys.length && key > node.keys[index]) index += 1;
 
@@ -211,11 +270,12 @@ export function insert(tree, value) {
   return { tree: snapshotTree(), steps, inserted: true };
 }
 
-export function search(tree, value) {
+export function search(tree: BTree, value: number): BTreeSearchResult {
   validateKey(value);
-  const steps = [];
+  const steps: BTreeStep[] = [];
   let node = tree.root;
-  const emit = (fields) => insertStep(steps, { ...fields, snapshot: cloneNode(tree.root) }, tree.root);
+  const emit = (fields: TreeStepInput<BTreeNode | null>) =>
+    insertStep<BTreeNode | null>(steps, { ...fields, snapshot: cloneNode(tree.root) });
 
   if (!node) {
     emit({
@@ -279,13 +339,14 @@ export function search(tree, value) {
   return { found: false, steps };
 }
 
-export function remove(tree, value) {
+export function remove(tree: BTree, value: number): BTreeRemoveResult {
   validateKey(value);
   const limits = getBTreeLimits(tree.order);
-  const work = { root: cloneNode(tree.root), nextId: tree.nextId, order: tree.order };
-  const steps = [];
-  const emit = (fields) => insertStep(steps, { ...fields, snapshot: cloneNode(work.root) }, work.root);
-  const snapshotTree = () => ({ root: cloneNode(work.root), nextId: work.nextId, order: work.order });
+  const work: BTree = { root: cloneNode(tree.root), nextId: tree.nextId, order: tree.order };
+  const steps: BTreeStep[] = [];
+  const emit = (fields: TreeStepInput<BTreeNode | null>) =>
+    insertStep<BTreeNode | null>(steps, { ...fields, snapshot: cloneNode(work.root) });
+  const snapshotTree = (): BTree => ({ root: cloneNode(work.root), nextId: work.nextId, order: work.order });
 
   if (!work.root) {
     emit({
@@ -299,18 +360,22 @@ export function remove(tree, value) {
     return { tree, steps, deleted: false };
   }
 
-  const getPredecessor = (node) => {
+  const getPredecessor = (node: BTreeNode): number => {
     let current = node;
     while (current.children.length) current = current.children[current.children.length - 1];
     return current.keys[current.keys.length - 1];
   };
 
-  const borrowFromLeft = (parent, index) => {
+  const borrowFromLeft = (parent: BTreeNode, index: number): void => {
     const child = parent.children[index];
     const left = parent.children[index - 1];
     child.keys.unshift(parent.keys[index - 1]);
-    parent.keys[index - 1] = left.keys.pop();
-    if (left.children.length) child.children.unshift(left.children.pop());
+    const borrowedKey = left.keys.pop();
+    if (borrowedKey !== undefined) parent.keys[index - 1] = borrowedKey;
+    if (left.children.length) {
+      const borrowedChild = left.children.pop();
+      if (borrowedChild) child.children.unshift(borrowedChild);
+    }
     emit({
       kind: 'borrow',
       operation: 'borrow-left',
@@ -321,12 +386,16 @@ export function remove(tree, value) {
     });
   };
 
-  const borrowFromRight = (parent, index) => {
+  const borrowFromRight = (parent: BTreeNode, index: number): void => {
     const child = parent.children[index];
     const right = parent.children[index + 1];
     child.keys.push(parent.keys[index]);
-    parent.keys[index] = right.keys.shift();
-    if (right.children.length) child.children.push(right.children.shift());
+    const borrowedKey = right.keys.shift();
+    if (borrowedKey !== undefined) parent.keys[index] = borrowedKey;
+    if (right.children.length) {
+      const borrowedChild = right.children.shift();
+      if (borrowedChild) child.children.push(borrowedChild);
+    }
     emit({
       kind: 'borrow',
       operation: 'borrow-right',
@@ -337,7 +406,7 @@ export function remove(tree, value) {
     });
   };
 
-  const mergeChildren = (parent, index) => {
+  const mergeChildren = (parent: BTreeNode, index: number): void => {
     const left = parent.children[index];
     const right = parent.children[index + 1];
     const separator = parent.keys[index];
@@ -356,7 +425,7 @@ export function remove(tree, value) {
     });
   };
 
-  const fixChild = (parent, index) => {
+  const fixChild = (parent: BTreeNode, index: number): void => {
     const child = parent.children[index];
     if (!child || child.keys.length >= limits.minKeys) return;
 
@@ -384,7 +453,7 @@ export function remove(tree, value) {
     }
   };
 
-  const deleteRecursive = (node, key) => {
+  const deleteRecursive = (node: BTreeNode, key: number): boolean => {
     let index = 0;
     while (index < node.keys.length && node.keys[index] < key) index += 1;
     const found = node.keys[index] === key;
@@ -424,7 +493,7 @@ export function remove(tree, value) {
       return true;
     }
 
-    let deleted;
+    let deleted: boolean;
     if (found) {
       const predecessor = getPredecessor(node.children[index]);
       emit({
@@ -499,11 +568,11 @@ export function remove(tree, value) {
   return { tree: snapshotTree(), steps, deleted: true };
 }
 
-export function snapshot(tree) {
+export function snapshot(tree: BTree): BTreeNode | null {
   return cloneNode(tree.root);
 }
 
-export function inspect(tree) {
+export function inspect(tree: BTree): BTreeInspectResult {
   return {
     root: cloneNode(tree.root),
     height: treeHeight(tree),

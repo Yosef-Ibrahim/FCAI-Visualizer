@@ -1,21 +1,32 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ENTER, LEAVE, SETTLE, motionFor } from '../../../shared/motion/sceneMotion';
+import type { TreeNodePosition } from '../../../shared/layout/treeLayout';
+import type { BTree, BTreeNode, BTreeStep } from '../engine/bTree';
+import type { TreeSceneLayout } from '../utils/treeLayouts';
 import { TX_BKEY_DIVIDER_CLASS, txBKeyClass, txBNodeRectClass, txEdgeClass } from '../txStyles';
 
 const KEY_STEP = 44;
 const NODE_HEIGHT = 42;
 
-function collect(node, out = []) {
+function collect(node: BTreeNode | null | undefined, out: BTreeNode[] = []): BTreeNode[] {
   if (!node) return out;
   out.push(node);
   node.children.forEach((child) => collect(child, out));
   return out;
 }
 
-export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) {
+export interface BTreeSceneProps {
+  tree: Pick<BTree, 'root'> | null;
+  layout: TreeSceneLayout;
+  step: BTreeStep | null;
+  speed: number;
+  reduceMotion: boolean;
+}
+
+export default function BTreeScene({ tree, layout, step, speed, reduceMotion }: BTreeSceneProps) {
   const nodes = collect(tree?.root);
   const focus = new Set(step?.focusIds ?? []);
-  const edges = [];
+  const edges: Array<{ id: string; from: TreeNodePosition; to: TreeNodePosition }> = [];
   for (const node of nodes) {
     const from = layout.positions.get(`b${node.id}`);
     for (const child of node.children) {
@@ -44,7 +55,7 @@ export default function BTreeScene({ tree, layout, step, speed, reduceMotion }) 
           const id = `b${node.id}`;
           const position = layout.positions.get(id);
           if (!position) return null;
-          const width = layout.nodeWidths.get(id);
+          const width = layout.nodeWidths?.get(id) ?? 62;
           return (
             <motion.g
               key={id}

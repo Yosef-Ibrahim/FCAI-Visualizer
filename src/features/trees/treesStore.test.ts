@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { countNodes, inOrder, validateTree } from './engine/intervalTree';
+import type { IntervalTree } from './engine/intervalTree';
 import { useTreesStore } from './treesStore';
 
 const reset = () => {
@@ -21,10 +22,11 @@ describe('Interval Tree store integration', () => {
     store.run();
 
     const result = useTreesStore.getState();
-    expect(countNodes((result.tree as { root: unknown }).root)).toBe(2);
+    const intervalTree = result.tree as IntervalTree;
+    expect(countNodes(intervalTree.root)).toBe(2);
     expect(result.notice).toBeNull();
     expect(result.steps.some((step) => step.kind === 'duplicate')).toBe(true);
-    expect(validateTree(result.tree)).toEqual([]);
+    expect(validateTree(intervalTree)).toEqual([]);
   });
 
   it('performs overlap queries and rebuilds the selected strategy without losing intervals', () => {
@@ -33,13 +35,14 @@ describe('Interval Tree store integration', () => {
     store.setDraft('1, 4\n3, 7\n10, 12');
     store.run();
 
-    const intervalsBeforeSwitch = inOrder(useTreesStore.getState().tree);
+    const intervalsBeforeSwitch = inOrder(useTreesStore.getState().tree as IntervalTree);
     useTreesStore.getState().setIntervalStrategy('red-black');
     const rebuilt = useTreesStore.getState();
+    const rebuiltTree = rebuilt.tree as IntervalTree;
     expect(rebuilt.intervalStrategy).toBe('red-black');
-    expect((rebuilt.tree as { strategy: string }).strategy).toBe('red-black');
-    expect(inOrder(rebuilt.tree)).toEqual(intervalsBeforeSwitch);
-    expect(validateTree(rebuilt.tree)).toEqual([]);
+    expect(rebuiltTree.strategy).toBe('red-black');
+    expect(inOrder(rebuiltTree)).toEqual(intervalsBeforeSwitch);
+    expect(validateTree(rebuiltTree)).toEqual([]);
 
     rebuilt.setOperation('search');
     rebuilt.setIntervalQueryMode('all');
@@ -47,7 +50,7 @@ describe('Interval Tree store integration', () => {
     rebuilt.run();
 
     const query = useTreesStore.getState();
-    expect((query.steps.at(-1)?.roles as { matched?: unknown[] })?.matched).toHaveLength(3);
+    expect(query.steps.at(-1)?.roles.matched).toHaveLength(3);
     expect(query.lastOp).toBe('search');
   });
 
@@ -63,6 +66,6 @@ describe('Interval Tree store integration', () => {
 
     const result = useTreesStore.getState();
     expect(result.tree).toBe(before);
-    expect(result.notice.key).toBe('trees:visualizer.notice.invalidIntervalRange');
+    expect(result.notice?.key).toBe('trees:visualizer.notice.invalidIntervalRange');
   });
 });

@@ -1,6 +1,13 @@
 import { Code2 } from 'lucide-react';
 import SvgCameraViewport from '../../../shared/components/SvgCameraViewport';
 import { useT } from '../../../hooks/useT';
+import type { BinaryTreeNode, TreeStep } from '../engine/common';
+import type { BTreeNode, BTreeStep } from '../engine/bTree';
+import type { IntervalTreeNode, IntervalTreeStep } from '../engine/intervalTree';
+import type { TrieSnapshot, TrieStep } from '../engine/trie';
+import type { AnyTreeStep, TreeTraversal, TreeVisualizerType } from '../treesStore';
+import type { DisplayedTree, TreeSceneLayout } from '../utils/treeLayouts';
+import type { TreeStats } from '../utils/treeStats';
 import BinaryScene from './BinaryScene';
 import BTreeScene from './BTreeScene';
 import TrieScene from './TrieScene';
@@ -24,6 +31,19 @@ import {
   txBtnClass,
 } from '../txStyles';
 
+export interface TreeStageProps {
+  type: TreeVisualizerType;
+  layout: TreeSceneLayout;
+  displayed: DisplayedTree;
+  step: AnyTreeStep | null;
+  stats: TreeStats;
+  traversal: TreeTraversal;
+  codeOpen: boolean;
+  onToggleCode: () => void;
+  speed: number;
+  reduceMotion: boolean;
+}
+
 export default function TreeStage({
   type,
   layout,
@@ -35,18 +55,20 @@ export default function TreeStage({
   onToggleCode,
   speed,
   reduceMotion,
-}) {
+}: TreeStageProps) {
   const t = useT();
   const tt = useT('trees');
   const name = tt(`visualizer.type.${type}.title`);
   const isTrie = type === 'trie';
   const isInterval = type === 'interval';
   const isBinary = type !== 'btree' && !isTrie && !isInterval;
+  const trieSnapshot: TrieSnapshot | null = isTrie && 'nodes' in displayed ? displayed : null;
+  const rawRoot = 'root' in displayed ? displayed.root : null;
 
   const ariaLabel = isTrie
     ? tt('visualizer.trieStageAria', {
-      nodes: displayed?.nodes?.length ?? 0,
-      words: displayed?.words?.length ?? 0,
+      nodes: trieSnapshot?.nodes.length ?? 0,
+      words: trieSnapshot?.words.length ?? 0,
     })
     : isInterval
       ? tt('visualizer.intervalStageAria', { count: stats.count, max: stats.maxEnd ?? '—' })
@@ -57,7 +79,7 @@ export default function TreeStage({
     : tt('visualizer.idle');
 
   const empty = isTrie
-    ? (displayed?.nodes?.length ?? 0) <= 1
+    ? (trieSnapshot?.nodes.length ?? 0) <= 1
     : stats.count === 0;
 
   return (
@@ -65,14 +87,14 @@ export default function TreeStage({
       <header className={TX_STAGE_HEADER_CLASS}>
         <h2 className={TX_STAGE_TITLE_CLASS}>{tt('visualizer.stage')}</h2>
         <div className={TX_STATS_CLASS} aria-live="polite">
-          {isInterval && stats.maxEnd !== null && (
+          {isInterval && stats.maxEnd !== null && stats.maxEnd !== undefined && (
             <span><b className={TX_STATS_VALUE_CLASS}>{stats.maxEnd}</b> {tt('visualizer.maxEndpoint')}</span>
           )}
           {isTrie ? (
             <>
-              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.nodes?.length ?? 0}</b> {tt('visualizer.nodes')}</span>
-              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.words?.length ?? 0}</b> {tt('visualizer.wordsStored')}</span>
-              <span><b className={TX_STATS_VALUE_CLASS}>{displayed?.alphabetSize ?? 0}</b> {tt('visualizer.alphabet')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{trieSnapshot?.nodes.length ?? 0}</b> {tt('visualizer.nodes')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{trieSnapshot?.words.length ?? 0}</b> {tt('visualizer.wordsStored')}</span>
+              <span><b className={TX_STATS_VALUE_CLASS}>{trieSnapshot?.alphabetSize ?? 0}</b> {tt('visualizer.alphabet')}</span>
             </>
           ) : (
             <>
@@ -103,19 +125,38 @@ export default function TreeStage({
           ariaLabel={ariaLabel}
         >
           {isTrie ? (
-            <TrieScene snapshot={displayed} layout={layout} step={step} speed={speed} reduceMotion={reduceMotion} />
+            <TrieScene
+              snapshot={trieSnapshot}
+              layout={layout}
+              step={step as TrieStep | null}
+              speed={speed}
+              reduceMotion={reduceMotion}
+            />
           ) : isInterval ? (
             <IntervalTreeScene
-              root={displayed?.root ?? null}
+              root={rawRoot as IntervalTreeNode | null}
               layout={layout}
-              step={step}
+              step={step as IntervalTreeStep | null}
               speed={speed}
               reduceMotion={reduceMotion}
             />
           ) : type === 'btree' ? (
-            <BTreeScene tree={displayed} layout={layout} step={step} speed={speed} reduceMotion={reduceMotion} />
+            <BTreeScene
+              tree={{ root: rawRoot as BTreeNode | null }}
+              layout={layout}
+              step={step as BTreeStep | null}
+              speed={speed}
+              reduceMotion={reduceMotion}
+            />
           ) : (
-            <BinaryScene root={displayed?.root ?? null} layout={layout} step={step} type={type} speed={speed} reduceMotion={reduceMotion} />
+            <BinaryScene
+              root={rawRoot as BinaryTreeNode | null}
+              layout={layout}
+              step={step as TreeStep | null}
+              type={type}
+              speed={speed}
+              reduceMotion={reduceMotion}
+            />
           )}
         </SvgCameraViewport>
         {empty && <p className={TX_EMPTY_CLASS}>{isTrie ? tt('visualizer.emptyTrie') : tt('visualizer.empty')}</p>}
@@ -151,9 +192,9 @@ export default function TreeStage({
           ))}
         </div>
       )}
-      {isTrie && (displayed?.words?.length ?? 0) > 0 && (
+      {isTrie && trieSnapshot && trieSnapshot.words.length > 0 && (
         <div className={TX_TRAVERSAL_CLASS} aria-label={tt('visualizer.wordsStored')}>
-          {displayed.words.map((word) => (
+          {trieSnapshot.words.map((word) => (
             <span className={TX_CHIP_CLASS} key={word}>{word}</span>
           ))}
         </div>

@@ -1,5 +1,7 @@
 import { ArrowLeft, ArrowRight, Play, RotateCcw, Search, Sparkles, Trash2 } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
+import type { OrderedDirection } from '../engine/common';
+import type { IntervalQueryMode, IntervalStrategy } from '../engine/intervalTree';
 import {
   BINARY_TYPES,
   INTERVAL_QUERY_MODES,
@@ -7,6 +9,12 @@ import {
   MAX_BATCH,
   MAX_WORD_LENGTH,
   TRAVERSALS,
+} from '../treesStore';
+import type {
+  TreeNotice,
+  TreeOperation,
+  TreeTraversal,
+  TreeVisualizerType,
 } from '../treesStore';
 import { INTERVAL_STRATEGIES } from '../engine/intervalTree';
 import {
@@ -29,6 +37,28 @@ const OPERATION_ICONS = {
   delete: Trash2,
 };
 
+export interface TreeOperationsRailProps {
+  type: TreeVisualizerType;
+  operation: TreeOperation;
+  draft: string;
+  notice: TreeNotice;
+  bTreeOrder: number;
+  intervalStrategy: IntervalStrategy;
+  intervalQueryMode: IntervalQueryMode;
+  traversal: TreeTraversal;
+  hasTree: boolean;
+  onOperationChange: (operation: TreeOperation) => void;
+  onDraftChange: (draft: string) => void;
+  onRun: () => void;
+  onSample: () => void;
+  onOrderedSearch: (direction: OrderedDirection) => void;
+  onClear: () => void;
+  onOrderChange: (order: number) => void;
+  onTraversalChange: (traversal: TreeTraversal) => void;
+  onIntervalStrategyChange: (strategy: string) => void;
+  onIntervalQueryModeChange: (mode: string) => void;
+}
+
 export default function TreeOperationsRail({
   type,
   operation,
@@ -49,7 +79,7 @@ export default function TreeOperationsRail({
   onTraversalChange,
   onIntervalStrategyChange,
   onIntervalQueryModeChange,
-}) {
+}: TreeOperationsRailProps) {
   const t = useT('trees');
   const isTrie = type === 'trie';
   const isInterval = type === 'interval';
@@ -84,7 +114,7 @@ export default function TreeOperationsRail({
       >
         <span className={TX_RAIL_LABEL_CLASS} id="tx-operation-label">{t('visualizer.operation')}</span>
         <div className={TX_SEGMENTED_CLASS} role="group" aria-labelledby="tx-operation-label">
-          {(['insert', 'search', 'delete']).map((id) => {
+          {(['insert', 'search', 'delete'] as const).map((id) => {
             const Icon = OPERATION_ICONS[id];
             return (
               <button
@@ -185,7 +215,7 @@ export default function TreeOperationsRail({
         </div>
       )}
 
-      {ORDERED_TYPES.includes(type) && (
+      {(ORDERED_TYPES as readonly string[]).includes(type) && (
         <div className={TX_FIELD_CLASS}>
           <span className={TX_RAIL_LABEL_CLASS} id="tx-ordered-label">{t('visualizer.orderedSearch')}</span>
           <div className={TX_FORM_ACTIONS_CLASS} role="group" aria-labelledby="tx-ordered-label">
@@ -230,7 +260,7 @@ export default function TreeOperationsRail({
         </div>
       )}
 
-      {BINARY_TYPES.includes(type) && (
+      {(BINARY_TYPES as readonly string[]).includes(type) && (
         <div className={TX_FIELD_CLASS}>
           <span className={TX_RAIL_LABEL_CLASS} id="tx-traversal-label">{t('visualizer.traversal')}</span>
           <div className={TX_SEGMENTED_CLASS} role="group" aria-labelledby="tx-traversal-label">
