@@ -128,12 +128,3 @@ const RAW_TRAINING_QUESTIONS = [
 export const TRAINING_QUESTIONS = Object.freeze(
   RAW_TRAINING_QUESTIONS.map((raw) => createQuestion({ ...raw, source: 'training' })),
 );
-
-/** Questions migrated for one topic/mode/difficulty slice. */
-export function trainingQuestions(topic: string, mode: string, difficulty: string) {
-  return TRAINING_QUESTIONS.filter(
-    (question) => question.topic === topic
-      && question.questionMode === mode
-      && question.difficulty === difficulty,
-  );
-}
