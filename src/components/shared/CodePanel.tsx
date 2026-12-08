@@ -38,7 +38,7 @@ export default function CodePanel({ codeByLang, codeSnippet, activeLine, lang = 
   const lines = resolvedSnippet.replace(/\n$/, '').split('\n');
 
   return (
-    <section className="shared-code-panel" aria-label={t('codePanel.ariaLabel')}>
+    <section className="min-w-0" aria-label={t('codePanel.ariaLabel')}>
       <CodeBlock size="sm" className="shrink-0 bg-card text-card-foreground">
         <CodeBlockHeader className="flex-wrap justify-between border-b pb-2">
           <CodeBlockTitle className="flex items-center gap-1.5">

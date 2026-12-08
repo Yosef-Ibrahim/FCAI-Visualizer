@@ -27,6 +27,7 @@ const BUTTON_CLASS = [
 
 const SELECT_CLASS = [
   'max-w-[150px] min-h-7 rounded-[6px] border border-border bg-surface-2 px-1.5 py-[3px]',
+  'dark:border-input dark:bg-input-background',
   'text-[11px] text-foreground focus-visible:[outline:2px_solid_var(--accent)] focus-visible:outline-offset-2',
 ].join(' ');
 

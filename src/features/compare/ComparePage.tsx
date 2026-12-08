@@ -24,12 +24,12 @@ export default function ComparePage() {
   const { session } = compare;
 
   return (
-    <div className="page mx-auto flex w-full max-w-[1600px] flex-col p-6 text-foreground max-[600px]:p-3">
-      <header className="page__header mb-6 grid grid-cols-[minmax(0,1fr)_minmax(250px,360px)] items-center gap-[clamp(20px,4vw,48px)] max-[800px]:grid-cols-1 max-[800px]:gap-4">
+    <div className="mx-auto flex min-h-full w-full max-w-[1600px] flex-col p-6 text-foreground max-[600px]:p-3">
+      <header className="mb-6 grid grid-cols-[minmax(0,1fr)_minmax(250px,360px)] items-center gap-[clamp(20px,4vw,48px)] max-[800px]:grid-cols-1 max-[800px]:gap-4">
         <div className="min-w-0">
           <span className={EYEBROW_CLASS}>{t('page.eyebrow')}</span>
-          <h1>{t('page.title')}</h1>
-          <p className="page__subtitle max-w-[660px]">{t('page.subtitle')}</p>
+          <h1 className="font-head text-[clamp(26px,3.1vw,36px)] font-extrabold leading-[1.15] tracking-[-.04em] text-foreground">{t('page.title')}</h1>
+          <p className="mt-2.5 max-w-[660px] text-[13px] leading-[1.75] text-text-muted">{t('page.subtitle')}</p>
         </div>
         <CompareHero />
       </header>

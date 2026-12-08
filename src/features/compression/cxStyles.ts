@@ -10,7 +10,9 @@ const FOCUS = 'focus-visible:[outline:2px_solid_var(--focus-ring)] focus-visible
 /* ── Page shell ─────────────────────────────────────────────────────────── */
 
 export const CX_PAGE_CLASS = [
-  'page animate-in flex flex-col gap-4 pt-2.5',
+  'mx-auto w-[min(100%,1480px)] min-h-full p-[clamp(20px,3vw,40px)]',
+  'max-[640px]:px-4 max-[640px]:pb-[22px]',
+  'animate-in flex flex-col gap-4 pt-2.5',
   'max-[640px]:pt-0',
 ].join(' ');
 
@@ -118,6 +120,7 @@ export function cxHintClass(error = false): string {
 
 export const CX_TEXTAREA_CLASS = [
   'w-full min-h-14 resize-y rounded-sm border border-border bg-surface-2 px-2.5 py-2',
+  'dark:border-input dark:bg-input-background',
   'text-[12.5px] font-medium leading-[1.5] text-foreground',
   'focus-visible:border-[var(--focus-ring)]',
 ].join(' ');
@@ -126,6 +129,7 @@ export const CX_TEXTAREA_CLASS = [
  * layered over the base (two `text-*` utilities resolve by stylesheet order). */
 export const CX_TEXTAREA_CODE_CLASS = [
   'w-full min-h-14 resize-y rounded-sm border border-border bg-surface-2 px-2.5 py-2',
+  'dark:border-input dark:bg-input-background',
   `text-[11.5px] font-medium leading-[1.5] text-foreground ${MONO}`,
   'focus-visible:border-[var(--focus-ring)]',
 ].join(' ');

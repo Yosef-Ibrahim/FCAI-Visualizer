@@ -190,6 +190,14 @@
   --shadow: 0 12px 30px rgba(41, 43, 56, 0.08);
   --shadow-sm: 0 2px 8px rgba(41, 43, 56, 0.05);
   --transition-speed: 0.25s;
+  /* Keyboard focus ring; the dark theme softens it. */
+  --focus-ring-outline: var(--focus-ring);
+  /* Scrollbar skin (WebKit pseudo-elements cannot read utility values). */
+  --scrollbar-thumb: color-mix(in srgb, var(--text-muted) 32%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 62%, transparent);
+  /* Hover treatment for shared panel surfaces. */
+  --panel-hover-border: color-mix(in srgb, var(--accent) 44%, var(--border));
+  --panel-hover-shadow: 0 12px 28px rgba(41, 43, 56, 0.08), 0 0 18px color-mix(in srgb, var(--accent) 8%, transparent);
 }
 
 [data-theme="dark"] {
@@ -239,6 +247,11 @@
   --border-color: var(--border);
   --shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
   --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.28);
+  --focus-ring-outline: color-mix(in srgb, var(--focus-ring) 48%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--text-muted) 40%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--accent) 60%, transparent);
+  --panel-hover-border: var(--accent-border);
+  --panel-hover-shadow: 0 12px 30px rgba(0, 0, 0, 0.3), 0 0 20px color-mix(in srgb, var(--accent) 6%, transparent);
 }
 
 /* The header uses a compact height below the `sm` breakpoint. Kept next to the
