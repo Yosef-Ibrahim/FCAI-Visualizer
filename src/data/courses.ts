@@ -17,6 +17,7 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import { osProcessTopics } from '../features/os-processes/topics';
 
 // Catalog content only. Route paths, nav labels and icons live in the route
 // tables (`src/app/routes.js`); `topicRoute()` joins the two by course/topic id.
@@ -197,10 +198,10 @@ export const operatingSystemsCourse = {
   heroArt: 'operating-systems',
   title: 'Operating Systems',
   eyebrow: 'Systems course',
-  description: 'Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing.',
+  description: 'Explore how an operating system schedules processes and how those processes communicate, share resources, and get stuck.',
   icon: Cpu,
   color: 'coral',
-  lessonCount: 1,
+  lessonCount: 1 + osProcessTopics.length,
   topics: [
     {
       id: 'cpu-scheduling',
@@ -209,6 +210,7 @@ export const operatingSystemsCourse = {
       icon: Cpu,
       tags: ['7 schedulers', 'Gantt & queues', 'Code tracing'],
     },
+    ...osProcessTopics.map((topic) => ({ ...topic, tags: [...topic.tags] })),
   ],
 };
 
