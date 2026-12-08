@@ -6,6 +6,17 @@ import { Button } from '@/components/ui/button';
 import { useT } from '@/hooks/useT';
 import { parseLZ77Tokens } from '../engine/lz77';
 import { stepText } from '@/i18n/stepText';
+import {
+  CX_DECODED_CLASS,
+  CX_DECODED_TEXT_CLASS,
+  CX_FIELD_LABEL_CLASS,
+  CX_RAIL_CARD_HEAD_CLASS,
+  CX_RAIL_CARD_TITLE_CLASS,
+  CX_TEXTAREA_CODE_CLASS,
+  CX_TOKEN_EDITOR_CLASS,
+  cxHintClass,
+  cxLimitChipClass,
+} from '../cxStyles';
 
 /**
  * Dedicated editor for decoding hand-edited LZ77 tags.
@@ -35,20 +46,20 @@ export default function LZ77TokenEditor({ value, decoded, onChange, onDecode }: 
   }, [value]);
 
   return (
-    <div className="cx-token-editor">
-      <div className="cx-rail-card__head">
-        <h3>
+    <div className={CX_TOKEN_EDITOR_CLASS}>
+      <div className={CX_RAIL_CARD_HEAD_CLASS}>
+        <h3 className={CX_RAIL_CARD_TITLE_CLASS}>
           <PencilLine size={14} />
           {t('compression:visualizer.input.tokenEditor')}
         </h3>
-        <span className={`cx-limit-chip${parsed.error ? ' is-error' : ''}`}>
+        <span className={cxLimitChipClass(parsed.error)}>
           {parsed.error
             ? t('compression:errors.tokensInvalid')
             : t('compression:visualizer.input.tokenCount', { count: parsed.count })}
         </span>
       </div>
       <textarea
-        className="cx-textarea cx-textarea--code"
+        className={CX_TEXTAREA_CODE_CLASS}
         rows={5}
         dir="ltr"
         value={value}
@@ -56,17 +67,17 @@ export default function LZ77TokenEditor({ value, decoded, onChange, onDecode }: 
         aria-label={t('compression:visualizer.input.tokenEditor')}
         aria-invalid={parsed.error}
       />
-      <p className="cx-field__hint">{t('catalog:compression.visualizer.tokenFormat')}</p>
+      <p className={cxHintClass()}>{t('catalog:compression.visualizer.tokenFormat')}</p>
       <Button type="button" size="sm" variant="outline" onClick={onDecode}>
         <Check />
         {t('compression:visualizer.input.decode')}
       </Button>
       {decoded ? (
-        <div className="cx-decoded">
-          <span className="cx-field__label">{t('compression:visualizer.results.decoded')}</span>
-          <output className="cx-decoded__text" dir="auto">{decoded.text || '∅'}</output>
+        <div className={CX_DECODED_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.results.decoded')}</span>
+          <output className={CX_DECODED_TEXT_CLASS} dir="auto">{decoded.text || '∅'}</output>
           {(decoded.steps ?? []).length ? (
-            <p className="cx-field__hint">{stepText((decoded.steps ?? []).at(-1))}</p>
+            <p className={cxHintClass()}>{stepText((decoded.steps ?? []).at(-1))}</p>
           ) : null}
         </div>
       ) : null}
