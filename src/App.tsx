@@ -15,7 +15,7 @@ const ROUTE_COMPONENTS = new Map(
 
 function RouteFallback() {
   return (
-    <main className="page space-y-6" aria-busy="true">
+    <main className="mx-auto w-[min(100%,1480px)] min-h-full p-[clamp(20px,3vw,40px)] max-[640px]:px-4 space-y-6" aria-busy="true">
       <div aria-hidden="true" className="space-y-3">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-9 w-2/5 max-w-96" />

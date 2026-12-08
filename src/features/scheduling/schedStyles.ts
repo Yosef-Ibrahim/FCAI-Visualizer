@@ -204,6 +204,7 @@ export const SCHED_INLINE_FIELD_CLASS =
 
 export const SCHED_SELECT_CLASS = [
   'min-h-[34px] rounded-[8px] border border-border bg-surface-2 px-2 py-1',
+  'dark:border-input dark:bg-input-background',
   'text-[12.5px] font-semibold text-foreground',
   MONO,
 ].join(' ');
@@ -246,6 +247,7 @@ export const SCHED_EDITOR_FIELD_LABEL_CLASS =
 
 export const SCHED_CELL_INPUT_CLASS = [
   'w-[58px] rounded-[6px] border border-border bg-surface px-1.5 py-1',
+  'dark:border-input dark:bg-input-background',
   'text-[12px] text-foreground',
   MONO,
 ].join(' ');
@@ -617,13 +619,17 @@ export const SCHED_PROCON_GRID_CLASS = 'grid grid-cols-2 gap-2.5 max-[720px]:gri
 /* The shared complexity card is restyled from the wrapper so the same panel
  * keeps its default look on every other page. */
 export const SCHED_COMPLEXITY_WRAP_CLASS = [
-  '[&_.panel-card]:m-0 [&_.panel-card]:border [&_.panel-card]:border-border',
-  '[&_.panel-card]:px-3 [&_.panel-card]:py-4 [&_.panel-card]:shadow-none',
-  '[&_.complexity-grid]:grid [&_.complexity-grid]:grid-cols-[auto_1fr]',
-  '[&_.complexity-grid]:gap-x-3.5 [&_.complexity-grid]:gap-y-1.5 [&_.complexity-grid]:text-[12.5px]',
-  '[&_.complexity-label]:font-semibold [&_.complexity-label]:text-text-muted',
-  '[&_.complexity-value]:text-end [&_.complexity-value]:font-bold [&_.complexity-value]:text-accent-3',
-  '[&_.complexity-value]:[font-family:var(--font-mono)]',
+  '[&_[data-slot=card]]:m-0 [&_[data-slot=card]]:border [&_[data-slot=card]]:border-border',
+  '[&_[data-slot=card]]:px-3 [&_[data-slot=card]]:py-4 [&_[data-slot=card]]:shadow-none',
+  '[&_[data-slot=card]]:hover:border-[var(--panel-hover-border)]',
+  '[&_[data-slot=card]]:hover:shadow-[var(--panel-hover-shadow)]',
+  '[&_[data-slot=complexity-grid]]:grid [&_[data-slot=complexity-grid]]:grid-cols-[auto_1fr]',
+  '[&_[data-slot=complexity-grid]]:gap-x-3.5 [&_[data-slot=complexity-grid]]:gap-y-1.5',
+  '[&_[data-slot=complexity-grid]]:text-[12.5px]',
+  '[&_[data-slot=complexity-label]]:font-semibold [&_[data-slot=complexity-label]]:text-text-muted',
+  '[&_[data-slot=complexity-value]]:text-end [&_[data-slot=complexity-value]]:font-bold',
+  '[&_[data-slot=complexity-value]]:text-accent-3',
+  '[&_[data-slot=complexity-value]]:[font-family:var(--font-mono)]',
 ].join(' ');
 
 export const SCHED_EVAL_PANEL_CLASS = 'flex flex-col gap-2.5';

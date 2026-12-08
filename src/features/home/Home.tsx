@@ -124,7 +124,7 @@ export default function Home() {
   const t = useT();
 
   return (
-    <div className="page animate-in pt-[30px] pb-16 max-sm:pt-[17px]">
+    <div className="mx-auto w-[min(100%,1480px)] min-h-full p-[clamp(20px,3vw,40px)] max-[640px]:px-4 animate-in pt-[30px] pb-16 max-sm:pt-[17px]">
       <section className={HERO_CLASS}>
         <div className="relative z-[2] max-w-[620px] max-[820px]:max-w-none">
           <span className={`${KICKER_CLASS} ${HERO_RISE_CLASS}`}>

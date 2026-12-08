@@ -24,7 +24,7 @@ export default function ScoreBoard({ stats, onClear }: ScoreBoardProps) {
   };
 
   return (
-    <div className="scoreboard">
+    <div className="rounded-[var(--radius)] border border-border bg-surface shadow-soft">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <h3>{t('score.title')}</h3>
         <button

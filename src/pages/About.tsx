@@ -70,7 +70,7 @@ export default function About() {
   const t = useT();
 
   return (
-    <div className="page animate-in mx-auto flex w-full max-w-[1120px] flex-col gap-[clamp(22px,4vw,38px)] max-[640px]:gap-[22px]">
+    <div className="min-h-full p-[clamp(20px,3vw,40px)] max-[640px]:px-4 max-[640px]:py-[22px] animate-in mx-auto flex w-full max-w-[1120px] flex-col gap-[clamp(22px,4vw,38px)] max-[640px]:gap-[22px]">
       <section
         className={[
           'rounded-[var(--radius-lg)] border border-border bg-surface',

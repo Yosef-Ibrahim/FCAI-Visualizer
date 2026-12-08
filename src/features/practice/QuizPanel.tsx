@@ -4,6 +4,21 @@ import { useT } from '../../hooks/useT';
 import { complexity, algoNames, codeSnippets } from '../../data/algorithmData';
 import { trainingQuestions } from './data/training';
 
+// Shared surface and control treatments (the practice stylesheet is retired).
+const SURFACE_CLASS = 'rounded-[var(--radius)] border border-border bg-surface shadow-soft';
+// `.btn.btn-primary` resolved to the primary fill, a muted hover surface (the
+// generic `.app-content .btn:hover` rule outranked `.btn-primary`) and the dark
+// hover fill from `--accent-hover`.
+const BTN_PRIMARY_CLASS = [
+  'inline-flex min-h-10 items-center justify-center gap-[7px] rounded-[var(--radius-sm)]',
+  'border border-primary bg-primary px-[15px]',
+  'text-[12px] font-[750] text-primary-foreground',
+  'transition-[background-color,border-color,color] duration-[160ms]',
+  'hover:border-[color-mix(in_srgb,var(--focus-ring)_40%,var(--input))] hover:bg-muted hover:[filter:none]',
+  'dark:hover:border-ring dark:hover:bg-primary-hover',
+  'max-[640px]:min-h-[42px] disabled:cursor-not-allowed disabled:opacity-45',
+].join(' ');
+
 const CODE_LANGUAGES = [
   { value: 'js', label: 'JavaScript' },
   { value: 'python', label: 'Python' },
@@ -530,7 +545,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
 
   if (!started) {
     return (
-      <div className="quiz-container" style={{ 
+      <div className={SURFACE_CLASS} style={{ 
         borderLeftColor: topicColor.border, 
         borderLeftWidth: '4px', 
         borderLeftStyle: 'solid',
@@ -601,7 +616,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
         <p style={{ color: 'var(--text-muted)', marginBottom: '2rem' }}>
           {t(`quiz.descriptions.${questionMode}`, { topic: t(`topics.${topic}`, { defaultValue: topic }) })}
         </p>
-        <button className="btn btn-primary" onClick={handleStart} disabled={isTransitioning} style={{ fontSize: '1.1rem', padding: '0.75rem 2rem' }}>
+        <button className={BTN_PRIMARY_CLASS} onClick={handleStart} disabled={isTransitioning} style={{ fontSize: '1.1rem', padding: '0.75rem 2rem' }}>
           {t('quiz.actions.start')}
         </button>
       </div>
@@ -610,7 +625,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
 
   if (loading) {
     return (
-      <div className="quiz-container" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+      <div className={SURFACE_CLASS} style={{ textAlign: 'center', padding: '3rem 2rem' }}>
         <div className="loading-spinner"></div>
         <p style={{ marginTop: '1rem', color: 'var(--text-muted)' }}>
           {loadingMode === 'built-in' ? (
@@ -625,14 +640,14 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
 
   if (completed) {
     return (
-      <div className="quiz-container" style={{ textAlign: 'center', padding: '3rem 2rem' }}>
+      <div className={SURFACE_CLASS} style={{ textAlign: 'center', padding: '3rem 2rem' }}>
         <h2 style={{ marginBottom: '1.5rem' }}>{t('quiz.results.title')}</h2>
         <div style={{ fontSize: '3rem', fontWeight: '700', marginBottom: '0.5rem' }}>{score}</div>
         <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>{t('quiz.results.points')}</p>
         <p style={{ marginBottom: '2rem' }}>
           {t('quiz.results.answered', { count: questionNumber })}
         </p>
-        <button className="btn btn-primary" onClick={() => { setCompleted(false); setStarted(false); setQuestionNumber(1); setScore(0); }} style={{ fontSize: '1rem' }}>
+        <button className={BTN_PRIMARY_CLASS} onClick={() => { setCompleted(false); setStarted(false); setQuestionNumber(1); setScore(0); }} style={{ fontSize: '1rem' }}>
           {t('quiz.actions.tryAgain')}
         </button>
       </div>
@@ -641,8 +656,8 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
 
   if (!question) {
     return (
-      <div className="quiz-container">
-        <button className="btn btn-primary" onClick={loadQuestion}>
+      <div className={SURFACE_CLASS}>
+        <button className={BTN_PRIMARY_CLASS} onClick={loadQuestion}>
           {t('quiz.actions.start')}
         </button>
       </div>
@@ -650,7 +665,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
   }
 
   return (
-    <div className="quiz-container">
+    <div className={SURFACE_CLASS}>
       <div className="quiz-header">
         <div className="quiz-progress">
           <span>{t('quiz.progress.question', { count: questionNumber })}</span>
@@ -663,7 +678,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
         </div>
       </div>
 
-      <div className="quiz-question" style={{ borderLeftColor: topicColor.border, borderLeftWidth: '4px', borderLeftStyle: 'solid' }}>
+      <div className={SURFACE_CLASS} style={{ borderLeftColor: topicColor.border, borderLeftWidth: '4px', borderLeftStyle: 'solid' }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
           {source === 'built-in' && <span style={{
             background: 'var(--surface3)',
@@ -749,7 +764,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
       <div className="quiz-actions">
         {!submitted ? (
           <button
-            className="btn btn-primary"
+            className={BTN_PRIMARY_CLASS}
             onClick={handleSubmit}
             disabled={!selectedAnswer || isTransitioning}
           >
@@ -757,7 +772,7 @@ export default function QuizPanel({ topic, onComplete, difficulty = 'easy' }: Qu
           </button>
         ) : (
           <button
-            className="btn btn-primary"
+            className={BTN_PRIMARY_CLASS}
             onClick={handleNext}
             disabled={isTransitioning}
           >

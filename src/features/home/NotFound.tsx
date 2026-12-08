@@ -6,7 +6,7 @@ export default function NotFound() {
   const t = useT();
 
   return (
-    <div className="page flex min-h-[75vh] flex-col items-start justify-center">
+    <div className="mx-auto w-[min(100%,1480px)] p-[clamp(20px,3vw,40px)] max-[640px]:px-4 max-[640px]:py-[22px] flex min-h-[75vh] flex-col items-start justify-center">
       <span className="text-[10px] font-[850] tracking-[0.16em] text-link">{t('notFound.eyebrow')}</span>
       <h1 className="mt-3 mb-1.5 text-[clamp(30px,5vw,44px)] leading-[1.1] font-[850] tracking-[-0.02em] [font-family:var(--font-head)]">
         {t('notFound.title')}

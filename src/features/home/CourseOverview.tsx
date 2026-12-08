@@ -60,7 +60,7 @@ export default function CourseOverview({ course, backTo = '/', backLabelKey = 'c
   const Icon = course.icon;
 
   return (
-    <div className={`page animate-in pt-[23px] pb-16 max-sm:pt-[19px] ${OVERVIEW_TONES[course.color as keyof typeof OVERVIEW_TONES] ?? ''}`}>
+    <div className={`mx-auto w-[min(100%,1480px)] min-h-full p-[clamp(20px,3vw,40px)] max-[640px]:px-4 animate-in pt-[23px] pb-16 max-sm:pt-[19px] ${OVERVIEW_TONES[course.color as keyof typeof OVERVIEW_TONES] ?? ''}`}>
       <Link
         className="mb-[18px] inline-flex items-center gap-[7px] text-[11px] font-[750] text-muted-foreground hover:text-link"
         to={backTo}

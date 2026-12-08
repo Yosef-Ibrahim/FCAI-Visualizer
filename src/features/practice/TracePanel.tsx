@@ -1,5 +1,14 @@
 import { useState } from 'react';
 
+// Shared surface and control treatments (the practice stylesheet is retired).
+const SURFACE_CLASS = 'rounded-[var(--radius)] border border-border bg-surface shadow-soft';
+const BTN_BASE_CLASS = [
+  'inline-flex min-h-10 items-center justify-center gap-[7px] rounded-[var(--radius-sm)]',
+  'border border-input bg-card px-[15px] text-[12px] font-bold text-card-foreground',
+  'transition-[background-color,border-color,color] duration-150',
+].join(' ');
+const BTN_PRIMARY_CLASS = `${BTN_BASE_CLASS} border-primary bg-primary text-primary-foreground`;
+
 const TRACING_DATA = {
   sorting: {
     bubbleSort: {
@@ -189,7 +198,7 @@ export default function TracePanel({ topic, onComplete }: TracePanelProps) {
               setSubmitted(false);
               setFeedback(null);
             }}
-            className="btn btn-outline"
+            className={BTN_BASE_CLASS}
             style={{ padding: '0.5rem 1rem' }}
           >
             {algorithms.map((algo) => (
@@ -233,7 +242,7 @@ export default function TracePanel({ topic, onComplete }: TracePanelProps) {
 
         {step?.question && (
           <>
-            <div className="quiz-question" style={{ marginTop: '1.5rem' }}>
+            <div className={SURFACE_CLASS} style={{ marginTop: '1.5rem' }}>
               <h3 className="quiz-question-text">{step.question}</h3>
             </div>
 
@@ -265,14 +274,14 @@ export default function TracePanel({ topic, onComplete }: TracePanelProps) {
             <div className="quiz-actions">
               {!submitted ? (
                 <button
-                  className="btn btn-primary"
+                  className={BTN_PRIMARY_CLASS}
                   onClick={handleSubmit}
                   disabled={!selectedAnswer}
                 >
                   Submit Answer
                 </button>
               ) : (
-                <button className="btn btn-primary" onClick={handleNext}>
+                <button className={BTN_PRIMARY_CLASS} onClick={handleNext}>
                   {currentStep < steps.length - 1 ? 'Next Step →' : 'Restart ↻'}
                 </button>
               )}

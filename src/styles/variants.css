@@ -22,3 +22,31 @@
 /* Hover and keyboard focus as one gesture, for controls that react the same to
  * both (legacy `.x:hover, .x:focus-visible` rule pairs). */
 @custom-variant hocus (&:hover, &:focus-visible);
+
+/* Theme-wide element defaults live here, not in `base.css`, because they are 
+ * theme selectors. They sit in `@layer base` so utilities still win, and the 
+ * selectors are written out rather than using `@variant dark`: a block variant 
+ * inside `@layer base` compiles to nothing with this Tailwind version. */
+@layer base {
+  /* Dark-theme defaults for hand-rolled controls: a control that sets its own 
+   * surface through utilities opts out of them. */
+  [data-theme="dark"] :where(main) select,
+  [data-theme="dark"] :where(main) input:not([type="checkbox"]):not([type="radio"]),
+  [data-theme="dark"] :where(main) textarea {
+    border-color: var(--input);
+    background-color: var(--input-bg);
+    color: var(--text);
+  }
+
+  [data-theme="dark"] :where(main) input::placeholder,
+  [data-theme="dark"] :where(main) textarea::placeholder {
+    color: var(--text-subtle);
+    opacity: 1;
+  }
+
+  /* Content links brighten on hover in the dark theme; buttons styled as 
+   * primary links keep their own colour. */
+  [data-theme="dark"] :where(main) :where(a:not([class*="primary"])):hover {
+    color: var(--link-color);
+  }
+}
