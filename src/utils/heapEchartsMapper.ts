@@ -1,5 +1,6 @@
 import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
 import type { SortingMapperOptions } from './sortingEchartsMapper';
+import type { EChartsCoreOption } from 'echarts';
 
 import { computeHeapTreeLayout } from './heapTreeLayout';
 import {
@@ -9,14 +10,13 @@ import {
 } from './sortingEchartsMapper';
 
 /** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
-/** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**
  * Subtle depth-based border/fill accents to help learners map tree levels to flat array indices.
  *
  * @type {readonly string[]}
  */
-const LEVEL_ACCENTS = ['#6366f1', '#0ea5e9', '#14b8a6', '#8b5cf6', '#ec4899', '#64748b'];
+const LEVEL_ACCENTS: readonly string[] = ['#6366f1', '#0ea5e9', '#14b8a6', '#8b5cf6', '#ec4899', '#64748b'];
 
 /**
  * Resolves Heap Sort node/bar color & border styling from the current step state.
@@ -28,7 +28,7 @@ const LEVEL_ACCENTS = ['#6366f1', '#0ea5e9', '#14b8a6', '#8b5cf6', '#ec4899', '#
  * @param {'light' | 'dark'} theme
  * @returns {{ fill: string, borderColor: string, borderWidth: number }}
  */
-function resolveHeapNodeStyle(idx: number, depth: number, step: SortingStep | null | undefined, heapSize: number, theme?: string) {
+function resolveHeapNodeStyle(idx: number, depth: number, step: SortingStep | null | undefined, heapSize: number, theme?: string): { fill: string; borderColor: string; borderWidth: number; } {
   const palette = resolveSortingPalette(theme);
   const swapSet = new Set(step?.swapping ?? step?.swap ?? []);
   const childrenSet = new Set(step?.heap?.childrenIndices ?? step?.childrenIndices ?? []);
@@ -92,7 +92,7 @@ function resolveHeapNodeStyle(idx: number, depth: number, step: SortingStep | nu
  * @param {{ initialArray?: readonly number[], elementIds?: readonly string[], theme?: 'light' | 'dark', viewportMode?: 'mobile' | 'tablet' | 'desktop' }} [options]
  * @returns {EChartsCoreOption}
  */
-export function buildHeapTreeOption(step: SortingStep | null | undefined, speedMs: number, options: SortingMapperOptions = {}) {
+export function buildHeapTreeOption(step: SortingStep | null | undefined, speedMs: number, options: SortingMapperOptions = {}): EChartsCoreOption {
   const { initialArray = [], elementIds = [], theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);
@@ -207,7 +207,7 @@ export function buildHeapTreeOption(step: SortingStep | null | undefined, speedM
  * @param {{ initialArray?: readonly number[], theme?: 'light' | 'dark', viewportMode?: 'mobile' | 'tablet' | 'desktop' }} [options]
  * @returns {EChartsCoreOption}
  */
-export function buildHeapArrayOption(step: SortingStep | null | undefined, speedMs: number, options: SortingMapperOptions = {}) {
+export function buildHeapArrayOption(step: SortingStep | null | undefined, speedMs: number, options: SortingMapperOptions = {}): EChartsCoreOption {
   const { initialArray = [], theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);

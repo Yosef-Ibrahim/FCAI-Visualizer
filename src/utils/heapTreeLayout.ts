@@ -1,24 +1,32 @@
 // @ts-check
 
-/**
- * @typedef {Object} HeapTreeNodeCoord
- * @property {number} index 0-based heap index.
- * @property {number} depth 0-based tree depth.
- * @property {number} x Deterministic horizontal coordinate.
- * @property {number} y Deterministic vertical coordinate.
- */
+/** One node coordinate inside a complete binary heap layout. */
+export interface HeapTreeNodeCoord {
+  /** 0-based heap index. */
+  index: number;
+  /** 0-based tree depth. */
+  depth: number;
+  /** Deterministic horizontal coordinate. */
+  x: number;
+  /** Deterministic vertical coordinate. */
+  y: number;
+}
 
-/**
- * @typedef {Object} HeapTreeEdge
- * @property {string} source Source node ID.
- * @property {string} target Target node ID.
- */
+/** Parent-to-child edge between two heap nodes. */
+export interface HeapTreeEdge {
+  /** Source node ID. */
+  source: string;
+  /** Target node ID. */
+  target: string;
+}
 
-/**
- * @typedef {Object} HeapTreeLayout
- * @property {HeapTreeNodeCoord[]} nodes Node coordinates for `0..heapSize-1`.
- * @property {HeapTreeEdge[]} edges Parent-to-child edges within `heapSize`.
- */
+/** Layout produced for a complete binary heap of `heapSize` nodes. */
+export interface HeapTreeLayout {
+  /** Node coordinates for `0..heapSize-1`. */
+  nodes: HeapTreeNodeCoord[];
+  /** Parent-to-child edges within `heapSize`. */
+  edges: HeapTreeEdge[];
+}
 
 /**
  * Computes deterministic, centered (x, y) coordinates and edge list
@@ -30,7 +38,7 @@
  * @param {number} [options.minLeafSpacing] Minimum horizontal spacing at the deepest level.
  * @returns {HeapTreeLayout}
  */
-export function computeHeapTreeLayout(heapSize: number, options: { levelHeight?: number; minLeafSpacing?: number } = {}) {
+export function computeHeapTreeLayout(heapSize: number, options: { levelHeight?: number; minLeafSpacing?: number } = {}): HeapTreeLayout {
   const levelHeight = options.levelHeight ?? 88;
   const minLeafSpacing = options.minLeafSpacing ?? 54;
 
@@ -43,9 +51,9 @@ export function computeHeapTreeLayout(heapSize: number, options: { levelHeight?:
   const totalWidth = Math.max(480, maxLeaves * minLeafSpacing);
 
   /** @type {HeapTreeNodeCoord[]} */
-  const nodes = [];
+  const nodes: HeapTreeNodeCoord[] = [];
   /** @type {HeapTreeEdge[]} */
-  const edges = [];
+  const edges: HeapTreeEdge[] = [];
 
   for (let i = 0; i < heapSize; i++) {
     const depth = Math.floor(Math.log2(i + 1));
