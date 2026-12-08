@@ -27,12 +27,13 @@ export const DS_CHIP_CLASS = '[&_code]:text-[11px] [&_code]:text-accent';
 
 /* ── Rail ───────────────────────────────────────────────────────────────── */
 
-export const DS_TABS_LIST_CLASS = 'flex-wrap';
+export const DS_TABS_LIST_CLASS =
+  'w-full flex-wrap items-stretch gap-1 group-data-horizontal/tabs:h-auto';
 
 /** The rail keeps exactly one accent-filled operation, which replaces the
  * former unlayered `html[data-theme] .dsx-page .dsx-tabs__trigger[...]` rule. */
 export const DS_TABS_TRIGGER_CLASS = [
-  'min-w-16',
+  'h-auto min-h-9 min-w-16 max-w-full flex-auto whitespace-normal wrap-anywhere text-center',
   'aria-selected:border-accent aria-selected:bg-accent aria-selected:text-accent-ink',
   'aria-selected:hover:border-accent aria-selected:hover:text-accent-ink',
   'aria-selected:hover:bg-[color-mix(in_srgb,var(--accent)_88%,var(--text))]',
