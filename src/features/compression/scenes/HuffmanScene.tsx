@@ -12,6 +12,23 @@ import {
   leavesFromCodebook,
   treeFromLeaves,
 } from '../utils/huffmanTree';
+import {
+  CX_CHIP_ACCENT_CLASS,
+  CX_CHIP_CLASS,
+  CX_CODE_CHIP_CODE_CLASS,
+  CX_CODE_CHIPS_CLASS,
+  CX_CODE_CHIP_SYMBOL_CLASS,
+  CX_READOUT_CLASS,
+  CX_SCENE_CLASS,
+  CX_SCENE_EMPTY_CLASS,
+  CX_TREE_VIEWPORT_CLASS,
+  cxCodeChipClass,
+  cxTreeCodeClass,
+  cxTreeEdgeClass,
+  cxTreeLabelClass,
+  cxTreeNodeCircleClass,
+  cxTreeWeightClass,
+} from '../cxStyles';
 
 const NODE_RADIUS = 15;
 const LEVEL_HEIGHT = 62;
@@ -107,15 +124,15 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: {
   const offsetY = layout ? 40 - layout.bounds.minY : 0;
 
   return (
-    <div className="cx-scene cx-scene--tree">
-      <div className="cx-scene__readout" role="status" aria-live="polite">
-        <span className="cx-chip">{t('compression:visualizer.scenes.leaves', { count: leaves.length })}</span>
+    <div className={CX_SCENE_CLASS}>
+      <div className={CX_READOUT_CLASS} role="status" aria-live="polite">
+        <span className={CX_CHIP_CLASS}>{t('compression:visualizer.scenes.leaves', { count: leaves.length })}</span>
         {step?.symbol ? (
-          <span className="cx-chip cx-chip--accent">
+          <span className={CX_CHIP_ACCENT_CLASS}>
             {t('compression:visualizer.scenes.currentSymbol', { symbol: step.symbol })}
           </span>
         ) : null}
-        <span className="cx-chip">
+        <span className={CX_CHIP_CLASS}>
           {t('compression:visualizer.scenes.currentBits', { bits: bits.text || '—' })}
           {bits.truncated ? '…' : ''}
         </span>
@@ -126,10 +143,9 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: {
           contentWidth={width}
           contentHeight={height}
           ariaLabel={t('compression:visualizer.scenes.treeLabel', { count: leaves.length })}
-          className="cx-tree-viewport"
+          className={CX_TREE_VIEWPORT_CLASS}
         >
           <svg
-            className="cx-tree"
             width={width}
             height={height}
             viewBox={`0 0 ${width} ${height}`}
@@ -147,7 +163,7 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: {
                   return (
                     <line
                       key={`${node.id}-${side}`}
-                      className={`cx-tree__edge${childId && byId.get(childId)?.isLeaf && activeSymbols.has(String(byId.get(childId)?.label ?? '')) ? ' is-active' : ''}`}
+                      className={cxTreeEdgeClass(Boolean(childId && byId.get(childId)?.isLeaf && activeSymbols.has(String(byId.get(childId)?.label ?? ''))))}
                       x1={position.x}
                       y1={position.y}
                       x2={child.x}
@@ -164,20 +180,19 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: {
                 return (
                   <g
                     key={node.id}
-                    className={`cx-tree__node${node.isLeaf ? ' is-leaf' : ''}${active ? ' is-active' : ''}`}
                     transform={`translate(${position.x} ${position.y})`}
                   >
-                    <circle r={node.isLeaf ? NODE_RADIUS : NODE_RADIUS - 3} />
-                    <text className="cx-tree__label" textAnchor="middle" dy="0.35em">
+                    <circle className={cxTreeNodeCircleClass({ leaf: node.isLeaf, active })} r={node.isLeaf ? NODE_RADIUS : NODE_RADIUS - 3} />
+                    <text className={cxTreeLabelClass(active)} textAnchor="middle" dy="0.35em">
                       {node.isLeaf ? (String(node.label ?? "") === ' ' ? '␠' : String(node.label ?? "")) : ''}
                     </text>
                     {node.weight ? (
-                      <text className="cx-tree__weight" textAnchor="middle" dy={-NODE_RADIUS - 5}>
+                      <text className={cxTreeWeightClass(active)} textAnchor="middle" dy={-NODE_RADIUS - 5}>
                         {formatNumber(node.weight, locale)}
                       </text>
                     ) : null}
                     {node.isLeaf && node.code !== '—' ? (
-                      <text className="cx-tree__code" textAnchor="middle" dy={NODE_RADIUS + 12}>
+                      <text className={cxTreeCodeClass(active)} textAnchor="middle" dy={NODE_RADIUS + 12}>
                         {node.code}
                       </text>
                     ) : null}
@@ -188,17 +203,17 @@ export default function HuffmanScene({ algoId, result, steps, stepIdx, step }: {
           </svg>
         </SvgCameraViewport>
       ) : (
-        <p className="cx-scene__empty">{t('compression:visualizer.scenes.empty')}</p>
+        <p className={CX_SCENE_EMPTY_CLASS}>{t('compression:visualizer.scenes.empty')}</p>
       )}
 
-      <div className="cx-code-chips" aria-label={t('compression:visualizer.scenes.codebook')}>
+      <div className={CX_CODE_CHIPS_CLASS} aria-label={t('compression:visualizer.scenes.codebook')}>
         {leaves.map((leaf) => (
           <span
             key={`${leaf.symbol}-${leaf.code}`}
-            className={`cx-code-chip${activeSymbols.has(leaf.symbol) ? ' is-active' : ''}`}
+            className={cxCodeChipClass(activeSymbols.has(leaf.symbol))}
           >
-            <span className="cx-code-chip__symbol">{leaf.symbol === ' ' ? '␠' : leaf.symbol}</span>
-            <span className="cx-code-chip__code">{leaf.code || '—'}</span>
+            <span className={CX_CODE_CHIP_SYMBOL_CLASS}>{leaf.symbol === ' ' ? '␠' : leaf.symbol}</span>
+            <span className={CX_CODE_CHIP_CODE_CLASS}>{leaf.code || '—'}</span>
           </span>
         ))}
       </div>

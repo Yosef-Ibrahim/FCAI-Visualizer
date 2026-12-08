@@ -194,13 +194,13 @@ Locale overrides arrive through `--font-locale`, set inline on `<html>` by `Loca
 
 ## Usage Rules
 
-1. **Never hard-code a palette hex.** Use the CSS variable; warm literals (`#b58938`, `#d4af72`, `#80601f`, `#090909`, …) were swept out of `src/styles/tailwind.css` and must not come back.
-2. **Tailwind utilities map to these tokens** through `@theme inline` (`bg-surface`, `text-text-subtle`, `border-border`, `text-highlight`, …). Feature CSS stays in `src/styles/tailwind.css` behind its scoped prefix (`fmx-`, `sched-`, `practice-`, `cx-`, `tx-`, `hx-`, `dsx-`, `adx-`, `gx-`, `suffix-`, `course-`, `sidebar-`).
-3. **Active states fill with `--accent` and set `color: var(--accent-ink)`.** Rules that must beat the light-theme `.app-content button` overrides live unlayered at the end of the stylesheet.
+1. **Never hard-code a palette hex.** Use the CSS variable; warm literals (`#b58938`, `#d4af72`, `#80601f`, `#090909`, …) were swept out of the stylesheet and must not come back. `theme.css` is the only file allowed to carry a literal colour; `cssGuard.test.ts` fails the build if one appears elsewhere.
+2. **Tailwind utilities map to these tokens** through `@theme inline` (`bg-surface`, `text-text-subtle`, `border-border`, `text-highlight`, …), and utilities are the styling mechanism: every feature writes literal class strings in markup, collected in a `<feature>Styles.ts` module when they repeat. There is no per-feature CSS and no scope prefix (`fmx-`, `sched-`, `cx-`, `tx-`, … are retired); `src/styles/` holds only `theme.css` (tokens), `variants.css` (dark/is-active/hocus + theme-wide element defaults), `utilities.css` (the three `@utility` entries) and `base.css` (element defaults).
+3. **Active states fill with `--accent` and set `color: var(--accent-ink)`** through the `is-active:` variant (`aria-pressed`, `aria-selected`, `data-state="on"`, `data-active`). No rule may be written unlayered; utilities in the last layer already win over `base`/`components`, so unlayered and `!important` overrides are forbidden.
 4. **Lime never becomes text on a light surface.** Use `--highlight` as a fill with `--highlight-ink`, or `--accent3` (deep pine) when it must read as text.
 5. **When a rule swaps a shadcn focus fill for a tint, reset the descendant ink too.** `focus:text-accent-foreground` and the `focus:**:text-accent-foreground` variant paint every child, so a tinted row keeps the white primary ink unless the rule also sets `color` on `*` — this is the language-menu bug the contract test now guards.
-6. **Translucent variants use `color-mix`** against the token (`color-mix(in srgb, var(--accent) 16%, transparent)`) instead of new rgba literals.
-7. **Chart and 3D colors** currently keep their own hex constants in `src/utils/*EchartsMapper.js` and `src/features/scheduling/components/scene3d/*`; align them to this palette when touching those files.
+6. **Translucent variants use `color-mix` or the opacity syntax** against the token (`bg-accent/16`, or `bg-[color-mix(in_srgb,var(--accent)_16%,transparent)]` inside a class string when the percentage needs to survive `tailwind-merge`) instead of new rgba literals.
+7. **Chart and 3D colors** currently keep their own hex constants in `src/utils/*EchartsMapper.ts` and `src/features/scheduling/components/scene3d/*`; align them to this palette when touching those files.
 
 ---
 
@@ -224,7 +224,8 @@ Before delivering any UI code, verify:
 
 - [ ] All colors come from `var(--…)` tokens; no palette hex literals added
 - [ ] Both themes checked: light and `[data-theme="dark"]`
-- [ ] `npx vitest run src/styles/colorContracts.test.js` passes
+- [ ] `npx vitest run src/styles` passes (`colorContracts` + `cssGuard`)
+- [ ] No feature CSS, scope prefix, `@apply`, unlayered rule or `!important` added
 - [ ] Contrast 4.5:1 for text, 3:1 for focus rings and input borders
 - [ ] Lime is used only as a fill (with `--highlight-ink`) or as dark-theme text
 - [ ] Focus and hover rows keep a readable ink on tinted fills

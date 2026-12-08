@@ -35,6 +35,7 @@ export const GX_FIELD_INLINE_CLASS = [
 
 export const GX_SELECT_CLASS = [
   'min-w-16 rounded-[8px] border border-border bg-surface-2 px-2 py-1.5',
+  'dark:border-input dark:bg-input-background',
   '[font-family:inherit] text-[12px] text-foreground',
 ].join(' ');
 

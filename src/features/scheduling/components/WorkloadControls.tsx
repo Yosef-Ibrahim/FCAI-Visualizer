@@ -4,6 +4,18 @@ import { Shuffle, SlidersHorizontal, X } from 'lucide-react';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '../../../hooks/useT';
 import type { Draft } from '../utils/input';
+import {
+  SCHED_CTRL_CLUSTER_CLASS,
+  SCHED_CTRL_DIVIDER_CLASS,
+  SCHED_INLINE_FIELD_CLASS,
+  SCHED_NUM_INPUT_CLASS,
+  SCHED_PLAYBACK_ROW_CLASS,
+  SCHED_SEG_INLINE_CLASS,
+  SCHED_SELECT_CLASS,
+  SCHED_TOOLBAR_CONTROLS_CLASS,
+  schedBtnClass,
+  schedSegBtnClass,
+} from '../schedStyles';
 
 export interface WorkloadControlsProps {
   stepIdx: number;
@@ -61,8 +73,8 @@ export default function WorkloadControls({
   const t = useT('scheduling');
 
   return (
-    <div className="sched-toolbar-controls">
-      <div className="sched-playback-row">
+    <div className={SCHED_TOOLBAR_CONTROLS_CLASS}>
+      <div className={SCHED_PLAYBACK_ROW_CLASS}>
         <PlaybackDock
           namespace="scheduling:visualizer"
           stepIndex={stepIdx}
@@ -78,18 +90,18 @@ export default function WorkloadControls({
         />
       </div>
 
-      <div className="sched-ctrl-divider" aria-hidden="true" />
+      <div className={SCHED_CTRL_DIVIDER_CLASS} aria-hidden="true" />
 
-      <div className="sched-ctrl-cluster">
-        <button type="button" className="sched-btn sched-btn--accent" onClick={onRandom}>
+      <div className={SCHED_CTRL_CLUSTER_CLASS}>
+        <button type="button" className={schedBtnClass('accent')} onClick={onRandom}>
           <Shuffle size={15} />
           <span>{t('controls.generateRandom')}</span>
         </button>
 
-        <label className="sched-inline-field">
+        <label className={SCHED_INLINE_FIELD_CLASS}>
           <span>{t('controls.processCount')}</span>
           <select
-            className="sched-select"
+            className={SCHED_SELECT_CLASS}
             value={processCount}
             onChange={(event) => onProcessCountChange(Number(event.target.value))}
           >
@@ -100,14 +112,14 @@ export default function WorkloadControls({
         </label>
 
         {(algoId === 'round-robin' || algoId === 'mlq') && (
-          <label className="sched-inline-field">
+          <label className={SCHED_INLINE_FIELD_CLASS}>
             <span>{t('controls.quantum')}</span>
             <input
               type="number"
               min={1}
               max={30}
               step={1}
-              className="sched-num-input ltr-keep"
+              className={`${SCHED_NUM_INPUT_CLASS} ltr-keep`}
               value={draft.quantum}
               onChange={(event) => onQuantumChange(event.target.value)}
             />
@@ -116,26 +128,26 @@ export default function WorkloadControls({
 
         {algoId === 'mlfq' && (
           <>
-            <label className="sched-inline-field">
+            <label className={SCHED_INLINE_FIELD_CLASS}>
               <span>{t('controls.mlfqQ0')}</span>
               <input
                 type="number"
                 min={1}
                 max={30}
                 step={1}
-                className="sched-num-input ltr-keep"
+                className={`${SCHED_NUM_INPUT_CLASS} ltr-keep`}
                 value={draft.mlfqQ0}
                 onChange={(event) => onMlfqChange('mlfqQ0', event.target.value)}
               />
             </label>
-            <label className="sched-inline-field">
+            <label className={SCHED_INLINE_FIELD_CLASS}>
               <span>{t('controls.mlfqQ1')}</span>
               <input
                 type="number"
                 min={1}
                 max={30}
                 step={1}
-                className="sched-num-input ltr-keep"
+                className={`${SCHED_NUM_INPUT_CLASS} ltr-keep`}
                 value={draft.mlfqQ1}
                 onChange={(event) => onMlfqChange('mlfqQ1', event.target.value)}
               />
@@ -144,10 +156,10 @@ export default function WorkloadControls({
         )}
 
         {algoId === 'priority' && (
-          <div className="sched-seg-inline" role="group" aria-label={t('controls.priorityMode')}>
+          <div className={SCHED_SEG_INLINE_CLASS} role="group" aria-label={t('controls.priorityMode')}>
             <button
               type="button"
-              className={`sched-seg-btn${!preemptive ? ' is-active' : ''}`}
+              className={schedSegBtnClass(!preemptive)}
               aria-pressed={!preemptive}
               onClick={() => onPreemptiveChange(false)}
             >
@@ -155,7 +167,7 @@ export default function WorkloadControls({
             </button>
             <button
               type="button"
-              className={`sched-seg-btn${preemptive ? ' is-active' : ''}`}
+              className={schedSegBtnClass(preemptive)}
               aria-pressed={preemptive}
               onClick={() => onPreemptiveChange(true)}
             >
@@ -166,7 +178,7 @@ export default function WorkloadControls({
 
         <button
           type="button"
-          className={`sched-btn${editorOpen ? ' is-active' : ''}`}
+          className={schedBtnClass(editorOpen ? 'active' : undefined)}
           aria-expanded={editorOpen}
           onClick={onToggleEditor}
         >

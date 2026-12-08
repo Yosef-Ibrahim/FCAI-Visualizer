@@ -28,7 +28,7 @@ export default function CompareTreeScene({ step, type, ariaLabel }: CompareTreeS
       contentWidth={layout.width}
       contentHeight={layout.height}
       ariaLabel={ariaLabel}
-      className="cmp-scene-viewport min-h-0 rounded-none border-0"
+      className="min-h-0 rounded-none border-0"
     >
       <BinaryScene
         root={root}

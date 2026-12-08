@@ -35,7 +35,7 @@ export function getProcColorHex(pid: string | null | undefined): string {
   return PALETTE[index - 1];
 }
 
-/** Palette shared with the CSS `--sched-proc-c1..8` variables. */
+/** Palette shared with the CSS `--proc-col` values in `schedStyles.ts`. */
 export const PALETTE: readonly string[] = Object.freeze([
   '#8f9baa',
   '#c9a227',

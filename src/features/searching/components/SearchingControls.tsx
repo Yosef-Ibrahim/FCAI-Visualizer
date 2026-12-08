@@ -172,7 +172,7 @@ export default function SearchingControls({
 
   return (
     <TooltipProvider>
-      <Card size="sm" className="searching-controls-card">
+      <Card size="sm">
         <CardContent className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
           {/* Strategy Selector + Randomize */}
           <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">

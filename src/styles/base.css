@@ -6,8 +6,13 @@
  *
  * The document-level defaults (background, text colour, font, scroll smoothing,
  * selection tint) are utilities on <html>/<body> in index.html; this file holds
- * the two things markup cannot reach: the UA-painted <select> popup and the
- * default border/outline colour for elements without a utility.
+ * the things markup cannot reach: the UA-painted <select> popup, the default
+ * border/focus-ring colour, the prose defaults for route content and the native
+ * scrollbar skin. Theme-scoped defaults (dark form controls, dark link hover) are
+ * theme selectors, so they live in `variants.css`.
+ *
+ * Route content is scoped to `main`, the one element Layout renders routes in,
+ * so the sidebar, header and overlays keep their own styling.
  */
 
 @layer base {
@@ -15,6 +20,24 @@
   * {
     border-color: var(--border);
     outline-color: var(--ring);
+  }
+
+  /* Keyboard focus ring: one gesture for every interactive element. */
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 3px solid var(--focus-ring-outline);
+    outline-offset: 2px;
+  }
+
+  /* Prose defaults for route content. `:where()` keeps specificity at zero so
+   * any utility (and the shadcn kit) still wins. */
+  :where(main) :where(h1, h2, h3, h4) {
+    font-family: var(--font-head);
+    color: var(--text);
+    letter-spacing: -.02em;
+  }
+
+  :where(main) :where(p, li, label) {
+    text-wrap: pretty;
   }
 
   /* Native <select> popups are painted by the OS; match the app surfaces. */
@@ -33,8 +56,10 @@
     color: var(--text-muted);
   }
 
-  /* Transitional, retired in P4.10: every scroll container should carry the
-   * `scrollbar-app` utility instead of inheriting a global scrollbar skin. */
+  /* Native scrollbar skin. WebKit pseudo-elements only: `scrollbar-width`/
+   * `scrollbar-color` would take precedence over them in Chromium and render a
+   * wider native bar. `scrollbar-app` re-states the same tokens for containers
+   * that want their intent documented in markup. */
   ::-webkit-scrollbar {
     width: 9px;
     height: 9px;
@@ -46,10 +71,24 @@
 
   ::-webkit-scrollbar-thumb {
     border-radius: 10px;
-    background: --alpha(var(--color-text-muted) / 34%);
+    background: var(--scrollbar-thumb);
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: --alpha(var(--color-accent) / 60%);
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* Reduced motion. Unlayered on purpose: the motion utilities live in a later
+ * cascade layer, and `!important` is not allowed, so only an unlayered
+ * universal reset can neutralise them for users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto;
+    animation-duration: .01ms;
+    animation-iteration-count: 1;
+    transition-duration: .01ms;
   }
 }

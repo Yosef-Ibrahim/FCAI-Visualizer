@@ -6,6 +6,24 @@ import { useT } from '@/hooks/useT';
 import { useLocale } from '@/hooks/useLocale';
 import { formatNumber, formatPercent } from '@/i18n/format';
 import LZ77TokenEditor from './LZ77TokenEditor';
+import {
+  CX_DECODED_CLASS,
+  CX_DECODED_TEXT_CLASS,
+  CX_ENCODED_CLASS,
+  CX_FIELD_CLASS,
+  CX_FIELD_LABEL_CLASS,
+  CX_METRICS_CLASS,
+  CX_METRIC_LABEL_CLASS,
+  CX_RAIL_CARD_CLASS,
+  CX_RAIL_CARD_HEAD_CLASS,
+  CX_RAIL_CARD_TITLE_CLASS,
+  CX_SCENE_EMPTY_CLASS,
+  CX_TEXTAREA_CODE_CLASS,
+  cxHintClass,
+  cxLimitChipClass,
+  cxMetricClass,
+  cxMetricValueClass,
+} from '../cxStyles';
 
 /**
  * @param {object} props
@@ -41,11 +59,11 @@ export default function ResultsPanel({
 
   if (!summary) {
     return (
-      <section className="cx-rail-card cx-results" aria-labelledby="cx-results-title">
-        <div className="cx-rail-card__head">
-          <h2 id="cx-results-title">{t('compression:visualizer.results.title')}</h2>
+      <section className={CX_RAIL_CARD_CLASS} aria-labelledby="cx-results-title">
+        <div className={CX_RAIL_CARD_HEAD_CLASS}>
+          <h2 id="cx-results-title" className={CX_RAIL_CARD_TITLE_CLASS}>{t('compression:visualizer.results.title')}</h2>
         </div>
-        <p className="cx-scene__empty">{t('compression:visualizer.results.empty')}</p>
+        <p className={CX_SCENE_EMPTY_CLASS}>{t('compression:visualizer.results.empty')}</p>
       </section>
     );
   }
@@ -53,72 +71,72 @@ export default function ResultsPanel({
   const psnrExact = !Number.isFinite(summary.psnr) && summary.psnr !== undefined;
 
   return (
-    <section className="cx-rail-card cx-results" aria-labelledby="cx-results-title">
-      <div className="cx-rail-card__head">
-        <h2 id="cx-results-title">{t('compression:visualizer.results.title')}</h2>
-        <span className="cx-limit-chip">{t('compression:visualizer.results.estimate')}</span>
+    <section className={CX_RAIL_CARD_CLASS} aria-labelledby="cx-results-title">
+      <div className={CX_RAIL_CARD_HEAD_CLASS}>
+        <h2 id="cx-results-title" className={CX_RAIL_CARD_TITLE_CLASS}>{t('compression:visualizer.results.title')}</h2>
+        <span className={cxLimitChipClass()}>{t('compression:visualizer.results.estimate')}</span>
       </div>
 
-      <dl className="cx-metrics">
-        <div className="cx-metric">
-          <dt>{t('compression:visualizer.results.original')}</dt>
-          <dd>{t('compression:visualizer.results.bits', { count: summary.originalBits })}</dd>
+      <dl className={CX_METRICS_CLASS}>
+        <div className={cxMetricClass()}>
+          <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.original')}</dt>
+          <dd className={cxMetricValueClass()}>{t('compression:visualizer.results.bits', { count: summary.originalBits })}</dd>
         </div>
-        <div className="cx-metric">
-          <dt>{t('compression:visualizer.results.compressed')}</dt>
-          <dd>{t('compression:visualizer.results.bits', { count: summary.compressedBits })}</dd>
+        <div className={cxMetricClass()}>
+          <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.compressed')}</dt>
+          <dd className={cxMetricValueClass()}>{t('compression:visualizer.results.bits', { count: summary.compressedBits })}</dd>
         </div>
-        <div className="cx-metric cx-metric--accent">
-          <dt>{t('compression:visualizer.results.ratio')}</dt>
-          <dd>{formatNumber(summary.ratio ?? 0, locale, { maximumFractionDigits: 2 })}×</dd>
+        <div className={cxMetricClass(true)}>
+          <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.ratio')}</dt>
+          <dd className={cxMetricValueClass(true)}>{formatNumber(summary.ratio ?? 0, locale, { maximumFractionDigits: 2 })}×</dd>
         </div>
-        <div className="cx-metric">
-          <dt>{t('compression:visualizer.results.saved')}</dt>
-          <dd>{formatPercent(summary.saving ?? 0, locale)}</dd>
+        <div className={cxMetricClass()}>
+          <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.saved')}</dt>
+          <dd className={cxMetricValueClass()}>{formatPercent(summary.saving ?? 0, locale)}</dd>
         </div>
 
         {part === 'lossless' ? (
           <>
-            <div className="cx-metric">
-              <dt>{t('compression:visualizer.results.entropy')}</dt>
-              <dd>{formatNumber(summary.entropy ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
+            <div className={cxMetricClass()}>
+              <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.entropy')}</dt>
+              <dd className={cxMetricValueClass()}>{formatNumber(summary.entropy ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
             </div>
-            <div className="cx-metric">
-              <dt>{t('compression:visualizer.results.symbols')}</dt>
-              <dd>{formatNumber(summary.symbolCount ?? 0, locale)}</dd>
+            <div className={cxMetricClass()}>
+              <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.symbols')}</dt>
+              <dd className={cxMetricValueClass()}>{formatNumber(summary.symbolCount ?? 0, locale)}</dd>
             </div>
             {summary.tokenCount !== null ? (
-              <div className="cx-metric">
-                <dt>{t('compression:visualizer.results.tags')}</dt>
-                <dd>{formatNumber(summary.tokenCount ?? 0, locale)}</dd>
+              <div className={cxMetricClass()}>
+                <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.tags')}</dt>
+                <dd className={cxMetricValueClass()}>{formatNumber(summary.tokenCount ?? 0, locale)}</dd>
               </div>
             ) : null}
           </>
         ) : (
           <>
-            <div className="cx-metric">
-              <dt>{t('compression:visualizer.results.mse')}</dt>
-              <dd>{formatNumber(summary.mse ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
+            <div className={cxMetricClass()}>
+              <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.mse')}</dt>
+              <dd className={cxMetricValueClass()}>{formatNumber(summary.mse ?? 0, locale, { maximumFractionDigits: 3 })}</dd>
             </div>
-            <div className="cx-metric">
-              <dt>{t('compression:visualizer.results.psnr')}</dt>
-              <dd>{psnrExact ? t('compression:visualizer.results.exact') : formatNumber(summary.psnr ?? 0, locale, { maximumFractionDigits: 2 })}</dd>
+            <div className={cxMetricClass()}>
+              <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.psnr')}</dt>
+              <dd className={cxMetricValueClass()}>{psnrExact ? t('compression:visualizer.results.exact') : formatNumber(summary.psnr ?? 0, locale, { maximumFractionDigits: 2 })}</dd>
             </div>
             {algoId === 'dct' ? (
               <>
-                <div className="cx-metric">
-                  <dt>{t('compression:visualizer.results.retained')}</dt>
-                  <dd>{formatNumber(summary.retained ?? 0, locale)}</dd>
+                <div className={cxMetricClass()}>
+                  <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.retained')}</dt>
+                  <dd className={cxMetricValueClass()}>{formatNumber(summary.retained ?? 0, locale)}</dd>
                 </div>
-                <div className="cx-metric">
-                  <dt>{t('compression:visualizer.results.blocks')}</dt>
-                  <dd>{formatNumber(summary.blockCount ?? 0, locale)}</dd>
+                <div className={cxMetricClass()}>
+                  <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.blocks')}</dt>
+                  <dd className={cxMetricValueClass()}>{formatNumber(summary.blockCount ?? 0, locale)}</dd>
                 </div>
               </>
             ) : (
-              <div className="cx-metric">
-                <dt>{t('compression:visualizer.results.samples')}</dt>
-                <dd>{formatNumber(summary.sampleCount ?? 0, locale)}</dd>
+              <div className={cxMetricClass()}>
+                <dt className={CX_METRIC_LABEL_CLASS}>{t('compression:visualizer.results.samples')}</dt>
+                <dd className={cxMetricValueClass()}>{formatNumber(summary.sampleCount ?? 0, locale)}</dd>
               </div>
             )}
           </>
@@ -126,7 +144,7 @@ export default function ResultsPanel({
       </dl>
 
       {part === 'lossy' ? (
-        <p className="cx-field__hint">{t('compression:visualizer.results.estimateNote')}</p>
+        <p className={cxHintClass()}>{t('compression:visualizer.results.estimateNote')}</p>
       ) : null}
 
       {part === 'lossless' ? (
@@ -138,18 +156,18 @@ export default function ResultsPanel({
             onDecode={onDecode}
           />
         ) : (
-          <div className="cx-encoded">
-            <label className="cx-field">
-              <span className="cx-field__label">{t('compression:visualizer.input.encoded')}</span>
+          <div className={CX_ENCODED_CLASS}>
+            <label className={CX_FIELD_CLASS}>
+              <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.encoded')}</span>
               <textarea
-                className="cx-textarea cx-textarea--code"
+                className={CX_TEXTAREA_CODE_CLASS}
                 rows={5}
                 dir="ltr"
                 value={encodedText}
                 onChange={(event) => onEncodedChange(event.target.value)}
                 aria-describedby="cx-encoded-hint"
               />
-              <span id="cx-encoded-hint" className="cx-field__hint">
+              <span id="cx-encoded-hint" className={cxHintClass()}>
                 {t('compression:visualizer.input.encodedHint')}
               </span>
             </label>
@@ -158,9 +176,9 @@ export default function ResultsPanel({
               {t('compression:visualizer.input.decode')}
             </Button>
             {decoded ? (
-              <div className="cx-decoded">
-                <span className="cx-field__label">{t('compression:visualizer.results.decoded')}</span>
-                <output className="cx-decoded__text" dir="auto">{decoded.text || '∅'}</output>
+              <div className={CX_DECODED_CLASS}>
+                <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.results.decoded')}</span>
+                <output className={CX_DECODED_TEXT_CLASS} dir="auto">{decoded.text || '∅'}</output>
               </div>
             ) : null}
           </div>

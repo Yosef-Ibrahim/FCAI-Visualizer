@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { drawError, drawGrayscale } from '../utils/canvas';
+import { CX_DCT_CANVAS_CLASS } from '../cxStyles';
 
 /**
  * Draws a grayscale image or an absolute-error image into a canvas at one
@@ -40,7 +41,7 @@ export default function PixelCanvas({ width, height, data, kind = 'grayscale', m
   return (
     <canvas
       ref={canvasRef}
-      className="cx-dct__canvas"
+      className={CX_DCT_CANVAS_CLASS}
       width={width}
       height={height}
       role="img"

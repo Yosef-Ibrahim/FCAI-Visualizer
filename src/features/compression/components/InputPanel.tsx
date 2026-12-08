@@ -11,6 +11,26 @@ import { formatNumber } from '@/i18n/format';
 import { LZ77_LIMITS, TEXT_LIMITS, WAVEFORM_LIMITS, IMAGE_LIMITS, QUALITY_LIMITS } from '../engine/limits';
 import { IMAGE_PRESETS } from '../engine/media/image';
 import { WAVEFORM_PRESETS } from '../engine/media/waveform';
+import {
+  CX_ERROR_CLASS,
+  CX_FIELD_CLASS,
+  CX_FIELD_LABEL_CLASS,
+  CX_FIELD_LABEL_ROW_CLASS,
+  CX_FIELD_LABEL_STRONG_CLASS,
+  CX_FIELD_ROW_CLASS,
+  CX_QUICK_CHIPS_CLASS,
+  CX_QUICK_CHIP_CLASS,
+  CX_RAIL_CARD_ACTIONS_CLASS,
+  CX_RAIL_CARD_CLASS,
+  CX_RAIL_CARD_HEAD_CLASS,
+  CX_RAIL_CARD_TITLE_CLASS,
+  CX_SEGMENTED_CLASS,
+  CX_TEXTAREA_CLASS,
+  CX_TEXTAREA_CODE_CLASS,
+  CX_TOGGLE_ITEM_CLASS,
+  cxHintClass,
+  cxLimitChipClass,
+} from '../cxStyles';
 
 const SIGNAL_COUNT_STEPS = [16, 32, 64, 128, 256, 512, 1024, 2048];
 const IMAGE_SIZES = [8, 16, 32, 64];
@@ -70,10 +90,10 @@ export default function InputPanel({
   const textLength = Array.from(String(input.text ?? '')).length;
 
   return (
-    <section className="cx-rail-card" aria-labelledby="cx-input-title">
-      <div className="cx-rail-card__head">
-        <h2 id="cx-input-title">{t('compression:visualizer.input.title')}</h2>
-        <span className="cx-limit-chip">
+    <section className={CX_RAIL_CARD_CLASS} aria-labelledby="cx-input-title">
+      <div className={CX_RAIL_CARD_HEAD_CLASS}>
+        <h2 id="cx-input-title" className={CX_RAIL_CARD_TITLE_CLASS}>{t('compression:visualizer.input.title')}</h2>
+        <span className={cxLimitChipClass()}>
           {inputKind === 'signal'
             ? t('compression:visualizer.input.sampleLimit', { max: formatNumber(WAVEFORM_LIMITS.maxSamples, locale) })
             : inputKind === 'dct'
@@ -83,16 +103,16 @@ export default function InputPanel({
       </div>
 
       {inputKind === 'text' ? (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.text')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.text')}</span>
           <textarea
-            className="cx-textarea"
+            className={CX_TEXTAREA_CLASS}
             rows={3}
             value={input.text ?? ''}
             onChange={(event) => onField('text', event.target.value)}
             aria-describedby="cx-text-count"
           />
-          <span id="cx-text-count" className={`cx-field__hint${textLength > TEXT_LIMITS.maxTextLength ? ' is-error' : ''}`}>
+          <span id="cx-text-count" className={cxHintClass(textLength > TEXT_LIMITS.maxTextLength)}>
             {t('compression:visualizer.input.characters', {
               count: textLength,
               max: formatNumber(TEXT_LIMITS.maxTextLength, locale),
@@ -103,25 +123,25 @@ export default function InputPanel({
 
       {inputKind === 'lz77' ? (
         <>
-          <label className="cx-field">
-            <span className="cx-field__label">{t('compression:visualizer.input.text')}</span>
+          <label className={CX_FIELD_CLASS}>
+            <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.text')}</span>
             <textarea
-              className="cx-textarea"
+              className={CX_TEXTAREA_CLASS}
               rows={3}
               value={input.text ?? ''}
               onChange={(event) => onField('text', event.target.value)}
               aria-describedby="cx-text-count"
             />
-            <span id="cx-text-count" className={`cx-field__hint${textLength > LZ77_LIMITS.maxInputLength ? ' is-error' : ''}`}>
+            <span id="cx-text-count" className={cxHintClass(textLength > LZ77_LIMITS.maxInputLength)}>
               {t('compression:visualizer.input.characters', {
                 count: textLength,
                 max: formatNumber(LZ77_LIMITS.maxInputLength, locale),
               })}
             </span>
           </label>
-          <div className="cx-field-row">
-            <label className="cx-field">
-              <span className="cx-field__label">{t('compression:visualizer.input.search')}</span>
+          <div className={CX_FIELD_ROW_CLASS}>
+            <label className={CX_FIELD_CLASS}>
+              <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.search')}</span>
               <Input
                 type="number"
                 min={1}
@@ -130,8 +150,8 @@ export default function InputPanel({
                 onChange={(event) => onField('search', Number(event.target.value))}
               />
             </label>
-            <label className="cx-field">
-              <span className="cx-field__label">{t('compression:visualizer.input.lookahead')}</span>
+            <label className={CX_FIELD_CLASS}>
+              <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.lookahead')}</span>
               <Input
                 type="number"
                 min={1}
@@ -141,27 +161,27 @@ export default function InputPanel({
               />
             </label>
           </div>
-          <p className="cx-field__hint">{t('compression:visualizer.input.windowHint', { max: LZ77_LIMITS.maxWindowSize })}</p>
+          <p className={cxHintClass()}>{t('compression:visualizer.input.windowHint', { max: LZ77_LIMITS.maxWindowSize })}</p>
         </>
       ) : null}
 
       {algoId === 'arithmetic' ? (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.frequencies')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.frequencies')}</span>
           <textarea
-            className="cx-textarea cx-textarea--code"
+            className={CX_TEXTAREA_CODE_CLASS}
             rows={2}
             dir="ltr"
             value={input.frequenciesText ?? ''}
             onChange={(event) => onField('frequenciesText', event.target.value)}
           />
-          <span className="cx-field__hint">{t('compression:visualizer.input.frequenciesHint')}</span>
+          <span className={cxHintClass()}>{t('compression:visualizer.input.frequenciesHint')}</span>
         </label>
       ) : null}
 
       {algoId === 'modifiedHuffman' ? (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.threshold')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.threshold')}</span>
           <Input
             type="number"
             min={0}
@@ -170,7 +190,7 @@ export default function InputPanel({
             value={input.threshold ?? 0.05}
             onChange={(event) => onField('threshold', Number(event.target.value))}
           />
-          <span className="cx-field__hint">{t('catalog:compression.visualizer.thresholdHelp')}</span>
+          <span className={cxHintClass()}>{t('catalog:compression.visualizer.thresholdHelp')}</span>
         </label>
       ) : null}
 
@@ -201,7 +221,7 @@ export default function InputPanel({
         />
       ) : null}
 
-      <div className="cx-rail-card__actions">
+      <div className={CX_RAIL_CARD_ACTIONS_CLASS}>
         <Button type="button" size="sm" onClick={onRun}>
           <Play />
           {t('compression:visualizer.input.run')}
@@ -213,7 +233,7 @@ export default function InputPanel({
       </div>
 
       {error ? (
-        <p className="cx-error" role="alert">
+        <p className={CX_ERROR_CLASS} role="alert">
           {t(`compression:errors.${error.key}`)}
         </p>
       ) : null}
@@ -239,8 +259,8 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
 
   return (
     <>
-      <div className="cx-field">
-        <span className="cx-field__label">{t('compression:visualizer.input.signalSource')}</span>
+      <div className={CX_FIELD_CLASS}>
+        <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.signalSource')}</span>
         <ToggleGroup
           type="single"
           value={String(source)}
@@ -248,38 +268,38 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
           variant="outline"
           size="sm"
           aria-label={t('compression:visualizer.input.signalSource')}
-          className="cx-segmented"
+          className={CX_SEGMENTED_CLASS}
         >
-          <ToggleGroupItem value="preset">{t('compression:visualizer.input.sourcePreset')}</ToggleGroupItem>
-          <ToggleGroupItem value="custom">{t('compression:visualizer.input.sourceCustom')}</ToggleGroupItem>
+          <ToggleGroupItem value="preset" className={CX_TOGGLE_ITEM_CLASS}>{t('compression:visualizer.input.sourcePreset')}</ToggleGroupItem>
+          <ToggleGroupItem value="custom" className={CX_TOGGLE_ITEM_CLASS}>{t('compression:visualizer.input.sourceCustom')}</ToggleGroupItem>
         </ToggleGroup>
       </div>
 
       {source === 'preset' ? (
         <>
-          <div className="cx-field">
-            <span className="cx-field__label">{t('compression:visualizer.input.waveform')}</span>
+          <div className={CX_FIELD_CLASS}>
+            <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.waveform')}</span>
             <ToggleGroup
-              type="single"
-              value={String(mediaPreset)}
-              onValueChange={(value) => { if (value) onMediaPreset(value); }}
-              variant="outline"
-              size="sm"
-              aria-label={t('compression:visualizer.input.waveform')}
-              className="cx-segmented cx-segmented--wrap"
-            >
-              {WAVEFORM_PRESETS.map((preset) => (
-                <ToggleGroupItem key={preset} value={preset}>
+            type="single"
+            value={String(mediaPreset)}
+            onValueChange={(value) => { if (value) onMediaPreset(value); }}
+            variant="outline"
+            size="sm"
+            aria-label={t('compression:visualizer.input.waveform')}
+            className={CX_SEGMENTED_CLASS}
+          >
+            {WAVEFORM_PRESETS.map((preset) => (
+              <ToggleGroupItem key={preset} value={preset} className={CX_TOGGLE_ITEM_CLASS}>
                   {t(`compression:visualizer.presets.${preset}`)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
           </div>
 
-          <div className="cx-field">
-            <div className="cx-field__label-row">
-              <span className="cx-field__label">{t('compression:visualizer.input.samples')}</span>
-              <strong>{formatNumber(count, locale)}</strong>
+          <div className={CX_FIELD_CLASS}>
+            <div className={CX_FIELD_LABEL_ROW_CLASS}>
+              <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.samples')}</span>
+              <strong className={CX_FIELD_LABEL_STRONG_CLASS}>{formatNumber(count, locale)}</strong>
             </div>
             <Slider
               min={8}
@@ -292,12 +312,12 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
               }}
               aria-label={t('compression:visualizer.input.samples')}
             />
-            <div className="cx-quick-chips">
+            <div className={CX_QUICK_CHIPS_CLASS}>
               {SIGNAL_COUNT_STEPS.map((size) => (
                 <button
                   key={size}
                   type="button"
-                  className={`cx-quick-chip${count === size ? ' is-active' : ''}`}
+                  className={CX_QUICK_CHIP_CLASS}
                   onClick={() => onSampleCount(size)}
                   aria-pressed={count === size}
                 >
@@ -308,30 +328,30 @@ function SignalFields({ input, params, algoId, mediaPreset, onMediaPreset, onSou
           </div>
         </>
       ) : (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.customSamples')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.customSamples')}</span>
           <textarea
-            className="cx-textarea cx-textarea--code"
+            className={CX_TEXTAREA_CODE_CLASS}
             rows={3}
             dir="ltr"
             value={input.signalText ?? ''}
             onChange={(event) => onField('signalText', event.target.value)}
           />
-          <span className="cx-field__hint">{t('compression:visualizer.input.customSamplesHint')}</span>
+          <span className={cxHintClass()}>{t('compression:visualizer.input.customSamplesHint')}</span>
         </label>
       )}
 
       <QualityField params={params} onParam={onParam} />
 
       {algoId === 'linear' ? (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.coefficients')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.coefficients')}</span>
           <Input
             dir="ltr"
             value={params.coefficientsText ?? ''}
             onChange={(event) => onParam('coefficientsText', event.target.value)}
           />
-          <span className="cx-field__hint">{t('catalog:compression.lossy.coefficientsHint')}</span>
+          <span className={cxHintClass()}>{t('catalog:compression.lossy.coefficientsHint')}</span>
         </label>
       ) : null}
     </>
@@ -354,8 +374,8 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
 
   return (
     <>
-      <div className="cx-field">
-        <span className="cx-field__label">{t('compression:visualizer.input.imageSource')}</span>
+      <div className={CX_FIELD_CLASS}>
+        <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.imageSource')}</span>
         <ToggleGroup
           type="single"
           value={String(source)}
@@ -363,17 +383,17 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
           variant="outline"
           size="sm"
           aria-label={t('compression:visualizer.input.imageSource')}
-          className="cx-segmented"
+          className={CX_SEGMENTED_CLASS}
         >
-          <ToggleGroupItem value="image">{t('compression:visualizer.input.sourceImage')}</ToggleGroupItem>
-          <ToggleGroupItem value="block">{t('compression:visualizer.input.sourceBlock')}</ToggleGroupItem>
+          <ToggleGroupItem value="image" className={CX_TOGGLE_ITEM_CLASS}>{t('compression:visualizer.input.sourceImage')}</ToggleGroupItem>
+          <ToggleGroupItem value="block" className={CX_TOGGLE_ITEM_CLASS}>{t('compression:visualizer.input.sourceBlock')}</ToggleGroupItem>
         </ToggleGroup>
       </div>
 
       {source === 'image' ? (
         <>
-          <div className="cx-field">
-            <span className="cx-field__label">{t('compression:visualizer.input.imagePreset')}</span>
+          <div className={CX_FIELD_CLASS}>
+            <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.imagePreset')}</span>
             <ToggleGroup
               type="single"
               value={String(mediaPreset)}
@@ -381,17 +401,17 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
               variant="outline"
               size="sm"
               aria-label={t('compression:visualizer.input.imagePreset')}
-              className="cx-segmented cx-segmented--wrap"
+              className={CX_SEGMENTED_CLASS}
             >
               {IMAGE_PRESETS.map((preset) => (
-                <ToggleGroupItem key={preset} value={preset}>
+                <ToggleGroupItem key={preset} value={preset} className={CX_TOGGLE_ITEM_CLASS}>
                   {t(`compression:visualizer.presets.${preset}`)}
                 </ToggleGroupItem>
               ))}
             </ToggleGroup>
           </div>
-          <div className="cx-field">
-            <span className="cx-field__label">{t('compression:visualizer.input.imageSize')}</span>
+          <div className={CX_FIELD_CLASS}>
+            <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.imageSize')}</span>
             <ToggleGroup
               type="single"
               value={String(String(size))}
@@ -399,10 +419,10 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
               variant="outline"
               size="sm"
               aria-label={t('compression:visualizer.input.imageSize')}
-              className="cx-segmented"
+              className={CX_SEGMENTED_CLASS}
             >
               {IMAGE_SIZES.map((value) => (
-                <ToggleGroupItem key={value} value={String(value)}>
+                <ToggleGroupItem key={value} value={String(value)} className={CX_TOGGLE_ITEM_CLASS}>
                   {value}×{value}
                 </ToggleGroupItem>
               ))}
@@ -410,16 +430,16 @@ function DctFields({ input, params, mediaPreset, onMediaPreset, onSource, onImag
           </div>
         </>
       ) : (
-        <label className="cx-field">
-          <span className="cx-field__label">{t('compression:visualizer.input.blockText')}</span>
+        <label className={CX_FIELD_CLASS}>
+          <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.blockText')}</span>
           <textarea
-            className="cx-textarea cx-textarea--code"
+            className={CX_TEXTAREA_CODE_CLASS}
             rows={8}
             dir="ltr"
             value={input.blockText ?? ''}
             onChange={(event) => onField('blockText', event.target.value)}
           />
-          <span className="cx-field__hint">{t('catalog:compression.lossy.blockHint')}</span>
+          <span className={cxHintClass()}>{t('catalog:compression.lossy.blockHint')}</span>
         </label>
       )}
 
@@ -435,10 +455,10 @@ function QualityField({ params, onParam, dct = false }: { params: Record<string,
   const presets = dct ? QUALITY_LIMITS.presets : [1, 2, 4, 8];
 
   return (
-    <div className="cx-field">
-      <div className="cx-field__label-row">
-        <span className="cx-field__label">{t('compression:visualizer.input.quality')}</span>
-        <strong>{formatNumber(step, locale, { maximumFractionDigits: 2 })}</strong>
+    <div className={CX_FIELD_CLASS}>
+      <div className={CX_FIELD_LABEL_ROW_CLASS}>
+        <span className={CX_FIELD_LABEL_CLASS}>{t('compression:visualizer.input.quality')}</span>
+        <strong className={CX_FIELD_LABEL_STRONG_CLASS}>{formatNumber(step, locale, { maximumFractionDigits: 2 })}</strong>
       </div>
       <Slider
         min={dct ? 1 : 0.5}
@@ -451,12 +471,12 @@ function QualityField({ params, onParam, dct = false }: { params: Record<string,
         }}
         aria-label={t('compression:visualizer.input.quality')}
       />
-      <div className="cx-quick-chips">
+      <div className={CX_QUICK_CHIPS_CLASS}>
         {presets.map((preset) => (
           <button
             key={preset}
             type="button"
-            className={`cx-quick-chip${step === preset ? ' is-active' : ''}`}
+            className={CX_QUICK_CHIP_CLASS}
             onClick={() => onParam('stepSize', preset)}
             aria-pressed={step === preset}
           >
@@ -464,7 +484,7 @@ function QualityField({ params, onParam, dct = false }: { params: Record<string,
           </button>
         ))}
       </div>
-      <span className="cx-field__hint">{t('compression:visualizer.input.qualityHint')}</span>
+      <span className={cxHintClass()}>{t('compression:visualizer.input.qualityHint')}</span>
     </div>
   );
 }

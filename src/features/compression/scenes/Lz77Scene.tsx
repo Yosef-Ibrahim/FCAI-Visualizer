@@ -5,6 +5,20 @@ import { useT } from '@/hooks/useT';
 import { useLocale } from '@/hooks/useLocale';
 import { formatNumber } from '@/i18n/format';
 import { lz77TagBits, originalTextBits } from '../utils/metrics';
+import {
+  CX_CHIP_CLASS,
+  CX_READOUT_CLASS,
+  CX_SCENE_CLASS,
+  CX_SCENE_SVG_CLASS,
+  CX_TEXT_ARC_PATH_CLASS,
+  CX_TEXT_ARC_TEXT_CLASS,
+  CX_TOKEN_BODY_CLASS,
+  CX_TOKEN_EMPTY_CLASS,
+  CX_TOKEN_INDEX_CLASS,
+  CX_TOKEN_LIST_CLASS,
+  cxTextCellClass,
+  cxTokenClass,
+} from '../cxStyles';
 
 const COLS = 36;
 const CELL_W = 24;
@@ -87,10 +101,10 @@ export default function Lz77Scene({ text, result, step, window }: { text: string
     });
 
   return (
-    <div className="cx-scene cx-scene--text">
-      <div className="cx-scene__readout" role="status" aria-live="polite">
-        <span className="cx-chip">{stats}</span>
-        <span className="cx-chip">
+    <div className={CX_SCENE_CLASS}>
+      <div className={CX_READOUT_CLASS} role="status" aria-live="polite">
+        <span className={CX_CHIP_CLASS}>{stats}</span>
+        <span className={CX_CHIP_CLASS}>
           {t('compression:visualizer.scenes.bitsPair', {
             original: formatNumber(originalBits, locale),
             compressed: formatNumber(bits, locale),
@@ -99,7 +113,7 @@ export default function Lz77Scene({ text, result, step, window }: { text: string
       </div>
 
       <svg
-        className="cx-text-track"
+        className={CX_SCENE_SVG_CLASS}
         viewBox={`0 0 ${width} ${height}`}
         role="img"
         aria-label={t('compression:visualizer.scenes.lz77Label', {
@@ -115,18 +129,11 @@ export default function Lz77Scene({ text, result, step, window }: { text: string
             && index >= searchStart + candidateStart
             && index < searchStart + candidateStart + matchedLength;
           const isCursor = index === cursor;
-          const classes = [
-            'cx-text-cell',
-            inSearch ? 'is-search' : '',
-            inLookahead ? 'is-lookahead' : '',
-            inCandidate ? 'is-match' : '',
-            isCursor ? 'is-cursor' : '',
-            index < cursor ? 'is-done' : '',
-          ].filter(Boolean).join(' ');
+          const classes = cxTextCellClass({ done: index < cursor, search: inSearch, lookahead: inLookahead, match: inCandidate, cursor: isCursor });
           return (
-            <g key={`${symbol}-${index}`} className={classes} transform={`translate(${x} ${y})`}>
-              <rect width={CELL_W - 2} height={CELL_H - 3} rx={3} />
-              <text x={(CELL_W - 2) / 2} y={(CELL_H - 3) / 2} textAnchor="middle" dy="0.35em">
+            <g key={`${symbol}-${index}`} transform={`translate(${x} ${y})`}>
+              <rect className={classes.rect} width={CELL_W - 2} height={CELL_H - 3} rx={3} />
+              <text className={classes.text} x={(CELL_W - 2) / 2} y={(CELL_H - 3) / 2} textAnchor="middle" dy="0.35em">
                 {symbol === ' ' ? '␠' : String(symbol)}
               </text>
             </g>
@@ -140,9 +147,9 @@ export default function Lz77Scene({ text, result, step, window }: { text: string
             const midX = (from.x + to.x) / 2;
             const lift = Math.max(24, Math.abs(to.x - from.x) * 0.12);
             return (
-              <g className="cx-text-arc">
-                <path d={`M ${from.x + CELL_W / 2} ${from.y - 4} Q ${midX} ${from.y - lift} ${to.x + CELL_W / 2} ${to.y - 4}`} />
-                <text x={midX} y={from.y - lift + 4} textAnchor="middle">
+              <g>
+                <path className={CX_TEXT_ARC_PATH_CLASS} d={`M ${from.x + CELL_W / 2} ${from.y - 4} Q ${midX} ${from.y - lift} ${to.x + CELL_W / 2} ${to.y - 4}`} />
+                <text className={CX_TEXT_ARC_TEXT_CLASS} x={midX} y={from.y - lift + 4} textAnchor="middle">
                   {t('compression:visualizer.scenes.matchLength', { count: arc.length })}
                 </text>
               </g>
@@ -151,13 +158,13 @@ export default function Lz77Scene({ text, result, step, window }: { text: string
         ) : null}
       </svg>
 
-      <ol className="cx-token-list" aria-label={t('catalog:compression.visualizer.tokensTitle')}>
+      <ol className={CX_TOKEN_LIST_CLASS} aria-label={t('catalog:compression.visualizer.tokensTitle')}>
         {tokens.length === 0 ? (
-          <li className="cx-token cx-token--empty">{t('catalog:compression.visualizer.emptyTokens')}</li>
+          <li className={`${cxTokenClass()} ${CX_TOKEN_EMPTY_CLASS}`}>{t('catalog:compression.visualizer.emptyTokens')}</li>
         ) : tokens.slice(0, 40).map((token, index) => (
-          <li key={index} className={`cx-token${index === activeToken ? ' is-active' : ''}`}>
-            <span className="cx-token__index">{formatNumber(index + 1, locale)}</span>
-            <span className="cx-token__body">
+          <li key={index} className={cxTokenClass(index === activeToken)}>
+            <span className={CX_TOKEN_INDEX_CLASS}>{formatNumber(index + 1, locale)}</span>
+            <span className={CX_TOKEN_BODY_CLASS}>
               &lt;{formatNumber(token.offset, locale)}, {formatNumber(token.length, locale)}, {token.nextChar === null ? '∅' : token.nextChar === ' ' ? '␠' : token.nextChar}&gt;
             </span>
           </li>

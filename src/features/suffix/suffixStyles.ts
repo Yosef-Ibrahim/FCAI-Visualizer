@@ -78,9 +78,11 @@ export const INPUT_ROW_CLASS = 'flex min-w-0 gap-1.5';
 
 const INPUT_BASE = [
   'min-h-9 min-w-0 flex-1 rounded-[8px] border bg-surface-2 px-2.5 py-1.5',
+  'dark:border-input dark:bg-input-background',
   'text-[13px] text-foreground',
   MONO,
   'placeholder:text-muted-foreground placeholder:opacity-85',
+  'dark:placeholder:text-text-subtle dark:placeholder:opacity-100',
   'focus-visible:outline-2 focus-visible:outline-offset-1',
   'focus-visible:outline-[color-mix(in_srgb,var(--accent)_28%,transparent)]',
   'focus-visible:border-[var(--accent)]',
