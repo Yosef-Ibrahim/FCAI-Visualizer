@@ -8,6 +8,37 @@
 import { useT } from '@/hooks/useT';
 import { useLocale } from '@/hooks/useLocale';
 import { formatNumber } from '@/i18n/format';
+import {
+  CX_CHIP_ACCENT_CLASS,
+  CX_CHIP_CLASS,
+  CX_DATA_TABLE_CLASS,
+  CX_DATA_TABLE_HEAD_CLASS,
+  CX_DATA_TABLE_WRAP_CLASS,
+  CX_DETAILS_CLASS,
+  CX_DETAILS_SUMMARY_CLASS,
+  CX_READOUT_CLASS,
+  CX_SCENE_CLASS,
+  CX_SCENE_EMPTY_CLASS,
+  CX_SCENE_SVG_CLASS,
+  CX_WAVE_ACTIVE_NOTE_CLASS,
+  CX_WAVE_CURSOR_CLASS,
+  CX_WAVE_DOT_ORIGINAL_CLASS,
+  CX_WAVE_DOT_RECON_CLASS,
+  CX_WAVE_DOT_RESIDUAL_CLASS,
+  CX_WAVE_GRID_CLASS,
+  CX_WAVE_LABEL_CLASS,
+  CX_WAVE_LEGEND_CLASS,
+  CX_WAVE_LEGEND_ITEM_CLASS,
+  CX_WAVE_LINE_ORIGINAL_CLASS,
+  CX_WAVE_LINE_QUANTIZED_CLASS,
+  CX_WAVE_LINE_RECON_CLASS,
+  CX_WAVE_LINE_RESIDUAL_CLASS,
+  CX_WAVE_SWATCH_CLASS,
+  CX_WAVE_SWATCH_RECON_CLASS,
+  CX_WAVE_SWATCH_RESIDUAL_CLASS,
+  cxDataTableCellClass,
+  cxWaveBarClass,
+} from '../cxStyles';
 
 const WAVE_HEIGHT = 210;
 const ERROR_HEIGHT = 104;
@@ -80,8 +111,8 @@ export default function WaveformScene({ result, step }: { result: WaveformResult
 
   if (!samples.length) {
     return (
-      <div className="cx-scene cx-scene--waveform">
-        <p className="cx-scene__empty">{t('compression:visualizer.scenes.empty')}</p>
+      <div className={CX_SCENE_CLASS}>
+        <p className={CX_SCENE_EMPTY_CLASS}>{t('compression:visualizer.scenes.empty')}</p>
       </div>
     );
   }
@@ -127,34 +158,34 @@ export default function WaveformScene({ result, step }: { result: WaveformResult
   const tableEnd = Math.min(samples.length, tableStart + TABLE_WINDOW);
 
   return (
-    <div className="cx-scene cx-scene--waveform">
-      <div className="cx-scene__readout" role="status" aria-live="polite">
-        <span className="cx-chip">{t('compression:visualizer.scenes.sampleCount', { count: samples.length })}</span>
-        <span className="cx-chip">
+    <div className={CX_SCENE_CLASS}>
+      <div className={CX_READOUT_CLASS} role="status" aria-live="polite">
+        <span className={CX_CHIP_CLASS}>{t('compression:visualizer.scenes.sampleCount', { count: samples.length })}</span>
+        <span className={CX_CHIP_CLASS}>
           {t('compression:visualizer.scenes.quality', { value: fmt(result?.stepSize ?? step?.stepSize ?? 0) })}
         </span>
         {result?.chunked ? (
-          <span className="cx-chip">{t('compression:visualizer.scenes.chunked', { count: result.chunks })}</span>
+          <span className={CX_CHIP_CLASS}>{t('compression:visualizer.scenes.chunked', { count: result.chunks })}</span>
         ) : null}
         {result?.kind === 'linear' && result.coefficients ? (
-          <span className="cx-chip">
+          <span className={CX_CHIP_CLASS}>
             {t('compression:visualizer.scenes.linearCoefficients', {
               values: result.coefficients.map((value) => fmt(value)).join(', '),
             })}
           </span>
         ) : null}
         {active >= 0 ? (
-          <span className="cx-chip cx-chip--accent">
+          <span className={CX_CHIP_ACCENT_CLASS}>
             {t('compression:visualizer.scenes.sample', { index: fmt(active + 1) })}
           </span>
         ) : null}
         {active >= 0 ? (
-          <span className="cx-chip">
+          <span className={CX_CHIP_CLASS}>
             {t('compression:visualizer.scenes.prediction', { value: fmt(activePrediction ?? 0) })}
           </span>
         ) : null}
         {active >= 0 ? (
-          <span className="cx-chip">
+          <span className={CX_CHIP_CLASS}>
             {t('compression:visualizer.scenes.residual', {
               value: fmt(activeResidual ?? 0),
               quantized: fmt(activeQuantized ?? 0),
@@ -163,71 +194,71 @@ export default function WaveformScene({ result, step }: { result: WaveformResult
         ) : null}
       </div>
 
-      <div className="cx-wave__legend" aria-hidden="true">
-        <span><i className="cx-wave__swatch cx-wave__swatch--original" />{t('compression:visualizer.scenes.waveformLegendOriginal')}</span>
-        <span><i className="cx-wave__swatch cx-wave__swatch--recon" />{t('compression:visualizer.scenes.waveformLegendReconstructed')}</span>
-        <span><i className="cx-wave__swatch cx-wave__swatch--residual" />{t('compression:visualizer.scenes.waveformLegendResidual')}</span>
+      <div className={CX_WAVE_LEGEND_CLASS} aria-hidden="true">
+        <span className={CX_WAVE_LEGEND_ITEM_CLASS}><i className={CX_WAVE_SWATCH_CLASS} />{t('compression:visualizer.scenes.waveformLegendOriginal')}</span>
+        <span className={CX_WAVE_LEGEND_ITEM_CLASS}><i className={CX_WAVE_SWATCH_RECON_CLASS} />{t('compression:visualizer.scenes.waveformLegendReconstructed')}</span>
+        <span className={CX_WAVE_LEGEND_ITEM_CLASS}><i className={CX_WAVE_SWATCH_RESIDUAL_CLASS} />{t('compression:visualizer.scenes.waveformLegendResidual')}</span>
       </div>
 
       <svg
-        className="cx-wave__chart"
+        className={CX_SCENE_SVG_CLASS}
         viewBox={`0 0 ${width} ${WAVE_HEIGHT}`}
         role="img"
         aria-label={t('compression:visualizer.scenes.waveformAria', { count: samples.length })}
       >
-        <line className="cx-wave__grid" x1={PAD.left} x2={width - PAD.right} y1={yFor(0)} y2={yFor(0)} />
-        <line className="cx-wave__grid" x1={PAD.left} x2={width - PAD.right} y1={yFor(peak)} y2={yFor(peak)} />
-        <line className="cx-wave__grid" x1={PAD.left} x2={width - PAD.right} y1={yFor(-peak)} y2={yFor(-peak)} />
-        <text className="cx-wave__label" x={PAD.left - 6} y={yFor(peak) + 3} textAnchor="end">{fmt(peak)}</text>
-        <text className="cx-wave__label" x={PAD.left - 6} y={yFor(-peak) + 3} textAnchor="end">{fmt(-peak)}</text>
+        <line className={CX_WAVE_GRID_CLASS} x1={PAD.left} x2={width - PAD.right} y1={yFor(0)} y2={yFor(0)} />
+        <line className={CX_WAVE_GRID_CLASS} x1={PAD.left} x2={width - PAD.right} y1={yFor(peak)} y2={yFor(peak)} />
+        <line className={CX_WAVE_GRID_CLASS} x1={PAD.left} x2={width - PAD.right} y1={yFor(-peak)} y2={yFor(-peak)} />
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left - 6} y={yFor(peak) + 3} textAnchor="end">{fmt(peak)}</text>
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left - 6} y={yFor(-peak) + 3} textAnchor="end">{fmt(-peak)}</text>
         {active >= 0 ? (
-          <line className="cx-wave__cursor" x1={xFor(active)} x2={xFor(active)} y1={waveTop} y2={waveBottom + 8} />
+          <line className={CX_WAVE_CURSOR_CLASS} x1={xFor(active)} x2={xFor(active)} y1={waveTop} y2={waveBottom + 8} />
         ) : null}
-        <path className="cx-wave__line cx-wave__line--original" d={pathFor(axisPoints(samples, xFor, yFor))} />
-        <path className="cx-wave__line cx-wave__line--recon" d={pathFor(axisPoints(reconstructed, xFor, yFor))} />
+        <path className={CX_WAVE_LINE_ORIGINAL_CLASS} d={pathFor(axisPoints(samples, xFor, yFor))} />
+        <path className={CX_WAVE_LINE_RECON_CLASS} d={pathFor(axisPoints(reconstructed, xFor, yFor))} />
         {active >= 0 ? (
           <>
-            <circle className="cx-wave__dot cx-wave__dot--original" cx={xFor(active)} cy={yFor(samples[active])} r={4} />
-            <circle className="cx-wave__dot cx-wave__dot--recon" cx={xFor(active)} cy={yFor(reconstructed[active])} r={3.2} />
+            <circle className={CX_WAVE_DOT_ORIGINAL_CLASS} cx={xFor(active)} cy={yFor(samples[active])} r={4} />
+            <circle className={CX_WAVE_DOT_RECON_CLASS} cx={xFor(active)} cy={yFor(reconstructed[active])} r={3.2} />
           </>
         ) : null}
       </svg>
 
       <svg
-        className="cx-wave__chart"
+        className={CX_SCENE_SVG_CLASS}
         viewBox={`0 0 ${width} ${ERROR_HEIGHT}`}
         role="img"
         aria-label={t('compression:visualizer.scenes.residualAria', { count: samples.length })}
       >
-        <line className="cx-wave__grid" x1={PAD.left} x2={width - PAD.right} y1={zeroY} y2={zeroY} />
-        <text className="cx-wave__label" x={PAD.left - 6} y={residualTop + 8} textAnchor="end">{fmt(residualPeak)}</text>
-        <text className="cx-wave__label" x={PAD.left - 6} y={residualBottom} textAnchor="end">{fmt(-residualPeak)}</text>
+        <line className={CX_WAVE_GRID_CLASS} x1={PAD.left} x2={width - PAD.right} y1={zeroY} y2={zeroY} />
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left - 6} y={residualTop + 8} textAnchor="end">{fmt(residualPeak)}</text>
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left - 6} y={residualBottom} textAnchor="end">{fmt(-residualPeak)}</text>
         {active >= 0 ? (
-          <line className="cx-wave__cursor" x1={xFor(active)} x2={xFor(active)} y1={residualTop} y2={residualBottom} />
+          <line className={CX_WAVE_CURSOR_CLASS} x1={xFor(active)} x2={xFor(active)} y1={residualTop} y2={residualBottom} />
         ) : null}
-        <path className="cx-wave__line cx-wave__line--residual" d={pathFor(axisPoints(residuals, xFor, yResidual))} />
-        <path className="cx-wave__line cx-wave__line--quantized" d={pathFor(axisPoints(quantized, xFor, yResidual))} />
+        <path className={CX_WAVE_LINE_RESIDUAL_CLASS} d={pathFor(axisPoints(residuals, xFor, yResidual))} />
+        <path className={CX_WAVE_LINE_QUANTIZED_CLASS} d={pathFor(axisPoints(quantized, xFor, yResidual))} />
         {active >= 0 ? (
           <>
-            <circle className="cx-wave__dot cx-wave__dot--residual" cx={xFor(active)} cy={yResidual(residuals[active])} r={4} />
-            <circle className="cx-wave__dot cx-wave__dot--original" cx={xFor(active)} cy={yResidual(quantized[active])} r={3} />
+            <circle className={CX_WAVE_DOT_RESIDUAL_CLASS} cx={xFor(active)} cy={yResidual(residuals[active])} r={4} />
+            <circle className={CX_WAVE_DOT_ORIGINAL_CLASS} cx={xFor(active)} cy={yResidual(quantized[active])} r={3} />
           </>
         ) : null}
       </svg>
 
       <svg
-        className="cx-wave__chart"
+        className={CX_SCENE_SVG_CLASS}
         viewBox={`0 0 ${width} ${HIST_HEIGHT}`}
         role="img"
         aria-label={t('compression:visualizer.scenes.histogramAria')}
       >
-        <line className="cx-wave__grid" x1={PAD.left} x2={width - PAD.right} y1={histBottom} y2={histBottom} />
+        <line className={CX_WAVE_GRID_CLASS} x1={PAD.left} x2={width - PAD.right} y1={histBottom} y2={histBottom} />
         {bins.map((count, index) => {
           const height = (count / maxBin) * (histBottom - histTop);
           return (
             <rect
               key={index}
-              className={`cx-wave__bar${index === activeBin ? ' is-active' : ''}`}
+              className={cxWaveBarClass(index === activeBin)}
               x={PAD.left + index * binWidth + 2}
               y={histBottom - height}
               width={Math.max(2, binWidth - 4)}
@@ -235,13 +266,13 @@ export default function WaveformScene({ result, step }: { result: WaveformResult
             />
           );
         })}
-        <text className="cx-wave__label" x={PAD.left} y={histBottom + 14}>{fmt(-residualPeak)}</text>
-        <text className="cx-wave__label" x={width - PAD.right} y={histBottom + 14} textAnchor="end">{fmt(residualPeak)}</text>
-        <text className="cx-wave__label" x={PAD.left} y={histTop + 6}>{t('compression:visualizer.scenes.histogram')}</text>
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left} y={histBottom + 14}>{fmt(-residualPeak)}</text>
+        <text className={CX_WAVE_LABEL_CLASS} x={width - PAD.right} y={histBottom + 14} textAnchor="end">{fmt(residualPeak)}</text>
+        <text className={CX_WAVE_LABEL_CLASS} x={PAD.left} y={histTop + 6}>{t('compression:visualizer.scenes.histogram')}</text>
       </svg>
 
       {active >= 0 ? (
-        <p className="cx-scene__readout cx-wave__active-note">
+        <p className={CX_WAVE_ACTIVE_NOTE_CLASS}>
           {t('compression:visualizer.scenes.waveformActive', {
             index: fmt(active + 1),
             original: fmt(activeSample ?? 0),
@@ -253,31 +284,32 @@ export default function WaveformScene({ result, step }: { result: WaveformResult
         </p>
       ) : null}
 
-      <details className="cx-details">
-        <summary>{t('compression:visualizer.scenes.sampleTable')}</summary>
-        <div className="cx-data-table-wrap">
-          <table className="cx-data-table">
+      <details className={CX_DETAILS_CLASS}>
+        <summary className={CX_DETAILS_SUMMARY_CLASS}>{t('compression:visualizer.scenes.sampleTable')}</summary>
+        <div className={CX_DATA_TABLE_WRAP_CLASS}>
+          <table className={CX_DATA_TABLE_CLASS}>
             <thead>
               <tr>
-                <th scope="col">{t('compression:visualizer.scenes.tableIndex')}</th>
-                <th scope="col">{t('compression:visualizer.scenes.tableOriginal')}</th>
-                <th scope="col">{t('compression:visualizer.scenes.tablePrediction')}</th>
-                <th scope="col">{t('compression:visualizer.scenes.tableReconstructed')}</th>
-                <th scope="col">{t('compression:visualizer.scenes.tableResidual')}</th>
-                <th scope="col">{t('compression:visualizer.scenes.tableQuantized')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tableIndex')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tableOriginal')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tablePrediction')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tableReconstructed')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tableResidual')}</th>
+                <th scope="col" className={CX_DATA_TABLE_HEAD_CLASS}>{t('compression:visualizer.scenes.tableQuantized')}</th>
               </tr>
             </thead>
             <tbody>
               {samples.slice(tableStart, tableEnd).map((sample, offset) => {
                 const index = tableStart + offset;
+                const cell = cxDataTableCellClass(index === active);
                 return (
-                  <tr key={index} className={index === active ? 'is-active' : undefined}>
-                    <td>{fmt(index + 1)}</td>
-                    <td>{fmt(sample)}</td>
-                    <td>{fmt(sample - residuals[index])}</td>
-                    <td>{fmt(reconstructed[index])}</td>
-                    <td>{fmt(residuals[index])}</td>
-                    <td>{fmt(quantized[index])}</td>
+                  <tr key={index}>
+                    <td className={cell}>{fmt(index + 1)}</td>
+                    <td className={cell}>{fmt(sample)}</td>
+                    <td className={cell}>{fmt(sample - residuals[index])}</td>
+                    <td className={cell}>{fmt(reconstructed[index])}</td>
+                    <td className={cell}>{fmt(residuals[index])}</td>
+                    <td className={cell}>{fmt(quantized[index])}</td>
                   </tr>
                 );
               })}

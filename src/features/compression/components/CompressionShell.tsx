@@ -13,6 +13,29 @@ import CompressionScene from './CompressionScene';
 import InputPanel from './InputPanel';
 import ResultsPanel from './ResultsPanel';
 import { ALGORITHM_COPY } from '../utils/algorithmCopy';
+import {
+  CX_CANVAS_CARD_CLASS,
+  CX_EYEBROW_CLASS,
+  CX_GRID_CLASS,
+  CX_HERO_CLASS,
+  CX_HERO_COPY_CLASS,
+  CX_HERO_DESC_CLASS,
+  CX_HERO_ICON_CLASS,
+  CX_HERO_TITLE_CLASS,
+  CX_MEDIUM_CHIP_CLASS,
+  CX_NARRATION_CLASS,
+  CX_PAGE_CLASS,
+  CX_PART_TABS_CLASS,
+  CX_RAIL_CLASS,
+  CX_SIDE_CLASS,
+  CX_STAGE_CLASS,
+  CX_STAGE_DESC_CLASS,
+  CX_STAGE_EYEBROW_CLASS,
+  CX_STAGE_HEAD_CLASS,
+  CX_STAGE_TITLE_CLASS,
+  CX_TAB_CLASS,
+  CX_TABS_LIST_CLASS,
+} from '../cxStyles';
 
 const PART_PATHS = Object.freeze({
   lossless: '/courses/information-theory-compression/lossless',
@@ -85,7 +108,7 @@ export default function CompressionShell({ part, state, actions }: CompressionSh
   const narration = step ? stepText(step) : t('compression:visualizer.stage.waiting');
 
   return (
-    <div className="cx-page page animate-in">
+    <div className={CX_PAGE_CLASS}>
       <Link
         className="mb-[18px] inline-flex items-center gap-[7px] text-[11px] font-[750] text-muted-foreground hover:text-link"
         to="/courses/information-theory-compression"
@@ -94,33 +117,33 @@ export default function CompressionShell({ part, state, actions }: CompressionSh
         {t('catalog:compression.backToCourse')}
       </Link>
 
-      <header className={`cx-hero cx-hero--${part}`}>
-        <span className="cx-hero__icon"><Icon size={24} /></span>
-        <div className="cx-hero__copy">
-          <span className="cx-eyebrow">{t(`catalog:compression.${part}.eyebrow`)}</span>
-          <h1>{t(`catalog:topic.${part === 'lossless' ? 'lossless-compression' : 'lossy-compression'}.title`)}</h1>
-          <p>{t(`catalog:compression.${part}.description`)}</p>
+      <header className={CX_HERO_CLASS}>
+        <span className={CX_HERO_ICON_CLASS}><Icon size={24} /></span>
+        <div className={CX_HERO_COPY_CLASS}>
+          <span className={CX_EYEBROW_CLASS}>{t(`catalog:compression.${part}.eyebrow`)}</span>
+          <h1 className={CX_HERO_TITLE_CLASS}>{t(`catalog:topic.${part === 'lossless' ? 'lossless-compression' : 'lossy-compression'}.title`)}</h1>
+          <p className={CX_HERO_DESC_CLASS}>{t(`catalog:compression.${part}.description`)}</p>
         </div>
         <Tabs
           value={part}
           onValueChange={(value) => {
             if (value && value !== part) navigate((PART_PATHS as Record<string, string>)[value]);
           }}
-          className="cx-part-tabs"
+          className={CX_PART_TABS_CLASS}
         >
-          <TabsList aria-label={t('compression:visualizer.tabs.parts')} className="cx-tabs__list">
-            <TabsTrigger value="lossless" className="cx-tab">
+          <TabsList aria-label={t('compression:visualizer.tabs.parts')} className={CX_TABS_LIST_CLASS}>
+            <TabsTrigger value="lossless" className={CX_TAB_CLASS}>
               {t('catalog:compression.lossless.eyebrow')}
             </TabsTrigger>
-            <TabsTrigger value="lossy" className="cx-tab">
+            <TabsTrigger value="lossy" className={CX_TAB_CLASS}>
               {t('catalog:compression.lossy.eyebrow')}
             </TabsTrigger>
           </TabsList>
         </Tabs>
       </header>
 
-      <div className="cx-grid">
-        <aside className="cx-rail" aria-label={t('compression:visualizer.input.title')}>
+      <div className={CX_GRID_CLASS}>
+        <aside className={CX_RAIL_CLASS} aria-label={t('compression:visualizer.input.title')}>
           <AlgorithmTabs
             part={part}
             algoId={state.algoId}
@@ -145,14 +168,14 @@ export default function CompressionShell({ part, state, actions }: CompressionSh
           />
         </aside>
 
-        <section className="cx-stage" aria-label={t('compression:visualizer.stage.label')}>
-          <div className="cx-stage__head">
+        <section className={CX_STAGE_CLASS} aria-label={t('compression:visualizer.stage.label')}>
+          <div className={CX_STAGE_HEAD_CLASS}>
             <div>
-              <span className="cx-stage__eyebrow">{t('compression:visualizer.stage.algorithm')}</span>
-              <h2>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].label)}</h2>
-              <p>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].description)}</p>
+              <span className={CX_STAGE_EYEBROW_CLASS}>{t('compression:visualizer.stage.algorithm')}</span>
+              <h2 className={CX_STAGE_TITLE_CLASS}>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].label)}</h2>
+              <p className={CX_STAGE_DESC_CLASS}>{t((ALGORITHM_COPY as Record<string, { label: string; description: string }>)[state.algoId].description)}</p>
             </div>
-            <span className="cx-medium-chip">{t(`compression:visualizer.medium.${algorithm.medium}`)}</span>
+            <span className={CX_MEDIUM_CHIP_CLASS}>{t(`compression:visualizer.medium.${algorithm.medium}`)}</span>
           </div>
 
           <PlaybackDock
@@ -169,7 +192,7 @@ export default function CompressionShell({ part, state, actions }: CompressionSh
             onSpeedChange={actions.setSpeed}
           />
 
-          <div className="cx-canvas-card" dir="ltr">
+          <div className={CX_CANVAS_CARD_CLASS} dir="ltr">
             <CompressionScene
               algorithm={algorithm}
               algoId={state.algoId}
@@ -182,12 +205,12 @@ export default function CompressionShell({ part, state, actions }: CompressionSh
             />
           </div>
 
-          <p className="cx-narration" aria-live="polite">
+          <p className={CX_NARRATION_CLASS} aria-live="polite">
             {narration}
           </p>
         </section>
 
-        <aside className="cx-side" aria-label={t('compression:visualizer.results.title')}>
+        <aside className={CX_SIDE_CLASS} aria-label={t('compression:visualizer.results.title')}>
           <ResultsPanel
             algoId={state.algoId}
             part={part}

@@ -5,6 +5,21 @@ import { useT } from '@/hooks/useT';
 import { useLocale } from '@/hooks/useLocale';
 import { formatNumber } from '@/i18n/format';
 import { cumulativeIntervals } from '../utils/sceneData';
+import {
+  CX_CHIP_ACCENT_CLASS,
+  CX_CHIP_CLASS,
+  CX_INTERVAL_AXIS_CLASS,
+  CX_INTERVAL_CURRENT_CLASS,
+  CX_INTERVAL_MARKER_CLASS,
+  CX_INTERVAL_PROBABILITY_CLASS,
+  CX_INTERVAL_SEGMENT_TEXT_CLASS,
+  CX_MESSAGE_TRACK_CLASS,
+  CX_READOUT_CLASS,
+  CX_SCENE_CLASS,
+  CX_SCENE_SVG_CLASS,
+  cxIntervalFillClass,
+  cxMessageSymbolClass,
+} from '../cxStyles';
 
 const WIDTH = 960;
 const BAR_Y = 46;
@@ -56,21 +71,21 @@ export default function ArithmeticScene({ result, step, text }: { result: Arithm
       : null;
 
   return (
-    <div className="cx-scene cx-scene--interval">
-      <div className="cx-scene__readout" role="status" aria-live="polite">
-        <span className="cx-chip">
+    <div className={CX_SCENE_CLASS}>
+      <div className={CX_READOUT_CLASS} role="status" aria-live="polite">
+        <span className={CX_CHIP_CLASS}>
           {t('compression:visualizer.scenes.interval', {
             low: formatNumber(low, locale, { maximumFractionDigits: 6 }),
             high: formatNumber(high, locale, { maximumFractionDigits: 6 }),
           })}
         </span>
-        <span className="cx-chip">
+        <span className={CX_CHIP_CLASS}>
           {t('compression:visualizer.scenes.width', {
             value: formatNumber(high - low, locale, { maximumFractionDigits: 8 }),
           })}
         </span>
         {codeValue !== null ? (
-          <span className="cx-chip cx-chip--accent">
+          <span className={CX_CHIP_ACCENT_CLASS}>
             {t('compression:visualizer.scenes.code', {
               value: formatNumber(codeValue, locale, { maximumFractionDigits: 8 }),
             })}
@@ -79,7 +94,7 @@ export default function ArithmeticScene({ result, step, text }: { result: Arithm
       </div>
 
       <svg
-        className="cx-interval"
+        className={CX_SCENE_SVG_CLASS}
         viewBox={`0 0 ${WIDTH} 150`}
         role="img"
         aria-label={t('compression:visualizer.scenes.intervalLabel', {
@@ -88,25 +103,25 @@ export default function ArithmeticScene({ result, step, text }: { result: Arithm
           high: formatNumber(high, locale, { maximumFractionDigits: 6 }),
         })}
       >
-        <line className="cx-interval__axis" x1={20} y1={BAR_Y + BAR_HEIGHT + 18} x2={WIDTH - 20} y2={BAR_Y + BAR_HEIGHT + 18} />
+        <line className={CX_INTERVAL_AXIS_CLASS} x1={20} y1={BAR_Y + BAR_HEIGHT + 18} x2={WIDTH - 20} y2={BAR_Y + BAR_HEIGHT + 18} />
         {intervals.map((interval, index) => {
           const x = 20 + interval.start * (WIDTH - 40);
           const width = Math.max(1, (interval.end - interval.start) * (WIDTH - 40));
           const active = interval.symbol === activeSymbol;
           return (
-            <g key={interval.symbol} className={`cx-interval__segment${active ? ' is-active' : ''}`}>
+            <g key={interval.symbol}>
               <rect
                 x={x}
                 y={BAR_Y}
                 width={width}
                 height={BAR_HEIGHT}
-                className={index % 2 === 0 ? 'cx-interval__fill is-even' : 'cx-interval__fill'}
+                className={cxIntervalFillClass({ even: index % 2 === 0, active })}
               />
-              <text x={x + width / 2} y={BAR_Y + BAR_HEIGHT / 2} textAnchor="middle" dy="0.35em">
+              <text className={CX_INTERVAL_SEGMENT_TEXT_CLASS} x={x + width / 2} y={BAR_Y + BAR_HEIGHT / 2} textAnchor="middle" dy="0.35em">
                 {interval.symbol === ' ' ? '␠' : interval.symbol}
               </text>
               {width > 42 ? (
-                <text className="cx-interval__probability" x={x + width / 2} y={BAR_Y + BAR_HEIGHT + 14} textAnchor="middle">
+                <text className={CX_INTERVAL_PROBABILITY_CLASS} x={x + width / 2} y={BAR_Y + BAR_HEIGHT + 14} textAnchor="middle">
                   {formatNumber(interval.end - interval.start, locale, { style: 'percent', maximumFractionDigits: 1 })}
                 </text>
               ) : null}
@@ -115,26 +130,26 @@ export default function ArithmeticScene({ result, step, text }: { result: Arithm
         })}
 
         <rect
-          className="cx-interval__current"
+          className={CX_INTERVAL_CURRENT_CLASS}
           x={20 + low * (WIDTH - 40)}
           y={BAR_Y - 12}
           width={Math.max(2, (high - low) * (WIDTH - 40))}
           height={BAR_HEIGHT + 24}
           rx={6}
         />
-        <text className="cx-interval__marker" x={20 + low * (WIDTH - 40)} y={BAR_Y - 20} textAnchor="middle">
+        <text className={CX_INTERVAL_MARKER_CLASS} x={20 + low * (WIDTH - 40)} y={BAR_Y - 20} textAnchor="middle">
           low
         </text>
-        <text className="cx-interval__marker" x={20 + high * (WIDTH - 40)} y={BAR_Y - 20} textAnchor="middle">
+        <text className={CX_INTERVAL_MARKER_CLASS} x={20 + high * (WIDTH - 40)} y={BAR_Y - 20} textAnchor="middle">
           high
         </text>
       </svg>
 
-      <div className="cx-message-track" aria-label={t('compression:visualizer.scenes.message')}>
+      <div className={CX_MESSAGE_TRACK_CLASS} aria-label={t('compression:visualizer.scenes.message')}>
         {symbols.slice(0, 64).map((symbol, index) => (
           <span
             key={`${symbol}-${index}`}
-            className={`cx-message-symbol${index === step?.index ? ' is-active' : ''}${index < (step?.index ?? -1) ? ' is-done' : ''}`}
+            className={cxMessageSymbolClass({ done: index < (step?.index ?? -1), active: index === step?.index })}
           >
             {symbol === ' ' ? '␠' : String(symbol)}
           </span>
