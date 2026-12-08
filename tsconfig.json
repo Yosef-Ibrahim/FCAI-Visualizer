@@ -1,28 +1,24 @@
-// ── Scoped type-checking for the i18n layer ──────────────────────────────────
-// The repo is plain JS (no TypeScript); this config deliberately scopes
-// `checkJs` to the newest, pure-logic parts of the app so `npm run typecheck`
-// stays meaningful without flooding on legacy playback code. Extend `include`
-// as areas get hardened.
 {
   "compilerOptions": {
-    "allowJs": true,
-    "checkJs": true,
+    "allowJs": false,
+    "checkJs": false,
     "noEmit": true,
     "target": "es2022",
     "module": "esnext",
     "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
     "paths": {
       "@/*": ["./src/*"]
     },
     "jsx": "react-jsx",
     "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["vite/client"],
+    "types": ["vite/client", "node"],
     "skipLibCheck": true,
-    "strict": false
+    "strict": true
   },
   "include": [
-    "src/i18n/**/*.js",
-    "src/i18n/**/*.jsx",
-    "src/hooks/**/*.js"
+    "src/**/*.ts",
+    "src/**/*.tsx"
   ]
 }
