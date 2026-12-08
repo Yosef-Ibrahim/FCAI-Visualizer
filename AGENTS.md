@@ -133,8 +133,10 @@ src/
   audio/           audioEngine singleton — Web Audio stub, NOT wired to UI yet
   data/            algorithmData.js (complexity, names, explanations, code
                    snippets), courses.js (catalog content only)
-  styles/          CSS-variable design system; all app CSS is centralized in
-                   `tailwind.css` while feature and page selectors stay scoped
+  styles/          Design system: `theme.css` (tokens + keyframes),
+                   `variants.css` (dark/is-active/hocus), `utilities.css`
+                   (the three `@utility` entries) and `base.css` (element
+                   defaults); `tailwind.css` only imports them
   *.test.js        Vitest suites, colocated with the code they cover
 Red_Black_Tree/    C++ course reference implementation (do not modify)
 ```
@@ -167,9 +169,12 @@ logic inside components.
   rendering when the feature needs them. Use SVG through `SvgCameraViewport`
   for shared pan/zoom features; never put algorithm logic in rendering
   components.
-- Keep all feature CSS in `src/styles/tailwind.css` with a dedicated selector
-  prefix (for example `dsx-*`, `hx-*`, or `gx-*`); do not add feature-specific
-  CSS files or leak feature styles into global components.
+- Keep every feature style in markup as Tailwind utilities: full literal
+  class strings (Tailwind only scans complete strings), ideally collected in a
+  `<feature>Styles.ts` module. Never add a feature CSS file, a scoped selector
+  prefix (`dsx-*`, `hx-*`, `cx-*`, …) or a rule in the stylesheet for one
+  feature; the four partials in `src/styles/` are closed to feature selectors
+  and `src/styles/cssGuard.test.ts` fails if one reappears.
 - When the feature has routes, keep their definitions in `routes.js` and let
   `src/app/routes.js` merge them. A route entry carries `{ id, path, load,
   props?, titleKey, nav?, legacy?, samples?, smokePaths? }`; App.jsx, the
@@ -224,8 +229,9 @@ logic inside components.
   components or rendering scenes. Preserve public contracts, routes, registry
   adapters, persisted data, and i18n keys unless changing them is part of the
   approved scope; update dependent callers and documentation together.
-- Keep feature styles in `src/styles/tailwind.css` with the established scoped
-  selector prefix. Do not introduce separate feature CSS files.
+- Keep feature styles in markup as literal Tailwind utilities collected in the
+  feature's styles module. Do not reintroduce a scoped selector prefix or a
+  feature rule in `src/styles/`.
 - Add focused regression tests for behavior being fixed or changed. Run the
   narrowest relevant tests first, then `npm run verify`; run
   `npm run smoke:layout` when routes or responsive UI are affected.
@@ -249,7 +255,7 @@ logic inside components.
   mapped by `App.jsx`; keep `/courses/data-structure/*` and the
   `/data-structures/:type` aliases in sync there.
 - Rendering is SVG in React (`scenes/`), never canvas or `innerHTML`. Styling
-  is scoped `dsx-*` in `src/styles/tailwind.css`; all copy goes through `useT`
+  is utilities from `dsStyles.ts`; all copy goes through `useT`
   under the `dataStructures:visualizer.*` keys.
 
 ### Hashing visualizer (`src/features/hashing/`)
@@ -265,8 +271,8 @@ logic inside components.
   indexes aligned. The alignment test lives in `engine/hashTable.test.js`.
 - `hashingStore.js` owns every piece of state and `useHashing.js` only drives the
   timer and the unmount reset; `components/` are props-only. Rendering is SVG
-  (`SlotTable`, `ChainView`) inside `SvgCameraViewport`, styled `hx-*` in
-  `src/styles/tailwind.css`. Copy uses the new `hashing:visualizer.*` keys alongside the
+  (`SlotTable`, `ChainView`) inside `SvgCameraViewport`, styled with the
+  utilities in `hxStyles.ts`. Copy uses the new `hashing:visualizer.*` keys alongside the
   existing `hashing:*` keys, which must not be renamed.
 - `PlaybackDock` takes a `namespace` prop; hashing passes `hashing:visualizer`.
 
@@ -285,8 +291,8 @@ logic inside components.
   1–99), `setDirected` collapses mirrored pairs and `toEngineInput()` projects
   the model for the engines. The SVG scene (`components/GraphScene.jsx`) never
   measures the DOM; it derives geometry from those positions and colours nodes
-  and edges from CSS variables only. Graph styles use scoped `gx-*` selectors
-  in `src/styles/tailwind.css` and do not depend on tree visualizer code.
+  and edges from CSS variables only. Graph styles are the utilities in
+  `gxStyles.ts` and do not depend on tree visualizer code.
 - DFS additionally classifies edges as tree/back/forward/cross and Dijkstra
   reports unreachable destinations instead of inventing a path. Prim and
   Kruskal are registry-only (no route, no scene); BFS/DFS/Dijkstra share one
@@ -318,8 +324,8 @@ logic inside components.
   identity and moved with `x`/`y` plus `transformBox: 'fill-box'`, so insert
   enter, rotation and split motion all spring; `springFor(speed)` scales the
   spring per dock speed and `motionFor(speed, reduceMotion)` returns a
-  zero-duration transition when motion is reduced. Styles are scoped `tx-*` in
-  `src/styles/tailwind.css`, copy lives under `trees:visualizer.*` in all four
+  zero-duration transition when motion is reduced. Styles are the utilities in
+  `txStyles.ts`, copy lives under `trees:visualizer.*` in all four
   locales.
 - Routes live in `features/trees/routes.js` (`TREE_ROUTES`) and are mapped by
   `App.jsx`: course routes pass `fixedType`, while `/trees` and `/trees/:type`
@@ -354,10 +360,9 @@ logic inside components.
   and compact `[start,end]`), and `utils/outline.js` feeds
   `components/AccessibleOutline.jsx`. Scenes in `scenes/` are SVG-only and
   reuse `shared/motion/sceneMotion.js` for enter/split motion.
-- Suffix controls fill the one active item with `var(--accent)`. The
-  light-theme `.app-content button[...]` overrides are unlayered, so the
-  suffix accent-fill rules also sit outside `@layer app` at the end of
-  `src/styles/tailwind.css`.
+- Suffix controls fill the one active item with `var(--accent)` through the
+  `is-active:` variant on their own utility strings (`suffixStyles.ts`); no
+  unlayered selector block remains in the stylesheet.
 - Routes live in `features/suffix/routes.js` (`SUFFIX_ROUTES`) and are mapped
   by `App.jsx`; copy lives under `suffix:*` in all four locales.
 
@@ -412,11 +417,10 @@ logic inside components.
   `"greedy:visualizer"`), the telemetry strip, the narration and the code
   drawer; `AlgorithmDesignPage.jsx` is composition. Scenes live in `scenes/`
   (`DPMatrixView`, `CoinChangeView`, `IntervalTimelineView`,
-  `KnapsackFillView`) and keep their `dp-*` / `greedy-*` selectors.
-- Layout styles are scoped `adx-*` in `src/styles/tailwind.css`; the single
+  `KnapsackFillView`) and use their own utility strings.
+- Layout styles are the utilities in `adxStyles.ts`; the single
   active item in the algorithm tabs, dock speed group and code-language tabs is
-  accent-filled through unlayered rules at the end of that file (the
-  light-theme `.app-content button[...]` overrides sit outside `@layer app`).
+  accent-filled with the `is-active:` variant.
 - Copy lives under the existing `dp:*` and `greedy:*` namespaces in all four
   locales; the failing coin preset (`coins [1,3,4]`, amount 6) stays wired to
   `FAILING_COIN_PRESET` so greedy can be compared against the DP optimum.
@@ -453,10 +457,9 @@ logic inside components.
 - The DCT cosine table is precomputed so a 64×64 image stays under ~14 ms;
   waveform steps carry scalar fields only (scenes read result arrays), keeping
   2048 samples around ~4 ms.
-- Styles are scoped `cx-*` in `src/styles/tailwind.css`; the active tab,
+- Styles are the utilities in `cxStyles.ts`; the active tab,
   segmented control, quick chip, dock speed and code-language item are
-  accent-filled via `html[data-theme]`-prefixed unlayered rules so they beat
-  the light-theme `button[aria-selected]` override. Copy lives in `compression:*`
+  accent-filled with the `is-active:` variant. Copy lives in `compression:*`
   (stage chrome) and keeps the existing `catalog:compression.*` algorithm
   descriptions and `catalog:compression.lossy.steps.*` narration keys.
 - Routes are `features/compression/routes.js` (`COMPRESSION_ROUTES`) mapped by
@@ -659,13 +662,19 @@ headers.
   you are editing.
 - ESLint flat config (`eslint.config.js`) extends `react-hooks` +
   `react-refresh/vite`; run `npm run lint`.
-- UI icons come from `lucide-react`. Styling is primarily the custom
-  CSS-variable system and scoped selectors centralized in
-  `src/styles/tailwind.css` — Tailwind v4 is configured via the Vite plugin
-  with app styles in a final `app` layer to preserve their precedence over
-  Tailwind utilities. Use `@apply` for repeated, token-aligned patterns; keep
-  feature/page selectors scoped and avoid utility classes that duplicate
-  existing semantic component classes.
+- UI icons come from `lucide-react`. Styling is Tailwind utilities in
+  markup: features and pages write full literal class strings (Tailwind only
+  scans complete strings), collected in a `<feature>Styles.ts` module when they
+  repeat. `src/styles/` holds only the closed set of partials — `theme.css`
+  (tokens and keyframes), `variants.css` (`dark`/`theme-light`/`is-active`/
+  `hocus` plus the theme-wide element defaults), `utilities.css` (the three
+  `@utility` entries: `scrollbar-app`, `rtl-flip`, `ltr-keep`) and `base.css`
+  (element defaults markup cannot reach) — all imported by `tailwind.css`, which
+  declares the cascade order. Add a feature rule, a scope prefix, `@apply`,
+  `!important`, an unlayered override or a literal colour outside `theme.css`
+  and `src/styles/cssGuard.test.ts` fails. Reach for a new `@utility` only when
+  plain utilities cannot express the behaviour (pseudo-elements, OS-painted
+  popups) and keep it feature-agnostic.
 - React 19 + React Router v7 (imported from `react-router-dom`).
 - Clickable cards and list items must be real `<button>` elements (or carry
   `role` + `tabIndex` and handle Enter/Space) — never `<div onClick>`. A
@@ -687,7 +696,7 @@ headers.
   same shape: the old `LosslessCompression`, `LossyCompression`,
   `LosslessAlgorithmVisualizer` and `LZ77Visualizer` pages and their
   `.compression-*`/`.lz77-*`/`.lossy-*` markup/selectors are gone, replaced by
-  `features/compression/` and the `cx-*` styles.
+  `features/compression/` and its `cxStyles.ts` utility strings.
 - `npm.cmd` and `scripts/setup-node.ps1` are maintained optional portable-Node
   tooling; keep their behavior aligned with `.node-version`.
 
