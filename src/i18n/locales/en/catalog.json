@@ -39,7 +39,7 @@
     "operating-systems": {
       "eyebrow": "Systems course",
       "title": "Operating Systems",
-      "description": "Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing."
+      "description": "Explore how an operating system schedules processes and how those processes communicate, share resources, and get stuck."
     },
     "file-management": {
       "eyebrow": "Storage course",
@@ -244,6 +244,51 @@
         "Activity selection",
         "Fractional knapsack",
         "Counterexamples"
+      ]
+    },
+    "processes": {
+      "title": "Processes",
+      "description": "Follow processes as they share a CPU and wait for I/O.",
+      "tags": [
+        "Process states",
+        "Context switches",
+        "Process trees"
+      ]
+    },
+    "ipc": {
+      "title": "Interprocess Communication",
+      "description": "Send messages between processes and see when a sender or receiver has to wait.",
+      "tags": [
+        "Mailboxes",
+        "Blocking",
+        "Shared memory"
+      ]
+    },
+    "process-synchronization": {
+      "title": "Process Synchronization",
+      "description": "Create a race, protect a critical section, and control access with semaphores.",
+      "tags": [
+        "Race conditions",
+        "Mutexes",
+        "Semaphores"
+      ]
+    },
+    "deadlock": {
+      "title": "Deadlock",
+      "description": "Trace a cycle of waiting processes and break it with a consistent acquisition order.",
+      "tags": [
+        "Wait-for graphs",
+        "Lock ordering",
+        "Starvation"
+      ]
+    },
+    "synchronization-problems": {
+      "title": "Synchronization Problems",
+      "description": "Coordinate producers, readers, writers, and dining philosophers.",
+      "tags": [
+        "Bounded buffer",
+        "Readers–Writers",
+        "Dining philosophers"
       ]
     },
     "cpu-scheduling": {

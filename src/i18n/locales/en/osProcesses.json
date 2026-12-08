@@ -1,0 +1,154 @@
+{
+  "simulation": "Simulation",
+  "scenarios": "Choose a scenario",
+  "cpu": "CPU and live registers",
+  "cpuState": "{{actor}} · PC {{pc}} · register {{register}}",
+  "idle": "CPU is idle",
+  "counter": "Shared counter",
+  "buffer": "Buffer · {{used}} / {{capacity}} slots used",
+  "emptySlot": "Empty slot",
+  "sharedResources": "Shared resources",
+  "permits": "{{count}} available",
+  "heldBy": "Held by {{actors}}",
+  "available": "Available",
+  "queue": "Waiting · {{actors}}",
+  "actors": "Processes",
+  "image": "Program · {{name}}",
+  "parent": "Parent · {{actor}}",
+  "pcb": "Saved PCB · PC {{pc}}, register {{register}}",
+  "localValue": "Local value · {{value}}",
+  "received": "Last received · {{value}}",
+  "since": "Waiting since step {{step}}",
+  "stepActor": "Step {{actor}}",
+  "table": "Dining table",
+  "waitGraph": "Wait-for graph",
+  "waitingOn": "{{from}} waits for {{to}} to release {{resource}}.",
+  "noWaiting": "No process is waiting on another.",
+  "deadlocked": "Deadlock. Every process in the cycle waits for the next one. {{cycle}}",
+  "counterSuccess": "Both updates were counted. The shared total is {{value}}.",
+  "counterLost": "Lost update. Both workers finished, but the shared total is {{value}} instead of 2.",
+  "complete": "This run has finished. Rewind to review a step or reset to try another order.",
+  "ready": "Play the scenario or choose which process steps first.",
+  "eventLog": "Event log",
+  "emptyLog": "Events appear as the simulation advances.",
+  "resources": {
+    "empty": "Empty slots",
+    "full": "Filled slots"
+  },
+  "state": {
+    "new": "New",
+    "ready": "Ready",
+    "running": "Running",
+    "waiting": "Waiting",
+    "terminated": "Finished"
+  },
+  "roles": {
+    "sender": "Sender",
+    "receiver": "Receiver",
+    "producer": "Producer",
+    "consumer": "Consumer",
+    "reader": "Reader",
+    "writer": "Writer"
+  },
+  "images": {
+    "Shell": "Shell",
+    "Editor": "Editor"
+  },
+  "instruction": {
+    "admit": "Admit to the ready queue",
+    "dispatch": "Load the saved context onto the CPU",
+    "compute": "Execute one CPU instruction",
+    "preempt": "Save context and give up the CPU",
+    "io": "Request I/O and leave the CPU",
+    "wake": "Complete I/O and return to ready",
+    "exit": "Exit the process",
+    "fork": "Fork child {{child}}",
+    "join": "Wait for child {{child}} to exit",
+    "exec": "Replace the program with {{image}}",
+    "readCounter": "Read the shared counter",
+    "readShared": "Read the shared value",
+    "change": "Add {{amount}} to the local value",
+    "writeCounter": "Write the local value to shared memory",
+    "work": "Continue working",
+    "lock": "Acquire {{resource}} exclusively",
+    "readLock": "Acquire {{resource}} for reading",
+    "unlock": "Release {{resource}}",
+    "wait": "Take one permit from {{resource}}",
+    "signal": "Return one permit to {{resource}}",
+    "send": "Send message {{value}}",
+    "receive": "Receive the next message",
+    "put": "Put item {{value}} in the buffer",
+    "take": "Take the next item from the buffer"
+  },
+  "events": {
+    "applied": "{{actor}} · {{instruction}}",
+    "value": "{{actor}} · {{instruction}} → {{value}}",
+    "blocked": "{{actor}} must wait before this step. {{instruction}}",
+    "empty": "{{actor}} found an empty mailbox and continued."
+  },
+  "topic": {
+    "processes": "A process is a running program and its execution state. Follow two programs as they share one CPU, or see how a parent creates and waits for a child.",
+    "ipc": "Processes can exchange data through a shared region or by sending messages. This mailbox holds one message and makes it easy to see when sending or receiving has to wait.",
+    "process-synchronization": "When two workers share data, the order of reads and writes matters. Use a mutex for exclusive access or a semaphore to limit how many workers enter.",
+    "deadlock": "A process can wait while holding a resource. When those waits form a cycle, every process in the cycle depends on another one that is also stuck.",
+    "synchronization-problems": "Try three ways to coordinate shared resources. Watch buffer capacity, concurrent reads, and competing requests for forks."
+  },
+  "preset": {
+    "lifecycle": {
+      "title": "Share one CPU",
+      "prompt": "Request input or output (I/O) to free the CPU. The process control block (PCB) saves the register values and the program counter, which points to the next instruction."
+    },
+    "processTree": {
+      "title": "Create a child process",
+      "prompt": "A shell starts an editor. Fork creates the child, exec changes the program it runs, and the shell waits for the child to exit."
+    },
+    "mailbox": {
+      "title": "Blocking messages",
+      "prompt": "Try receiving first, then send two messages before the first is collected. Check who waits when the mailbox is empty or full."
+    },
+    "polling": {
+      "title": "Non-blocking receive",
+      "prompt": "Ask for a message before the sender runs. The receiver can do other work and check the mailbox again later."
+    },
+    "race": {
+      "title": "Lose an update",
+      "prompt": "Two workers each record one completed task. Let both read the counter before either writes. Will the final total still be two?"
+    },
+    "mutex": {
+      "title": "Protect the counter",
+      "prompt": "A mutex lets one worker at a time enter the critical section. Hold it across the read, change, and write, then see what happens when the second worker tries to enter."
+    },
+    "permits": {
+      "title": "Share two permits",
+      "prompt": "Three workers share two permits. Try entering all three before anyone returns a permit, then see which worker can resume."
+    },
+    "cycle": {
+      "title": "Circular wait",
+      "prompt": "Let each process take a different lock first. Each then asks for the lock the other process is holding. Follow the arrows to see why neither can finish."
+    },
+    "ordered": {
+      "title": "Acquire in one order",
+      "prompt": "Both processes request A before B. One may wait, but the holder can still get the second lock and release both."
+    },
+    "starvation": {
+      "title": "Starvation",
+      "prompt": "A waiting process keeps losing the chance to acquire a lock. This short run shows the waiting that could continue if the other worker kept overtaking."
+    },
+    "buffer": {
+      "title": "Bounded buffer",
+      "prompt": "The producer needs an empty slot and the consumer needs a filled slot. A mutex protects changes to the buffer itself."
+    },
+    "readers": {
+      "title": "Readers and writers",
+      "prompt": "Let two readers enter together. A writer waits until both readers leave, then updates the shared value with exclusive access."
+    },
+    "dining": {
+      "title": "Dining philosophers",
+      "prompt": "Five diners each need two neighboring forks. See what happens when every diner picks up their first fork before anyone takes a second."
+    },
+    "orderedDining": {
+      "title": "Order the forks",
+      "prompt": "Every diner picks up the lower-numbered fork first. Follow the same table and see how ordering prevents circular waiting."
+    }
+  }
+}

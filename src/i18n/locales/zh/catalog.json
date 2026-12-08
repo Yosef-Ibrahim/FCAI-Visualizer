@@ -39,7 +39,7 @@
     "operating-systems": {
       "eyebrow": "系统课程",
       "title": "操作系统",
-      "description": "通过交互式甘特图、就绪队列与实时代码追踪，深入理解操作系统内核如何为进程分配 CPU 时间。"
+      "description": "探索操作系统如何调度进程，以及进程如何通信、共享资源和发生阻塞。"
     },
     "file-management": {
       "eyebrow": "存储课程",
@@ -244,6 +244,51 @@
         "活动选择",
         "分数背包",
         "反例分析"
+      ]
+    },
+    "processes": {
+      "title": "进程",
+      "description": "跟踪共享 CPU 并等待 I/O 的进程。",
+      "tags": [
+        "进程状态",
+        "上下文切换",
+        "进程树"
+      ]
+    },
+    "ipc": {
+      "title": "进程间通信",
+      "description": "在进程间发送消息，观察发送者或接收者何时需要等待。",
+      "tags": [
+        "邮箱",
+        "阻塞",
+        "共享内存"
+      ]
+    },
+    "process-synchronization": {
+      "title": "进程同步",
+      "description": "触发竞争，保护临界区，并用信号量控制访问。",
+      "tags": [
+        "竞争条件",
+        "互斥锁",
+        "信号量"
+      ]
+    },
+    "deadlock": {
+      "title": "死锁",
+      "description": "跟踪进程等待环路，用统一获取顺序打破它。",
+      "tags": [
+        "等待图",
+        "锁顺序",
+        "饥饿"
+      ]
+    },
+    "synchronization-problems": {
+      "title": "同步问题",
+      "description": "协调生产者、读者、写者与就餐哲学家。",
+      "tags": [
+        "有界缓冲区",
+        "读者写者",
+        "哲学家就餐"
       ]
     },
     "cpu-scheduling": {
