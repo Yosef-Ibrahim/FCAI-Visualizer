@@ -15,7 +15,7 @@
     "browserless:check": "node --env-file-if-exists=.env scripts/playwright-local.mjs browserless",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:whitebox": "npx eslint . && npx vitest run --coverage && npx playwright test",
+    "test:whitebox": "node --run lint && node --run test -- --coverage && node --run build && node --run smoke:layout",
     "preview": "vite preview",
     "smoke:layout": "node scripts/smoke-layout.mjs",
     "verify": "eslint . && tsc && node scripts/i18n-check.mjs && vitest run && vite build"
