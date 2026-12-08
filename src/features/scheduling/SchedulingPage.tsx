@@ -26,6 +26,7 @@ import {
   useSchedulingStore,
 } from './schedulingStore';
 import { useScheduling } from './useScheduling';
+import { SCHED_COLUMN_CLASS, SCHED_PAGE_CLASS, SCHED_TOOLBAR_CLASS, SCHED_WORKSPACE_CLASS } from './schedStyles';
 
 const EMPTY_METRICS: Readonly<SchedulingMetrics> = Object.freeze({
   avgWaiting: 0,
@@ -117,7 +118,7 @@ export default function SchedulingPage() {
   );
 
   return (
-    <div className="sched-page">
+    <div className={SCHED_PAGE_CLASS}>
       <SchedulingHeader
         title={t(`algos.${algoId}.fullName`)}
         description={t(`algos.${algoId}.shortDesc`)}
@@ -126,7 +127,7 @@ export default function SchedulingPage() {
         formulaHint={sched?.formulaHint ?? ''}
       />
 
-      <section className="sched-toolbar" aria-label={t('controls.algorithm')}>
+      <section className={SCHED_TOOLBAR_CLASS} aria-label={t('controls.algorithm')}>
         <AlgorithmTabs ids={SCHEDULER_IDS} activeId={algoId} onSelect={goToAlgo} />
 
         <WorkloadControls
@@ -171,8 +172,8 @@ export default function SchedulingPage() {
         )}
       </section>
 
-      <div className="sched-workspace">
-        <main className="sched-viz-col">
+      <div className={SCHED_WORKSPACE_CLASS}>
+        <main className={SCHED_COLUMN_CLASS}>
           <MetricsPanel sched={sched} metrics={metrics} phase={phase} />
 
           <SceneStage

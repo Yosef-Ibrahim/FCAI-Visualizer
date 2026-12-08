@@ -1,4 +1,28 @@
+import { cn } from '@/lib/utils';
 import { getProcColorIndex } from '../../features/scheduling/utils/procColor';
+import {
+  SCHED_CARD_CLASS,
+  SCHED_CARD_HEAD_CLASS,
+  SCHED_CARD_SUB_CLASS,
+  SCHED_CARD_TITLE_CLASS,
+  SCHED_GANTT_COL_CLASS,
+  SCHED_GANTT_EMPTY_CLASS,
+  SCHED_GANTT_META_CLASS,
+  SCHED_GANTT_ORIGIN_CLASS,
+  SCHED_GANTT_PARTIAL_FILL_CLASS,
+  SCHED_GANTT_PID_CLASS,
+  SCHED_GANTT_SCRUBBER_CLASS,
+  SCHED_GANTT_SCROLL_CLASS,
+  SCHED_GANTT_TICK_END_CLASS,
+  SCHED_GANTT_TICK_LAST_CLASS,
+  SCHED_GANTT_TICKS_CLASS,
+  SCHED_GANTT_TRACK_CLASS,
+  SCHED_SCRUBBER_HINT_CLASS,
+  SCHED_SCRUBBER_INPUT_CLASS,
+  SCHED_SPAN_BADGE_CLASS,
+  schedGanttBlockClass,
+  schedProcColorClass,
+} from '../../features/scheduling/schedStyles';
 import { useT } from '../../hooks/useT';
 
 export interface GanttSegment {
@@ -19,6 +43,7 @@ export interface GanttChartViewProps {
   selectedPid?: string | null;
   onSelectPid?: (pid: string | null) => void;
   onScrub?: (time: number) => void;
+  className?: string;
 }
 
 export default function GanttChartView({
@@ -32,6 +57,7 @@ export default function GanttChartView({
   selectedPid = null,
   onSelectPid,
   onScrub,
+  className,
 }: GanttChartViewProps) {
   const t = useT('scheduling');
   const showQueueBadge = algoId === 'mlq' || algoId === 'mlfq';
@@ -41,27 +67,27 @@ export default function GanttChartView({
   const executedEnd = gantt.length > 0 ? gantt[gantt.length - 1].end : 0;
 
   return (
-    <section className="sched-card sched-gantt-card" aria-label={t('gantt.ariaLabel')}>
-      <div className="sched-card-head">
+    <section className={cn(SCHED_CARD_CLASS, className)} aria-label={t('gantt.ariaLabel')}>
+      <div className={SCHED_CARD_HEAD_CLASS}>
         <div>
-          <h3 className="sched-card-title">{t('gantt.title')}</h3>
-          <p className="sched-card-sub">{t('gantt.subtitle')}</p>
+          <h3 className={SCHED_CARD_TITLE_CLASS}>{t('gantt.title')}</h3>
+          <p className={SCHED_CARD_SUB_CLASS}>{t('gantt.subtitle')}</p>
         </div>
-        <div className="sched-gantt-badges ltr-keep">
-          <span className="sched-span-badge">
+        <div className="ltr-keep">
+          <span className={SCHED_SPAN_BADGE_CLASS}>
             {t('gantt.progress', { current: Math.min(currentTime, fullEnd), total: fullEnd })}
           </span>
         </div>
       </div>
 
       {sourceGantt.length === 0 ? (
-        <div className="sched-gantt-empty ltr-keep">
-          <span className="sched-gantt-origin">t = 0</span>
+        <div className={`${SCHED_GANTT_EMPTY_CLASS} ltr-keep`}>
+          <span className={SCHED_GANTT_ORIGIN_CLASS}>t = 0</span>
           <p>{t('gantt.empty')}</p>
         </div>
       ) : (
-        <div className="sched-gantt-scroll ltr-keep">
-          <div className="sched-gantt-track" role="list" aria-label={t('gantt.ariaLabel')}>
+        <div className={`${SCHED_GANTT_SCROLL_CLASS} ltr-keep`}>
+          <div className={SCHED_GANTT_TRACK_CLASS} role="list" aria-label={t('gantt.ariaLabel')}>
             {sourceGantt.map((seg, idx) => {
               const duration = Math.max(1, seg.end - seg.start);
               const isIdle = !seg.pid || String(seg.pid).toUpperCase() === 'IDLE';
@@ -92,7 +118,7 @@ export default function GanttChartView({
                 <div
                   key={`${seg.pid}-${seg.start}-${seg.end}-${idx}`}
                   role="listitem"
-                  className="sched-gantt-col"
+                  className={SCHED_GANTT_COL_CLASS}
                   style={{ flexGrow: duration, flexShrink: 0, flexBasis: `${minPx}px` }}
                 >
                   <div
@@ -100,12 +126,16 @@ export default function GanttChartView({
                     tabIndex={!isIdle && onSelectPid ? 0 : undefined}
                     aria-pressed={!isIdle && onSelectPid ? selectedPid === seg.pid : undefined}
                     className={[
-                      'sched-gantt-block',
-                      isIdle ? 'is-idle' : `sched-proc-c${colorIdx}`,
-                      isUpcoming ? 'is-upcoming' : '',
-                      isLatestRunning ? 'is-running' : '',
-                      !isIdle && selectedPid === seg.pid ? 'is-selected' : '',
-                      !isIdle && onSelectPid ? 'is-clickable' : '',
+                      schedGanttBlockClass({
+                        idle: isIdle,
+                        upcoming: isUpcoming,
+                        running: isLatestRunning,
+                        selected: !isIdle && selectedPid === seg.pid,
+                        clickable: !isIdle && Boolean(onSelectPid),
+                        first: idx === 0,
+                        last: isLast,
+                      }),
+                      isIdle ? '' : schedProcColorClass(colorIdx),
                     ].filter(Boolean).join(' ')}
                     title={t('gantt.sliceTooltip', {
                       pid: label,
@@ -125,27 +155,25 @@ export default function GanttChartView({
                   >
                     {isPartial && (
                       <span
-                        className="sched-gantt-partial-fill"
+                        className={SCHED_GANTT_PARTIAL_FILL_CLASS}
                         style={{ width: `${fillPct}%` }}
                         aria-hidden="true"
                       />
                     )}
-                    <span className="sched-gantt-pid">{label}</span>
-                    <span className="sched-gantt-meta">
+                    <span className={SCHED_GANTT_PID_CLASS}>{label}</span>
+                    <span className={SCHED_GANTT_META_CLASS}>
                       {showQueueBadge && !isIdle && seg.queueLevel !== null && seg.queueLevel !== undefined
                         ? `Q${seg.queueLevel} · ${duration}u`
                         : `${duration}u`}
                     </span>
                   </div>
 
-                  <div className="sched-gantt-ticks" aria-hidden="true">
+                  <div className={SCHED_GANTT_TICKS_CLASS} aria-hidden="true">
                     {showStartTick && (
-                      <span className="sched-gantt-tick sched-gantt-tick--start">
-                        {seg.start}
-                      </span>
+                      <span>{seg.start}</span>
                     )}
                     <span
-                      className={`sched-gantt-tick ${isLast ? 'sched-gantt-tick--last' : 'sched-gantt-tick--end'}`}
+                      className={isLast ? SCHED_GANTT_TICK_LAST_CLASS : SCHED_GANTT_TICK_END_CLASS}
                     >
                       {seg.end}
                     </span>
@@ -158,17 +186,17 @@ export default function GanttChartView({
       )}
 
       {typeof onScrub === 'function' && totalSteps > 1 && (
-        <div className="sched-gantt-scrubber">
+        <div className={SCHED_GANTT_SCRUBBER_CLASS}>
           <input
             type="range"
-            className="sched-scrubber-input"
+            className={SCHED_SCRUBBER_INPUT_CLASS}
             min={0}
             max={totalSteps - 1}
             value={stepIdx}
             aria-label={t('controls.playback')}
             onChange={(e) => onScrub(Number(e.target.value))}
           />
-          <span className="sched-scrubber-hint ltr-keep">
+          <span className={`${SCHED_SCRUBBER_HINT_CLASS} ltr-keep`}>
             {t('controls.stepCounter', { current: stepIdx + 1, total: totalSteps })}
           </span>
         </div>

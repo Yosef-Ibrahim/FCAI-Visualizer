@@ -1,8 +1,23 @@
 import { useMemo } from 'react';
 import { Award } from 'lucide-react';
+import { cn } from '../../lib/utils';
 import { compareSchedulersOnWorkload } from '../../features/scheduling/engine/index';
 import { formatDisplayMetric } from '../../features/scheduling/utils/format';
 import { useT } from '../../hooks/useT';
+import {
+  SCHED_EMPHASIS_CLASS,
+  SCHED_EVAL_ALGO_BTN_CLASS,
+  SCHED_EVAL_ALGO_CELL_CLASS,
+  SCHED_EVAL_PANEL_CLASS,
+  SCHED_EVAL_TAG_BEST_CLASS,
+  SCHED_EVAL_TAG_CURRENT_CLASS,
+  SCHED_EVAL_TEXT_CLASS,
+  SCHED_NUM_CLASS,
+  SCHED_TABLE_CLASS,
+  SCHED_TABLE_SCROLL_CLASS,
+  SCHED_TD_CLASS,
+  SCHED_TH_CLASS,
+} from '../../features/scheduling/schedStyles';
 
 export interface DeterministicEvalPanelProps {
   processes?: Array<Record<string, unknown>>;
@@ -43,22 +58,22 @@ export default function DeterministicEvalPanel({
   const prioModeLabel = preemptive ? t('controls.preemptive') : t('controls.nonPreemptive');
 
   return (
-    <div className="sched-eval-panel">
-      <div className="sched-eval-head">
+    <div className={SCHED_EVAL_PANEL_CLASS}>
+      <div>
         <h3>{t('eval.title')}</h3>
-        <p>{t('eval.subtitle')}</p>
+        <p className={SCHED_EVAL_TEXT_CLASS}>{t('eval.subtitle')}</p>
       </div>
 
-      <div className="sched-table-scroll">
-        <table className="sched-eval-table">
+      <div className={SCHED_TABLE_SCROLL_CLASS}>
+        <table className={SCHED_TABLE_CLASS}>
           <thead>
             <tr>
-              <th scope="col">{t('eval.algorithm')}</th>
-              <th scope="col" className="is-num">{t('eval.avgWaiting')}</th>
-              <th scope="col" className="is-num">{t('eval.avgTurnaround')}</th>
-              <th scope="col" className="is-num">{t('eval.avgResponse')}</th>
-              <th scope="col" className="is-num">{t('eval.cpuUtil')}</th>
-              <th scope="col" className="is-num">{t('eval.switches')}</th>
+              <th scope="col" className={SCHED_TH_CLASS}>{t('eval.algorithm')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('eval.avgWaiting')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('eval.avgTurnaround')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('eval.avgResponse')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('eval.cpuUtil')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('eval.switches')}</th>
             </tr>
           </thead>
           <tbody>
@@ -72,19 +87,13 @@ export default function DeterministicEvalPanel({
               const algoName = t(`algos.${row.id}.name`, { defaultValue: row.id });
 
               return (
-                <tr
-                  key={row.id}
-                  className={[
-                    isBest ? 'is-best-row' : '',
-                    isCurrent ? 'is-current-row' : '',
-                  ].filter(Boolean).join(' ')}
-                >
-                  <td>
-                    <div className="sched-eval-algo-cell">
+                <tr key={row.id}>
+                  <td className={SCHED_TD_CLASS}>
+                    <div className={SCHED_EVAL_ALGO_CELL_CLASS}>
                       {onSelectAlgo ? (
                         <button
                           type="button"
-                          className="sched-eval-algo-btn"
+                          className={SCHED_EVAL_ALGO_BTN_CLASS}
                           onClick={() => onSelectAlgo(row.id)}
                           aria-label={t('eval.switchAria', { name: algoName })}
                         >
@@ -94,25 +103,25 @@ export default function DeterministicEvalPanel({
                         <strong>{algoName}</strong>
                       )}
                       {isCurrent && (
-                        <span className="sched-eval-tag sched-eval-tag--current">
+                        <span className={SCHED_EVAL_TAG_CURRENT_CLASS}>
                           {t('eval.activeTag')}
                         </span>
                       )}
                       {isBest && (
-                        <span className="sched-eval-tag sched-eval-tag--best">
+                        <span className={SCHED_EVAL_TAG_BEST_CLASS}>
                           <Award size={11} aria-hidden="true" />
                           {t('eval.lowestWait')}
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className={`is-num ltr-keep${isBest ? ' is-best-val' : ''}`}>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep', isBest ? SCHED_EMPHASIS_CLASS : '')}>
                     {formatDisplayMetric(row.avgWaiting)}
                   </td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(row.avgTurnaround)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(row.avgResponse)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(row.cpuUtilization, '%')}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(row.contextSwitches)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(row.avgTurnaround)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(row.avgResponse)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(row.cpuUtilization, '%')}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(row.contextSwitches)}</td>
                 </tr>
               );
             })}
@@ -120,7 +129,7 @@ export default function DeterministicEvalPanel({
         </table>
       </div>
 
-      <p className="sched-eval-note">
+      <p className={SCHED_EVAL_TEXT_CLASS}>
         {t('eval.settingsNote', { quantum, mode: prioModeLabel })}
       </p>
     </div>

@@ -13,6 +13,25 @@ import { toSceneModel } from '../utils/toSceneModel';
 import type { SceneStepInput } from '../utils/toSceneModel';
 import { prefersReducedMotion, supportsWebGL } from '../utils/capabilities';
 import type { ViewMode } from '../utils/capabilities';
+import {
+  SCHED_3D_DETAILS_CLASS,
+  SCHED_3D_NOTICE_CLASS,
+  SCHED_3D_NOTICE_TEXT_CLASS,
+  SCHED_CARD_SUB_CLASS,
+  SCHED_CARD_TITLE_CLASS,
+  SCHED_SCENE3D_CLASS,
+  SCHED_SCENE3D_LOADING_CLASS,
+  SCHED_SCENE_LEGEND_CLASS,
+  SCHED_SCENE_SWATCH_CLASS,
+  SCHED_STAGE_CARD_CLASS,
+  SCHED_STAGE_HEAD_CLASS,
+  SCHED_STAGE_SEG_INLINE_CLASS,
+  SCHED_STAGE_TOOLS_CLASS,
+  schedIconBtnClass,
+  schedLegendItemClass,
+  schedSegBtnClass,
+  schedStageBtnClass,
+} from '../schedStyles';
 import type { ThemeMode } from './scene3d/sceneTheme';
 
 const SchedulerScene = lazy(() => import('./scene3d/SchedulerScene'));
@@ -153,6 +172,7 @@ export default function SceneStage({
   const twoDPanels = (
     <>
       <GanttChartView
+        className="m-2.5"
         gantt={gantt}
         fullGantt={fullGantt}
         runningPid={runningPid}
@@ -165,7 +185,7 @@ export default function SceneStage({
         onScrub={onScrub}
       />
       <ReadyQueueView
-        runningPid={runningPid}
+        className="m-2.5"
         activeQueueLevel={activeQueueLevel}
         readyQueues={readyQueues}
         processes={processes}
@@ -184,20 +204,20 @@ export default function SceneStage({
 
   return (
     <>
-      <section className="sched-card sched-stage-card" aria-label={t('visualizer.stageAria')} ref={containerRef}>
-        <div className="sched-card-head sched-stage-head">
+      <section className={SCHED_STAGE_CARD_CLASS} aria-label={t('visualizer.stageAria')} ref={containerRef}>
+        <div className={SCHED_STAGE_HEAD_CLASS}>
           <div>
-            <h3 className="sched-card-title">{t('visualizer.stageTitle')}</h3>
-            <p className="sched-card-sub">
+            <h3 className={SCHED_CARD_TITLE_CLASS}>{t('visualizer.stageTitle')}</h3>
+            <p className={SCHED_CARD_SUB_CLASS}>
               {use3D ? t('visualizer.threeDSubtitle') : t('visualizer.twoDSubtitle')}
             </p>
           </div>
 
-          <div className="sched-stage-tools">
-            <div className="sched-seg-inline" role="group" aria-label={t('visualizer.viewMode')}>
+          <div className={SCHED_STAGE_TOOLS_CLASS}>
+            <div className={SCHED_STAGE_SEG_INLINE_CLASS} role="group" aria-label={t('visualizer.viewMode')}>
               <button
                 type="button"
-                className={`sched-seg-btn${viewMode === '2d' ? ' is-active' : ''}`}
+                className={schedSegBtnClass(viewMode === '2d', true)}
                 aria-pressed={viewMode === '2d'}
                 onClick={() => onViewMode('2d')}
               >
@@ -205,7 +225,7 @@ export default function SceneStage({
               </button>
               <button
                 type="button"
-                className={`sched-seg-btn${use3D ? ' is-active' : ''}`}
+                className={schedSegBtnClass(use3D, true)}
                 aria-pressed={use3D}
                 aria-disabled={!webgl}
                 onClick={() => {
@@ -220,14 +240,14 @@ export default function SceneStage({
               <>
                 <button
                   type="button"
-                  className="sched-btn"
+                  className={schedStageBtnClass()}
                   onClick={() => setResetToken((value) => value + 1)}
                 >
                   {t('visualizer.resetView')}
                 </button>
                 <button
                   type="button"
-                  className={`sched-btn${followTime ? ' is-active' : ''}`}
+                  className={schedStageBtnClass(followTime ? 'active' : undefined)}
                   aria-pressed={followTime}
                   onClick={() => setFollowTime((value) => !value)}
                 >
@@ -239,16 +259,16 @@ export default function SceneStage({
         </div>
 
         {notice && (
-          <div className="sched-3d-notice" role="status">
-            <span>{t(notice.key)}</span>
+          <div className={SCHED_3D_NOTICE_CLASS} role="status">
+            <span className={SCHED_3D_NOTICE_TEXT_CLASS}>{t(notice.key)}</span>
             {notice.retry && (
-              <button type="button" className="sched-btn" onClick={onRetry}>
+              <button type="button" className={schedStageBtnClass()} onClick={onRetry}>
                 {t('visualizer.retry')}
               </button>
             )}
             <button
               type="button"
-              className="sched-icon-btn"
+              className={schedIconBtnClass()}
               aria-label={t('visualizer.dismiss')}
               onClick={() => onNotice(null)}
             >
@@ -259,8 +279,8 @@ export default function SceneStage({
 
         {use3D ? (
           <>
-            <div className="sched-scene3d" data-active={active ? 'true' : 'false'}>
-              <Suspense fallback={<div className="sched-scene3d-loading">{twoDPanels}</div>}>
+            <div className={SCHED_SCENE3D_CLASS} data-active={active ? 'true' : 'false'}>
+              <Suspense fallback={<div className={SCHED_SCENE3D_LOADING_CLASS}>{twoDPanels}</div>}>
                 <SchedulerScene
                   model={model}
                   totalSpan={totalSpan}
@@ -278,17 +298,17 @@ export default function SceneStage({
               </Suspense>
             </div>
 
-            <ul className="sched-scene-legend" aria-label={t('visualizer.legendAria')}>
+            <ul className={SCHED_SCENE_LEGEND_CLASS} aria-label={t('visualizer.legendAria')}>
               {processes.map((proc) => (
                 <li key={proc.pid}>
                   <button
                     type="button"
-                    className={`sched-scene-legend-item${selectedPid === proc.pid ? ' is-selected' : ''}`}
+                    className={schedLegendItemClass(selectedPid === proc.pid)}
                     aria-pressed={selectedPid === proc.pid}
                     onClick={() => onSelectPid(proc.pid)}
                   >
                     <span
-                      className="sched-scene-swatch"
+                      className={SCHED_SCENE_SWATCH_CLASS}
                       style={{ backgroundColor: getProcColorHex(proc.pid) }}
                       aria-hidden="true"
                     />
@@ -298,7 +318,7 @@ export default function SceneStage({
               ))}
             </ul>
 
-            <div className="sched-3d-details">
+            <div className={SCHED_3D_DETAILS_CLASS}>
               <ReadyQueueView
                 runningPid={runningPid}
                 activeQueueLevel={activeQueueLevel}

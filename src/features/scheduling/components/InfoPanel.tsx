@@ -8,6 +8,20 @@ import type { AlgorithmComplexity, AlgorithmExplanation } from '../../../domain/
 import { useT } from '../../../hooks/useT';
 import type { ProcessInput } from '../engine/index';
 import type { InfoTab } from '../schedulingStore';
+import {
+  SCHED_CARD_CLASS,
+  SCHED_COLUMN_CLASS,
+  SCHED_COMPLEXITY_WRAP_CLASS,
+  SCHED_FORMULA_ITEM_CLASS,
+  SCHED_FORMULA_LIST_CLASS,
+  SCHED_INFO_TABS_CLASS,
+  SCHED_OVERVIEW_BODY_CLASS,
+  SCHED_OVERVIEW_H4_CLASS,
+  SCHED_OVERVIEW_LIST_CLASS,
+  SCHED_OVERVIEW_SUMMARY_CLASS,
+  SCHED_PROCON_GRID_CLASS,
+  schedInfoTabClass,
+} from '../schedStyles';
 
 export interface InfoPanelProps {
   codeByLang: Record<string, string> | null;
@@ -47,8 +61,8 @@ export default function InfoPanel({
   const exp = explanation && typeof explanation === 'object' ? explanation : null;
 
   return (
-    <aside className="sched-side-col">
-      <div className="sched-code-card">
+    <aside className={SCHED_COLUMN_CLASS}>
+      <div>
         <CodePanel
           codeByLang={codeByLang ?? undefined}
           codeSnippet={codeByLang?.[lang] || ''}
@@ -58,13 +72,13 @@ export default function InfoPanel({
         />
       </div>
 
-      <section className="sched-card sched-info-card">
-        <div className="sched-info-tabs" role="tablist">
+      <section className={SCHED_CARD_CLASS}>
+        <div className={SCHED_INFO_TABS_CLASS} role="tablist">
           <button
             type="button"
             role="tab"
             aria-selected={infoTab === 'overview'}
-            className={`sched-info-tab${infoTab === 'overview' ? ' is-active' : ''}`}
+            className={schedInfoTabClass(infoTab === 'overview')}
             onClick={() => onInfoTab('overview')}
           >
             <BookOpen size={14} />
@@ -74,7 +88,7 @@ export default function InfoPanel({
             type="button"
             role="tab"
             aria-selected={infoTab === 'compare'}
-            className={`sched-info-tab${infoTab === 'compare' ? ' is-active' : ''}`}
+            className={schedInfoTabClass(infoTab === 'compare')}
             onClick={() => onInfoTab('compare')}
           >
             <BarChart3 size={14} />
@@ -83,45 +97,45 @@ export default function InfoPanel({
         </div>
 
         {infoTab === 'overview' ? (
-          <div className="sched-overview-body">
+          <div className={SCHED_OVERVIEW_BODY_CLASS}>
             {exp && (
               <>
-                <p className="sched-overview-summary">{exp.summary}</p>
+                <p className={SCHED_OVERVIEW_SUMMARY_CLASS}>{exp.summary}</p>
 
                 {exp.formulas && exp.formulas.length > 0 && (
-                  <div className="sched-overview-block">
-                    <h4>{t('panel.formulas')}</h4>
-                    <div className="sched-formula-list ltr-keep">
+                  <div>
+                    <h4 className={SCHED_OVERVIEW_H4_CLASS}>{t('panel.formulas')}</h4>
+                    <div className={`${SCHED_FORMULA_LIST_CLASS} ltr-keep`}>
                       {exp.formulas.map((formula) => (
-                        <code key={formula} className="sched-formula-item">{formula}</code>
+                        <code key={formula} className={SCHED_FORMULA_ITEM_CLASS}>{formula}</code>
                       ))}
                     </div>
                   </div>
                 )}
 
                 {exp.keyPoints && exp.keyPoints.length > 0 && (
-                  <div className="sched-overview-block">
-                    <h4>{t('panel.keyPoints')}</h4>
-                    <ul className="sched-overview-list">
+                  <div>
+                    <h4 className={SCHED_OVERVIEW_H4_CLASS}>{t('panel.keyPoints')}</h4>
+                    <ul className={SCHED_OVERVIEW_LIST_CLASS}>
                       {exp.keyPoints.map((point) => <li key={point}>{point}</li>)}
                     </ul>
                   </div>
                 )}
 
                 {((exp.pros && exp.pros.length > 0) || (exp.cons && exp.cons.length > 0)) && (
-                  <div className="sched-procon-grid">
+                  <div className={SCHED_PROCON_GRID_CLASS}>
                     {exp.pros && exp.pros.length > 0 && (
-                      <div className="sched-procon-col sched-procon-col--pro">
-                        <h4>{t('panel.pros')}</h4>
-                        <ul>
+                      <div>
+                        <h4 className={SCHED_OVERVIEW_H4_CLASS}>{t('panel.pros')}</h4>
+                        <ul className={SCHED_OVERVIEW_LIST_CLASS}>
                           {exp.pros.map((item) => <li key={item}>{item}</li>)}
                         </ul>
                       </div>
                     )}
                     {exp.cons && exp.cons.length > 0 && (
-                      <div className="sched-procon-col sched-procon-col--con">
-                        <h4>{t('panel.cons')}</h4>
-                        <ul>
+                      <div>
+                        <h4 className={SCHED_OVERVIEW_H4_CLASS}>{t('panel.cons')}</h4>
+                        <ul className={SCHED_OVERVIEW_LIST_CLASS}>
                           {exp.cons.map((item) => <li key={item}>{item}</li>)}
                         </ul>
                       </div>
@@ -131,7 +145,7 @@ export default function InfoPanel({
               </>
             )}
 
-            <div className="sched-complexity-wrap">
+            <div className={SCHED_COMPLEXITY_WRAP_CLASS}>
               <ComplexityPanel complexity={complexity} algoId={algoId} />
             </div>
           </div>
