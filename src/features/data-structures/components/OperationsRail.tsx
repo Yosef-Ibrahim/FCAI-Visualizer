@@ -76,7 +76,7 @@ export default function OperationsRail({
           }
         }}
       >
-        <TabsList className={DS_TABS_LIST_CLASS}>
+        <TabsList className={DS_TABS_LIST_CLASS} data-dsx-operation-tabs="">
           {operations.map((item) => (
             <TabsTrigger key={item} value={item} className={DS_TABS_TRIGGER_CLASS}>
               {t(`dataStructures:visualizer.operations.${item}`)}

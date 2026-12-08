@@ -5,7 +5,8 @@
 // tablet viewport, failing on the layout defects that unit tests cannot see:
 //   1. the page scrolls horizontally,
 //   2. an interactive control is clipped outside the viewport,
-//   3. a control sits underneath the floating contact dock at maximum scroll.
+//   3. a control sits underneath the floating contact dock at maximum scroll,
+//   4. a data-structure operation label or tab overflows its container.
 //
 // Usage:
 //   npm run build && npm run smoke:layout
@@ -149,6 +150,26 @@ function auditLayout() {
         problems.push({
           kind: 'control-under-dock',
           detail: `${nameOf(el)} "${(el.textContent || '').trim().slice(0, 24)}" overlaps the contact dock`,
+        });
+      }
+    }
+  }
+
+  // Check the text separately because a tab can fit while its label overlaps a neighbor.
+  const isOutside = (inner, outer) => (
+    inner.left < outer.left - TOLERANCE || inner.right > outer.right + TOLERANCE
+    || inner.top < outer.top - TOLERANCE || inner.bottom > outer.bottom + TOLERANCE
+  );
+  for (const list of document.querySelectorAll('[data-dsx-operation-tabs]')) {
+    const listRect = list.getBoundingClientRect();
+    for (const tab of list.querySelectorAll('[role="tab"]')) {
+      const tabRect = tab.getBoundingClientRect();
+      const label = document.createRange();
+      label.selectNodeContents(tab);
+      if (isOutside(tabRect, listRect) || isOutside(label.getBoundingClientRect(), tabRect)) {
+        problems.push({
+          kind: 'operation-tab-overflow',
+          detail: `"${tab.textContent.trim()}" overflows its tab or tab list`,
         });
       }
     }
