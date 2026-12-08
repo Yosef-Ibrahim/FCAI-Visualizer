@@ -1,6 +1,26 @@
+import { cn } from '../../lib/utils';
 import { formatDisplayMetric } from '../../features/scheduling/utils/format';
 import { getProcColorIndex } from '../../features/scheduling/utils/procColor';
 import { useT } from '../../hooks/useT';
+import {
+  SCHED_CARD_CLASS,
+  SCHED_CARD_HEAD_CLASS,
+  SCHED_CARD_TITLE_CLASS,
+  SCHED_EMPHASIS_CLASS,
+  SCHED_NUM_CLASS,
+  SCHED_PID_DOT_CLASS,
+  SCHED_TABLE_CLASS,
+  SCHED_TABLE_PID_BUTTON_CLASS,
+  SCHED_TABLE_PID_CLASS,
+  SCHED_TABLE_SCROLL_CLASS,
+  SCHED_TD_CLASS,
+  SCHED_TFOOT_CELL_CLASS,
+  SCHED_TFOOT_LABEL_CLASS,
+  SCHED_TH_CLASS,
+  schedProcColorClass,
+  schedStatePillClass,
+  schedTraceRowClass,
+} from '../../features/scheduling/schedStyles';
 
 function normalizeState(rawState: unknown): 'new' | 'ready' | 'running' | 'done' {
   const s = String(rawState ?? 'new').toLowerCase();
@@ -57,27 +77,27 @@ export default function ProcessTraceTable({
   const leadingColsCount = 3 + (showPriority ? 1 : 0) + (showQueue ? 1 : 0) + 3;
 
   return (
-    <section className="sched-table-section" aria-label={t('table.title')}>
-      <div className="sched-section-head">
-        <h3 className="sched-section-title">{t('table.title')}</h3>
+    <section className={SCHED_CARD_CLASS} aria-label={t('table.title')}>
+      <div className={SCHED_CARD_HEAD_CLASS}>
+        <h3 className={SCHED_CARD_TITLE_CLASS}>{t('table.title')}</h3>
       </div>
 
-      <div className="sched-table-scroll">
-        <table className="sched-trace-table">
+      <div className={SCHED_TABLE_SCROLL_CLASS}>
+        <table className={SCHED_TABLE_CLASS}>
           <thead>
             <tr>
-              <th scope="col">{t('table.pid')}</th>
-              <th scope="col" className="is-num">{t('table.arrival')}</th>
-              <th scope="col" className="is-num">{t('table.burst')}</th>
-              {showPriority && <th scope="col" className="is-num">{t('table.priority')}</th>}
-              {showQueue && <th scope="col" className="is-num">{t('table.queue')}</th>}
-              <th scope="col" className="is-num">{t('table.remaining')}</th>
-              <th scope="col" className="is-num">{t('table.start')}</th>
-              <th scope="col" className="is-num">{t('table.finish')}</th>
-              <th scope="col" className="is-num">{t('table.turnaround')}</th>
-              <th scope="col" className="is-num">{t('table.waiting')}</th>
-              <th scope="col" className="is-num">{t('table.response')}</th>
-              <th scope="col">{t('table.state')}</th>
+              <th scope="col" className={SCHED_TH_CLASS}>{t('table.pid')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.arrival')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.burst')}</th>
+              {showPriority && <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.priority')}</th>}
+              {showQueue && <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.queue')}</th>}
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.remaining')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.start')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.finish')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.turnaround')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.waiting')}</th>
+              <th scope="col" className={cn(SCHED_TH_CLASS, SCHED_NUM_CLASS)}>{t('table.response')}</th>
+              <th scope="col" className={SCHED_TH_CLASS}>{t('table.state')}</th>
             </tr>
           </thead>
 
@@ -92,41 +112,38 @@ export default function ProcessTraceTable({
               return (
                 <tr
                   key={proc.pid}
-                  className={[
-                    isHighlighted ? 'is-row-active' : '',
-                    isSelected ? 'is-row-selected' : '',
-                  ].filter(Boolean).join(' ') || undefined}
+                  className={schedTraceRowClass(isHighlighted, isSelected) || undefined}
                 >
-                  <td>
+                  <td className={SCHED_TD_CLASS}>
                     <button
                       type="button"
                       aria-pressed={isSelected}
-                      className={`sched-table-pid sched-table-pid--button ltr-keep sched-proc-c${colorIdx}`}
+                      className={cn(SCHED_TABLE_PID_CLASS, SCHED_TABLE_PID_BUTTON_CLASS, 'ltr-keep', schedProcColorClass(colorIdx))}
                       onClick={onSelectPid ? () => onSelectPid(proc.pid) : undefined}
                       onFocus={onSelectPid ? () => { if (!isSelected) onSelectPid(proc.pid); } : undefined}
                     >
-                      <span className="sched-pid-dot" aria-hidden="true" />
+                      <span className={SCHED_PID_DOT_CLASS} aria-hidden="true" />
                       <strong>{proc.pid}</strong>
                     </button>
                   </td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.arrival)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.burst)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.arrival)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.burst)}</td>
                   {showPriority && (
-                    <td className="is-num ltr-keep">{formatDisplayMetric(proc.priority)}</td>
+                    <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.priority)}</td>
                   )}
                   {showQueue && (
-                    <td className="is-num ltr-keep">
+                    <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>
                       {proc.queue !== null && proc.queue !== undefined ? `Q${proc.queue}` : '—'}
                     </td>
                   )}
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.remaining)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.startTime)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.finishTime)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.turnaround)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.waiting)}</td>
-                  <td className="is-num ltr-keep">{formatDisplayMetric(proc.response)}</td>
-                  <td>
-                    <span className={`sched-state-pill sched-state-pill--${stateKey}`}>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.remaining)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.startTime)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.finishTime)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.turnaround)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.waiting)}</td>
+                  <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(proc.response)}</td>
+                  <td className={SCHED_TD_CLASS}>
+                    <span className={schedStatePillClass(stateKey)}>
                       {t(`table.states.${stateKey}`)}
                     </span>
                   </td>
@@ -138,13 +155,17 @@ export default function ProcessTraceTable({
           {metrics && hasCompleted && (
             <tfoot>
               <tr>
-                <th scope="row" colSpan={leadingColsCount} className="sched-tfoot-label">
+                <th
+                  scope="row"
+                  colSpan={leadingColsCount}
+                  className={cn(SCHED_TH_CLASS, SCHED_TFOOT_CELL_CLASS, SCHED_TFOOT_LABEL_CLASS)}
+                >
                   {t('table.averages')}
                 </th>
-                <td className="is-num ltr-keep">{formatDisplayMetric(metrics.avgTurnaround)}</td>
-                <td className="is-num ltr-keep is-emphasis">{formatDisplayMetric(metrics.avgWaiting)}</td>
-                <td className="is-num ltr-keep">{formatDisplayMetric(metrics.avgResponse)}</td>
-                <td />
+                <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(metrics.avgTurnaround)}</td>
+                <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep', SCHED_EMPHASIS_CLASS)}>{formatDisplayMetric(metrics.avgWaiting)}</td>
+                <td className={cn(SCHED_TD_CLASS, SCHED_NUM_CLASS, 'ltr-keep')}>{formatDisplayMetric(metrics.avgResponse)}</td>
+                <td className={SCHED_TD_CLASS} />
               </tr>
             </tfoot>
           )}

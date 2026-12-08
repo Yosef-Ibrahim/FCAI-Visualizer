@@ -1,6 +1,16 @@
 // @ts-check
 
 import { useT } from '../../../hooks/useT';
+import {
+  SCHED_FORMULA_CHIP_CLASS,
+  SCHED_HEADER_CLASS,
+  SCHED_HEADER_DESC_CLASS,
+  SCHED_HEADER_H2_CLASS,
+  SCHED_HEADER_TITLE_CLASS,
+  SCHED_NARRATION_CLASS,
+  SCHED_NARRATION_TEXT_CLASS,
+  schedPhasePillClass,
+} from '../schedStyles';
 
 export interface SchedulingHeaderProps {
   title: string;
@@ -24,18 +34,16 @@ export default function SchedulingHeader({
   const t = useT('scheduling');
 
   return (
-    <header className="sched-header">
-      <div className="sched-header-title">
-        <h2>{title}</h2>
-        <span className="sched-header-desc">{description}</span>
+    <header className={SCHED_HEADER_CLASS}>
+      <div className={SCHED_HEADER_TITLE_CLASS}>
+        <h2 className={SCHED_HEADER_H2_CLASS}>{title}</h2>
+        <span className={SCHED_HEADER_DESC_CLASS}>{description}</span>
       </div>
 
-      <div className="sched-header-narration" aria-live="polite" aria-atomic="true">
-        <span className={`sched-phase-pill sched-phase-pill--${phase}`}>
-          {t(`phases.${phase}`)}
-        </span>
-        <span className="sched-narration-text">{narration}</span>
-        {formulaHint && <code className="sched-formula-chip ltr-keep">{formulaHint}</code>}
+      <div className={SCHED_NARRATION_CLASS} aria-live="polite" aria-atomic="true">
+        <span className={schedPhasePillClass(phase)}>{t(`phases.${phase}`)}</span>
+        <span className={SCHED_NARRATION_TEXT_CLASS}>{narration}</span>
+        {formulaHint && <code className={`${SCHED_FORMULA_CHIP_CLASS} ltr-keep`}>{formulaHint}</code>}
       </div>
     </header>
   );
