@@ -3,15 +3,14 @@
 import { ListOrdered } from 'lucide-react';
 import { algorithmTitleKey } from '../../app/routeUtils';
 
-const loadCourse = () => import('../../pages/courses/DataStructure/Sorting');
-const loadLegacy = () => import('../../pages/Sorting');
+const loadPage = () => import('./SortingPage');
 
 const SORTING_KEYS = ['bubble', 'selection', 'insertion', 'merge', 'quick', 'heap', 'counting', 'radix'];
 const algoTitle = algorithmTitleKey(SORTING_KEYS);
 
 /**
- * Route table for sorting. The course page and the legacy `/sorting` page are
- * separate entry points until the feature move in the final sweep.
+ * Route table for sorting. The course page and the legacy `/sorting` entry
+ * point share one feature page.
  *
  * @type {import('../../app/routeUtils').RouteEntry[]}
  */
@@ -19,7 +18,7 @@ export const SORTING_ROUTES = Object.freeze([
   {
     id: 'sorting-course',
     path: 'courses/data-structure/sorting',
-    load: loadCourse,
+    load: loadPage,
     titleKey: 'catalog:topic.sorting.title',
     nav: {
       group: 'courses',
@@ -33,21 +32,21 @@ export const SORTING_ROUTES = Object.freeze([
   {
     id: 'sorting-course-algo',
     path: 'courses/data-structure/sorting/:algo',
-    load: loadCourse,
+    load: loadPage,
     titleKey: algoTitle,
     samples: { algo: 'bubble' },
   },
   {
     id: 'sorting-legacy',
     path: 'sorting',
-    load: loadLegacy,
+    load: loadPage,
     titleKey: 'routes.sorting',
     legacy: true,
   },
   {
     id: 'sorting-legacy-algo',
     path: 'sorting/:algo',
-    load: loadLegacy,
+    load: loadPage,
     titleKey: algoTitle,
     legacy: true,
     samples: { algo: 'bubble' },

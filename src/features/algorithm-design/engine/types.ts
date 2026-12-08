@@ -1,4 +1,4 @@
-import type { Step } from '../../../domain/algorithms/Step';
+import type { Step } from '../../../shared/step';
 
 export interface InspectedCell {
   row: number;

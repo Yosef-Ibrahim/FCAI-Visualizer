@@ -4,7 +4,7 @@ import { BarChart3, BookOpen } from 'lucide-react';
 import CodePanel from '../../../components/shared/CodePanel';
 import ComplexityPanel from '../../../components/shared/ComplexityPanel';
 import DeterministicEvalPanel from '../../../components/scheduling/DeterministicEvalPanel';
-import type { AlgorithmComplexity, AlgorithmExplanation } from '../../../domain/algorithms/Algorithm';
+import type { AlgorithmComplexity, AlgorithmExplanation } from '../../../data/algorithmTypes';
 import { useT } from '../../../hooks/useT';
 import type { ProcessInput } from '../engine/index';
 import type { InfoTab } from '../schedulingStore';

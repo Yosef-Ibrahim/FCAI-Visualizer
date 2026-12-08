@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getAlgorithm } from '../../AlgorithmRegistry';
+import { getAlgorithm } from '../../../application/AlgorithmRegistry';
 
 const SORTING_IDS = [
   'bubble',

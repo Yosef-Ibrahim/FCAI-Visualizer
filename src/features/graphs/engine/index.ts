@@ -2,7 +2,7 @@ import type { EngineInput } from '../utils/graphModel';
 // @ts-check
 
 // ── Graph engine surface ────────────────────────────────────────────────────
-// A strategy map in the style of `application/algorithms/searching/strategies`:
+// A strategy map in the style of `features/searching/engine`:
 // every entry is `(input, options) => Step[]`, no classes.
 
 import { bfs } from './bfs';

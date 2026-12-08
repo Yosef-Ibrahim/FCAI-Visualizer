@@ -8,7 +8,7 @@ import type { AlgorithmDesignStep, InspectedCell } from '../engine/types';
 
 /** @typedef {'dp' | 'greedy'} AlgorithmFamily */
 /** @typedef {import('../engine/index').AlgorithmStrategy} AlgorithmStrategy */
-/** @typedef {import('../../../domain/algorithms/Step').Step} Step */
+/** @typedef {import('../../../shared/step').Step} Step */
 /** @typedef {{ [algoId: string]: Record<string, any> }} InputMap */
 /** @typedef {{ [algoId: string]: Record<string, string> }} FormMap */
 

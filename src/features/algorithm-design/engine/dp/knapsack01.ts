@@ -1,6 +1,6 @@
 // @ts-check
 
-import { Step } from '../../../../domain/algorithms/Step';
+import { createStep } from '../../../../shared/step';
 import type { DpStep } from '../types';
 import { metaFor } from './meta';
 
@@ -91,7 +91,7 @@ export function generateSteps(rawInput?: Record<string, unknown>) {
     result?: Record<string, unknown> | null;
     [key: string]: unknown;
   }) => {
-    steps.push(new Step({
+    steps.push(createStep({
       msg,
       msgKey,
       msgParams,

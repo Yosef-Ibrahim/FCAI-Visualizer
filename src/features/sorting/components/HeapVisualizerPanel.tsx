@@ -5,10 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
 import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
-import { buildHeapArrayOption, buildHeapTreeOption } from '@/utils/heapEchartsMapper';
+import { buildHeapArrayOption, buildHeapTreeOption } from '../utils/heapEchartsMapper';
 import { useViewportMode } from '@/hooks/useViewportMode';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStep} SortingStep */
 
 /**
  * @typedef {Object} HeapVisualizerPanelProps
@@ -56,8 +56,8 @@ export interface HeapVisualizerPanelProps {
   elementIds: string[];
   speedMs: number;
   stepIndex: number;
-  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
-  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { phase?: string; heap?: { heapSize?: number }; heapSize?: number }) | null | undefined;
+  steps: Array<import('../utils/sortingEchartsMapper').SortingStep>;
+  activeStep: (import('../utils/sortingEchartsMapper').SortingStep & { phase?: string; heap?: { heapSize?: number }; heapSize?: number }) | null | undefined;
 }
 
 export default function HeapVisualizerPanel({

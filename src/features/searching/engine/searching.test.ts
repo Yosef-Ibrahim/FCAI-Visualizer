@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getAlgorithm } from '../../application/AlgorithmRegistry';
+import { getAlgorithm } from '../../../application/AlgorithmRegistry';
 
 const SEARCHING_IDS = ['linear-search', 'binary-search', 'jump-search'];
 

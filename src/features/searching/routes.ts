@@ -3,15 +3,14 @@
 import { Search } from 'lucide-react';
 import { algorithmTitleKey } from '../../app/routeUtils';
 
-const loadCourse = () => import('../../pages/courses/DataStructure/Searching');
-const loadLegacy = () => import('../../pages/Searching');
+const loadPage = () => import('./SearchingPage');
 
 const SEARCH_KEYS = ['linear-search', 'binary-search', 'jump-search'];
 const algoTitle = algorithmTitleKey(SEARCH_KEYS);
 
 /**
- * Route table for searching. The course page and the legacy `/searching` page
- * are separate entry points until the feature move in the final sweep.
+ * Route table for searching. The course page and the legacy `/searching` entry
+ * point share one feature page.
  *
  * @type {import('../../app/routeUtils').RouteEntry[]}
  */
@@ -19,7 +18,7 @@ export const SEARCHING_ROUTES = Object.freeze([
   {
     id: 'searching-course',
     path: 'courses/data-structure/searching',
-    load: loadCourse,
+    load: loadPage,
     titleKey: 'catalog:topic.searching.title',
     nav: {
       group: 'courses',
@@ -33,21 +32,21 @@ export const SEARCHING_ROUTES = Object.freeze([
   {
     id: 'searching-course-algo',
     path: 'courses/data-structure/searching/:algo',
-    load: loadCourse,
+    load: loadPage,
     titleKey: algoTitle,
     samples: { algo: 'binary-search' },
   },
   {
     id: 'searching-legacy',
     path: 'searching',
-    load: loadLegacy,
+    load: loadPage,
     titleKey: 'routes.searching',
     legacy: true,
   },
   {
     id: 'searching-legacy-algo',
     path: 'searching/:algo',
-    load: loadLegacy,
+    load: loadPage,
     titleKey: algoTitle,
     legacy: true,
     samples: { algo: 'binary-search' },

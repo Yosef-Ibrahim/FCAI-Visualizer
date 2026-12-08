@@ -9,7 +9,8 @@
 // Step payloads keep the legacy `sched` shape so the Gantt, ready-queue and
 // trace views (2D and 3D) read the same data.
 
-import { Step } from '../../../domain/algorithms/Step';
+import { createStep } from '../../../shared/step';
+import type { Step } from '../../../shared/step';
 
 export const MIN_PROCESSES = 1;
 export const MAX_PROCESSES = 8;
@@ -726,7 +727,7 @@ export function createSchedStep({
   formulaHint = '',
 }: SchedStepSpec): SchedulingStep {
   const metrics = computeMetrics(simProcs, time, busyTime, contextSwitches);
-  return new Step({
+  return createStep({
     msg,
     msgKey,
     msgParams,

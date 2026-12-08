@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import EChartsPanelCanvas from '../../../components/shared/EChartsPanelCanvas';
 import { useViewportMode } from '../../../hooks/useViewportMode';
-import { mapSearchingStepToEChartsOption } from '../../../utils/searchingEchartsMapper';
+import { mapSearchingStepToEChartsOption } from '../../searching/utils/searchingEchartsMapper';
 
 function readDocumentTheme() {
   if (typeof document === 'undefined') return 'dark';
@@ -23,7 +23,7 @@ function readDocumentTheme() {
  * }} props
  */
 export interface CompareSearchingChartProps {
-  steps: Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>;
+  steps: Array<import('../../searching/engine/index').SearchingStep>;
   stepIndex: number;
   initialArray: number[];
   strategyName: string;

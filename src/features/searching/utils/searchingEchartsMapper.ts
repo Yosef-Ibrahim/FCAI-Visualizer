@@ -1,5 +1,5 @@
-import type { SearchingStep } from '../application/algorithms/searching/strategies/index';
-import type { ViewportMode } from '../hooks/useViewportMode';
+import type { SearchingStep } from '../engine/index';
+import type { ViewportMode } from '@/hooks/useViewportMode';
 
 export interface SearchingPalette {
   [key: string]: string;
@@ -14,10 +14,10 @@ export interface SearchingMapperOptions {
   target?: number | string;
 }
 
-import { computeAnimationDuration, resolveChartFontSizes } from './sortingEchartsMapper';
+import { computeAnimationDuration, resolveChartFontSizes } from '../../sorting/utils/sortingEchartsMapper';
 
-/** @typedef {import('../application/algorithms/searching/strategies/index').SearchingStep} SearchingStep */
-/** @typedef {import('../application/algorithms/searching/strategies/index').SearchingStrategyKey} SearchingStrategyKey */
+/** @typedef {import('../engine/index').SearchingStep} SearchingStep */
+/** @typedef {import('../engine/index').SearchingStrategyKey} SearchingStrategyKey */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

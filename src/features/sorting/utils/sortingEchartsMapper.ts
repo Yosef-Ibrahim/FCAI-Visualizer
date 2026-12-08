@@ -1,6 +1,6 @@
-import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
+import type { SortingStep } from '../engine/index';
 export type { SortingStep };
-import type { ViewportMode } from '../hooks/useViewportMode';
+import type { ViewportMode } from '@/hooks/useViewportMode';
 
 export type SortingPalette = Record<string, string>;
 
@@ -22,8 +22,8 @@ export interface SortingMapperOptions {
   strategyName?: string;
 }
 
-/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
-/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStrategyKey} SortingStrategyKey */
+/** @typedef {import('../engine/index').SortingStep} SortingStep */
+/** @typedef {import('../engine/index').SortingStrategyKey} SortingStrategyKey */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

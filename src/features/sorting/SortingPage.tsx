@@ -2,44 +2,26 @@
 
 import { lazy, Suspense, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import {
-  BubbleSort,
-  SelectionSort,
-  InsertionSort,
-  MergeSort,
-  QuickSort,
-  HeapSort,
-  CountingSort,
-  RadixSort,
-} from '@/application/algorithms/sorting';
+import { sortingAlgorithms as sortingAlgorithmList } from './registryAdapter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import SortingControlBar from './components/SortingControlBar';
 import SortingCodeBlock from './components/SortingCodeBlock';
 import { useT } from '@/hooks/useT';
-import { useSortingEngine } from '@/hooks/useSortingEngine';
+import { useSortingEngine } from './hooks/useSortingEngine';
 import {
   getMaxArraySizeForStrategy,
   getMinArraySizeForStrategy,
   useVisualizerSortingStore,
-} from '@/store/useVisualizerSortingStore';
+} from './store/useVisualizerSortingStore';
 import { useLang } from '@/hooks/useLang';
 import { hasTranslation } from '@/i18n/exists';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
+/** @typedef {import('./engine/index').SortingStrategyKey} SortingStrategyKey */
 
 const SortingVisualizerChart = lazy(() => import('./components/SortingVisualizerChart'));
 const sortingAlgorithms = Object.fromEntries(
-  [
-    new BubbleSort(),
-    new SelectionSort(),
-    new InsertionSort(),
-    new MergeSort(),
-    new QuickSort(),
-    new HeapSort(),
-    new CountingSort(),
-    new RadixSort(),
-  ].map((algorithm) => [algorithm.id, algorithm]),
+  sortingAlgorithmList.map((algorithm) => [algorithm.id, algorithm]),
 );
 const CODE_LANGS = Object.freeze(['js', 'python', 'cpp', 'java', 'csharp']);
 

@@ -55,10 +55,10 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
 - **Tests live next to the code they cover** (`<name>.test.js`) and run under
   Vitest (`vitest.config.js`, Node environment, no globals — import
   `{ describe, it, expect }` from `'vitest'`). They cover the pure layers
-  (`domain`, `application`, `algorithms` engines); React components and the
-  canvas visualizers are out of scope. A loop over `AlgorithmRegistry` checks
-  the Step contract for every registered algorithm, so a new algorithm is
-  covered as soon as it is registered.
+  (feature `engine/` modules, stores and the `application` discovery layer);
+  React components and the canvas visualizers are out of scope. A loop over
+  `AlgorithmRegistry` checks the Step contract for every registered algorithm,
+  so a new algorithm is covered as soon as it is registered.
 - `npm run verify` runs lint + typecheck + i18n:check + test + build in one
   pass and mirrors CI (`.github/workflows/ci.yml`).
 - `npm run smoke:layout` serves the built app and loads every visualizer route
@@ -103,16 +103,12 @@ src/
   app/             routes.js — the single route table every consumer reads
                    (App.jsx, Header title, Sidebar nav, layout smoke list);
                    routeUtils.js holds the shared route typedefs.
-  domain/          Pure model layer. No React, no DOM import.
-    algorithms/    Algorithm base class, AlgorithmMetadata, Step (playback unit)
-  application/     Use cases + strategies + registry
-    AlgorithmRegistry.js     ← single source of truth for algorithm discovery
-    algorithms/<category>/   Step-generating strategy classes; category base
-                             classes: SortingAlgorithm, SearchingAlgorithm,
-                             TreeAlgorithm, GraphAlgorithm, DataStructureAlgorithm
-                             (all extend domain Algorithm)
-  algorithms/      Remaining pure-JS helpers shared by pages and tests
-                   (`searching/searchingGenerators.js`, `trees/treeCode.js`)
+  application/     AlgorithmRegistry.js — discovery only. Every family (sorting,
+                   searching, trees, graphs, data-structures, scheduling,
+                   algorithm-design) contributes plain registry objects through
+                   its feature's `registryAdapter.js`; no algorithm classes.
+  algorithms/      Remaining pure-JS helper shared by pages and tests
+                   (`trees/treeCode.js`).
   features/        Feature modules, each owning its engine, store, hook, UI,
                    tests and `routes.js`. `home/` owns the landing page, course
                    cards/overview, hero visuals and the 404 page;
@@ -120,15 +116,15 @@ src/
                    `suffix/`, `algorithm-design/`, `scheduling/`,
                    `compression/`, `practice/`, `compare/`, `sorting/` and
                    `searching/` follow the same feature-module structure.
-  shared/          Cross-feature pieces. `components/` (SvgCameraViewport,
+  shared/          Cross-feature pieces. `step.js` (the playback unit and its
+                   `createStep()` factory), `components/` (SvgCameraViewport,
                    CodePanel, PlaybackDock), `layout/` (Layout, Header,
                    Sidebar, LanguageSwitcher, Logo, `layoutStore.js`,
                    `useTheme.js`, `useSidebarMediaQuery.js`, and the tidy tree
                    layout), and `motion/sceneMotion.js`.
   i18n/            Locale layer (en, ar, ja, zh): locales mirror data/dynamic UI
-  pages/           Course overview wrappers, About, and the not-yet-moved
-                   Sorting/Searching controllers
-  components/      sorting/, searching/, scheduling/, shared/, ui/
+  pages/           Course overview wrappers and About
+  components/      scheduling/, shared/, ui/
   hooks/           useLang (persisted code language), useT/useLocale, viewport
   audio/           audioEngine singleton — Web Audio stub, NOT wired to UI yet
   data/            algorithmData.js (complexity, names, explanations, code
@@ -141,10 +137,10 @@ src/
 Red_Black_Tree/    C++ course reference implementation (do not modify)
 ```
 
-**Key rule:** new algorithm logic goes in the pure layers
-(`domain` / `application` / `algorithms` engines). Pages only orchestrate
-playback (generate steps → step forward/back → draw). Never put algorithm
-logic inside components.
+**Key rule:** new algorithm logic goes in a feature's pure `engine/` module
+(`features/<feature>/engine/`), never in a React component. Pages only
+orchestrate playback (generate steps → step forward/back → draw), and
+`application/AlgorithmRegistry` only discovers the adapters.
 
 ### Adding a new feature module
 
@@ -249,8 +245,7 @@ logic inside components.
   playback timer, mount/unmount reset and route sync; components are props-only.
 - `registryAdapter.js` exposes the seven `*-ds` / `*-ll` registry entries as
   plain objects so `Compare` and the Step-contract test keep working without
-  classes. `src/application/courses/dataStructure/itemFactories.js` returns
-  the same functional engines through `createStructureEngine()`.
+  classes; the functional engines themselves live in the feature's `engine/`.
 - Routes live in `features/data-structures/routes.js` (`DS_ROUTES`) and are
   mapped by `App.jsx`; keep `/courses/data-structure/*` and the
   `/data-structures/:type` aliases in sync there.
@@ -524,7 +519,7 @@ v26. See `docs/i18n.md`.
 ## The Step contract
 
 `generateSteps()` returns an array of `Step` objects
-(`src/domain/algorithms/Step.js`):
+(`src/shared/step.ts`, built with `createStep()`):
 `{ arr, compare, swap, sorted, current, found, msg, codeLine, codeLines }`.
 
 - `codeLine` is a single legacy line index; prefer `codeLines` keyed by
@@ -540,10 +535,12 @@ v26. See `docs/i18n.md`.
 
 ## Adding an algorithm (registry pattern)
 
-1. Create a class in `src/application/algorithms/<category>/` extending the
-   category base class; implement `generateSteps()` and (if needed)
-   `getDefaultInput()`.
-2. Export it from the category's `index.js`.
+1. Write the trace as a pure generator in the owning feature's `engine/`
+   (`(input) => Step[]`, no classes) and export it from that feature's
+   `engine/index.ts` table (e.g. `SORTING_STRATEGIES`).
+2. Add a plain entry to the feature's `registryAdapter.js` (id, name,
+   category, complexity, snippets, explanation, `getDefaultInput()`,
+   `generateSteps()`).
 3. Register it in the array at `src/application/AlgorithmRegistry.js`
    (fourth/fifth step matters — it is the only place pages look up algorithms).
 4. Add metadata to `src/data/algorithmData.js`: `complexity`, `explanations`,
@@ -564,8 +561,9 @@ v26. See `docs/i18n.md`.
 - Suites live next to the code they cover (`<name>.test.js`) and run under
   Vitest in Node (`vitest.config.js`). Import `{ describe, it, expect }`
   from `'vitest'` — no globals.
-- Test the pure layers (`domain`, `application`, `algorithms` engines), not
-  React components or canvas drawing. A loop over `AlgorithmRegistry` checks
+- Test the pure layers (feature `engine/` modules, stores, `application`
+  discovery), not React components or canvas drawing. A loop over
+  `AlgorithmRegistry` checks
   the Step contract for every registered algorithm, so a new algorithm is
   covered as soon as it is registered — add cases there instead of a new
   file.

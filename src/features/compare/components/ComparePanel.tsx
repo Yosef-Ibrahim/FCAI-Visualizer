@@ -122,7 +122,7 @@ export default function ComparePanel({ run, tick, side }: ComparePanelProps) {
       <div className="h-[360px] overflow-auto border-y border-border bg-background max-[600px]:h-[300px]">
         {isSorting ? (
           <SortingCompareChart
-            steps={run.steps as Array<import('../../../utils/sortingEchartsMapper').SortingStep>}
+            steps={run.steps as Array<import('../../sorting/utils/sortingEchartsMapper').SortingStep>}
             stepIndex={index}
             initialArray={run.input as number[]}
             strategyName={run.algorithm.id}
@@ -130,7 +130,7 @@ export default function ComparePanel({ run, tick, side }: ComparePanelProps) {
           />
         ) : isSearching ? (
           <CompareSearchingChart
-            steps={run.steps as Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>}
+            steps={run.steps as Array<import('../../searching/engine/index').SearchingStep>}
             stepIndex={index}
             initialArray={run.input as number[]}
             strategyName={run.algorithm.id}

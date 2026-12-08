@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { Step } from './Step';
+import { createStep } from './step';
 
-describe('Step', () => {
+describe('createStep', () => {
   it('fills the optional playback fields with safe defaults', () => {
-    const step = new Step({});
+    const step = createStep({});
 
     expect(step.arr).toBeUndefined();
     expect(step.compare).toBeNull();
@@ -17,7 +17,7 @@ describe('Step', () => {
   });
 
   it('keeps the values it is given', () => {
-    const step = new Step({
+    const step = createStep({
       arr: [1, 2, 3],
       compare: [0],
       swap: [1, 2],
@@ -41,12 +41,12 @@ describe('Step', () => {
   });
 
   it('turns a missing narration into an empty string', () => {
-    expect(new Step({}).msg).toBe('');
-    expect(new Step({ msg: null }).msg).toBe('');
+    expect(createStep({}).msg).toBe('');
+    expect(createStep({ msg: null }).msg).toBe('');
   });
 
   it('keeps the category-specific payload a step was built with', () => {
-    const step = new Step({
+    const step = createStep({
       graph: { nodes: ['A', 'B'], visited: ['A'] },
       ds: 'stack',
       data: { values: [1, 2] },

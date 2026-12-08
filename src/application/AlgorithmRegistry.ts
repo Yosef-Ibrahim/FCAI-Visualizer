@@ -2,10 +2,10 @@ import type {
   AlgorithmComplexity,
   AlgorithmExplanation,
   CodeSnippets,
-} from '../domain/algorithms/Algorithm';
-import type { Step } from '../domain/algorithms/Step';
-import { BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, HeapSort, CountingSort, RadixSort } from './algorithms/sorting';
-import { LinearSearch, BinarySearch, JumpSearch } from './algorithms/searching';
+} from '../data/algorithmTypes';
+import type { Step } from '../shared/step';
+import { sortingAlgorithms } from '../features/sorting/registryAdapter';
+import { searchingAlgorithms } from '../features/searching/registryAdapter';
 import { treeAlgorithms } from '../features/trees/registryAdapter';
 import { graphAlgorithms } from '../features/graphs/registryAdapter';
 import { dataStructureAlgorithms } from '../features/data-structures/registryAdapter';
@@ -30,14 +30,10 @@ function register(algorithm: RegisteredAlgorithm): void {
   _registry.set(algorithm.id, algorithm);
 }
 
-const classAlgorithms = [
-  BubbleSort, SelectionSort, InsertionSort, MergeSort, QuickSort, HeapSort, CountingSort, RadixSort,
-  LinearSearch, BinarySearch, JumpSearch,
-];
-
-classAlgorithms.forEach((Algo) => register(new Algo() as unknown as RegisteredAlgorithm));
-
-// Everything else is a plain functional engine now.
+// Every family is a plain functional engine now — sorting and searching
+// included. The registry only discovers them.
+(sortingAlgorithms as unknown as RegisteredAlgorithm[]).forEach(register);
+(searchingAlgorithms as unknown as RegisteredAlgorithm[]).forEach(register);
 (dataStructureAlgorithms as unknown as RegisteredAlgorithm[]).forEach(register);
 (treeAlgorithms as unknown as RegisteredAlgorithm[]).forEach(register);
 (graphAlgorithms as unknown as RegisteredAlgorithm[]).forEach(register);

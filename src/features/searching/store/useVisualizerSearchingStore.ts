@@ -20,7 +20,7 @@ import {
 import type {
   SearchingStep,
   SearchingStrategyKey,
-} from '../application/algorithms/searching/strategies/index';
+} from '../engine/index';
 
 export interface VisualizerSearchingState {
   strategyName: SearchingStrategyKey;

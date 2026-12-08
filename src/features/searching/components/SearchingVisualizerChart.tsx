@@ -9,7 +9,7 @@ import { useViewportMode } from '@/hooks/useViewportMode';
 import {
   mapSearchingStepToEChartsOption,
   resolveSearchingPalette,
-} from '@/utils/searchingEchartsMapper';
+} from '../utils/searchingEchartsMapper';
 
 /**
  * Reads the current `data-theme` attribute from `<html>`.
@@ -26,7 +26,7 @@ export interface SearchingVisualizerChartProps {
   initialArray: number[];
   speedMs: number;
   stepIndex: number;
-  steps: Array<import('../../../application/algorithms/searching/strategies/index').SearchingStep>;
+  steps: Array<import('@/features/searching/engine/index').SearchingStep>;
 }
 
 /**

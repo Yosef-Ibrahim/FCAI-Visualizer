@@ -18,7 +18,7 @@ import { FAMILY_IDS, FAMILY_STRATEGIES } from './engine/index';
  *   codeSnippets: Record<string, string[]>,
  *   explanation: unknown,
  *   getDefaultInput: () => unknown,
- *   generateSteps: (input?: unknown) => import('../../domain/algorithms/Step').Step[],
+ *   generateSteps: (input?: unknown) => import('../../../shared/step').Step[],
  * }}
  */
 export function createAlgorithmDesignAlgorithm(family: 'dp' | 'greedy', id: string) {

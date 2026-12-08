@@ -1,4 +1,4 @@
-import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
+import type { SortingStep } from '../engine/index';
 import type { SortingMapperOptions } from './sortingEchartsMapper';
 import type { EChartsCoreOption } from 'echarts';
 
@@ -9,7 +9,7 @@ import {
   resolveSortingPalette,
 } from './sortingEchartsMapper';
 
-/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
+/** @typedef {import('../engine/index').SortingStep} SortingStep */
 
 /**
  * Subtle depth-based border/fill accents to help learners map tree levels to flat array indices.

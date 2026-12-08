@@ -7,10 +7,10 @@ import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
 import {
   mapRadixArrayOption,
   mapRadixBucketsOption,
-} from '@/utils/radixEchartsMapper';
+} from '../utils/radixEchartsMapper';
 import { useViewportMode } from '@/hooks/useViewportMode';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStep} SortingStep */
 
 /**
  * @typedef {Object} RadixSortPanelsProps
@@ -48,8 +48,8 @@ export interface RadixSortPanelsProps {
   initialArray: number[];
   speedMs: number;
   stepIndex: number;
-  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
-  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { phaseDescription?: string }) | null | undefined;
+  steps: Array<import('../utils/sortingEchartsMapper').SortingStep>;
+  activeStep: (import('../utils/sortingEchartsMapper').SortingStep & { phaseDescription?: string }) | null | undefined;
 }
 
 export default function RadixSortPanels({

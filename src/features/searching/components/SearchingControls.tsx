@@ -43,7 +43,7 @@ import { stepText } from '@/i18n/stepText';
  */
 
 /**
- * @typedef {import('@/domain/algorithms/Step.js').Step & { found?: boolean, foundIdx?: number }} SearchingStep
+ * @typedef {import('@/shared/step.js').Step & { found?: boolean, foundIdx?: number }} SearchingStep
  *
  * @typedef {Object} SearchingControlsProps
  * @property {Record<string, { name: string }>} algorithms Search options.
@@ -99,7 +99,7 @@ export interface SearchingControlsProps {
   customInput: string;
   minArraySize: number;
   maxArraySize: number;
-  activeStep: (import('../../../domain/algorithms/Step').StepParams & { foundIdx?: number | null; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
+  activeStep: (import('../../../shared/step').StepParams & { foundIdx?: number | null; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
   onStrategyChange: (name: string) => void;
   onArraySizeChange: (size: number) => void;
   onCustomInputChange: (value: string) => void;

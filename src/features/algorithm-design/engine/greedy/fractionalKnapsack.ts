@@ -1,6 +1,6 @@
 // @ts-check
 
-import { Step } from '../../../../domain/algorithms/Step';
+import { createStep } from '../../../../shared/step';
 import type { GreedyStep } from '../types';
 import { metaFor } from '../dp/meta';
 
@@ -94,7 +94,7 @@ export function generateSteps(rawInput?: Record<string, unknown>) {
     [key: string]: unknown;
   }) => {
     const usedWeight = round2(capacity - remaining);
-    steps.push(new Step({
+    steps.push(createStep({
       msg,
       msgKey,
       msgParams,

@@ -1,4 +1,4 @@
-import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
+import type { SortingStep } from '../engine/index';
 import type { SortingMapperOptions } from './sortingEchartsMapper';
 
 import {
@@ -7,7 +7,7 @@ import {
   resolveSortingPalette,
 } from './sortingEchartsMapper';
 
-/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
+/** @typedef {import('../engine/index').SortingStep} SortingStep */
 /** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**

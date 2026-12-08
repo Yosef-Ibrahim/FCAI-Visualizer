@@ -34,7 +34,7 @@ import {
 import { useT } from '@/hooks/useT';
 import { stepText } from '@/i18n/stepText';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStrategyKey} SortingStrategyKey */
 
 /**
  * @typedef {Object} SortingAlgorithmOption
@@ -51,7 +51,7 @@ import { stepText } from '@/i18n/stepText';
  * @property {boolean} isPlaying
  * @property {number} stepIndex
  * @property {number} totalSteps
- * @property {import('@/application/algorithms/sorting/strategies/index.js').SortingStep | null} activeStep
+ * @property {import('@/features/sorting/engine/index.js').SortingStep | null} activeStep
  * @property {string} customInput
  * @property {number} minArraySize
  * @property {number} maxArraySize
@@ -81,7 +81,7 @@ export interface SortingControlBarProps {
   isPlaying: boolean;
   stepIndex: number;
   totalSteps: number;
-  activeStep: (import('@/utils/sortingEchartsMapper').SortingStep & { msg?: string; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
+  activeStep: (import('../utils/sortingEchartsMapper').SortingStep & { msg?: string; msgKey?: string; msgParams?: Record<string, unknown> }) | null | undefined;
   customInput: string;
   minArraySize: number;
   maxArraySize: number;

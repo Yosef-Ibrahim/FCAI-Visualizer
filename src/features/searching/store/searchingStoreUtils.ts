@@ -1,11 +1,11 @@
 import {
   getSearchingStrategy,
   isSearchingStrategyKey,
-} from '../application/algorithms/searching/strategies/index';
+} from '../engine/index';
 import type {
   SearchingStep,
   SearchingStrategyKey,
-} from '../application/algorithms/searching/strategies/index';
+} from '../engine/index';
 
 const DEFAULT_ARRAY_SIZE = 16;
 const DEFAULT_SPEED_LEVEL = 5;

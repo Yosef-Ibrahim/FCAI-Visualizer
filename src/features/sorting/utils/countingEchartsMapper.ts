@@ -1,4 +1,5 @@
-import type { SortingStep } from '../application/algorithms/sorting/strategies/index';
+import type { EChartsCoreOption } from 'echarts';
+import type { SortingStep } from '../engine/index';
 import type { SortingChartFonts, SortingMapperOptions, SortingPalette } from './sortingEchartsMapper';
 
 import {
@@ -6,9 +7,6 @@ import {
   resolveChartFontSizes,
   resolveSortingPalette,
 } from './sortingEchartsMapper';
-
-/** @typedef {import('../application/algorithms/sorting/strategies/index').SortingStep} SortingStep */
-/** @typedef {import('echarts').EChartsCoreOption} EChartsCoreOption */
 
 /**
  * @typedef {Object} CountingMapperOptions
@@ -18,17 +16,6 @@ import {
  * @property {'mobile' | 'tablet' | 'desktop'} [viewportMode]
  */
 
-/**
- * Builds a clean single-row bar chart base configuration for Counting Sort panels.
- *
- * @param {string[]} xCategories
- * @param {Array<Record<string, any>>} seriesData
- * @param {string} seriesName
- * @param {ReturnType<typeof resolveSortingPalette>} palette
- * @param {number} animDuration
- * @param {(params: any) => string} [labelFormatter]
- * @returns {EChartsCoreOption}
- */
 function buildPanelBarOption(
   xCategories: string[],
   seriesData: Array<Record<string, unknown>>,
@@ -37,7 +24,7 @@ function buildPanelBarOption(
   animDuration: number,
   fonts: SortingChartFonts,
   labelFormatter?: (params: Record<string, unknown>) => string,
-) {
+): EChartsCoreOption {
   return {
     animation: true,
     animationDuration: 200,
@@ -98,7 +85,7 @@ function buildPanelBarOption(
  * @param {CountingMapperOptions} options
  * @returns {EChartsCoreOption}
  */
-export function mapCountingInputOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}) {
+export function mapCountingInputOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}): EChartsCoreOption {
   const { initialArray, speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);
@@ -132,7 +119,7 @@ export function mapCountingInputOption(step: SortingStep | null | undefined, opt
  * @param {CountingMapperOptions} options
  * @returns {EChartsCoreOption}
  */
-export function mapCountingFrequencyOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}) {
+export function mapCountingFrequencyOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}): EChartsCoreOption {
   const { initialArray = [], speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);
@@ -177,7 +164,7 @@ export function mapCountingFrequencyOption(step: SortingStep | null | undefined,
  * @param {CountingMapperOptions} options
  * @returns {EChartsCoreOption}
  */
-export function mapCountingOutputOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}) {
+export function mapCountingOutputOption(step: SortingStep | null | undefined, options: SortingMapperOptions = {}): EChartsCoreOption {
   const { initialArray = [], speedMs, theme = 'dark', viewportMode = 'desktop' } = options;
   const palette = resolveSortingPalette(theme);
   const animDuration = computeAnimationDuration(speedMs);

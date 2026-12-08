@@ -7,11 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import CountingSortPanels from './CountingSortPanels';
 import RadixSortPanels from './RadixSortPanels';
 import HeapVisualizerPanel from './HeapVisualizerPanel';
-import { mapSortingStepToEChartsOption } from '@/utils/sortingEchartsMapper';
+import { mapSortingStepToEChartsOption } from '../utils/sortingEchartsMapper';
 import { useT } from '@/hooks/useT';
 import { useViewportMode } from '@/hooks/useViewportMode';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStep} SortingStep */
 
 /**
  * @typedef {Object} SortingVisualizerChartProps
@@ -46,7 +46,7 @@ export interface SortingVisualizerChartProps {
   strategyName: string;
   speedMs: number;
   stepIndex: number;
-  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  steps: Array<import('../utils/sortingEchartsMapper').SortingStep>;
 }
 
 export default function SortingVisualizerChart({

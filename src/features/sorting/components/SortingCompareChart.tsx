@@ -2,17 +2,17 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import EChartsPanelCanvas from '@/components/shared/EChartsPanelCanvas';
-import { mapSortingStepToEChartsOption } from '@/utils/sortingEchartsMapper';
-import { buildHeapArrayOption } from '@/utils/heapEchartsMapper';
-import { mapRadixArrayOption } from '@/utils/radixEchartsMapper';
+import { mapSortingStepToEChartsOption } from '../utils/sortingEchartsMapper';
+import { buildHeapArrayOption } from '../utils/heapEchartsMapper';
+import { mapRadixArrayOption } from '../utils/radixEchartsMapper';
 import {
   mapCountingInputOption,
   mapCountingOutputOption,
-} from '@/utils/countingEchartsMapper';
+} from '../utils/countingEchartsMapper';
 import { useViewportMode } from '@/hooks/useViewportMode';
 
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStep} SortingStep */
-/** @typedef {import('@/application/algorithms/sorting/strategies/index.js').SortingStrategyKey} SortingStrategyKey */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStep} SortingStep */
+/** @typedef {import('@/features/sorting/engine/index.js').SortingStrategyKey} SortingStrategyKey */
 
 /**
  * Reads the current `data-theme` attribute from `<html>`.
@@ -32,7 +32,7 @@ function readDocumentTheme() {
  * @param {number} length
  * @returns {string[]}
  */
-function computeElementIds(steps: readonly import('@/utils/sortingEchartsMapper').SortingStep[], stepIndex: number, length: number): string[] {
+function computeElementIds(steps: readonly import('../utils/sortingEchartsMapper').SortingStep[], stepIndex: number, length: number): string[] {
   const ids = Array.from({ length }, (_, idx) => `cmp-bar-${idx}`);
   if (stepIndex < 0 || steps.length === 0) return ids;
   const limit = Math.min(stepIndex, steps.length - 1);
@@ -65,7 +65,7 @@ function computeElementIds(steps: readonly import('@/utils/sortingEchartsMapper'
  * @returns {import('react').ReactElement}
  */
 export interface SortingCompareChartProps {
-  steps: Array<import('@/utils/sortingEchartsMapper').SortingStep>;
+  steps: Array<import('../utils/sortingEchartsMapper').SortingStep>;
   stepIndex: number;
   initialArray: number[];
   strategyName: string;

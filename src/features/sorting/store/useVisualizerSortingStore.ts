@@ -1,9 +1,9 @@
 import { create } from 'zustand';
-import { SORTING_STRATEGIES } from '../application/algorithms/sorting/strategies/index';
+import { SORTING_STRATEGIES } from '../engine/index';
 import type {
   SortingStep,
   SortingStrategyKey,
-} from '../application/algorithms/sorting/strategies/index';
+} from '../engine/index';
 
 export interface VisualizerSortingState {
   initialArray: number[];

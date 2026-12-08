@@ -1,7 +1,7 @@
 // @ts-check
 
 import { create } from 'zustand';
-import { createCommandBus } from '../../application/courses/dataStructure/commandBus';
+import { createCommandBus } from './engine/commandBus';
 import { getStructureSpec } from './engine/index';
 
 /**
@@ -135,7 +135,7 @@ const traceBus = createCommandBus();
 /**
  * Returns the executed trace commands (used by tests and diagnostics).
  *
- * @returns {import('../../application/courses/dataStructure/commandBus').TraceCommand[]}
+ * @returns {import('./engine/commandBus').TraceCommand[]}
  */
 export function getCommandHistory() {
   return traceBus.history();
