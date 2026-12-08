@@ -59,8 +59,7 @@ html[data-theme="dark"] textarea:focus-visible {
 .page__subtitle { max-width: 720px; margin: 10px 0 0; color: var(--text-muted); font-size: 14px; line-height: 1.7; }
 .shared-code-panel { min-width: 0; }
 
- .panel-card,
-.scoreboard, .quiz-question {
+.panel-card {
   border-radius: 15px;
   box-shadow: 0 7px 22px rgba(22, 50, 79, .055);
 }
@@ -1296,10 +1295,7 @@ html[data-theme="dark"] textarea:focus-visible {
   line-height: 1.75;
 }
 /* Shared surfaces -------------------------------------------------------- */
-.app-content .panel-card,
-.app-content .scoreboard,
-.app-content .quiz-question,
-.app-content .quiz-container {
+.app-content .panel-card {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);

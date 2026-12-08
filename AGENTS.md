@@ -40,7 +40,7 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
 .\npm.cmd run i18n:check # locale bundles stay in sync with `en`
 .\npm.cmd run test       # Vitest — the pure logic layers
 .\npm.cmd run test:watch # Vitest in watch mode while you work
-.\npm.cmd run test:whitebox # ESLint + Vitest coverage + Playwright
+.\npm.cmd run test:whitebox # ESLint + Vitest coverage + build + layout smoke
 .\npm.cmd run build      # production build (Vercel deploys with this)
 .\npm.cmd run preview    # serve the dist/ build
 .\npm.cmd run smoke:layout # responsive layout smoke (Playwright, needs dist/)
@@ -49,7 +49,7 @@ The commands below use the optional Windows launcher; replace `.\npm.cmd` with
 - The white-box validation script in the `package.json` `scripts` object is:
   ```json
   "scripts": {
-    "test:whitebox": "npx eslint . && npx vitest run --coverage && npx playwright test"
+    "test:whitebox": "node --run lint && node --run test -- --coverage && node --run build && node --run smoke:layout"
   }
   ```
 - **Tests live next to the code they cover** (`<name>.test.js`) and run under
