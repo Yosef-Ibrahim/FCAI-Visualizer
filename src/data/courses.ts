@@ -18,6 +18,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { osProcessTopics } from '../features/os-processes/topics';
+import { computerOrganizationTopics } from '../features/computer-organization/topics';
 
 // Catalog content only. Route paths, nav labels and icons live in the route
 // tables (`src/app/routes.js`); `topicRoute()` joins the two by course/topic id.
@@ -261,6 +262,24 @@ export const fileManagementCourse = {
   ],
 };
 
+export const computerOrganizationCourse = {
+  id: 'computer-organization',
+  heroArt: 'computer-organization',
+  title: 'Computer Organization',
+  eyebrow: 'Architecture course',
+  description: 'Walk one MIPS instruction across the single-cycle datapath, then pipeline the whole program: control signals, stage occupancy, forwarding, stalls, and the speedup the hazards leave.',
+  icon: Cpu,
+  color: 'teal',
+  lessonCount: computerOrganizationTopics.length,
+  topics: computerOrganizationTopics.map((topic) => ({
+    id: topic.id,
+    title: topic.title,
+    description: topic.description,
+    icon: topic.icon,
+    tags: [...topic.tags],
+  })),
+};
+
 /** Course catalog in display order (home + sidebar derive from this array). */
 export const COURSES = Object.freeze([
   dataStructureCourse,
@@ -269,6 +288,7 @@ export const COURSES = Object.freeze([
   operatingSystemsCourse,
   informationTheoryCourse,
   fileManagementCourse,
+  computerOrganizationCourse,
 ]);
 
 export type Course = (typeof COURSES)[number];

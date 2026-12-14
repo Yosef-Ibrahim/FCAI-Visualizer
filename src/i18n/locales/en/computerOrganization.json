@@ -1,0 +1,77 @@
+{
+  "page": {
+    "eyebrow": "Chapter 4 · The Processor",
+    "title": "How one MIPS instruction travels the datapath",
+    "description": "Pick a format, then an instruction, and follow it across the single-cycle datapath. Then pipeline a whole program and price the hazards. Cycles stay cycles; elapsed time is shown apart, as cycles × clock period.",
+    "visuals": "Choose a visual",
+    "stage": "Datapath stage",
+    "formats": "Instruction format",
+    "instructions": "Choose an instruction",
+    "section": "Source",
+    "steps": "Steps"
+  },
+  "visual": {
+    "single-cycle": "Single-cycle datapath",
+    "pipeline": "Five-stage pipeline",
+    "hazards": "Hazards",
+    "compare": "Single-cycle vs pipeline"
+  },
+  "format": {
+    "R": "R-format",
+    "I": "I-format",
+    "J": "J-format"
+  },
+  "steps": {
+    "fetch": "The PC sends {{pc}} to instruction memory, which returns the word for {{text}}. The adder computes PC + 4 for the next instruction.",
+    "decode": "Control reads opcode {{opcode}} and asserts its lines. The rs and rt fields select the two registers to read.",
+    "execute": "{{text}}: the ALU computes {{a}} and {{b}} to get {{result}}. ALU control holds {{aluControl}}.",
+    "memoryLoad": "MemRead is 1, so data memory at address {{address}} returns {{data}}.",
+    "memoryStore": "MemWrite is 1, so the value {{data}} goes into address {{address}}.",
+    "writebackAlu": "MemtoReg 0 selects the ALU result, and RegWrite 1 stores {{data}} in {{register}}.",
+    "writebackLoad": "MemtoReg 1 selects the loaded value, and RegWrite 1 stores {{data}} in {{register}}.",
+    "branch": "The Zero output decides the branch. The target is {{target}}, and PCsrc is {{taken}}.",
+    "jump": "Jump is 1, so the PC takes the jump address {{address}} built from the target field {{target}}."
+  },
+  "pipeline": {
+    "caption": "Five-stage occupancy for the sample program",
+    "instruction": "Instruction",
+    "stallBubble": "stall bubble",
+    "flushBubble": "flush bubble",
+    "forwarded": "← forwarded",
+    "note": "Each instruction enters IF one cycle after the one before it. With full forwarding only a load-use pair costs a stall, and a taken branch costs one flush."
+  },
+  "timing": {
+    "single": "Single-cycle",
+    "pipelined": "Pipelined",
+    "elapsed": "{{cycles}} cycles × {{period}} ps = {{elapsed}} ps",
+    "ideal": "Ideal speedup",
+    "actual": "Actual speedup"
+  },
+  "hazards": {
+    "forwarding": {
+      "title": "Data hazard, solved by forwarding",
+      "note": "The load's data arrives at the end of MEM, so it is sent straight to the ALU input. The consumer loses {{delay}} cycles."
+    },
+    "stall": {
+      "title": "The same hazard, solved by stalling",
+      "note": "Without a forwarding path the pipeline holds the consumer in ID for {{delay}} cycle and lets a bubble travel instead, so the value can be read from the register file."
+    },
+    "control": {
+      "title": "Control hazard",
+      "note": "A taken branch is resolved in ID, so the instruction fetched behind it is dropped and costs {{delay}} cycle."
+    }
+  },
+  "compare": {
+    "note": "Both columns run the same four instructions. The single-cycle clock is set by its slowest instruction, so a pipeline win is measured in elapsed time, never in cycle count alone."
+  },
+  "visualizer": {
+    "playback": "Playback controls",
+    "scrubber": "Step through the datapath",
+    "speed": {
+      "label": "Playback speed",
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    }
+  }
+}
