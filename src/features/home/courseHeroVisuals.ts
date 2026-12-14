@@ -14,4 +14,5 @@ export const COURSE_HERO_VISUALS = {
   'operating-systems': OperatingSystemsVisual,
   compression: CompressionVisual,
   'file-management': FileManagementVisual,
+  'computer-organization': OperatingSystemsVisual,
 };

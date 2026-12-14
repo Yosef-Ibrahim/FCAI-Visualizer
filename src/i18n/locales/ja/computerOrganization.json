@@ -1,0 +1,77 @@
+{
+  "page": {
+    "eyebrow": "第4章 · プロセッサ",
+    "title": "1つの MIPS 命令がデータパスをたどる様子",
+    "description": "まず形式を選び、次に命令を選んで、シングルサイクルのデータパスを追います。その後、プログラム全体をパイプラインに通してハザードの代償を見積もります。サイクルはサイクルのまま、経過時間はサイクル×クロック周期として別に示します。",
+    "visuals": "表示を選ぶ",
+    "stage": "データパスの段階",
+    "formats": "命令形式",
+    "instructions": "命令を選ぶ",
+    "section": "出典",
+    "steps": "ステップ"
+  },
+  "visual": {
+    "single-cycle": "シングルサイクルのデータパス",
+    "pipeline": "5段パイプライン",
+    "hazards": "ハザード",
+    "compare": "シングルサイクルとパイプライン"
+  },
+  "format": {
+    "R": "R形式",
+    "I": "I形式",
+    "J": "J形式"
+  },
+  "steps": {
+    "fetch": "PC は {{pc}} を命令メモリへ送り、{{text}} の命令ワードを受け取ります。加算器は次の命令に備えて PC + 4 を求めます。",
+    "decode": "制御部はオペコード {{opcode}} を読み、制御線を有効にします。rs と rt のフィールドが読むレジスタを選びます。",
+    "execute": "{{text}}: ALU は {{a}} と {{b}} を計算して {{result}} を出します。ALU 制御は {{aluControl}} です。",
+    "memoryLoad": "MemRead が 1 なので、アドレス {{address}} のデータメモリが {{data}} を返します。",
+    "memoryStore": "MemWrite が 1 なので、値 {{data}} をアドレス {{address}} に書き込みます。",
+    "writebackAlu": "MemtoReg 0 が ALU の結果を選び、RegWrite 1 が {{data}} を {{register}} に書き込みます。",
+    "writebackLoad": "MemtoReg 1 が読み出した値を選び、RegWrite 1 が {{data}} を {{register}} に書き込みます。",
+    "branch": "Zero の出力が分岐を決めます。分岐先は {{target}} で、PCsrc は {{taken}} です。",
+    "jump": "Jump が 1 なので、PC はターゲットフィールド {{target}} から作ったジャンプ先 {{address}} を取ります。"
+  },
+  "pipeline": {
+    "caption": "サンプルプログラムの5段占有表",
+    "instruction": "命令",
+    "stallBubble": "ストールバブル",
+    "flushBubble": "フラッシュバブル",
+    "forwarded": "← 転送",
+    "note": "各命令は1つ前の命令の1サイクル後に IF へ入ります。完全フォワーディングではロード使用の組だけが1ストールを要し、成立する分岐は1回のフラッシュを要します。"
+  },
+  "timing": {
+    "single": "シングルサイクル",
+    "pipelined": "パイプライン",
+    "elapsed": "{{cycles}} サイクル × {{period}} ps = {{elapsed}} ps",
+    "ideal": "理想の高速化",
+    "actual": "実際の高速化"
+  },
+  "hazards": {
+    "forwarding": {
+      "title": "データハザード（フォワーディングで解決）",
+      "note": "ロードのデータは MEM の終わりに届くため、ALU の入力へ直接送られます。後続命令は {{delay}} サイクルを失います。"
+    },
+    "stall": {
+      "title": "同じハザード（ストールで解決）",
+      "note": "転送経路がなければパイプラインは後続命令を ID に {{delay}} サイクル留め、代わりにバブルを流します。これでレジスタファイルから値を読めます。"
+    },
+    "control": {
+      "title": "制御ハザード",
+      "note": "成立する分岐は ID で確定するため、その直後にフェッチした命令は捨てられ {{delay}} サイクルを要します。"
+    }
+  },
+  "compare": {
+    "note": "どちらの列も同じ4命令を実行します。シングルサイクルの周期は最も遅い命令で決まるため、パイプラインの利得は経過時間で測り、サイクル数だけで判断しません。"
+  },
+  "visualizer": {
+    "playback": "再生コントロール",
+    "scrubber": "データパスを1歩ずつ進む",
+    "speed": {
+      "label": "再生速度",
+      "slow": "遅い",
+      "normal": "標準",
+      "fast": "速い"
+    }
+  }
+}
