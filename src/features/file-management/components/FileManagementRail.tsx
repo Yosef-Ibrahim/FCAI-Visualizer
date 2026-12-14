@@ -4,23 +4,52 @@ import {
   AlertCircle,
   Layers,
   Minimize2,
+  MoveRight,
   Pencil,
   Plus,
   RefreshCw,
   ScanLine,
+  Scissors,
   Search,
   Trash2,
 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useT } from '@/hooks/useT';
 import {
+  FMX_DEMO_ACTION_CLASS,
+  FMX_DEMO_BLOCK_CLASS,
+  FMX_DEMO_HINT_CLASS,
   FMX_FIELD_CLASS,
   FMX_FORM_CLASS,
   FMX_GRID_2_CLASS,
+  FMX_GUIDE_CLASS,
+  FMX_GUIDE_CONTENT_CLASS,
+  FMX_GUIDE_ITEM_CLASS,
+  FMX_GUIDE_TABLE_CELL_CLASS,
+  FMX_GUIDE_TABLE_CLASS,
+  FMX_GUIDE_TABLE_HEAD_CLASS,
+  FMX_GUIDE_TABLE_ROW_CLASS,
+  FMX_GUIDE_TERM_CLASS,
+  FMX_GUIDE_TRIGGER_CLASS,
+  FMX_HINT_CLASS,
   FMX_INLINE_ACTION_CLASS,
   FMX_MAINTENANCE_CLASS,
   FMX_RAIL_CLASS,
@@ -31,6 +60,8 @@ import {
   FMX_TABS_LIST_CLASS,
   FMX_TABS_TRIGGER_CLASS,
 } from '../fmxStyles';
+
+const MAINTENANCE_ACTIONS = Object.freeze(['seqScan', 'coalesce', 'compact', 'rebuildSec']);
 
 /**
  * @param {{
@@ -56,6 +87,7 @@ import {
  *   onCoalesce: () => void,
  *   onCompact: () => void,
  *   onRebuildSec: () => void,
+ *   onRunDemo: (kind: 'split' | 'relocate') => void,
  * }} props
  */
 export interface FileManagementRailProps {
@@ -81,6 +113,7 @@ export interface FileManagementRailProps {
   onCoalesce: () => void;
   onCompact: () => void;
   onRebuildSec: () => void;
+  onRunDemo: (kind: 'split' | 'relocate') => void;
 }
 export default function FileManagementRail({
   railTab,
@@ -105,12 +138,30 @@ export default function FileManagementRail({
   onCoalesce,
   onCompact,
   onRebuildSec,
+  onRunDemo,
 }: FileManagementRailProps) {
   const t = useT('fileManagement');
   const canMutateSelected = Boolean(selectedSlot && !selectedSlot.deleted);
 
   return (
     <aside className={FMX_RAIL_CLASS} aria-label={t('controls.ariaLabel')}>
+      {/* The two scripted demos run real engine commands, so the policy and
+          binding switches above change what the stage then plays. */}
+      <div className={FMX_DEMO_BLOCK_CLASS}>
+        <h2 className={FMX_SECTION_TITLE_CLASS}>{t('demo.heading')}</h2>
+        <p className={FMX_DEMO_HINT_CLASS}>{t('demo.hint')}</p>
+        <Button type="button" variant="outline" size="sm" className={FMX_DEMO_ACTION_CLASS} onClick={() => onRunDemo('split')}>
+          <Scissors className="size-3.5" />
+          {t('demo.split')}
+        </Button>
+        <p className={FMX_DEMO_HINT_CLASS}>{t('demo.splitHint')}</p>
+        <Button type="button" variant="outline" size="sm" className={FMX_DEMO_ACTION_CLASS} onClick={() => onRunDemo('relocate')}>
+          <MoveRight className="size-3.5" />
+          {t('demo.relocate')}
+        </Button>
+        <p className={FMX_DEMO_HINT_CLASS}>{t('demo.relocateHint')}</p>
+      </div>
+
       <Tabs
         value={railTab}
         onValueChange={(value) => { if (value) onRailTabChange(value); }}
@@ -134,6 +185,7 @@ export default function FileManagementRail({
             noValidate
           >
             <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.insertHeading')}</h2>
+            <p className={FMX_HINT_CLASS}>{t('controls.hints.insert')}</p>
             <div className={FMX_GRID_2_CLASS}>
               <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.pkLabel')}</span>
@@ -186,6 +238,7 @@ export default function FileManagementRail({
                 {canMutateSelected ? selectedSlot?.pk : `#${selectedRowIdx}`}
               </span>
             </div>
+            <p className={FMX_HINT_CLASS}>{t('controls.hints.update')}</p>
             <div className={FMX_GRID_2_CLASS}>
               <label className={FMX_FIELD_CLASS}>
                 <span>{t('controls.composerLabel')}</span>
@@ -238,6 +291,7 @@ export default function FileManagementRail({
             noValidate
           >
             <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.searchPkHeading')}</h2>
+            <p className={FMX_HINT_CLASS}>{t('controls.hints.searchPk')}</p>
             <div className={FMX_INLINE_ACTION_CLASS}>
               <Input
                 value={draftSearchPk}
@@ -265,6 +319,7 @@ export default function FileManagementRail({
             noValidate
           >
             <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.searchSecHeading')}</h2>
+            <p className={FMX_HINT_CLASS}>{t('controls.hints.searchSec')}</p>
             <div className={FMX_INLINE_ACTION_CLASS}>
               <Input
                 value={draftSearchSec}
@@ -282,8 +337,8 @@ export default function FileManagementRail({
         </TabsContent>
       </Tabs>
 
-      {notice?.type === 'error' && (
-        <Alert variant="destructive">
+      {notice && (
+        <Alert variant={notice.type === 'error' ? 'destructive' : 'default'}>
           <AlertCircle className="size-4" />
           <AlertDescription>
             {t((notice.key ?? '').replace(/^fileManagement:/, ''))}
@@ -295,6 +350,42 @@ export default function FileManagementRail({
 
       <div className={FMX_MAINTENANCE_CLASS}>
         <h2 className={FMX_SECTION_TITLE_CLASS}>{t('controls.maintenanceHeading')}</h2>
+        <Accordion type="single" collapsible className={FMX_GUIDE_CLASS}>
+          <AccordionItem value="maintenance" className={FMX_GUIDE_ITEM_CLASS}>
+            <AccordionTrigger className={FMX_GUIDE_TRIGGER_CLASS}>
+              {t('controls.guide.summary')}
+            </AccordionTrigger>
+            <AccordionContent className={FMX_GUIDE_CONTENT_CLASS}>
+              <Table className={FMX_GUIDE_TABLE_CLASS}>
+                <TableHeader>
+                  <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                    <TableHead className={FMX_GUIDE_TABLE_HEAD_CLASS}>
+                      {t('guide.colAction')}
+                    </TableHead>
+                    <TableHead className={FMX_GUIDE_TABLE_HEAD_CLASS}>
+                      {t('guide.colEffect')}
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {MAINTENANCE_ACTIONS.map((action) => (
+                    <TableRow key={action} className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                      <TableHead
+                        scope="row"
+                        className={`${FMX_GUIDE_TABLE_CELL_CLASS} ${FMX_GUIDE_TERM_CLASS}`}
+                      >
+                        {t(`controls.${action}`)}
+                      </TableHead>
+                      <TableCell className={`${FMX_GUIDE_TABLE_CELL_CLASS} text-text-subtle`}>
+                        {t(`controls.guide.${action}`)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
         <div className={FMX_GRID_2_CLASS}>
           <Button type="button" variant="outline" size="sm" onClick={onSeqScan}>
             <ScanLine className="size-3.5" />

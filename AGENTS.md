@@ -118,8 +118,11 @@ src/
                    cards/overview, hero visuals and the 404 page;
                    `data-structures/`, `hashing/`, `graphs/`, `trees/`,
                    `suffix/`, `algorithm-design/`, `scheduling/`,
-                   `compression/`, `practice/`, `compare/`, `sorting/` and
-                   `searching/` follow the same feature-module structure.
+                   `compression/`, `practice/`, `compare/`, `concurrency/`,
+                   `sorting/` and `searching/` follow the same feature-module
+                   structure. `concurrency/` keeps a React-free `engine/`
+                   (`simulate(schedule, protocol, opts) => Snapshot[]`, one file
+                   per protocol) with the store, hook and UI layered on top.
   shared/          Cross-feature pieces. `components/` (SvgCameraViewport,
                    CodePanel, PlaybackDock), `layout/` (Layout, Header,
                    Sidebar, LanguageSwitcher, Logo, `layoutStore.js`,

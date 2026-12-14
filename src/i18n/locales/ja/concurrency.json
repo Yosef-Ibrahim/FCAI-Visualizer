@@ -1,0 +1,104 @@
+{
+  "page": {
+    "eyebrow": "データベースシステム",
+    "title": "同時実行制御プレイグラウンド",
+    "subtitle": "読み取り・書き込み・コミット・アボートからなるスケジュールを書き、プロトコルを選んで 1 ステップずつ進めます。各ステップで取得したロック、待機させたトランザクション、判定の根拠が表示されます。"
+  },
+  "control": {
+    "schedule": "スケジュール",
+    "scheduleHint": "操作は ';' または ',' で区切ります。読み取りと書き込みは r1(x) と w1(x)、コミットとアボートは c1 と a1 です。明示的なロックは S1(x)、X1(x)、U1(x) です。",
+    "parseError": "このスケジュールを解析できません:",
+    "atPosition": "{{position}} 文字目。",
+    "preset": "プリセット",
+    "custom": "カスタム",
+    "protocol": "プロトコル",
+    "timestamps": "トランザクションのタイムスタンプ",
+    "tsFor": "トランザクション {{tx}} のタイムスタンプ",
+    "run": "実行",
+    "prev": "前のステップ",
+    "play": "再生",
+    "pause": "一時停止",
+    "next": "次のステップ",
+    "step": "ステップ {{index}} / {{total}}",
+    "stepSlider": "再生位置"
+  },
+  "lane": {
+    "heading": "タイムライン",
+    "hint": "操作にカーソルを合わせると、待機している相手が強調されます。",
+    "timestamp": "TS {{value}}",
+    "released": "後で解除"
+  },
+  "phase": {
+    "active": "実行中",
+    "growing": "拡大相",
+    "shrinking": "縮小相",
+    "committed": "コミット済み",
+    "aborted": "アボート済み"
+  },
+  "verdict": {
+    "granted": "許可",
+    "waiting": "待機",
+    "delayed": "遅延",
+    "aborted": "アボート",
+    "ignored": "無視"
+  },
+  "narration": {
+    "heading": "ステップの説明",
+    "step": "ステップ {{index}} / {{total}}",
+    "deadlock": "待ちサイクル {{cycle}} — T{{victim}} をロールバックします。",
+    "released": "このステップで解除: {{ops}}"
+  },
+  "panels": {
+    "locks": "ロック表",
+    "locksEmpty": "まだロックは取得されていません。",
+    "holders": "保持者",
+    "free": "空き",
+    "exclusive": "排他ロック",
+    "shared": "共有ロック",
+    "queueEmpty": "—",
+    "queueEntry": "T{{tx}}",
+    "timestamps": "タイムスタンプ表",
+    "timestampsHint": "readTS / writeTS",
+    "timestampsEmpty": "このプロトコルはタイムスタンプを使いません。",
+    "item": "データ項目",
+    "readTs": "readTS",
+    "writeTs": "writeTS"
+  },
+  "badges": {
+    "heading": "スケジュールの性質",
+    "holds": "この性質はスケジュール全体で成り立ちます。",
+    "empty": "スケジュールを実行すると分類されます。",
+    "blocked": "スケジュール終了時にまだ待機中: {{txs}}。",
+    "serializable": "直列化可能",
+    "recoverable": "回復可能",
+    "cascadeless": "カスケードなし",
+    "strict": "厳密",
+    "deadlock": "デッドロック"
+  },
+  "graphs": {
+    "waitFor": "待ちグラフ",
+    "waitForHint": "このステップで誰が誰を待っているか。赤い点滅した辺はサイクルを閉じるので、検出器が解消できるデッドロックです。",
+    "precedence": "先行グラフ",
+    "precedenceHint": "コミット済みトランザクション間の競合。辺には原因となったデータ項目が付き、サイクルは直列化不能を意味します。",
+    "empty": "このステップには辺がありません。",
+    "loading": "グラフを読み込み中…"
+  },
+  "compare": {
+    "heading": "プロトコルの比較",
+    "hint": "2 つ目の実行はスケジュール・タイムスタンプ・再生位置を共有するため、違いはポリシーだけです。",
+    "against": "比較対象",
+    "off": "比較しない",
+    "empty": "2 つ目のプロトコルを選ぶと 2 つの実行を並べて表示します。",
+    "slider": "比較の再生位置",
+    "current": "現在",
+    "alternative": "代替"
+  },
+  "tabs": {
+    "timeline": "タイムライン",
+    "locks": "ロック",
+    "timestamps": "タイムスタンプ"
+  },
+  "empty": {
+    "body": "表示できる操作がまだありません。上のスケジュールを修正してください。"
+  }
+}

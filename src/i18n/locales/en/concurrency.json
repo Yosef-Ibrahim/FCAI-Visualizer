@@ -1,0 +1,104 @@
+{
+  "page": {
+    "eyebrow": "Database systems",
+    "title": "Concurrency control playground",
+    "subtitle": "Write a schedule of reads, writes, commits and aborts, choose a protocol, then step through it. Every step shows the locks it took, the transaction it blocked and the rule behind the verdict."
+  },
+  "control": {
+    "schedule": "Schedule",
+    "scheduleHint": "Separate operations with ';' or ','. Reads and writes are r1(x) and w1(x); commits and aborts are c1 and a1. Explicit locks are S1(x), X1(x) and U1(x).",
+    "parseError": "Cannot read this schedule:",
+    "atPosition": "at character {{position}}.",
+    "preset": "Preset",
+    "custom": "Custom schedule",
+    "protocol": "Protocol",
+    "timestamps": "Transaction timestamps",
+    "tsFor": "Timestamp of transaction {{tx}}",
+    "run": "Run",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "step": "Step {{index}} of {{total}}",
+    "stepSlider": "Playback position"
+  },
+  "lane": {
+    "heading": "Timeline",
+    "hint": "Hover an operation to mark the transaction it waits for.",
+    "timestamp": "TS {{value}}",
+    "released": "released later"
+  },
+  "phase": {
+    "active": "active",
+    "growing": "growing",
+    "shrinking": "shrinking",
+    "committed": "committed",
+    "aborted": "aborted"
+  },
+  "verdict": {
+    "granted": "granted",
+    "waiting": "waiting",
+    "delayed": "delayed",
+    "aborted": "aborted",
+    "ignored": "ignored"
+  },
+  "narration": {
+    "heading": "Step narration",
+    "step": "Step {{index}} of {{total}}",
+    "deadlock": "Wait-for cycle {{cycle}} — T{{victim}} is rolled back.",
+    "released": "Released by this step: {{ops}}"
+  },
+  "panels": {
+    "locks": "Lock table",
+    "locksEmpty": "No locks are held yet.",
+    "holders": "Holders",
+    "free": "free",
+    "exclusive": "Exclusive lock",
+    "shared": "Shared lock",
+    "queueEmpty": "—",
+    "queueEntry": "T{{tx}}",
+    "timestamps": "Timestamp table",
+    "timestampsHint": "readTS / writeTS",
+    "timestampsEmpty": "This protocol does not use timestamps.",
+    "item": "Item",
+    "readTs": "readTS",
+    "writeTs": "writeTS"
+  },
+  "badges": {
+    "heading": "Schedule properties",
+    "holds": "This property holds for the whole schedule.",
+    "empty": "Run a schedule to classify it.",
+    "blocked": "Still blocked when the schedule ended: {{txs}}.",
+    "serializable": "Serializable",
+    "recoverable": "Recoverable",
+    "cascadeless": "Cascadeless",
+    "strict": "Strict",
+    "deadlock": "Deadlock"
+  },
+  "graphs": {
+    "waitFor": "Wait-for graph",
+    "waitForHint": "Who waits for whom at this step. A red animated edge closes a cycle, which is a deadlock the detector can break.",
+    "precedence": "Precedence graph",
+    "precedenceHint": "Conflicts between committed transactions. Each edge is labelled with the item that caused it, and a cycle means the schedule is not serializable.",
+    "empty": "No edges at this step.",
+    "loading": "Loading the graphs…"
+  },
+  "compare": {
+    "heading": "Compare protocols",
+    "hint": "The second run shares the schedule, the timestamps and the playhead, so only the policy differs.",
+    "against": "Compare with",
+    "off": "No comparison",
+    "empty": "Pick a second protocol to see both runs side by side.",
+    "slider": "Comparison playhead",
+    "current": "Current",
+    "alternative": "Alternative"
+  },
+  "tabs": {
+    "timeline": "Timeline",
+    "locks": "Locks",
+    "timestamps": "Timestamps"
+  },
+  "empty": {
+    "body": "There is nothing to show yet. Fix the schedule above."
+  }
+}

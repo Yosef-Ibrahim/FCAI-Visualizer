@@ -37,6 +37,9 @@ export default function FileManagementPage() {
 
   const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
   const activeSnapshot = step ?? fileState;
+  // What the previous step left behind, so the stage can diff the operation it
+  // is currently playing. Step 0 has no predecessor, so nothing is annotated.
+  const prevSnapshot = stepIdx > 0 ? steps[stepIdx - 1] ?? null : null;
   const selectedSlot = activeSnapshot.slots[selectedRowIdx] ?? null;
 
   const activeOp = step?.op ?? lastOp;
@@ -100,11 +103,13 @@ export default function FileManagementPage() {
           onCoalesce={() => store().runCoalesce()}
           onCompact={() => store().runCompact()}
           onRebuildSec={() => store().runRebuildSec()}
+          onRunDemo={(kind) => store().runDemo(kind)}
         />
 
         <UnifiedFileStage
           snapshot={activeSnapshot}
           step={step}
+          prevSnapshot={prevSnapshot}
           fieldMode={fileState.fieldMode}
           binding={fileState.binding}
           secondaryView={secondaryView}

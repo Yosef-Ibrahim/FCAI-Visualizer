@@ -18,6 +18,7 @@ import {
   setRemainderPolicy as applyRemainderPolicy,
   updateRecord,
 } from './engine/index';
+import { buildRelocationDemo, buildSplitDemo, type DemoKind } from './utils/demos';
 
 const LANG_STORAGE_KEY = 'fcai_visualizer_lang';
 const VALID_STORAGE_LANGS = Object.freeze(['js', 'python', 'cpp', 'java', 'csharp']);
@@ -158,6 +159,7 @@ export interface FileManagementStoreState {
   setRemainderPolicy: (policy: string) => void;
   setBinding: (binding: string) => void;
   runInsert: () => void;
+  runDemo: (kind: DemoKind) => void;
   runDeleteSelected: () => void;
   runUpdateSelected: () => void;
   runSearchPk: () => void;
@@ -299,6 +301,22 @@ export const useFileManagementStore = create<FileManagementStoreState>((set, get
     const { fileState, selectedRowIdx } = get();
     const result = deleteRecord(fileState, selectedRowIdx);
     commitResult(set, result, 'delete');
+  },
+
+  runDemo: (kind) => {
+    const { fileState } = get();
+    const outcome = kind === 'split' ? buildSplitDemo(fileState) : buildRelocationDemo(fileState);
+    if (!outcome.ok) {
+      set({ playing: false, notice: { type: 'info', key: outcome.noticeKey } });
+      return;
+    }
+    // Land the focus on the record the demo is about, so the stage highlights it.
+    const rowIdx = outcome.state.slots.findIndex((slot) => !slot.deleted && slot.pk === outcome.selectPk);
+    const synced = rowIdx !== -1 ? draftsForSlot(outcome.state, rowIdx) : null;
+    commitResult(set, { state: outcome.state, steps: outcome.steps }, kind === 'split' ? 'insert' : 'update', {
+      ...(rowIdx !== -1 ? { selectedRowIdx: rowIdx } : {}),
+      ...(synced ?? {}),
+    });
   },
 
   runUpdateSelected: () => {

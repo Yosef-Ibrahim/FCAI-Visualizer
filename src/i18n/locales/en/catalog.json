@@ -454,6 +454,11 @@
       "title": "Compare Algorithms",
       "description": "See two algorithms side by side and compare how they behave.",
       "action": "Open comparison"
+    },
+    "concurrency": {
+      "title": "Concurrency Playground",
+      "description": "Step through database schedules under two-phase locking, deadlock prevention and timestamp ordering.",
+      "action": "Open playground"
     }
   }
 }

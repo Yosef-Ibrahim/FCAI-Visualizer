@@ -27,6 +27,7 @@ import { COMPRESSION_ROUTES } from '../features/compression/routes';
 import { FILE_MANAGEMENT_ROUTES } from '../features/file-management/routes';
 import { PRACTICE_ROUTES } from '../features/practice/routes';
 import { COMPARE_ROUTES } from '../features/compare/routes';
+import { CONCURRENCY_ROUTES } from '../features/concurrency/routes';
 import { HOME_ROUTES } from '../features/home/routes';
 import { COURSES } from '../data/courses';
 
@@ -178,6 +179,7 @@ export const ROUTES: readonly RouteEntry[] = Object.freeze(([
   ...FILE_MANAGEMENT_ROUTES,
   ...PRACTICE_ROUTES,
   ...COMPARE_ROUTES,
+  ...CONCURRENCY_ROUTES,
   ...ABOUT_ROUTES,
   ...FALLBACK_ROUTES,
 ] as RouteEntry[]).map(normalize));
