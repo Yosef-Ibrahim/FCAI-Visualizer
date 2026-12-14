@@ -24,6 +24,7 @@
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
     "@vercel/analytics": "^2.0.1",
+    "@xyflow/react": "^13.0.3",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "echarts": "^6.1.0",

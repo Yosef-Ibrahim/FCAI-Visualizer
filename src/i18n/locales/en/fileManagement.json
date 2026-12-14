@@ -15,28 +15,113 @@
     "title": "Unified File Storage & Indexing Workbench",
     "subtitle": "Watch field encoding, inline * AVAIL LIST reclamation, primary binary search, and linked secondary inverted lists stay synchronized across every byte."
   },
+  "guide": {
+    "summary": "How to use this workbench",
+    "quickStartTitle": "Three steps",
+    "quickStart1": "Choose a field encoding above. Every switch re-serializes the whole file, so watch slot sizes, offsets and padding change on the byte tape.",
+    "quickStart2": "Use the left rail: Records packs a record into a free * hole or appends it at EOF, Search runs the Primary and Secondary lookups, and each action reports every disk I/O it performs.",
+    "quickStart3": "Scrub the playback dock to replay the operation one step at a time; the banner tells you which byte was written or read and how the indexes reacted.",
+    "encodingTitle": "Field encoding methods",
+    "colMethod": "Method",
+    "colWritten": "Bytes written",
+    "colCost": "Trade-off",
+    "colAction": "Action",
+    "colEffect": "What it does",
+    "colMark": "Mark",
+    "colMeaning": "Meaning",
+    "fitTitle": "AVAIL fit strategies",
+    "remainderTitle": "Remainder handling",
+    "bindingTitle": "Binding methods",
+    "viz": {
+      "activeTag": "Active",
+      "before": "Before",
+      "after": "After",
+      "remainder": {
+        "slot": "free slot",
+        "record": "record",
+        "hole": "hole",
+        "pad": "pad",
+        "headerNode": "AVAIL header",
+        "nextEdge": "next",
+        "tombstoneNote": "The {{slit}}-byte slit begins with its own tombstone {{tombstone}} ({{min}} bytes), so the AVAIL header can chain straight to it. The leftover bytes stay tracked instead of vanishing.",
+        "internalNote": "The {{slit}}-byte slit stays inside the allocated slot as padding: no tombstone is written, the AVAIL chain keeps its length, and those bytes are charged to internal fragmentation.",
+        "forcedNote": "Hard limit: a slit narrower than the tombstone it would carry ({{slit}} bytes against {{min}} for {{tombstone}}) can never be a hole, so it is padded even on the external policy."
+      },
+      "binding": {
+        "labelList": "Label ID List",
+        "secondary": "Secondary index",
+        "slot": "Data slot",
+        "hop": "lookup",
+        "rewrite": "rewrite",
+        "dangling": "stale copy",
+        "lateNote": "The list stores {{ref}}, so it survives the move untouched. A read costs {{hops}} lookups (label, then index, then slot); relocating the record rewrites a single index row, and a deleted record is caught when the PK fails verification.",
+        "earlyNote": "The list stores {{ref}}, so a read is {{hops}} hop straight to the slot. Moving the record to @{{after}} forces a rewrite of {{rewrites}} label nodes; any label left behind keeps pointing at @{{before}} and reads the wrong bytes."
+      },
+      "aria": {
+        "remainder": "Diagram: splitting a free slot leaves a remainder that either joins the AVAIL chain as its own hole or stays inside the slot as padding.",
+        "binding": "Diagram: late binding keeps the PK in the Label ID List and resolves the offset through the secondary index; early binding stores the offset in the list itself."
+      }
+    },
+    "encoding": {
+      "delimiter": {
+        "example": "LON2312|PROKOFIEV|Romeo & Juliet|",
+        "note": "A | follows every field. Cheapest to write and never clips a value, but a reader must scan byte by byte for the delimiter and every record grows with its text."
+      },
+      "length": {
+        "example": "07LON231209PROKOFIEV14Romeo & Juliet",
+        "note": "A two-digit length precedes every field, so a reader can skip a field it does not need in one jump. No delimiters, but values longer than 99 bytes need a wider prefix."
+      },
+      "fixed": {
+        "example": "LON2312·PROKOFIEV·Romeo & Juliet",
+        "note": "Every field always occupies its declared width (PK 8, Composer 10, Title 14), so a field address is pure arithmetic. Values longer than the width are clipped and shorter ones are padded with ·, which wastes bytes."
+      },
+      "keyword": {
+        "example": "pk=LON2312|comp=PROKOFIEV|title=Romeo & Juliet|",
+        "note": "Each field carries its own name, so fields can arrive in any order, optional ones can be skipped and the schema can grow. It is the most self-describing and the largest per record."
+      }
+    }
+  },
   "formats": {
     "label": "Field encoding",
     "delimiter": "Delimiter |",
     "length": "Length prefix",
     "fixed": "Fixed width",
-    "keyword": "Key=Value"
+    "keyword": "Key=Value",
+    "hints": {
+      "delimiter": "Writes value| for PK, Composer and Title: cheapest writer, but parsing needs a delimiter scan.",
+      "length": "Writes a 2-digit length before each value (07LON2312), so a field can be skipped without scanning it.",
+      "fixed": "PK 8B, Composer 10B, Title 14B: instant field addresses, but long values are clipped and short ones padded.",
+      "keyword": "Writes pk=…|comp=…|title=…|: self-describing and reorderable, and the largest bytes per record."
+    }
   },
   "fit": {
     "label": "AVAIL fit",
     "first-fit": "First-Fit",
     "best-fit": "Best-Fit",
-    "worst-fit": "Worst-Fit"
+    "worst-fit": "Worst-Fit",
+    "hints": {
+      "first-fit": "Walks the * AVAIL chain from the header and stops at the first hole that is large enough.",
+      "best-fit": "Checks every free hole and reuses the smallest one that still fits, leaving less external fragmentation.",
+      "worst-fit": "Takes the largest free hole, so the leftover remainder stays big enough to be reused later."
+    }
   },
   "remainder": {
     "label": "Remainder",
     "external": "External (*)",
-    "internal": "Internal pad"
+    "internal": "Internal pad",
+    "hints": {
+      "external": "Leftover bytes of a reclaimed slot become their own *next|size| hole linked back onto the AVAIL chain.",
+      "internal": "Leftover bytes, or a sliver too small for a *next|size| header, stay inside the slot as - padding (internal fragmentation)."
+    }
   },
   "binding": {
     "label": "Binding",
     "late": "Late (PK)",
-    "early": "Early (@Off)"
+    "early": "Early (@Off)",
+    "hints": {
+      "late": "The Label ID List stores PKs, so a relocated record needs no list edits, but each node is re-verified against the Primary Index before reading.",
+      "early": "The Label ID List stores @offsets for a one-step jump, but every relocation or compaction must rewrite those offsets."
+    }
   },
   "metrics": {
     "ariaLabel": "File storage telemetry",
@@ -48,6 +133,12 @@
   "controls": {
     "ariaLabel": "File workbench controls",
     "resetPreset": "Reset preset",
+    "hints": {
+      "insert": "Packs the record under the active encoding, walks the AVAIL chain with the active fit strategy, splits or absorbs the remainder, then updates both indexes.",
+      "update": "Rewrites the selected record: it stays in place while it still fits, otherwise the old slot is tombstoned and the record relocates. Delete writes the * mark.",
+      "searchPk": "Halves the sorted Primary Index on each probe and then performs exactly one disk seek to the matching offset.",
+      "searchSec": "Reads the composer's head pointer, then walks the Label ID List chain; late binding re-verifies each PK before touching the Data File."
+    },
     "tabs": {
       "records": "Records",
       "search": "Search"
@@ -71,9 +162,31 @@
     "seqScan": "Seq scan (*)",
     "coalesce": "Coalesce *",
     "compact": "Compact file",
-    "rebuildSec": "Rebuild sec"
+    "rebuildSec": "Rebuild sec",
+    "guide": {
+      "summary": "What each maintenance action does",
+      "seqScan": "Reads the file block by block and skips every * hole, counting the disk I/Os a full table scan costs.",
+      "coalesce": "Merges physically adjacent * holes into one bigger hole without moving any live record.",
+      "compact": "Rewrites the file with live records only, dropping every hole and padding byte and resetting AVAIL to -1.",
+      "rebuildSec": "Regenerates the Secondary Index and Label ID List from live records and purges stale nodes."
+    }
+  },
+  "demo": {
+    "heading": "Demonstrate",
+    "hint": "Each button runs the real engine commands, then auto-plays the trace.",
+    "split": "Split a hole",
+    "splitHint": "Deletes the biggest record, then inserts a much shorter one into the hole it just freed.",
+    "relocate": "Relocate a record",
+    "relocateHint": "Grows the smallest record past its slot, so the engine tombstones the old slot and moves the record.",
+    "needsVariableFields": "Fixed-width fields pad every record to the same length, so no remainder is ever left. Switch the field encoding to delimiter, length or keyword to see a split."
   },
   "stage": {
+    "splitExternal": "Hole split: {{from}}B → {{record}}B record + {{remainder}}B hole. The slit carries its own *next|size| tombstone ({{min}}B) and joins the AVAIL chain.",
+    "splitInternal": "Hole reused whole: {{from}}B → {{record}}B record + {{remainder}}B pad. The slit stays inside the slot as internal fragmentation.",
+    "splitForced": "Forced pad: a {{remainder}}B slit is narrower than the {{min}}B tombstone it would need, so it can never become its own hole.",
+    "hops": "{{hops}}-hop lookup",
+    "rewriteFlash": "label refs rewritten: {{edits}}",
+    "noEdits": "0 edits here",
     "ariaLabel": "Linked file structures visualization",
     "idleMessage": "Select any row in the Data File or Indexes to trace its links, or run Insert, Update, Delete, or Search to step through all structures together.",
     "ramIdle": "Idle",
@@ -83,7 +196,17 @@
     "synced": "SYNCED",
     "dirty": "DIRTY",
     "availChain": "AVAIL chain",
-    "availEmpty": "empty (-1)"
+    "availEmpty": "empty (-1)",
+    "guide": {
+      "summary": "How to read this canvas",
+      "avail": "The AVAIL header points at the first * free slot; the dashed coral arrows walk the chain of holes (next, next, … -1).",
+      "sync": "The RAM buffer shows the record packed in memory. Sync reads DIRTY between the byte write and the index update, and SYNCED once both agree.",
+      "dataFile": "Data File rows are entry-sequenced slots: offset, size (the violet +n is internal padding), and *next|size| tombstones for deleted records.",
+      "tape": "Byte tape cells: accent | delimiter, cobalt 2-digit length prefix, violet pk=/comp=/title= keyword, · or - padding, coral * tombstone, sage outline = the byte being read or written now.",
+      "primary": "The Primary Index is sorted by PK, so a lookup is a binary search that ends in a single seek; lo / mid / hi chips mark the active probe window.",
+      "secondary": "Every BEETHOVEN record shares one Secondary row whose Head points into the Label ID List; the Next column continues the chain. Flat explodes the same links into rows.",
+      "arrows": "Solid arrows are index pointers (accent = Primary to Data File, cobalt = Secondary to Label List, sage = active read path); dashed coral is the AVAIL chain."
+    }
   },
   "tables": {
     "dataFileTitle": "Data File (Entry-Sequenced + Inline * AVAIL)",
@@ -104,6 +227,10 @@
     "secondaryViewLabel": "Secondary index layout",
     "viewLinked": "Linked",
     "viewFlat": "Flat",
+    "hints": {
+      "linked": "One Secondary row per composer, pointing at the head of its Label ID chain.",
+      "flat": "The same list exploded into Composer + Ref rows, so duplicate keys are visible without following pointers."
+    },
     "colHeadPtr": "Head",
     "colRef": "Ref",
     "staleTag": "stale",

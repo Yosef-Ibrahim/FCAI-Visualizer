@@ -4,6 +4,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Xarrow, { Xwrapper, useXarrow } from 'react-xarrows';
 import { Badge } from '@/components/ui/badge';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/components/ui/accordion';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Table,
@@ -29,10 +35,12 @@ import {
   odometerTransition,
   rowTransition,
 } from '../utils/fileMotion';
+import { detectLabelRewrites, detectSplit } from '../utils/stepDiff';
 import {
   FMX_AVAIL_PILL_CLASS,
   FMX_AVAIL_PILL_KEY_CLASS,
   FMX_AVAIL_PILL_VAL_CLASS,
+  FMX_AVAIL_SPLIT_RING_CLASS,
   FMX_BCELL_CH_CLASS,
   FMX_BCELL_CH_SPACE_CLASS,
   FMX_BCELL_OFF_CLASS,
@@ -42,6 +50,7 @@ import {
   FMX_CANVAS_INNER_CLASS,
   FMX_CANVAS_SCROLL_CLASS,
   FMX_CANVAS_WRAP_CLASS,
+  FMX_CARD_BADGE_ROW_CLASS,
   FMX_CARD_BODY_CLASS,
   FMX_CARD_CLASS,
   FMX_CARD_HEAD_CLASS,
@@ -53,6 +62,18 @@ import {
   FMX_CHIP_CORAL_CLASS,
   FMX_CHIP_RAM_CLASS,
   FMX_CHIP_SAGE_CLASS,
+  FMX_EDIT_CHIP_CLASS,
+  FMX_GUIDE_CLASS,
+  FMX_GUIDE_CONTENT_CLASS,
+  FMX_GUIDE_ITEM_CLASS,
+  FMX_GUIDE_TABLE_CELL_CLASS,
+  FMX_GUIDE_TABLE_CLASS,
+  FMX_GUIDE_TABLE_HEAD_CLASS,
+  FMX_GUIDE_TABLE_ROW_CLASS,
+  FMX_GUIDE_TABLE_SWATCH_CLASS,
+  FMX_GUIDE_TRIGGER_CLASS,
+  FMX_HINT_INLINE_CLASS,
+  FMX_HOP_BADGE_CLASS,
   FMX_LEGEND_CLASS,
   FMX_LEGEND_ITEM_CLASS,
   FMX_LEGEND_LINE_CLASS,
@@ -62,8 +83,14 @@ import {
   FMX_LIVE_BADGE_CLASS,
   FMX_LIVE_DOT_CLASS,
   FMX_RECLAIMABLE_CLASS,
+  FMX_REWRITE_TAG_CLASS,
   FMX_RIGHT_STACK_CLASS,
   FMX_ROW_BTN_CLASS,
+  FMX_SPLIT_BAR_CLASS,
+  FMX_SPLIT_CALLOUT_CLASS,
+  FMX_SPLIT_SEG_HOLE_CLASS,
+  FMX_SPLIT_SEG_PAD_CLASS,
+  FMX_SPLIT_SEG_RECORD_CLASS,
   FMX_STALE_TAG_CLASS,
   FMX_STAGE_CLASS,
   FMX_STATUS_GROUP_CLASS,
@@ -91,6 +118,15 @@ const TONE_COLOR = Object.freeze({
 });
 
 const AVAIL_DASH = Object.freeze({ strokeLen: 5, nonStrokeLen: 3 });
+
+/** Swatches for the canvas guide; the characters match the real tape glyphs. */
+const GUIDE_BYTE_SWATCHES = Object.freeze([
+  { kind: 'delim', ch: '|' },
+  { kind: 'prefix', ch: '07' },
+  { kind: 'key', ch: 'k=' },
+  { kind: 'pad', ch: '·' },
+  { kind: 'star', ch: '*' },
+]);
 
 /**
  * @typedef {{
@@ -125,6 +161,8 @@ interface UnifiedArrow {
   lane?: number;
   fromOffset?: number;
   toOffset?: number;
+  /** Draw the connector once on mount, even for kinds that normally appear still. */
+  pulse?: boolean;
   [key: string]: unknown;
 }
 function assignAvailLanes(availArrows: UnifiedArrow[], slots: Array<Required<import('../engine/encoding').FileSlot>>): { arrows: UnifiedArrow[]; laneCount: number } {
@@ -397,7 +435,7 @@ function UnifiedXarrowsLayer({
             strokeWidth={geom.strokeWidth}
             headSize={geom.headSize}
             dashness={arrow.dashed ? AVAIL_DASH : false}
-            animateDrawing={!reduceMotion && geom.animateDrawing ? 0.26 : false}
+            animateDrawing={!reduceMotion && (geom.animateDrawing || arrow.pulse) ? 0.26 : false}
             zIndex={7}
             divContainerStyle={{ pointerEvents: 'none' }}
             SVGcanvasStyle={{ pointerEvents: 'none' }}
@@ -522,6 +560,8 @@ function toUnifiedArrow(item: import('../engine/unifiedFileEngine').StepArrow, g
 export interface UnifiedFileStageProps {
   snapshot: import('../engine/presets').FileSystemState | import('../engine/unifiedFileEngine').FileStep;
   step: import('../engine/unifiedFileEngine').FileStep | null;
+  /** The snapshot the previous step left behind, used to diff what just changed. */
+  prevSnapshot?: import('../engine/presets').FileSystemState | import('../engine/unifiedFileEngine').FileStep | null;
   fieldMode: string;
   binding: string;
   secondaryView: string;
@@ -535,6 +575,7 @@ export interface UnifiedFileStageProps {
 export default function UnifiedFileStage({
   snapshot,
   step,
+  prevSnapshot = null,
   fieldMode,
   binding,
   secondaryView,
@@ -566,6 +607,16 @@ export default function UnifiedFileStage({
   const hlSecKeys = useMemo(() => new Set(step?.hlSecKeys ?? []), [step]);
   const hlLabelIdxs = useMemo(() => new Set(step?.hlLabelIdxs ?? []), [step]);
   const staleLabelIdxs = useMemo(() => new Set(step?.staleLabelIdxs ?? []), [step]);
+
+  // What the last operation actually did, read off the two snapshots instead of
+  // being written into the step contract.
+  const split = useMemo(() => detectSplit(prevSnapshot, snapshot), [prevSnapshot, snapshot]);
+  const rewrites = useMemo(() => detectLabelRewrites(prevSnapshot, snapshot), [prevSnapshot, snapshot]);
+  const rewriteByIdx = useMemo(() => new Map(rewrites.map((item) => [item.idx, item])), [rewrites]);
+  const splitSlotIdx = split
+    ? snapshot.slots.findIndex((slot) => !slot.deleted && slot.offset === split.offset)
+    : -1;
+  const isRelocation = Boolean(step && step.op === 'update' && String(step.msgKey ?? '').includes('updateRelocated'));
   const ioOrderMap = useMemo(() => {
     const map = new Map();
     (step?.ioOffsets ?? []).forEach((offset, rank) => {
@@ -598,6 +649,7 @@ export default function UnifiedFileStage({
   );
 
   // Build ALL arrows (AVAIL chain with non-overlapping lanes + Primary/Secondary/Label ID links)
+  const availPulse = split?.policy === 'external';
   const { unifiedArrows, availLaneCount } = useMemo(() => {
     /** @type {UnifiedArrowSpec[]} */
     const rawAvail = [];
@@ -610,12 +662,16 @@ export default function UnifiedFileStage({
     const seen = new Set();
     if (cur !== -1 && deletedOffsets.has(cur)) {
       rawAvail.push({
-        key: `avail-hdr-${cur}`,
+        // The split identity is part of the key, so a fresh header slot re-draws
+        // the arrow instead of silently sliding the old one. Only an external
+        // remainder joins the AVAIL chain, so only that policy pulses.
+        key: `avail-hdr-${cur}${availPulse ? `-split-${split.offset}-${split.remainderBytes}` : ''}`,
         start: 'fmx-x-avail-header',
         end: `fmx-x-av-${cur}`,
         kind: 'avail-header',
         tone: 'coral',
         dashed: false,
+        pulse: availPulse,
         toOffset: cur,
       });
     }
@@ -677,12 +733,33 @@ export default function UnifiedFileStage({
               tone: 'cobalt',
             });
           }
+
+          // The rest of the read path: a late-bound label node reaches the slot
+          // through the Primary Index, an early-bound one points at the bytes.
+          const labelNode = snapshot.labelList.find((node) => node.pk === selected.pk);
+          if (labelNode && guards.validLabelIdxs.has(labelNode.idx)) {
+            out.push(binding === 'late'
+              ? {
+                key: `idle-lbl-pi-${labelNode.idx}-${selected.pk}`,
+                start: `fmx-x-lbl-${labelNode.idx}`,
+                end: `fmx-x-pi-${selected.pk}`,
+                kind: 'lbl-pi',
+                tone: 'sage',
+              }
+              : {
+                key: `idle-lbl-df-${labelNode.idx}-${selected.offset}`,
+                start: `fmx-x-lbl-${labelNode.idx}`,
+                end: `fmx-x-df-${selected.offset}`,
+                kind: 'lbl-df',
+                tone: 'sage',
+              });
+          }
         }
       }
     }
 
     return { unifiedArrows: out, availLaneCount: laneCount };
-  }, [snapshot, step, livePkSet, secondaryView, selectedRowIdx]);
+  }, [snapshot, step, livePkSet, secondaryView, selectedRowIdx, binding, split, availPulse]);
 
   const xarrowSyncToken = useMemo(
     () => `${snapshot.slots.length}-${snapshot.availHeader}-${snapshot.tape.length}-${secondaryView}-${selectedRowIdx}-${step?.tagKey ?? 'idle'}`,
@@ -692,6 +769,20 @@ export default function UnifiedFileStage({
   const narration = step ? stepText(step) : t('stage.idleMessage');
   const tagLabel = step?.tagKey ? t(step.tagKey.replace(/^fileManagement:/, '')) : t('tags.ready');
   const ramBufferText = step?.ramBuffer || t('stage.ramIdle');
+  const splitText = split
+    ? t(
+      split.policy === 'external'
+        ? 'stage.splitExternal'
+        : split.forced ? 'stage.splitForced' : 'stage.splitInternal',
+      {
+        from: split.fromBytes,
+        record: split.recordBytes,
+        remainder: split.remainderBytes,
+        min: formatTombstone(snapshot.availHeader, Math.max(split.remainderBytes, 1)).length,
+      },
+    )
+    : '';
+  const hopCount = binding === 'late' ? 2 : 1;
 
   return (
     <section className={FMX_STAGE_CLASS} aria-label={t('stage.ariaLabel')}>
@@ -700,7 +791,108 @@ export default function UnifiedFileStage({
         <Badge variant="secondary">
           {tagLabel}
         </Badge>
+        <AnimatePresence initial={false}>
+          {split && (
+            <motion.div
+              key={`split-${split.offset}-${split.remainderBytes}-${split.policy}`}
+              initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.22, ease: 'easeOut' }}
+            >
+              <Badge variant="outline" className={FMX_SPLIT_CALLOUT_CLASS}>
+                {splitText}
+              </Badge>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
+
+      <Accordion type="single" collapsible className={FMX_GUIDE_CLASS}>
+        <AccordionItem value="canvas" className={FMX_GUIDE_ITEM_CLASS}>
+          <AccordionTrigger className={FMX_GUIDE_TRIGGER_CLASS}>
+            {t('stage.guide.summary')}
+          </AccordionTrigger>
+          <AccordionContent className={FMX_GUIDE_CONTENT_CLASS}>
+            <Table className={FMX_GUIDE_TABLE_CLASS}>
+              <TableHeader>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableHead className={FMX_GUIDE_TABLE_HEAD_CLASS}>{t('guide.colMark')}</TableHead>
+                  <TableHead className={FMX_GUIDE_TABLE_HEAD_CLASS}>{t('guide.colMeaning')}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.coral}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.avail')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.accent}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.sync')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.cobalt}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.dataFile')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span className="flex items-center gap-1" dir="ltr" aria-hidden="true">
+                      {GUIDE_BYTE_SWATCHES.map(({ kind, ch }) => (
+                        <span key={kind} className={fmxBcellClass({ kind })}>
+                          <span className={FMX_BCELL_CH_CLASS}>{ch}</span>
+                        </span>
+                      ))}
+                    </span>
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.tape')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.accent}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.primary')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.sage}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.secondary')}</TableCell>
+                </TableRow>
+                <TableRow className={FMX_GUIDE_TABLE_ROW_CLASS}>
+                  <TableCell className={FMX_GUIDE_TABLE_SWATCH_CLASS}>
+                    <span
+                      className={`${FMX_LEGEND_LINE_CLASS} ${FMX_LEGEND_TONES.cobalt}`}
+                      aria-hidden="true"
+                    />
+                  </TableCell>
+                  <TableCell className={FMX_GUIDE_TABLE_CELL_CLASS}>{t('stage.guide.arrows')}</TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       <div className={FMX_CANVAS_WRAP_CLASS}>
         <div className={FMX_CANVAS_SCROLL_CLASS} ref={scrollRootRef}>
@@ -763,7 +955,10 @@ export default function UnifiedFileStage({
                   </Badge>
                 </div>
 
-                <Badge variant="outline" className={FMX_CHIP_COBALT_CLASS}>
+                <Badge
+                  variant="outline"
+                  className={`${FMX_CHIP_COBALT_CLASS} ${availPulse ? FMX_AVAIL_SPLIT_RING_CLASS : ''}`}
+                >
                   <span>{t('stage.availChain')}</span>
                   <strong className="ltr-keep">
                     {availChain.length
@@ -849,6 +1044,24 @@ export default function UnifiedFileStage({
                                     {slot.internalWaste > 0 && (
                                       <span className={FMX_WASTE_TAG_CLASS} title={t('metrics.internalFrag')}>
                                         +{slot.internalWaste}
+                                      </span>
+                                    )}
+                                    {split && idx === splitSlotIdx && (
+                                      <span className={FMX_SPLIT_BAR_CLASS} dir="ltr" aria-hidden="true">
+                                        <motion.span
+                                          className={FMX_SPLIT_SEG_RECORD_CLASS}
+                                          initial={false}
+                                          animate={{ width: `${(split.recordBytes / Math.max(split.fromBytes, 1)) * 100}%` }}
+                                          transition={rowSpring}
+                                        />
+                                        <motion.span
+                                          className={split.policy === 'external'
+                                            ? FMX_SPLIT_SEG_HOLE_CLASS
+                                            : FMX_SPLIT_SEG_PAD_CLASS}
+                                          initial={false}
+                                          animate={{ width: `${(split.remainderBytes / Math.max(split.fromBytes, 1)) * 100}%` }}
+                                          transition={rowSpring}
+                                        />
                                       </span>
                                     )}
                                   </TableCell>
@@ -1015,23 +1228,28 @@ export default function UnifiedFileStage({
                     <CardHeader className={FMX_CARD_HEAD_CLASS}>
                       <CardTitle className={FMX_CARD_TITLE_CLASS}>{t('tables.secondaryTitle')}</CardTitle>
                       <CardAction>
-                        <ToggleGroup
-                          type="single"
-                          value={secondaryView}
-                          onValueChange={(value) => {
-                            if (value === 'linked' || value === 'flat') onSecondaryViewChange(value);
-                          }}
-                          variant="outline"
-                          size="sm"
-                          aria-label={t('tables.secondaryViewLabel')}
-                        >
-                          <ToggleGroupItem value="linked" className={FMX_TOGGLE_ITEM_CLASS}>
-                            {t('tables.viewLinked')}
-                          </ToggleGroupItem>
-                          <ToggleGroupItem value="flat" className={FMX_TOGGLE_ITEM_CLASS}>
-                            {t('tables.viewFlat')}
-                          </ToggleGroupItem>
-                        </ToggleGroup>
+                        <div className="flex flex-col items-end gap-1">
+                          <ToggleGroup
+                            type="single"
+                            value={secondaryView}
+                            onValueChange={(value) => {
+                              if (value === 'linked' || value === 'flat') onSecondaryViewChange(value);
+                            }}
+                            variant="outline"
+                            size="sm"
+                            aria-label={t('tables.secondaryViewLabel')}
+                          >
+                            <ToggleGroupItem value="linked" className={FMX_TOGGLE_ITEM_CLASS}>
+                              {t('tables.viewLinked')}
+                            </ToggleGroupItem>
+                            <ToggleGroupItem value="flat" className={FMX_TOGGLE_ITEM_CLASS}>
+                              {t('tables.viewFlat')}
+                            </ToggleGroupItem>
+                          </ToggleGroup>
+                          <span className={`${FMX_HINT_INLINE_CLASS} max-w-[190px]`}>
+                            {t(`tables.hints.${secondaryView}`)}
+                          </span>
+                        </div>
                       </CardAction>
                     </CardHeader>
                     <CardContent className={FMX_CARD_BODY_CLASS}>
@@ -1121,6 +1339,23 @@ export default function UnifiedFileStage({
                             {binding === 'late' ? t('tables.labelMetaLate') : t('tables.labelMetaEarly')}
                           </span>
                         </CardAction>
+                        {/* Own row, so the lookup counter never squeezes the title. */}
+                        <div className={FMX_CARD_BADGE_ROW_CLASS}>
+                          <Badge variant="outline" className={FMX_HOP_BADGE_CLASS}>
+                            {t('stage.hops', { hops: hopCount })}
+                          </Badge>
+                          {isRelocation && (binding === 'late'
+                            ? (
+                              <Badge variant="outline" className={FMX_EDIT_CHIP_CLASS}>
+                                {t('stage.noEdits')}
+                              </Badge>
+                            )
+                            : rewrites.length > 0 && (
+                              <Badge variant="outline" className={FMX_SPLIT_CALLOUT_CLASS}>
+                                {t('stage.rewriteFlash', { edits: rewrites.length })}
+                              </Badge>
+                            ))}
+                        </div>
                       </CardHeader>
                       <CardContent className={FMX_CARD_BODY_CLASS}>
                         <Table className={FMX_TABLE_CLASS}>
@@ -1136,6 +1371,7 @@ export default function UnifiedFileStage({
                               const isStale = (binding === 'late' && !livePkSet.has(node.pk))
                                 || staleLabelIdxs.has(node.idx);
                               const isHl = hlLabelIdxs.has(node.idx);
+                              const rewrite = rewriteByIdx.get(node.idx);
                               return (
                                 <motion.tr
                                   key={node.idx}
@@ -1145,7 +1381,7 @@ export default function UnifiedFileStage({
                                   data-slot="table-row"
                                   className={fmxRowClass({
                                     deleted: isStale,
-                                    matched: isHl && !isStale,
+                                    matched: (isHl || Boolean(rewrite)) && !isStale,
                                   })}
                                 >
                                   <TableCell className="font-mono ltr-keep">{node.idx}</TableCell>
@@ -1155,7 +1391,20 @@ export default function UnifiedFileStage({
                                       className={FMX_ROW_BTN_CLASS}
                                       onClick={() => onSelectByPk(node.pk)}
                                     >
-                                      <strong>{node.ref}</strong>
+                                      <motion.strong
+                                        key={`${node.idx}-${node.ref}`}
+                                        className="inline-block"
+                                        initial={reduceMotion ? false : ODOMETER_ENTER}
+                                        animate={ODOMETER_SETTLE}
+                                        transition={flipSpring}
+                                      >
+                                        {node.ref}
+                                      </motion.strong>
+                                      {rewrite && (
+                                        <span className={FMX_REWRITE_TAG_CLASS}>
+                                          {rewrite.fromRef} →
+                                        </span>
+                                      )}
                                       {isStale && (
                                         <span className={FMX_STALE_TAG_CLASS}>{t('tables.staleTag')}</span>
                                       )}

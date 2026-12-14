@@ -85,6 +85,12 @@
   --shadow-soft: var(--shadow-sm);
   --shadow-panel: var(--shadow);
 
+  /* Disclosure motion for the shadcn accordion; the keyframes ship with
+   * `shadcn/tailwind.css`, so markup only needs the `animate-accordion-*`
+   * utility. `motion-reduce:animate-none` turns both off. */
+  --animate-accordion-down: accordion-down 180ms ease-out;
+  --animate-accordion-up: accordion-up 160ms ease-out;
+
   --radius-sm: var(--app-radius-sm);
   --radius-md: var(--app-radius-md);
   --radius-lg: var(--app-radius-lg);

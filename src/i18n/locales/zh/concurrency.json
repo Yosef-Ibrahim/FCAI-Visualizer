@@ -1,0 +1,104 @@
+{
+  "page": {
+    "eyebrow": "数据库系统",
+    "title": "并发控制演练场",
+    "subtitle": "编写由读、写、提交和回滚组成的调度，选择协议，然后逐步执行。每一步都会显示获得的锁、被阻塞的事务以及判定依据。"
+  },
+  "control": {
+    "schedule": "调度",
+    "scheduleHint": "用 ';' 或 ',' 分隔操作。读和写是 r1(x) 与 w1(x)，提交和回滚是 c1 与 a1，显式锁是 S1(x)、X1(x) 和 U1(x)。",
+    "parseError": "无法解析该调度：",
+    "atPosition": "位置 {{position}}。",
+    "preset": "预设",
+    "custom": "自定义调度",
+    "protocol": "协议",
+    "timestamps": "事务时间戳",
+    "tsFor": "事务 {{tx}} 的时间戳",
+    "run": "运行",
+    "prev": "上一步",
+    "play": "播放",
+    "pause": "暂停",
+    "next": "下一步",
+    "step": "第 {{index}} 步，共 {{total}} 步",
+    "stepSlider": "播放位置"
+  },
+  "lane": {
+    "heading": "时间线",
+    "hint": "将指针移到某个操作上，会高亮它正在等待的事务。",
+    "timestamp": "TS {{value}}",
+    "released": "稍后释放"
+  },
+  "phase": {
+    "active": "活动中",
+    "growing": "增长阶段",
+    "shrinking": "收缩阶段",
+    "committed": "已提交",
+    "aborted": "已回滚"
+  },
+  "verdict": {
+    "granted": "已授予",
+    "waiting": "等待中",
+    "delayed": "已延迟",
+    "aborted": "已回滚",
+    "ignored": "已忽略"
+  },
+  "narration": {
+    "heading": "步骤说明",
+    "step": "第 {{index}} 步，共 {{total}} 步",
+    "deadlock": "等待环 {{cycle}} —— 回滚 T{{victim}}。",
+    "released": "本步释放：{{ops}}"
+  },
+  "panels": {
+    "locks": "锁表",
+    "locksEmpty": "尚未持有任何锁。",
+    "holders": "持有者",
+    "free": "空闲",
+    "exclusive": "排他锁",
+    "shared": "共享锁",
+    "queueEmpty": "—",
+    "queueEntry": "T{{tx}}",
+    "timestamps": "时间戳表",
+    "timestampsHint": "readTS / writeTS",
+    "timestampsEmpty": "该协议不使用时间戳。",
+    "item": "数据项",
+    "readTs": "readTS",
+    "writeTs": "writeTS"
+  },
+  "badges": {
+    "heading": "调度性质",
+    "holds": "该性质对整个调度成立。",
+    "empty": "运行一个调度后即可分类。",
+    "blocked": "调度结束时仍在等待：{{txs}}。",
+    "serializable": "可串行化",
+    "recoverable": "可恢复",
+    "cascadeless": "无级联",
+    "strict": "严格",
+    "deadlock": "死锁"
+  },
+  "graphs": {
+    "waitFor": "等待图",
+    "waitForHint": "当前步骤谁在等谁。红色的动态边构成环，说明出现了可被检测器化解的死锁。",
+    "precedence": "优先图",
+    "precedenceHint": "已提交事务之间的冲突。边上标注导致冲突的数据项，环表示调度不可串行化。",
+    "empty": "当前步骤没有边。",
+    "loading": "正在加载图表…"
+  },
+  "compare": {
+    "heading": "协议对比",
+    "hint": "第二次运行共享同一调度、时间戳和播放位置，只有策略不同。",
+    "against": "对比协议",
+    "off": "不对比",
+    "empty": "选择第二个协议即可并排查看两次运行。",
+    "slider": "对比播放位置",
+    "current": "当前",
+    "alternative": "备选"
+  },
+  "tabs": {
+    "timeline": "时间线",
+    "locks": "锁",
+    "timestamps": "时间戳"
+  },
+  "empty": {
+    "body": "还没有可显示的步骤。请修正上面的调度。"
+  }
+}

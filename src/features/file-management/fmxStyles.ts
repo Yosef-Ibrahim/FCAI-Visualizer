@@ -44,9 +44,7 @@ export const FMX_DESCRIPTION_CLASS =
   'mx-0 mt-[5px] mb-0 max-w-[68ch] text-[12.5px] leading-[1.55] text-text-subtle';
 
 export const FMX_HEADER_CONTROLS_CLASS =
-  'flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-3';
-
-export const FMX_CONTROL_GROUP_CLASS = 'flex flex-wrap items-center gap-1.5';
+  'flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-border pt-3';
 
 export const FMX_META_LABEL_CLASS = 'text-[11px] font-semibold text-text-muted';
 
@@ -351,3 +349,202 @@ export const FMX_CODE_DRAWER_CLASS = [
 export const FMX_CODE_DRAWER_BOTTOM_CLASS = 'max-h-[72vh]';
 
 export const FMX_CODE_DRAWER_BODY_CLASS = 'min-w-0 px-4 pt-0 pb-4';
+
+/* ── Inline help & guides ───────────────────────────────────────────────── */
+
+/** Label + control + hint column used by every header control group. */
+export const FMX_CONTROL_BLOCK_CLASS = 'flex min-w-0 flex-col gap-1';
+
+export const FMX_HINT_CLASS =
+  'm-0 max-w-[62ch] text-[10.5px] leading-[1.45] text-text-subtle';
+
+/** Long-form hint that sits inside a card action, so it stays narrow. */
+export const FMX_HINT_INLINE_CLASS = 'text-[10px] leading-[1.35] text-text-subtle text-end';
+
+/** The guide is a shadcn `Accordion`: one bordered card, one trigger row. */
+export const FMX_GUIDE_CLASS =
+  'gap-0 rounded-[12px] border border-border bg-surface-2 px-3';
+
+export const FMX_GUIDE_ITEM_CLASS = 'border-0';
+
+export const FMX_GUIDE_TRIGGER_CLASS = [
+  'px-0 py-2.5 text-[11.5px] font-[750] text-foreground hover:no-underline',
+  'focus-visible:[outline:2px_solid_var(--accent)] focus-visible:[outline-offset:2px]',
+  'focus-visible:ring-0',
+].join(' ');
+
+export const FMX_GUIDE_CONTENT_CLASS = 'pt-0 pb-2.5';
+
+export const FMX_GUIDE_BODY_CLASS = 'flex flex-col gap-2.5';
+
+/** One titled block inside the guide body. */
+export const FMX_GUIDE_SECTION_CLASS = 'flex flex-col gap-1.5';
+
+export const FMX_GUIDE_SECTION_TITLE_CLASS =
+  'm-0 text-[11px] font-bold uppercase tracking-[0.1em] text-accent';
+
+export const FMX_GUIDE_STEPS_CLASS = 'm-0 flex list-decimal flex-col gap-1.5 ps-5';
+
+export const FMX_GUIDE_TERM_CLASS = 'text-[11.5px] font-semibold text-foreground';
+
+/** Body line of a guide list item (quick-start steps). */
+export const FMX_GUIDE_TEXT_CLASS = 'm-0 text-[11.5px] leading-[1.5] text-text-subtle';
+
+export const FMX_GUIDE_EXAMPLE_CLASS = `${MONO} block text-[10.5px] text-text-muted break-all`;
+
+/* Guide tables stay compact and never react to hover: they are reference
+ * material, not a record list. */
+export const FMX_GUIDE_TABLE_CLASS = 'text-[11.5px]';
+
+export const FMX_GUIDE_TABLE_ROW_CLASS = 'hover:bg-transparent';
+
+export const FMX_GUIDE_TABLE_HEAD_CLASS = [
+  'h-auto whitespace-normal py-1 text-[10px] font-bold uppercase',
+  'tracking-[0.08em] text-text-muted',
+].join(' ');
+
+export const FMX_GUIDE_TABLE_CELL_CLASS = 'whitespace-normal align-top px-2 py-1.5';
+
+export const FMX_GUIDE_TABLE_SWATCH_CLASS = 'w-px whitespace-nowrap align-middle px-2 py-1.5';
+
+/* ── Guide explainers ───────────────────────────────────────────────────────
+ * The two visual explainers reuse the guide card: one frame, a preview row of
+ * tabs, a byte strip and one React Flow canvas. Everything below stays a
+ * literal utility string so the stylesheet keeps holding only tokens.
+ */
+
+export const FMX_VIZ_FRAME_CLASS = [
+  'flex min-w-0 flex-col gap-2 rounded-[10px] border border-border bg-surface p-2',
+].join(' ');
+
+export const FMX_VIZ_HEAD_CLASS = 'flex flex-wrap items-center justify-between gap-1.5';
+
+export const FMX_VIZ_BADGE_CLASS = 'h-5 gap-1 rounded-full px-2 text-[9.5px] font-semibold';
+
+export const FMX_VIZ_PANE_CLASS = 'flex flex-col gap-2 outline-none';
+
+export const FMX_VIZ_TABS_CLASS = 'gap-0';
+
+export const FMX_VIZ_TAB_CLASS = [
+  'h-6 rounded-[6px] px-2 text-[10.5px] font-semibold text-text-muted',
+  'data-active:bg-surface-2 data-active:text-foreground',
+].join(' ');
+
+export const FMX_VIZ_STRIP_CLASS = 'flex flex-col gap-1';
+
+export const FMX_VIZ_STRIP_ROW_CLASS = 'flex min-w-0 flex-wrap items-center gap-1.5';
+
+export const FMX_VIZ_STRIP_LABEL_CLASS = [
+  'w-12 shrink-0 text-[9.5px] font-bold uppercase tracking-[0.08em] text-text-muted',
+].join(' ');
+
+export const FMX_VIZ_CELL_CLASS = 'flex flex-col items-center gap-px px-1.5 py-0.5 text-[9.5px]';
+
+export const FMX_VIZ_CELL_SIZE_CLASS = 'font-bold text-text-subtle';
+
+export const FMX_VIZ_FLOW_SHELL_CLASS = [
+  'min-w-0 overflow-hidden rounded-[8px] border border-border bg-surface-2/40',
+].join(' ');
+
+export const FMX_VIZ_NODE_CLASS = [
+  'flex min-w-[104px] flex-col gap-px rounded-[7px] border px-2 py-1',
+  'bg-surface text-start shadow-none',
+].join(' ');
+
+export const FMX_VIZ_NODE_LABEL_CLASS = 'text-[9px] font-bold uppercase tracking-[0.06em]';
+
+export const FMX_VIZ_NODE_CODE_CLASS = `${MONO} text-[10.5px] font-semibold`;
+
+export const FMX_VIZ_NOTE_CLASS = 'm-0 text-[10.5px] leading-[1.45] text-text-subtle';
+
+export const FMX_VIZ_SKELETON_CLASS = 'h-[148px] w-full rounded-[10px] bg-surface-2';
+
+const VIZ_NODE_TONES: Record<string, string> = {
+  accent:
+    'border-[color-mix(in_srgb,var(--accent)_55%,var(--border))] bg-[color-mix(in_srgb,var(--accent)_12%,var(--surface))]',
+  plain: 'border-border bg-surface',
+  muted: 'border-border bg-surface-2',
+  danger:
+    'border-[color-mix(in_srgb,var(--destructive)_55%,var(--border))] bg-[color-mix(in_srgb,var(--destructive)_12%,var(--surface))]',
+};
+
+const VIZ_CODE_TONES: Record<string, string> = {
+  accent: 'text-accent',
+  plain: 'text-foreground',
+  muted: 'text-text-muted',
+  danger: 'text-destructive',
+};
+
+const VIZ_STROKES: Record<string, string> = {
+  accent: 'var(--color-accent)',
+  plain: 'var(--color-border)',
+  muted: 'var(--color-text-muted)',
+  danger: 'var(--color-destructive)',
+};
+
+/** Border + fill for one explainer node; a ghost box is also dashed. */
+export function fmxVizNodeTone(tone: string, ghost = false) {
+  const skin = VIZ_NODE_TONES[tone] ?? VIZ_NODE_TONES.plain;
+  return ghost ? `${skin} border-dashed` : skin;
+}
+
+export function fmxVizCodeTone(tone: string) {
+  return VIZ_CODE_TONES[tone] ?? VIZ_CODE_TONES.plain;
+}
+
+/** React Flow draws with inline styles, so edges take the CSS variable itself. */
+export function fmxVizStroke(tone: string) {
+  return VIZ_STROKES[tone] ?? VIZ_STROKES.muted;
+}
+
+/* ── Live concept visualizers ──────────────────────────────────────────────
+ * The rail buttons that script a demonstration, and the annotations the stage
+ * paints while that demonstration plays: a hole-split chip, a two-segment size
+ * bar on the split row, a hop counter and the label rewrite flash.
+ */
+
+export const FMX_DEMO_BLOCK_CLASS = [
+  'flex min-w-0 flex-col gap-1.5 rounded-[10px] border border-border bg-surface-2 p-2.5',
+].join(' ');
+
+export const FMX_DEMO_ACTION_CLASS = 'w-full justify-start gap-1.5';
+
+export const FMX_DEMO_HINT_CLASS = 'm-0 text-[10px] leading-[1.35] text-text-subtle';
+
+export const FMX_SPLIT_CALLOUT_CLASS = [
+  'h-auto gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-semibold whitespace-normal',
+  'border-[var(--fmx-violet)] bg-[var(--fmx-violet-soft)] text-[var(--fmx-violet)]',
+].join(' ');
+
+export const FMX_SPLIT_BAR_CLASS = [
+  'mt-1 flex h-[5px] w-full min-w-[46px] overflow-hidden rounded-[3px] bg-surface-2',
+].join(' ');
+
+export const FMX_SPLIT_SEG_RECORD_CLASS =
+  'block h-full bg-[color-mix(in_srgb,var(--fmx-sage)_70%,var(--surface))]';
+
+export const FMX_SPLIT_SEG_HOLE_CLASS = 'block h-full bg-[var(--fmx-coral)]';
+
+export const FMX_SPLIT_SEG_PAD_CLASS = 'block h-full bg-[var(--fmx-violet)]';
+
+/** Rings the AVAIL chain summary while an external split just added a hole. */
+export const FMX_AVAIL_SPLIT_RING_CLASS =
+  '[box-shadow:0_0_0_2px_color-mix(in_srgb,var(--fmx-coral)_55%,transparent)]';
+
+/** Full-width badge row under a card title, so long chips cannot squeeze it. */
+export const FMX_CARD_BADGE_ROW_CLASS = 'col-span-2 flex flex-wrap items-center gap-1.5';
+
+export const FMX_HOP_BADGE_CLASS = [
+  'h-5 gap-1 rounded-full px-1.5 text-[9.5px] font-bold',
+  'border-[var(--fmx-cobalt)] text-[var(--fmx-cobalt)]',
+].join(' ');
+
+export const FMX_REWRITE_TAG_CLASS = [
+  'ms-1 rounded-[4px] bg-[var(--fmx-coral-soft)] px-1 text-[9.5px] font-bold',
+  'text-[var(--fmx-coral)]',
+].join(' ');
+
+export const FMX_EDIT_CHIP_CLASS = [
+  'h-5 gap-1 rounded-full px-1.5 text-[9.5px] font-bold',
+  'border-[var(--fmx-sage)] text-[var(--fmx-sage)]',
+].join(' ');

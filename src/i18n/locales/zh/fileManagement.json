@@ -15,28 +15,113 @@
     "title": "统一文件存储与索引工作台",
     "subtitle": "在同一画布上同步观察字段编码、内联 * AVAIL LIST 空闲回收、主索引二分查找与链式辅助倒排索引的逐字节变化。"
   },
+  "guide": {
+    "summary": "如何使用这个工作台",
+    "quickStartTitle": "三个步骤",
+    "quickStart1": "先在上方选择字段编码。每次切换都会重新序列化整个文件，请观察字节带上槽位大小、偏移与填充的变化。",
+    "quickStart2": "使用左侧栏：记录页把新记录装入空闲的 * 洞（或追加到文件末尾），检索页执行主索引与辅助索引查询，每一步都会报告它执行的磁盘 I/O。",
+    "quickStart3": "拖动播放条逐步回放；顶部横幅会说明当前写入或读取了哪个字节，以及索引如何响应。",
+    "encodingTitle": "字段编码方式",
+    "colMethod": "方式",
+    "colWritten": "写入的字节",
+    "colCost": "取舍",
+    "colAction": "操作",
+    "colEffect": "作用",
+    "colMark": "标记",
+    "colMeaning": "含义",
+    "fitTitle": "AVAIL 适配策略",
+    "remainderTitle": "剩余字节处理",
+    "bindingTitle": "绑定方式",
+    "viz": {
+      "activeTag": "当前启用",
+      "before": "之前",
+      "after": "之后",
+      "remainder": {
+        "slot": "空闲槽",
+        "record": "记录",
+        "hole": "空洞",
+        "pad": "填充",
+        "headerNode": "AVAIL 头",
+        "nextEdge": "下一个",
+        "tombstoneNote": "这 {{slit}} 字节的余量以自身墓碑 {{tombstone}}（{{min}} 字节）开头，因此 AVAIL 头可以直接链到它。剩余字节仍被跟踪，而不是丢失。",
+        "internalNote": "这 {{slit}} 字节的余量留在已分配槽内作为填充：不写墓碑，AVAIL 链长度不变，这些字节计入内部碎片。",
+        "forcedNote": "硬性限制：余量小于它将承载的墓碑（{{slit}} 字节 对 {{tombstone}} 的 {{min}} 字节）时永远无法成为空洞，即使在外部策略下也会被填充。"
+      },
+      "binding": {
+        "labelList": "标签 ID 列表",
+        "secondary": "二级索引",
+        "slot": "数据槽",
+        "hop": "查找",
+        "rewrite": "重写",
+        "dangling": "过期副本",
+        "lateNote": "列表存的是 {{ref}}，所以记录移动后列表无需改动。一次读取需要 {{hops}} 次查找（标签→索引→槽）；移动记录只重写一行索引，已删除的记录会在 PK 校验失败时被发现。",
+        "earlyNote": "列表存的是 {{ref}}，因此一次读取只需 {{hops}} 步直达槽。把记录移到 @{{after}} 需要重写 {{rewrites}} 个标签节点；任何漏改的标签仍指向 @{{before}}，读到的是错误字节。"
+      },
+      "aria": {
+        "remainder": "示意图：拆分空闲槽后，余量要么作为独立空洞接入 AVAIL 链，要么留在槽内成为填充。",
+        "binding": "示意图：延迟绑定在标签 ID 列表中保存 PK，并通过二级索引解析偏移；提前绑定则直接在列表中保存偏移。"
+      }
+    },
+    "encoding": {
+      "delimiter": {
+        "example": "LON2312|PROKOFIEV|Romeo & Juliet|",
+        "note": "每个字段后跟一个 |。写入成本最低且从不截断值，但读取方必须逐字节扫描分隔符，而且记录会随文本变长。"
+      },
+      "length": {
+        "example": "07LON231209PROKOFIEV14Romeo & Juliet",
+        "note": "每个字段前加两位长度，因此可以一次跳过不需要的字段。无需分隔符，但超过 99 字节的值需要更宽的前缀。"
+      },
+      "fixed": {
+        "example": "LON2312·PROKOFIEV·Romeo & Juliet",
+        "note": "每个字段始终占用声明宽度（主键 8、作曲家 10、标题 14），字段地址可以纯算术求出。超过宽度的值会被截断，较短的值用 · 填充，从而浪费字节。"
+      },
+      "keyword": {
+        "example": "pk=LON2312|comp=PROKOFIEV|title=Romeo & Juliet|",
+        "note": "每个字段自带名称，因此可以任意顺序出现、跳过可选字段并扩展模式。它最自描述，也是每条记录最大的一种。"
+      }
+    }
+  },
   "formats": {
     "label": "字段编码",
     "delimiter": "分隔符 |",
     "length": "长度前缀",
     "fixed": "定长字段",
-    "keyword": "键=值"
+    "keyword": "键=值",
+    "hints": {
+      "delimiter": "为主键、作曲家、标题写入 value|：写入最便宜，但解析需要扫描分隔符。",
+      "length": "在每个值前写两位长度（07LON2312），因此无需扫描即可跳过字段。",
+      "fixed": "主键 8B、作曲家 10B、标题 14B：字段地址即时可得，但长值被截断、短值被填充。",
+      "keyword": "写入 pk=…|comp=…|title=…|：自描述且可重排，每条记录的字节数最大。"
+    }
   },
   "fit": {
     "label": "AVAIL 策略",
     "first-fit": "首次适应",
     "best-fit": "最佳适应",
-    "worst-fit": "最坏适应"
+    "worst-fit": "最坏适应",
+    "hints": {
+      "first-fit": "从头部沿 * AVAIL 链前进，遇到第一个足够大的洞就停止。",
+      "best-fit": "检查所有空闲洞并复用仍能容纳的最小洞，减少外部碎片。",
+      "worst-fit": "取最大的空闲洞，使剩余部分仍足够大以便以后复用。"
+    }
   },
   "remainder": {
     "label": "剩余空间",
     "external": "外部碎片 (*)",
-    "internal": "内部填充"
+    "internal": "内部填充",
+    "hints": {
+      "external": "回收槽位剩余的字节会成为独立的 *next|size| 洞，并重新链接到 AVAIL 链。",
+      "internal": "剩余字节，或小于 *next|size| 头部的零头，会留在槽位内作为 - 填充（内部碎片）。"
+    }
   },
   "binding": {
     "label": "绑定方式",
     "late": "延迟 (PK)",
-    "early": "早期 (@偏移)"
+    "early": "早期 (@偏移)",
+    "hints": {
+      "late": "标签 ID 链表保存主键，因此记录搬迁无需修改链表，但每个节点在读取前都要用主索引复核。",
+      "early": "标签 ID 链表保存 @偏移，可一步跳转，但每次搬迁或压缩都必须重写这些偏移。"
+    }
   },
   "metrics": {
     "ariaLabel": "文件存储指标",
@@ -48,6 +133,12 @@
   "controls": {
     "ariaLabel": "文件工作台控制面板",
     "resetPreset": "重置示例",
+    "hints": {
+      "insert": "按当前编码打包记录，用当前适配策略遍历 AVAIL 链，拆分或吸收剩余部分，然后更新两个索引。",
+      "update": "重写选中的记录：仍能容纳时就地更新，否则给旧槽位打上 * 标记并搬迁。删除按钮写入 * 标记。",
+      "searchPk": "每次探测将有序主索引折半，最后只对匹配偏移执行一次磁盘寻道。",
+      "searchSec": "读取作曲家的头指针，然后沿标签 ID 链前进；延迟绑定在读取数据文件前会复核每个主键。"
+    },
     "tabs": {
       "records": "记录操作",
       "search": "索引检索"
@@ -71,9 +162,31 @@
     "seqScan": "顺序扫描 (*)",
     "coalesce": "合并相邻 *",
     "compact": "文件压缩",
-    "rebuildSec": "重建辅索引"
+    "rebuildSec": "重建辅索引",
+    "guide": {
+      "summary": "各项维护操作的作用",
+      "seqScan": "逐块读取文件并跳过所有 * 洞，统计全表扫描所需的磁盘 I/O 次数。",
+      "coalesce": "在不移动任何活动记录的前提下，把物理相邻的 * 洞合并成一个更大的洞。",
+      "compact": "只用活动记录重写文件，删除所有洞与填充字节，并把 AVAIL 重置为 -1。",
+      "rebuildSec": "根据活动记录重建辅助索引与标签 ID 链表，并清除过期节点。"
+    }
+  },
+  "demo": {
+    "heading": "动手演示",
+    "hint": "每个按钮都会运行真实的引擎命令，并自动播放其步骤。",
+    "split": "拆分空洞",
+    "splitHint": "删除最大的记录，再把短得多的记录插入刚刚释放的空洞。",
+    "relocate": "迁移记录",
+    "relocateHint": "把最小的记录扩大到超出其槽位，引擎会给旧槽位写墓碑并迁移它。",
+    "needsVariableFields": "定宽字段会把每条记录填充到相同长度，因此不会留下余量。请把字段编码切换为分隔符、长度或关键字才能看到拆分。"
   },
   "stage": {
+    "splitExternal": "空洞拆分：{{from}}B → {{record}}B 记录 + {{remainder}}B 空洞。余量自带 *next|size| 墓碑（{{min}}B），加入 AVAIL 链。",
+    "splitInternal": "整洞复用：{{from}}B → {{record}}B 记录 + {{remainder}}B 填充。余量留在槽内成为内部碎片。",
+    "splitForced": "强制填充：{{remainder}}B 的余量比它所需的 {{min}}B 墓碑还窄，永远无法成为独立空洞。",
+    "hops": "到字节需 {{hops}} 跳",
+    "rewriteFlash": "改写了 {{edits}} 处引用",
+    "noEdits": "此处 0 次修改",
     "ariaLabel": "联动文件结构可视化",
     "idleMessage": "点击数据文件或索引中的任意行以追踪指针关联，或执行插入、更新、删除与查找，观察所有结构同步变化。",
     "ramIdle": "空闲",
@@ -83,7 +196,17 @@
     "synced": "已同步",
     "dirty": "未同步",
     "availChain": "AVAIL 链表",
-    "availEmpty": "空 (-1)"
+    "availEmpty": "空 (-1)",
+    "guide": {
+      "summary": "如何阅读这块画布",
+      "avail": "AVAIL 头指针指向第一个 * 空闲槽位；虚线珊瑚色箭头沿洞的链前进（下一个、下一个……直到 -1）。",
+      "sync": "RAM 缓冲显示已在内存中打包的记录。同步状态在字节写入与索引更新之间为 DIRTY，两者一致后为 SYNCED。",
+      "dataFile": "数据文件的行是按录入顺序的槽位：偏移、大小（紫色 +n 表示内部填充），以及已删除记录的 *next|size| 墓标。",
+      "tape": "字节带单元：强调色 | 分隔符、钴蓝两位长度前缀、紫色 pk=/comp=/title= 关键字、· 或 - 填充、珊瑚色 * 墓标、青绿色描边 = 当前正在读写的字节。",
+      "primary": "主索引按主键排序，因此查询是一次二分搜索并以单次寻道结束；lo / mid / hi 标签标出当前探测窗口。",
+      "secondary": "所有 BEETHOVEN 记录共用一个辅助索引行，其 Head 指向标签 ID 链表，Next 列延续这条链。切到扁平视图可把相同链接展开为行。",
+      "arrows": "实线箭头是索引指针（强调色 = 主索引到数据文件，钴蓝 = 辅助索引到标签链表，青绿 = 当前读取路径）；虚线珊瑚色是 AVAIL 链。"
+    }
   },
   "tables": {
     "dataFileTitle": "数据文件（按录入顺序 + 内联 * AVAIL 标记）",
@@ -104,6 +227,10 @@
     "secondaryViewLabel": "辅助索引视图",
     "viewLinked": "链式",
     "viewFlat": "扁平",
+    "hints": {
+      "linked": "每个作曲家一行辅助索引，指向其标签 ID 链的头部。",
+      "flat": "把同一链表展开为作曲家 + 引用行，无需跟随指针即可看到重复键。"
+    },
     "colHeadPtr": "头索引",
     "colRef": "引用",
     "staleTag": "失效",

@@ -32,6 +32,7 @@
     "graphs": "グラフアルゴリズム",
     "practice": "練習モード",
     "compare": "アルゴリズム比較",
+    "concurrency": "同時実行制御",
     "file-management": "ファイル管理と処理",
     "about": "プロジェクトとチーム"
   },
