@@ -17,6 +17,8 @@ import {
   Workflow,
   Zap,
 } from 'lucide-react';
+import { osProcessTopics } from '../features/os-processes/topics';
+import { computerOrganizationTopics } from '../features/computer-organization/topics';
 
 // Catalog content only. Route paths, nav labels and icons live in the route
 // tables (`src/app/routes.js`); `topicRoute()` joins the two by course/topic id.
@@ -197,10 +199,10 @@ export const operatingSystemsCourse = {
   heroArt: 'operating-systems',
   title: 'Operating Systems',
   eyebrow: 'Systems course',
-  description: 'Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing.',
+  description: 'Explore how an operating system schedules processes and how those processes communicate, share resources, and get stuck.',
   icon: Cpu,
   color: 'coral',
-  lessonCount: 1,
+  lessonCount: 1 + osProcessTopics.length,
   topics: [
     {
       id: 'cpu-scheduling',
@@ -209,6 +211,7 @@ export const operatingSystemsCourse = {
       icon: Cpu,
       tags: ['7 schedulers', 'Gantt & queues', 'Code tracing'],
     },
+    ...osProcessTopics.map((topic) => ({ ...topic, tags: [...topic.tags] })),
   ],
 };
 
@@ -259,6 +262,24 @@ export const fileManagementCourse = {
   ],
 };
 
+export const computerOrganizationCourse = {
+  id: 'computer-organization',
+  heroArt: 'computer-organization',
+  title: 'Computer Organization',
+  eyebrow: 'Architecture course',
+  description: 'Walk one MIPS instruction across the single-cycle datapath, then pipeline the whole program: control signals, stage occupancy, forwarding, stalls, and the speedup the hazards leave.',
+  icon: Cpu,
+  color: 'teal',
+  lessonCount: computerOrganizationTopics.length,
+  topics: computerOrganizationTopics.map((topic) => ({
+    id: topic.id,
+    title: topic.title,
+    description: topic.description,
+    icon: topic.icon,
+    tags: [...topic.tags],
+  })),
+};
+
 /** Course catalog in display order (home + sidebar derive from this array). */
 export const COURSES = Object.freeze([
   dataStructureCourse,
@@ -267,6 +288,7 @@ export const COURSES = Object.freeze([
   operatingSystemsCourse,
   informationTheoryCourse,
   fileManagementCourse,
+  computerOrganizationCourse,
 ]);
 
 export type Course = (typeof COURSES)[number];

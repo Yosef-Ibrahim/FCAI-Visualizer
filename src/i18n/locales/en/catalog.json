@@ -39,12 +39,17 @@
     "operating-systems": {
       "eyebrow": "Systems course",
       "title": "Operating Systems",
-      "description": "Explore how the OS kernel allocates CPU time across processes through interactive Gantt charts, ready queues, and live code tracing."
+      "description": "Explore how an operating system schedules processes and how those processes communicate, share resources, and get stuck."
     },
     "file-management": {
       "eyebrow": "Storage course",
       "title": "File Management & Processing",
       "description": "Trace physical byte serialization, inline * AVAIL LIST reclamation, primary binary search, and linked secondary inverted lists on one unified canvas."
+    },
+    "computer-organization": {
+      "eyebrow": "Architecture course",
+      "title": "Computer Organization",
+      "description": "Walk one MIPS instruction across the single-cycle datapath, then pipeline a whole program: control signals, stage occupancy, forwarding, stalls, and the speedup the hazards leave."
     }
   },
   "topic": {
@@ -246,6 +251,51 @@
         "Counterexamples"
       ]
     },
+    "processes": {
+      "title": "Processes",
+      "description": "Follow processes as they share a CPU and wait for I/O.",
+      "tags": [
+        "Process states",
+        "Context switches",
+        "Process trees"
+      ]
+    },
+    "ipc": {
+      "title": "Interprocess Communication",
+      "description": "Send messages between processes and see when a sender or receiver has to wait.",
+      "tags": [
+        "Mailboxes",
+        "Blocking",
+        "Shared memory"
+      ]
+    },
+    "process-synchronization": {
+      "title": "Process Synchronization",
+      "description": "Create a race, protect a critical section, and control access with semaphores.",
+      "tags": [
+        "Race conditions",
+        "Mutexes",
+        "Semaphores"
+      ]
+    },
+    "deadlock": {
+      "title": "Deadlock",
+      "description": "Trace a cycle of waiting processes and break it with a consistent acquisition order.",
+      "tags": [
+        "Wait-for graphs",
+        "Lock ordering",
+        "Starvation"
+      ]
+    },
+    "synchronization-problems": {
+      "title": "Synchronization Problems",
+      "description": "Coordinate producers, readers, writers, and dining philosophers.",
+      "tags": [
+        "Bounded buffer",
+        "Readers–Writers",
+        "Dining philosophers"
+      ]
+    },
     "cpu-scheduling": {
       "title": "CPU Scheduling",
       "description": "Trace FCFS, SJF, SRTF, Priority, Round Robin, MLQ, and MLFQ with Gantt charts, ready queues, metrics, and 5-language code tracing.",
@@ -253,6 +303,42 @@
         "7 schedulers",
         "Gantt & queues",
         "Code tracing"
+      ]
+    },
+    "single-cycle": {
+      "title": "Single-Cycle Datapath",
+      "description": "Follow add, lw, sw and beq across the whole datapath, with every control signal shown at its own value.",
+      "tags": [
+        "add / lw / sw / beq",
+        "Control signals",
+        "ALU control"
+      ]
+    },
+    "pipeline": {
+      "title": "Five-Stage Pipeline",
+      "description": "Move one program through IF, ID, EX, MEM and WB and compare throughput against a single instruction latency.",
+      "tags": [
+        "5 stages",
+        "Occupancy grid",
+        "Clock period"
+      ]
+    },
+    "hazards": {
+      "title": "Data and Control Hazards",
+      "description": "See one load-use hazard both as forwarding and as a stall, then flush the instruction behind a taken branch.",
+      "tags": [
+        "Forwarding",
+        "One-cycle stall",
+        "Branch flush"
+      ]
+    },
+    "compare": {
+      "title": "Single-Cycle vs Pipeline",
+      "description": "Run the same program both ways and price the ideal speedup against what the hazards actually cost.",
+      "tags": [
+        "Same program",
+        "Elapsed time",
+        "Hazard cost"
       ]
     }
   },

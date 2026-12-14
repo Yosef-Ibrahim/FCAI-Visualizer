@@ -1,0 +1,154 @@
+{
+  "simulation": "模拟",
+  "scenarios": "选择场景",
+  "cpu": "CPU 与当前寄存器",
+  "cpuState": "{{actor}} · 程序计数器 {{pc}} · 寄存器 {{register}}",
+  "idle": "CPU 空闲",
+  "counter": "共享计数器",
+  "buffer": "缓冲区 · 已使用 {{used}} / {{capacity}} 个槽位",
+  "emptySlot": "空槽",
+  "sharedResources": "共享资源",
+  "permits": "可用 {{count}}",
+  "heldBy": "持有者 {{actors}}",
+  "available": "可用",
+  "queue": "等待队列 · {{actors}}",
+  "actors": "进程",
+  "image": "程序 · {{name}}",
+  "parent": "父进程 · {{actor}}",
+  "pcb": "已保存 PCB · PC {{pc}}，寄存器 {{register}}",
+  "localValue": "局部值 · {{value}}",
+  "received": "最近接收 · {{value}}",
+  "since": "从第 {{step}} 步开始等待",
+  "stepActor": "单步执行 {{actor}}",
+  "table": "餐桌",
+  "waitGraph": "等待图",
+  "waitingOn": "{{from}} 等待 {{to}} 释放 {{resource}}。",
+  "noWaiting": "没有进程在等待其他进程。",
+  "deadlocked": "死锁。循环中的每个进程都在等待下一个进程。{{cycle}}",
+  "counterSuccess": "两次更新都已计入。共享计数为 {{value}}。",
+  "counterLost": "更新丢失。两个工作进程都已完成，但共享计数是 {{value}} 而非 2。",
+  "complete": "本次运行已结束。可回退查看步骤，或重置后尝试其他顺序。",
+  "ready": "播放场景，或选择先运行的进程。",
+  "eventLog": "事件日志",
+  "emptyLog": "事件会随模拟推进而显示。",
+  "resources": {
+    "empty": "空槽",
+    "full": "已占用槽位"
+  },
+  "state": {
+    "new": "新建",
+    "ready": "就绪",
+    "running": "运行",
+    "waiting": "等待",
+    "terminated": "结束"
+  },
+  "roles": {
+    "sender": "发送者",
+    "receiver": "接收者",
+    "producer": "生产者",
+    "consumer": "消费者",
+    "reader": "读者",
+    "writer": "写者"
+  },
+  "images": {
+    "Shell": "Shell",
+    "Editor": "编辑器"
+  },
+  "instruction": {
+    "admit": "加入就绪队列",
+    "dispatch": "将保存的上下文装入 CPU",
+    "compute": "执行一条 CPU 指令",
+    "preempt": "保存上下文并让出 CPU",
+    "io": "请求 I/O 并让出 CPU",
+    "wake": "完成 I/O 并回到就绪",
+    "exit": "退出进程",
+    "fork": "fork 子进程 {{child}}",
+    "join": "等待子进程 {{child}} 退出",
+    "exec": "用 {{image}} 替换程序",
+    "readCounter": "读取共享计数器",
+    "readShared": "读取共享值",
+    "change": "将局部值增加 {{amount}}",
+    "writeCounter": "将局部值写入共享内存",
+    "work": "继续执行工作",
+    "lock": "独占获取 {{resource}}",
+    "readLock": "获取 {{resource}} 的读锁",
+    "unlock": "释放 {{resource}}",
+    "wait": "从 {{resource}} 获取一个许可",
+    "signal": "向 {{resource}} 归还一个许可",
+    "send": "发送消息 {{value}}",
+    "receive": "接收下一条消息",
+    "put": "将项目 {{value}} 放入缓冲区",
+    "take": "从缓冲区取出下一项"
+  },
+  "events": {
+    "applied": "{{actor}} · {{instruction}}",
+    "value": "{{actor}} · {{instruction}} → {{value}}",
+    "blocked": "{{actor}} 必须等待才能执行这一步。{{instruction}}",
+    "empty": "{{actor}} 发现邮箱为空，于是继续执行。"
+  },
+  "topic": {
+    "processes": "进程是运行中的程序及其执行状态。观察两个程序如何共享一个 CPU，或父进程如何创建并等待子进程。",
+    "ipc": "进程可以通过共享内存或消息传递交换数据。这个邮箱只能存一条消息，可观察发送或接收何时需要等待。",
+    "process-synchronization": "当两个工作进程共享数据时，读写顺序很重要。用互斥锁实现独占访问，或用信号量限制进入数量。",
+    "deadlock": "进程可能在持有资源时等待。等待形成环路后，环中的每个进程都依赖另一个同样卡住的进程。",
+    "synchronization-problems": "尝试三种共享资源协调方式，观察缓冲区容量、并发读操作以及对餐叉的竞争。"
+  },
+  "preset": {
+    "lifecycle": {
+      "title": "共享一个 CPU",
+      "prompt": "请求输入或输出（I/O），让出 CPU。进程控制块（PCB）保存寄存器的值和指向下一条指令的程序计数器。"
+    },
+    "processTree": {
+      "title": "创建子进程",
+      "prompt": "Shell 启动编辑器。fork 创建子进程，exec 替换其程序，Shell 等待它退出。"
+    },
+    "mailbox": {
+      "title": "阻塞消息",
+      "prompt": "先尝试接收，再在第一条消息取出前发送两条消息。看看邮箱为空或已满时谁会等待。"
+    },
+    "polling": {
+      "title": "非阻塞接收",
+      "prompt": "在发送之前先接收。接收者可以继续其他工作，稍后再检查邮箱。"
+    },
+    "race": {
+      "title": "更新丢失",
+      "prompt": "两个工作进程各记录一项已完成的任务。让它们先读取再写入，最终计数还能是 2 吗？"
+    },
+    "mutex": {
+      "title": "保护计数器",
+      "prompt": "互斥锁使同一时刻只有一个进程能进入临界区。在读取、修改和写入期间持有锁，观察第二个进程尝试进入时会发生什么。"
+    },
+    "permits": {
+      "title": "共享两个许可",
+      "prompt": "三个进程共享两个许可。先让三个进程都尝试进入，再观察归还许可后哪个进程能继续。"
+    },
+    "cycle": {
+      "title": "循环等待",
+      "prompt": "先让两个进程分别取得不同的锁，再让它们请求对方持有的锁。沿箭头查看为何两者都无法结束。"
+    },
+    "ordered": {
+      "title": "统一获取顺序",
+      "prompt": "两个进程都先请求 A 再请求 B。一个进程可能等待，但持有者仍能获取第二把锁并释放两把锁。"
+    },
+    "starvation": {
+      "title": "饥饿",
+      "prompt": "一个等待进程反复错过获取锁的机会。这个短场景展示了其他进程继续插队时它可能持续等待。"
+    },
+    "buffer": {
+      "title": "有界缓冲区",
+      "prompt": "生产者需要空槽，消费者需要已填充的槽位。互斥锁负责保护缓冲区本身的修改。"
+    },
+    "readers": {
+      "title": "读者与写者",
+      "prompt": "让两个读者同时进入。写者等所有读者离开后再独占访问并更新共享值。"
+    },
+    "dining": {
+      "title": "哲学家就餐",
+      "prompt": "五位哲学家各需要相邻的两把叉子。观察所有人都先拿起第一把叉子后会发生什么。"
+    },
+    "orderedDining": {
+      "title": "按顺序取叉",
+      "prompt": "每个人都先拿编号较小的叉子。观察同一张餐桌上的取叉顺序如何防止循环等待。"
+    }
+  }
+}

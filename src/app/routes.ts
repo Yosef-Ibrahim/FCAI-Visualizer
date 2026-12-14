@@ -22,8 +22,10 @@ import { HASHING_ROUTES } from '../features/hashing/routes';
 import { TREE_ROUTES } from '../features/trees/routes';
 import { SUFFIX_ROUTES } from '../features/suffix/routes';
 import { ALGORITHM_DESIGN_ROUTES } from '../features/algorithm-design/routes';
+import { OS_PROCESS_ROUTES } from '../features/os-processes/routes';
 import { SCHEDULING_ROUTES } from '../features/scheduling/routes';
 import { COMPRESSION_ROUTES } from '../features/compression/routes';
+import { COMPUTER_ORGANIZATION_ROUTES } from '../features/computer-organization/routes';
 import { FILE_MANAGEMENT_ROUTES } from '../features/file-management/routes';
 import { PRACTICE_ROUTES } from '../features/practice/routes';
 import { COMPARE_ROUTES } from '../features/compare/routes';
@@ -105,6 +107,20 @@ const COURSE_HOME_ROUTES: RouteEntry[] = [
     },
   },
   {
+    id: 'course-computer-organization',
+    path: '/courses/computer-organization',
+    load: () => import('../pages/courses/ComputerOrganization/ComputerOrganizationHome'),
+    titleKey: 'catalog:course.computer-organization.title',
+    nav: {
+      group: 'courses',
+      course: 'computer-organization',
+      heading: true,
+      labelKey: 'catalog:course.computer-organization.title',
+      icon: Cpu,
+      order: 10,
+    },
+  },
+  {
     id: 'course-file-management',
     path: '/courses/file-management',
     load: () => import('../pages/courses/FileManagement/FileManagementHome'),
@@ -175,7 +191,9 @@ export const ROUTES: readonly RouteEntry[] = Object.freeze(([
   ...SUFFIX_ROUTES,
   ...ALGORITHM_DESIGN_ROUTES,
   ...SCHEDULING_ROUTES,
+  ...OS_PROCESS_ROUTES,
   ...COMPRESSION_ROUTES,
+  ...COMPUTER_ORGANIZATION_ROUTES,
   ...FILE_MANAGEMENT_ROUTES,
   ...PRACTICE_ROUTES,
   ...COMPARE_ROUTES,

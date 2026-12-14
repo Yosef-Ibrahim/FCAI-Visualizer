@@ -1,0 +1,77 @@
+{
+  "page": {
+    "eyebrow": "第 4 章 · 处理器",
+    "title": "一条 MIPS 指令如何走完数据通路",
+    "description": "先选指令格式，再选一条指令，沿着单周期数据通路逐步跟踪。然后把整个程序送进流水线，看看冒险要付多少代价。周期仍是周期；经过的时间单独按“周期 × 时钟周期”给出。",
+    "visuals": "选择视图",
+    "stage": "数据通路阶段",
+    "formats": "指令格式",
+    "instructions": "选择指令",
+    "section": "出处",
+    "steps": "步骤"
+  },
+  "visual": {
+    "single-cycle": "单周期数据通路",
+    "pipeline": "五级流水线",
+    "hazards": "冒险",
+    "compare": "单周期与流水线"
+  },
+  "format": {
+    "R": "R 型",
+    "I": "I 型",
+    "J": "J 型"
+  },
+  "steps": {
+    "fetch": "程序计数器把 {{pc}} 送到指令存储器，取回 {{text}} 的指令字。加法器算出 PC + 4，为下一条指令做准备。",
+    "decode": "控制单元读取操作码 {{opcode}} 并置起控制线。rs 与 rt 字段选出要读取的两个寄存器。",
+    "execute": "{{text}}：ALU 把 {{a}} 与 {{b}} 算出 {{result}}。ALU 控制为 {{aluControl}}。",
+    "memoryLoad": "MemRead 为 1，数据存储器在地址 {{address}} 返回 {{data}}。",
+    "memoryStore": "MemWrite 为 1，值 {{data}} 被写入地址 {{address}}。",
+    "writebackAlu": "MemtoReg 0 选择 ALU 结果，RegWrite 1 把 {{data}} 写入 {{register}}。",
+    "writebackLoad": "MemtoReg 1 选择读出的值，RegWrite 1 把 {{data}} 写入 {{register}}。",
+    "branch": "Zero 输出决定分支是否成立。目标地址是 {{target}}，PCsrc 为 {{taken}}。",
+    "jump": "Jump 为 1，程序计数器取由目标字段 {{target}} 拼出的跳转地址 {{address}}。"
+  },
+  "pipeline": {
+    "caption": "示例程序的五级占用表",
+    "instruction": "指令",
+    "stallBubble": "停顿气泡",
+    "flushBubble": "清空气泡",
+    "forwarded": "← 旁路",
+    "note": "每条指令比前一条晚一个周期进入取指。完全旁路下只有装载—使用组合需要一次停顿，成立的分支需要一次清空。"
+  },
+  "timing": {
+    "single": "单周期",
+    "pipelined": "流水线",
+    "elapsed": "{{cycles}} 个周期 × {{period}} ps = {{elapsed}} ps",
+    "ideal": "理想加速比",
+    "actual": "实际加速比"
+  },
+  "hazards": {
+    "forwarding": {
+      "title": "数据冒险：用旁路解决",
+      "note": "装载的数据在访存段末尾才到，于是直接送到 ALU 输入端。后续指令损失 {{delay}} 个周期。"
+    },
+    "stall": {
+      "title": "同一个冒险：用停顿解决",
+      "note": "没有旁路通路时，流水线让后续指令在译码段多停 {{delay}} 个周期，并让一个气泡流过，好从寄存器堆读到该值。"
+    },
+    "control": {
+      "title": "控制冒险",
+      "note": "成立的分支在译码段确定，因此紧随其后取出的指令被丢弃，代价是 {{delay}} 个周期。"
+    }
+  },
+  "compare": {
+    "note": "两列运行同样的四条指令。单周期的时钟由最慢的指令决定，所以流水线的收益要用经过时间来衡量，不能只看周期数。"
+  },
+  "visualizer": {
+    "playback": "播放控制",
+    "scrubber": "逐步查看数据通路",
+    "speed": {
+      "label": "播放速度",
+      "slow": "慢",
+      "normal": "正常",
+      "fast": "快"
+    }
+  }
+}

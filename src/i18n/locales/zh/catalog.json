@@ -39,12 +39,17 @@
     "operating-systems": {
       "eyebrow": "系统课程",
       "title": "操作系统",
-      "description": "通过交互式甘特图、就绪队列与实时代码追踪，深入理解操作系统内核如何为进程分配 CPU 时间。"
+      "description": "探索操作系统如何调度进程，以及进程如何通信、共享资源和发生阻塞。"
     },
     "file-management": {
       "eyebrow": "存储课程",
       "title": "文件管理与处理",
       "description": "在同一画布上同步追踪物理字节序列化、内联 * AVAIL LIST 空闲回收、主索引二分查找与链式辅助倒排索引。"
+    },
+    "computer-organization": {
+      "eyebrow": "体系结构课程",
+      "title": "计算机组成",
+      "description": "先用单周期数据通路跟踪一条 MIPS 指令，再把整个程序送进流水线：控制信号、各级占用、旁路、停顿，以及冒险留下的加速比。"
     }
   },
   "topic": {
@@ -246,6 +251,51 @@
         "反例分析"
       ]
     },
+    "processes": {
+      "title": "进程",
+      "description": "跟踪共享 CPU 并等待 I/O 的进程。",
+      "tags": [
+        "进程状态",
+        "上下文切换",
+        "进程树"
+      ]
+    },
+    "ipc": {
+      "title": "进程间通信",
+      "description": "在进程间发送消息，观察发送者或接收者何时需要等待。",
+      "tags": [
+        "邮箱",
+        "阻塞",
+        "共享内存"
+      ]
+    },
+    "process-synchronization": {
+      "title": "进程同步",
+      "description": "触发竞争，保护临界区，并用信号量控制访问。",
+      "tags": [
+        "竞争条件",
+        "互斥锁",
+        "信号量"
+      ]
+    },
+    "deadlock": {
+      "title": "死锁",
+      "description": "跟踪进程等待环路，用统一获取顺序打破它。",
+      "tags": [
+        "等待图",
+        "锁顺序",
+        "饥饿"
+      ]
+    },
+    "synchronization-problems": {
+      "title": "同步问题",
+      "description": "协调生产者、读者、写者与就餐哲学家。",
+      "tags": [
+        "有界缓冲区",
+        "读者写者",
+        "哲学家就餐"
+      ]
+    },
     "cpu-scheduling": {
       "title": "CPU 调度",
       "description": "通过甘特图、就绪队列、性能指标与五语言代码追踪，演示 FCFS、SJF、SRTF、优先级、时间片轮转、MLQ 与 MLFQ。",
@@ -253,6 +303,42 @@
         "7 种调度器",
         "甘特图与队列",
         "代码追踪"
+      ]
+    },
+    "single-cycle": {
+      "title": "单周期数据通路",
+      "description": "在整个数据通路上跟踪 add、lw、sw 与 beq，并显示每个控制信号自身的值。",
+      "tags": [
+        "add / lw / sw / beq",
+        "控制信号",
+        "ALU 控制"
+      ]
+    },
+    "pipeline": {
+      "title": "五级流水线",
+      "description": "让同一个程序经过取指、译码、执行、访存与写回，并把吞吐量与单条指令延迟进行比较。",
+      "tags": [
+        "5 级",
+        "占用表",
+        "时钟周期"
+      ]
+    },
+    "hazards": {
+      "title": "数据冒险与控制冒险",
+      "description": "分别用旁路和停顿展示同一个装载—使用冒险，再清空成立分支后取出的指令。",
+      "tags": [
+        "旁路",
+        "一周期停顿",
+        "分支清空"
+      ]
+    },
+    "compare": {
+      "title": "单周期与流水线",
+      "description": "用两种方式运行同一个程序，把理想加速比与冒险的实际代价放在一起比较。",
+      "tags": [
+        "同一程序",
+        "经过时间",
+        "冒险代价"
       ]
     }
   },
