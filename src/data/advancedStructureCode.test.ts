@@ -14,6 +14,10 @@ const TARGETS: readonly AdvancedStructureKey[] = [
   'suffixTree',
   'suffixArray',
   'interval',
+  'rangeTree',
+  'kdTree',
+  'disjointSets',
+  'bloomFilter',
 ];
 const TREE_TARGETS: readonly TreeType[] = ['bst', 'avl', 'rbt'];
 
@@ -41,7 +45,7 @@ interface DynamicBTreeInstance {
 type DynamicBTreeCtor = new (order: number) => DynamicBTreeInstance;
 
 describe('advanced structure code bundles', () => {
-  it('covers all nine requested structures with full implementations in five languages', () => {
+  it('covers every requested structure with full implementations in five languages', () => {
     for (const structure of TREE_TARGETS) {
       for (const language of TREE_IMPLEMENTATION_LANGUAGES) {
         expect(getTreeImplementation(structure, language).trim().length).toBeGreaterThan(0);

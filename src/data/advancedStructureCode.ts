@@ -7,9 +7,19 @@ import {
 } from './listingFragments';
 import type { ListingLanguage } from './listingFragments';
 import { INTERVAL_TREE_IMPLEMENTATION } from './intervalTreeImplementation';
+import {
+  BLOOM_FILTER_IMPLEMENTATION,
+  DISJOINT_SETS_IMPLEMENTATION,
+  KD_TREE_IMPLEMENTATION,
+  RANGE_TREE_IMPLEMENTATION,
+} from './advancedStructuresImplementations';
 
 const implementations = {
   interval: INTERVAL_TREE_IMPLEMENTATION,
+  rangeTree: RANGE_TREE_IMPLEMENTATION,
+  kdTree: KD_TREE_IMPLEMENTATION,
+  disjointSets: DISJOINT_SETS_IMPLEMENTATION,
+  bloomFilter: BLOOM_FILTER_IMPLEMENTATION,
   btree: {
     js: `class Node {
   constructor() { this.keys = []; this.children = []; }
@@ -705,6 +715,28 @@ const SPECS = {
   suffixTrie: { helpers: ['build', 'search'], defaultHelper: 'build', stepIds: ['init', 'traverse', 'create', 'leaf', 'complete', 'search-start', 'search-char', 'search-miss', 'search-found'] },
   suffixTree: { helpers: ['build', 'search', 'splitEdge'], aliases: { splitEdge: { cpp: 'splitEdge', csharp: 'SplitEdge', java: 'splitEdge' } }, defaultHelper: 'build', stepIds: ['init', 'attach-leaf', 'traverse-edge', 'split-edge', 'complete', 'search-start', 'search-edge', 'search-miss', 'search-found'] },
   suffixArray: { helpers: ['build', 'buildLcp', 'search'], defaultHelper: 'build', stepIds: ['list', 'sort', 'lcp-init', 'lcp', 'complete', 'search-lower', 'search-upper', 'search-found', 'search-miss'] },
+  rangeTree: {
+    helpers: ['build', 'mergeByY', 'query', 'queryY'],
+    aliases: { mergeByY: { cpp: 'mergeByY', csharp: 'MergeByY', java: 'mergeByY' }, queryY: { csharp: 'QueryY', java: 'queryY' } },
+    defaultHelper: 'query',
+    stepIds: ['leaf', 'merge', 'done', 'visit', 'skip', 'canonical', 'low', 'high', 'report'],
+  },
+  kdTree: {
+    helpers: ['build', 'query'],
+    defaultHelper: 'query',
+    stepIds: ['leaf', 'split', 'done', 'visit', 'report'],
+  },
+  disjointSets: {
+    helpers: ['find', 'union', 'connected'],
+    aliases: { union: { cpp: 'unionSets' } },
+    defaultHelper: 'union',
+    stepIds: ['init', 'find-loop', 'find-root', 'compare', 'link', 'same', 'done'],
+  },
+  bloomFilter: {
+    helpers: ['hash', 'insert', 'query', 'falsePositiveRate'],
+    defaultHelper: 'query',
+    stepIds: ['hash', 'set', 'check', 'done', 'absent', 'maybe'],
+  },
 };
 
 export type AdvancedStructureKey = keyof typeof implementations;
@@ -760,6 +792,10 @@ function makeStructureCode(key: AdvancedStructureKey): StructureCodeBundle {
 
 export const ADVANCED_STRUCTURE_CODE = Object.freeze({
   interval: makeStructureCode('interval'),
+  rangeTree: makeStructureCode('rangeTree'),
+  kdTree: makeStructureCode('kdTree'),
+  disjointSets: makeStructureCode('disjointSets'),
+  bloomFilter: makeStructureCode('bloomFilter'),
   btree: makeStructureCode('btree'),
   trie: makeStructureCode('trie'),
   suffixTrie: makeStructureCode('suffixTrie'),

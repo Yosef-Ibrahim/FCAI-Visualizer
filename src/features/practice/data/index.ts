@@ -32,6 +32,11 @@ export const PRACTICE_TOPICS = [
   { id: 'red-black', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.red-black', descriptionKey: 'practice:hub.topicDescriptions.red-black', questionCount: 226 },
   { id: 'b-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.b-tree', descriptionKey: 'practice:hub.topicDescriptions.b-tree', questionCount: 219 },
   { id: 'trie-suffix', course: 'advanced-data-structure', icon: 'string', labelKey: 'practice:hub.topics.trie-suffix', descriptionKey: 'practice:hub.topicDescriptions.trie-suffix', questionCount: 220 },
+  { id: 'interval-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.interval-tree', descriptionKey: 'practice:hub.topicDescriptions.interval-tree', questionCount: 219 },
+  { id: 'range-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.range-tree', descriptionKey: 'practice:hub.topicDescriptions.range-tree', questionCount: 207 },
+  { id: 'kd-tree', course: 'advanced-data-structure', icon: 'tree', labelKey: 'practice:hub.topics.kd-tree', descriptionKey: 'practice:hub.topicDescriptions.kd-tree', questionCount: 203 },
+  { id: 'disjoint-sets', course: 'advanced-data-structure', icon: 'grid', labelKey: 'practice:hub.topics.disjoint-sets', descriptionKey: 'practice:hub.topicDescriptions.disjoint-sets', questionCount: 207 },
+  { id: 'bloom-filter', course: 'advanced-data-structure', icon: 'hash', labelKey: 'practice:hub.topics.bloom-filter', descriptionKey: 'practice:hub.topicDescriptions.bloom-filter', questionCount: 233 },
   { id: 'dynamic-programming', course: 'algorithms', icon: 'grid', labelKey: 'catalog:topic.dynamic-programming.title', descriptionKey: 'catalog:topic.dynamic-programming.description', questionCount: 207 },
   { id: 'greedy', course: 'algorithms', icon: 'zap', labelKey: 'catalog:topic.greedy.title', descriptionKey: 'catalog:topic.greedy.description', questionCount: 217 },
   { id: 'cpu-scheduling', course: 'operating-systems', icon: 'cpu', labelKey: 'catalog:topic.cpu-scheduling.title', descriptionKey: 'catalog:topic.cpu-scheduling.description', questionCount: 222 },
@@ -48,7 +53,7 @@ export const MIXED_TOPIC = {
   icon: 'shuffle',
   labelKey: 'practice:hub.mixed.title',
   descriptionKey: 'practice:hub.mixed.description',
-  questionCount: 3891,
+  questionCount: 4960,
 };
 
 const LOADERS = {
@@ -65,6 +70,11 @@ const LOADERS = {
   'red-black': () => import('./topics/trees').then((module) => module.buildTreeTopic('red-black')),
   'b-tree': () => import('./topics/trees').then((module) => module.buildTreeTopic('b-tree')),
   'trie-suffix': () => import('./topics/strings').then((module) => module.buildStringQuestions()),
+  'interval-tree': () => import('./topics/advancedStructures').then((module) => module.buildAdvancedStructureTopic('interval-tree')),
+  'range-tree': () => import('./topics/advancedStructures').then((module) => module.buildAdvancedStructureTopic('range-tree')),
+  'kd-tree': () => import('./topics/advancedStructures').then((module) => module.buildAdvancedStructureTopic('kd-tree')),
+  'disjoint-sets': () => import('./topics/advancedStructures').then((module) => module.buildAdvancedStructureTopic('disjoint-sets')),
+  'bloom-filter': () => import('./topics/advancedStructures').then((module) => module.buildAdvancedStructureTopic('bloom-filter')),
   'dynamic-programming': () => import('./topics/algorithms').then((module) => module.buildDynamicProgrammingQuestions()),
   greedy: () => import('./topics/algorithms').then((module) => module.buildGreedyQuestions()),
   'cpu-scheduling': () => import('./topics/scheduling').then((module) => module.buildSchedulingQuestions()),

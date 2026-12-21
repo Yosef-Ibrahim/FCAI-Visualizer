@@ -340,6 +340,42 @@
         "Elapsed time",
         "Hazard cost"
       ]
+    },
+    "range-tree": {
+      "title": "Range Tree",
+      "description": "Split a 2D query rectangle into canonical x-nodes, then binary-search the y-sorted list at every one.",
+      "tags": [
+        "2D range queries",
+        "Canonical nodes",
+        "y-lists"
+      ]
+    },
+    "kd-tree": {
+      "title": "Kd Tree",
+      "description": "Store points in the leaves behind alternating x/y separators and prune whole subtrees with each query rectangle.",
+      "tags": [
+        "2D tree",
+        "Splitting lines",
+        "Pruning"
+      ]
+    },
+    "disjoint-sets": {
+      "title": "Disjoint Sets",
+      "description": "Union and find on parent trees, with the weight rule keeping every tree height logarithmic.",
+      "tags": [
+        "Union-find",
+        "Weight rule",
+        "find / union"
+      ]
+    },
+    "bloom-filter": {
+      "title": "Bloom Filter",
+      "description": "Set k bits per inserted item and answer membership as absent or maybe present, never a false negative.",
+      "tags": [
+        "Bits & hashes",
+        "False positives",
+        "Membership"
+      ]
     }
   },
   "btree": {

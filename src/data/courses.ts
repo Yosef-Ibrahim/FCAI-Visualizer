@@ -99,7 +99,7 @@ export const advancedDataStructureCourse = {
   description: 'Study hierarchical and prefix-based structures that keep data organized as collections grow.',
   icon: GitBranch,
   color: 'gold',
-  lessonCount: 8,
+  lessonCount: 12,
   topics: [
     {
       id: 'trees',
@@ -163,6 +163,34 @@ export const advancedDataStructureCourse = {
       description: 'Sort suffix offsets lexicographically, compute LCP with Kasai, and binary-search patterns.',
       icon: Table2,
       tags: ['Sorted suffixes', 'Kasai LCP', 'Binary search'],
+    },
+    {
+      id: 'range-tree',
+      title: 'Range Tree',
+      description: 'Split a 2D query rectangle into canonical x-nodes, then binary-search the y-sorted list at every one.',
+      icon: GitBranch,
+      tags: ['2D range queries', 'Canonical nodes', 'y-lists'],
+    },
+    {
+      id: 'kd-tree',
+      title: 'Kd Tree',
+      description: 'Store points in the leaves behind alternating x/y separators and prune whole subtrees with each query rectangle.',
+      icon: Network,
+      tags: ['2D tree', 'Splitting lines', 'Pruning'],
+    },
+    {
+      id: 'disjoint-sets',
+      title: 'Disjoint Sets',
+      description: 'Union and find on parent trees, with the weight rule keeping every tree height logarithmic.',
+      icon: Workflow,
+      tags: ['Union-find', 'Weight rule', 'find / union'],
+    },
+    {
+      id: 'bloom-filter',
+      title: 'Bloom Filter',
+      description: 'Set k bits per inserted item and answer membership as absent or maybe present, never a false negative.',
+      icon: Hash,
+      tags: ['Bits & hashes', 'False positives', 'Membership'],
     },
   ],
 };
