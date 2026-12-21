@@ -165,7 +165,12 @@
       "b-tree": "B-Tree",
       "trees": "Trees & Balanced Trees",
       "trie-suffix": "Tries & Suffix Structures",
-      "compression": "Compression & Information Theory"
+      "compression": "Compression & Information Theory",
+      "interval-tree": "Interval Tree",
+      "range-tree": "Range Tree",
+      "kd-tree": "Kd Tree",
+      "disjoint-sets": "Disjoint Sets",
+      "bloom-filter": "Bloom Filter"
     },
     "topicDescriptions": {
       "bst": "Insertion order, root, height, traversals and search cost in a plain BST.",
@@ -174,7 +179,12 @@
       "b-tree": "Order, key and child limits, splits, and B-tree height arithmetic.",
       "trees": "BST, AVL, red-black and B-tree properties, rotations, traversals and height bounds.",
       "trie-suffix": "Trie nodes, prefix search, suffix arrays, LCP and suffix-tree bounds.",
-      "compression": "Huffman codes, entropy, LZ77, quantization and lossless versus lossy trade-offs."
+      "compression": "Huffman codes, entropy, LZ77, quantization and lossless versus lossy trade-offs.",
+      "interval-tree": "Overlap tests, maxEnd augmentation, pruning and O(log n + k) reporting.",
+      "range-tree": "Canonical x-nodes, y-lists, binary searches and O(log² n + k) queries.",
+      "kd-tree": "Alternating x/y separators, pruning rules and O(√n + k) rectangle queries.",
+      "disjoint-sets": "Find, union, the weight rule and logarithmic height bounds.",
+      "bloom-filter": "Bit arrays, k hashes, false positives and optimal size formulas."
     },
     "saved": {
       "kicker": "Saved for revision",

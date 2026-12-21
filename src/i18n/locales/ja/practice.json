@@ -165,7 +165,12 @@
       "b-tree": "B木",
       "trees": "木と平衡木",
       "trie-suffix": "トライと接尾辞構造",
-      "compression": "圧縮と情報理論"
+      "compression": "圧縮と情報理論",
+      "interval-tree": "区間木",
+      "range-tree": "範囲木",
+      "kd-tree": "kd 木",
+      "disjoint-sets": "素集合",
+      "bloom-filter": "ブルームフィルタ"
     },
     "topicDescriptions": {
       "bst": "挿入順、根、高さ、走査、探索コストを二分探索木で確認します。",
@@ -174,7 +179,12 @@
       "b-tree": "次数、キーと子の上限、分割、B木の高さの計算。",
       "trees": "BST・AVL・赤黒木・B木の性質、回転、走査、高さの上限。",
       "trie-suffix": "トライのノード、接頭辞検索、接尾辞配列、LCP、接尾辞木の上限。",
-      "compression": "ハフマン符号、エントロピー、LZ77、量子化、可逆と非可逆の違い。"
+      "compression": "ハフマン符号、エントロピー、LZ77、量子化、可逆と非可逆の違い。",
+      "interval-tree": "重なり判定、maxEnd による枝刈り、O(log n + k) の報告。",
+      "range-tree": "x の正準ノード、y リスト、二分探索、O(log² n + k) の問い合わせ。",
+      "kd-tree": "x と y を交互に使う分割、枝刈りの規則、O(√n + k) の矩形問い合わせ。",
+      "disjoint-sets": "Find、Union、重み付けルール、対数高さの上限。",
+      "bloom-filter": "ビット配列、k 個のハッシュ、偽陽性、最適サイズの式。"
     },
     "saved": {
       "kicker": "復習用に保存",

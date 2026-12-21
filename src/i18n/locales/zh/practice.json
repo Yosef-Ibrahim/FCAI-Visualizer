@@ -165,7 +165,12 @@
       "b-tree": "B 树",
       "trees": "树与平衡树",
       "trie-suffix": "字典树与后缀结构",
-      "compression": "压缩与信息论"
+      "compression": "压缩与信息论",
+      "interval-tree": "区间树",
+      "range-tree": "范围树",
+      "kd-tree": "kd 树",
+      "disjoint-sets": "不相交集合",
+      "bloom-filter": "布隆过滤器"
     },
     "topicDescriptions": {
       "bst": "在普通二叉搜索树中练习插入顺序、根、高度、遍历与查找代价。",
@@ -174,7 +179,12 @@
       "b-tree": "阶、键与子节点上限、分裂以及 B 树高度计算。",
       "trees": "BST、AVL、红黑树与 B 树的性质、旋转、遍历和高度界限。",
       "trie-suffix": "字典树节点、前缀查找、后缀数组、LCP 与后缀树界限。",
-      "compression": "霍夫曼编码、熵、LZ77、量化以及无损与有损的取舍。"
+      "compression": "霍夫曼编码、熵、LZ77、量化以及无损与有损的取舍。",
+      "interval-tree": "重叠判定、maxEnd 增广、剪枝与 O(log n + k) 报告。",
+      "range-tree": "x 规范节点、y 列表、二分查找与 O(log² n + k) 查询。",
+      "kd-tree": "x/y 交替分割、剪枝规则与 O(√n + k) 矩形查询。",
+      "disjoint-sets": "Find、Union、按重量规则与对数高度界。",
+      "bloom-filter": "位数组、k 个哈希函数、假阳性与最优大小公式。"
     },
     "saved": {
       "kicker": "保存以便复习",
