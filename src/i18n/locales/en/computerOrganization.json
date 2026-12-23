@@ -1,8 +1,8 @@
 {
   "page": {
-    "eyebrow": "Chapter 4 · The Processor",
-    "title": "How one MIPS instruction travels the datapath",
-    "description": "Pick a format, then an instruction, and follow it across the single-cycle datapath. Then pipeline a whole program and price the hazards. Cycles stay cycles; elapsed time is shown apart, as cycles × clock period. Click any block in the diagram to see what it does and which control signals drive it.",
+    "eyebrow": "Chapters 4–5 · Processor and memory",
+    "title": "How instructions and memory move inside a computer",
+    "description": "Pick a format, then an instruction, and follow it across the single-cycle datapath. Then pipeline a whole program and price the hazards. Cycles stay cycles; elapsed time is shown apart, as cycles × clock period. Click any block in the diagram to see what it does and which control signals drive it. Then climb the memory hierarchy: locality, hit rate, and the memory technologies from SRAM to disk.",
     "visuals": "Choose a visual",
     "stage": "Datapath stage",
     "formats": "Instruction format",
@@ -17,7 +17,9 @@
     "compare": "Single-cycle vs pipeline",
     "logic": "Logic design conventions",
     "pipelined-control": "Pipelined control",
-    "branch-prediction": "Control hazards and branch prediction"
+    "branch-prediction": "Control hazards and branch prediction",
+    "memory-hierarchy": "Memory hierarchy and locality",
+    "memory-technologies": "Memory technologies"
   },
   "format": {
     "R": "R-format",
@@ -245,7 +247,7 @@
   "branchPrediction": {
     "penaltyTitle": "Cost of a taken branch",
     "flushed": "Flushed stages:",
-          "penalty": "Cycles lost per taken branch: {{cycles}}",
+    "penalty": "Cycles lost per taken branch: {{cycles}}",
     "scheme": {
       "mem": {
         "title": "Resolve the branch in MEM",
@@ -290,5 +292,104 @@
     "steps": {
       "row": "Outcome {{index}}: branch is {{outcome}}. 1-bit predicts {{onePredicted}}: {{oneResult}} ({{oneBefore}} → {{oneAfter}}, {{oneHits}}/{{oneTotal}}). 2-bit predicts {{twoPredicted}}: {{twoResult}} ({{twoBefore}} → {{twoAfter}}, {{twoHits}}/{{twoTotal}})."
     }
+  },
+  "memoryHierarchy": {
+    "figure": "Figure 5.1: the memory hierarchy from the processor down to disk",
+    "scale": {
+      "top": "Fastest · Smallest · Highest cost",
+      "bottom": "Slowest · Biggest · Lowest cost"
+    },
+    "header": "Word {{word}} → block {{block}}",
+    "traceTitle": "Access trace (word addresses):",
+    "wordTitle": "word {{word}}",
+    "hit": "hit",
+    "miss": "miss",
+    "upperTitle": "Upper level (cache) blocks",
+    "empty": "empty",
+    "blockChip": "B{{block}}",
+    "blockWords": "words {{first}}–{{last}}",
+    "locality": {
+      "title": "Locality type",
+      "temporal": "Temporal locality",
+      "spatial": "Spatial locality",
+      "temporalWhat": "Temporal locality: words 0, 4 and 8 are each visited again soon. The first touch of a block misses and copies it up; every later touch of the same word hits.",
+      "spatialWhat": "Spatial locality: words 0 to 7 are read once in order. Only the first word of each block misses; the next three words hit because the whole block came up with it."
+    },
+    "level": {
+      "processor": {
+        "name": "Processor",
+        "tech": "Registers"
+      },
+      "cache": {
+        "name": "Cache",
+        "tech": "SRAM"
+      },
+      "main": {
+        "name": "Main memory",
+        "tech": "DRAM"
+      },
+      "disk": {
+        "name": "Magnetic disk",
+        "tech": "Disk"
+      }
+    },
+    "stats": {
+      "hits": "Hits",
+      "hitRate": "Hit rate",
+      "average": "Average access time"
+    },
+    "averageValue": "{{cycles}} cycles",
+    "assumption": "This illustrative timing assumes a {{hitTime}}-cycle hit and a {{missPenalty}}-cycle miss penalty: average access time = hit time + miss rate × miss penalty.",
+    "analogy": "Like the library desk: the books on your desk (cache) are a small subset of the shelves (main memory). A block is one book, copied whole between two levels.",
+    "note": "Two neighbouring levels are enough to study: the upper level is smaller and faster, the lower level is larger and slower. Data is copied between adjacent levels only, so the processor sees level-1 speed with level-n size when the hit rate is high.",
+    "steps": {
+      "hit": "Access word {{word}}: block {{block}} is already in the upper level. Hit — the data comes from the cache in {{hitTime}} cycle, and the level below is not touched. Hit rate so far: {{hits}}/{{total}}.",
+      "miss": "Access word {{word}}: block {{block}} is not in the upper level. Miss — the whole block (words {{first}}–{{last}}) is copied up from main memory. Hit rate so far: {{hits}}/{{total}}."
+    }
+  },
+  "memoryTechnologies": {
+    "chartTitle": "Access time on a log scale (typical 2012 values)",
+    "accessTime": "Access time",
+    "cost": "Cost per GiB",
+    "costValue": "{{cost}} per GiB",
+    "volatile": "Volatile",
+    "nonvolatile": "Nonvolatile",
+    "tech": {
+      "sram": {
+        "name": "SRAM",
+        "use": "Cache levels",
+        "what": "Six to eight transistors per bit, no refresh, and access time close to the cycle time. All cache levels now sit on the processor chip."
+      },
+      "dram": {
+        "name": "DRAM",
+        "use": "Main memory",
+        "what": "One transistor and one capacitor per bit, so denser and cheaper, but it needs periodic refresh. A row buffer makes repeated accesses to one row fast, and clocked DDR transfers on both clock edges."
+      },
+      "flash": {
+        "name": "Flash",
+        "use": "Secondary memory in phones and tablets",
+        "what": "Nonvolatile and cheaper than DRAM. Writes wear bits out, so a controller spreads them across blocks with wear leveling."
+      },
+      "disk": {
+        "name": "Magnetic disk",
+        "use": "Largest, slowest level in servers",
+        "what": "Platters divided into tracks and sectors, read by a moving head. The arm seeks the track, waits for the sector to rotate under it, then transfers the data."
+      }
+    },
+    "rotation": {
+      "title": "Average rotational latency",
+      "lead": "A disk access has three parts: seek to the right track, rotational latency until the sector reaches the head, and transfer. On average the disk turns half a revolution:",
+      "formula": "0.5 × (60 / RPM) s = 30000 / RPM ms",
+      "rpm": "{{rpm}} RPM",
+      "value": "{{ms}} ms",
+      "note": "Seek time to the right track and transfer time for the sector are added to this wait. The book quotes average seek times of 3 ms to 13 ms and rotation speeds of 5400 to 15,000 RPM."
+    },
+    "steps": {
+      "sram": "SRAM is the fastest and most expensive: about {{access}} per access and {{cost}} per GiB. It uses six to eight transistors per bit, needs no refresh, and sits on the processor chip as cache.",
+      "dram": "DRAM is main memory: about {{access}} and {{cost}} per GiB. It stores each bit as capacitor charge, so it needs refresh, and a row buffer makes repeated accesses to one row much faster.",
+      "flash": "Flash is nonvolatile: about {{access}} and {{cost}} per GiB. Writes wear bits out, so a controller spreads them with wear leveling. It is the secondary memory in mobile devices.",
+      "disk": "Magnetic disk is the slowest and cheapest: about {{access}} and {{cost}} per GiB. One access costs a seek, half a rotation on average, and a transfer."
+    },
+    "note": "These are typical 2012 values from the book’s table, so the chart is on a log scale: each step is many times slower and cheaper. Flash sits between DRAM and disk in the hierarchy, and has replaced disks in many mobile devices."
   }
 }

@@ -1,4 +1,4 @@
-import { CircuitBoard, Cpu, Gauge, GitCompareArrows, GitFork, SlidersHorizontal, Waypoints } from 'lucide-react';
+import { CircuitBoard, Cpu, Gauge, GitCompareArrows, GitFork, HardDrive, Layers, SlidersHorizontal, Waypoints } from 'lucide-react';
 
 export const CO_COURSE_PATH = '/courses/computer-organization';
 
@@ -9,7 +9,9 @@ export type ComputerOrganizationVisual =
   | 'pipelined-control'
   | 'hazards'
   | 'branch-prediction'
-  | 'compare';
+  | 'compare'
+  | 'memory-hierarchy'
+  | 'memory-technologies';
 
 export const computerOrganizationTopics: ReadonlyArray<{
   id: ComputerOrganizationVisual;
@@ -74,5 +76,21 @@ export const computerOrganizationTopics: ReadonlyArray<{
     icon: GitCompareArrows,
     tags: ['Same program', 'Elapsed time', 'Hazard cost'],
     section: '§4.10',
+  },
+  {
+    id: 'memory-hierarchy',
+    title: 'Memory Hierarchy and Locality',
+    description: 'See why caches exist: watch a trace hit or miss in a small upper level, and how temporal and spatial locality change the hit rate.',
+    icon: Layers,
+    tags: ['Temporal & spatial locality', 'Hit rate', 'Average access time'],
+    section: '§5.1',
+  },
+  {
+    id: 'memory-technologies',
+    title: 'Memory Technologies',
+    description: 'Compare SRAM, DRAM, flash and magnetic disk by access time and cost on a log scale, with the disk rotation delay worked out.',
+    icon: HardDrive,
+    tags: ['SRAM / DRAM / Flash / Disk', 'Access time & cost', 'Rotational latency'],
+    section: '§5.2',
   },
 ];

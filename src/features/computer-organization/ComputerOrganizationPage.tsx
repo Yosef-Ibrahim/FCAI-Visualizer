@@ -26,10 +26,14 @@ import ComponentInspector from './components/ComponentInspector';
 import ControlPanel from './components/ControlPanel';
 import DatapathScene from './components/DatapathScene';
 import LogicView from './components/LogicView';
+import MemoryHierarchyView from './components/MemoryHierarchyView';
+import MemoryTechnologiesView from './components/MemoryTechnologiesView';
 import { PipelineGrid, TimingStrip } from './components/PipelineGrid';
 import PipelinedControlView from './components/PipelinedControlView';
 import { predictionRows } from './engine/controlHazards';
 import { clockTrace } from './engine/logic';
+import { localityTrace, type LocalityMode } from './engine/memoryHierarchy';
+import { technologySteps } from './engine/memoryTechnologies';
 import { CONTROL_TRACE_KINDS, controlTrace } from './engine/pipelinedControl';
 import { SINGLE_CYCLE_PROGRAMS, stepsFor } from './engine/datapath';
 import { KINDS_BY_FORMAT, type InstructionFormat, type InstructionKind } from './engine/instructions';
@@ -50,14 +54,19 @@ const VISUALS: Array<{ id: Visual; section: string }> = [
   { id: 'hazards', section: '§4.7–4.8' },
   { id: 'branch-prediction', section: '§4.8' },
   { id: 'compare', section: '§4.10' },
+  { id: 'memory-hierarchy', section: '§5.1' },
+  { id: 'memory-technologies', section: '§5.2' },
 ];
 
 const FORMATS: InstructionFormat[] = ['R', 'I', 'J'];
+const LOCALITY_MODES: readonly LocalityMode[] = ['temporal', 'spatial'];
 const MULTI_STEP_VISUALS: ReadonlySet<Visual> = new Set<Visual>([
   'single-cycle',
   'logic',
   'pipelined-control',
   'branch-prediction',
+  'memory-hierarchy',
+  'memory-technologies',
 ]);
 
 /** One page for the chapter's visuals; the route picks the start tab. */
@@ -68,6 +77,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const [format, setFormat] = useState<InstructionFormat>('R');
   const [kind, setKind] = useState<InstructionKind>('add');
   const [controlKind, setControlKind] = useState<InstructionKind>('lw');
+  const [locality, setLocality] = useState<LocalityMode>('temporal');
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
@@ -76,6 +86,8 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const datapathSteps = useMemo(() => stepsFor(kind), [kind]);
   const logicSteps = useMemo(() => clockTrace(), []);
   const controlSteps = useMemo(() => controlTrace(controlKind), [controlKind]);
+  const hierarchySteps = useMemo(() => localityTrace(locality), [locality]);
+  const techSteps = useMemo(() => technologySteps(), []);
   const prediction = useMemo(() => predictionRows(), []);
   const diagram = useMemo(() => pipelineDiagram(), []);
   const comparison = useMemo(() => compareImplementations(), []);
@@ -87,16 +99,20 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
     if (visual === 'logic') return logicSteps.map((step) => step.msgKey);
     if (visual === 'pipelined-control') return controlSteps.map((step) => step.msgKey);
     if (visual === 'branch-prediction') return prediction.map((row) => `branchPrediction.row.${row.index}`);
+    if (visual === 'memory-hierarchy') return hierarchySteps.map((entry) => entry.msgKey);
+    if (visual === 'memory-technologies') return techSteps.map((entry) => entry.msgKey);
     if (visual === 'hazards') return hazards.map((hazard) => `hazards.${hazard.id}.note`);
     if (visual === 'compare') return ['compare.note'];
     return ['pipeline.note'];
-  }, [visual, datapathSteps, logicSteps, controlSteps, prediction, hazards]);
+  }, [visual, datapathSteps, logicSteps, controlSteps, hierarchySteps, techSteps, prediction, hazards]);
 
   const total = frameKeys.length;
   const current = Math.min(index, Math.max(0, total - 1));
   const step = datapathSteps[current];
   const logicStep = logicSteps[current];
   const controlStep = controlSteps[current];
+  const hierarchyStep = hierarchySteps[current];
+  const techStep = techSteps[current];
 
   const resetIndex = () => {
     setIndex(0);
@@ -146,6 +162,14 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
       const entry = controlSteps[position];
       return entry ? t(entry.msgKey, entry.msgParams) : '';
     }
+    if (visual === 'memory-hierarchy') {
+      const entry = hierarchySteps[position];
+      return entry ? t(entry.msgKey, entry.msgParams) : '';
+    }
+    if (visual === 'memory-technologies') {
+      const entry = techSteps[position];
+      return entry ? t(entry.msgKey, entry.msgParams) : '';
+    }
     if (visual === 'branch-prediction') {
       const row = prediction[position];
       if (!row) return '';
@@ -170,11 +194,15 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   };
 
   const narration = narrationAt(current);
-  const headerText = visual === 'pipelined-control'
-    ? SINGLE_CYCLE_PROGRAMS[controlKind].text
-    : visual === 'branch-prediction'
-      ? SINGLE_CYCLE_PROGRAMS.beq.text
-      : SINGLE_CYCLE_PROGRAMS[kind].text;
+  const headerText = visual === 'memory-hierarchy'
+    ? hierarchyStep ? t('memoryHierarchy.header', { word: hierarchyStep.word, block: hierarchyStep.block }) : ''
+    : visual === 'memory-technologies'
+      ? techStep ? t(`memoryTechnologies.tech.${techStep.id}.name`) : ''
+      : visual === 'pipelined-control'
+        ? SINGLE_CYCLE_PROGRAMS[controlKind].text
+        : visual === 'branch-prediction'
+          ? SINGLE_CYCLE_PROGRAMS.beq.text
+          : SINGLE_CYCLE_PROGRAMS[kind].text;
 
   return (
     <div className={CO_PAGE_CLASS}>
@@ -329,6 +357,39 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
         )}
 
         {visual === 'branch-prediction' && <BranchPredictionView rows={prediction} index={current} />}
+
+        {visual === 'memory-hierarchy' && (
+          <>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('memoryHierarchy.locality.title')}>
+              {LOCALITY_MODES.map((entry) => (
+                <button
+                  key={entry}
+                  type="button"
+                  className={CO_TAB_CLASS}
+                  aria-pressed={locality === entry}
+                  onClick={() => {
+                    setLocality(entry);
+                    resetIndex();
+                  }}
+                >
+                  {t(`memoryHierarchy.locality.${entry}`)}
+                </button>
+              ))}
+            </div>
+            {hierarchyStep && (
+              <MemoryHierarchyView
+                mode={locality}
+                steps={hierarchySteps}
+                step={hierarchyStep}
+                ariaLabel={t('page.stage')}
+              />
+            )}
+          </>
+        )}
+
+        {visual === 'memory-technologies' && techStep && (
+          <MemoryTechnologiesView step={techStep} />
+        )}
 
         {visual === 'compare' && (
           <>
