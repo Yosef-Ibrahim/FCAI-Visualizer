@@ -14,7 +14,10 @@
     "single-cycle": "单周期数据通路",
     "pipeline": "五级流水线",
     "hazards": "冒险",
-    "compare": "单周期与流水线"
+    "compare": "单周期与流水线",
+    "logic": "逻辑设计约定",
+    "pipelined-control": "流水线控制",
+    "branch-prediction": "控制冒险与分支预测"
   },
   "format": {
     "R": "R 型",
@@ -163,5 +166,129 @@
       "ALUOp": "告诉 ALU 控制如何工作：00 = 加（lw、sw、addi），01 = 减（beq），10 = 读取 funct（R 型）。"
     },
     "aluControl": "ALU 控制向 ALU 发送 {{code}}，因此 ALU 执行 {{op}}。"
+  },
+  "logic": {
+    "figure": "图 4.4：时钟两侧的状态元件与组合逻辑块",
+    "note": "组合逻辑会立即响应输入。状态元件只在时钟沿写入。这就是寄存器能在同一周期读写而不产生竞争的原因：沿与沿之间反馈通路稳定，D 在时钟沿存入前已经稳定。",
+    "kind": {
+      "combinational": "组合元件",
+      "state": "状态元件"
+    },
+    "elements": {
+      "and": {
+        "name": "AND 门",
+        "what": "只有两个输入都为 1 时才输出 1。相同输入，永远得到相同输出。"
+      },
+      "or": {
+        "name": "OR 门",
+        "what": "只要至少一个输入为 1 就输出 1。它不保存任何东西。"
+      },
+      "adder": {
+        "name": "加法器",
+        "what": "把两个输入相加并输出和。数据通路用加法器计算 PC + 4 和分支目标。"
+      },
+      "alu": {
+        "name": "ALU",
+        "what": "执行控制输入选中的运算：加、减、AND、OR 或比较。它是 EX 阶段的组合逻辑块。"
+      },
+      "mux": {
+        "name": "多路选择器",
+        "what": "让一个输入通过到输出。控制线决定选哪个，例如 PC + 4 或分支目标。"
+      },
+      "register": {
+        "name": "寄存器",
+        "what": "状态元件。它保存一个值，只在时钟沿且写信号为 1 时写入新值。随时可以读出。"
+      },
+      "memory": {
+        "name": "存储器",
+        "what": "更大的状态元件。读出数据立即可用；当 MemWrite 为 1 时，写入发生在时钟沿。"
+      }
+    },
+    "steps": {
+      "before": "第 {{cycle}} 周期，上升沿之前：寄存器输出 Q = {{q}}，+4 块把 D = {{d}} 放到其输入上。Q 在时钟沿到来前保持 {{q}}。",
+      "edge": "第 {{cycle}} 周期，时钟上升沿：寄存器锁存 D，因此 Q 变为 {{q}}。"
+    }
+  },
+  "pipelinedControl": {
+    "title": "每组控制信号在哪里使用",
+    "instruction": "流水线中的指令",
+    "empty": "空",
+    "group": {
+      "ID": "ID 线",
+      "EX": "EX 组",
+      "MEM": "MEM 组",
+      "WB": "WB 组"
+    },
+    "stage": {
+      "IF": "取指",
+      "ID": "译码与读寄存器",
+      "EX": "执行或算地址",
+      "MEM": "访存",
+      "WB": "写回"
+    },
+    "uses": {
+      "IF": "每个周期都取指，没有需要设置的控制线。",
+      "ID": "读取操作码，设置九条控制线并打包各组。",
+      "EX": "从 ID/EX 读取 EX 组。",
+      "MEM": "从 EX/MEM 读取 MEM 组。",
+      "WB": "从 MEM/WB 读取 WB 组。"
+    },
+    "note": "流水线不会改变控制线的含义。控制单元只在 ID 阶段设置一次。之后它们随指令在流水线寄存器中前进：EX 组在 ID/EX，MEM 和 WB 组在 EX/MEM，只有 WB 组在 MEM/WB。Jump 在 ID 阶段就已确定，所以不继续传到后面。",
+    "steps": {
+      "fetch": "第 1 周期 — IF：取出 {{text}}。控制单元还没有读取操作码，所以没有设置控制线。",
+      "decode": "第 2 周期 — ID：控制单元读取操作码并设置九条线。它把 EX、MEM 和 WB 组与指令一起装入 ID/EX；Jump 线在 ID 阶段使用。",
+      "execute": "第 3 周期 — EX：这里使用 EX 组（{{signals}}）。MEM 和 WB 组继续留在 EX/MEM 中前进。",
+      "memory": "第 4 周期 — MEM：这里使用 MEM 组（{{signals}}）。WB 组继续留在 MEM/WB 中前进。",
+      "writeback": "第 5 周期 — WB：这里使用 WB 组（{{signals}}）。指令离开流水线。"
+    }
+  },
+  "branchPrediction": {
+    "penaltyTitle": "分支成立的代价",
+    "flushed": "被清空的阶段：",
+          "penalty": "每次成立的分支损失的周期数：{{cycles}}",
+    "scheme": {
+      "mem": {
+        "title": "在 MEM 阶段确定分支",
+        "what": "在基本流水线中，ALU 在 MEM 阶段比较两个寄存器。分支成立时，其后已取出三条指令，因此三条都被清空：代价为 3 个周期。"
+      },
+      "id": {
+        "title": "在 ID 阶段确定分支",
+        "what": "把分支加法器和相等比较器移到 ID 阶段。判断提前一级，因此分支后只有一条已取出的指令被清空：代价为 1 个周期。"
+      }
+    },
+    "predictorTitle": "在循环分支上观察两种预测器",
+    "outcomesLabel": "分支结果：九次成立，然后一次不成立",
+    "mode": {
+      "one": {
+        "title": "1 位预测器",
+        "what": "每次预测错误就翻转这一位。一个成立九次、不成立一次的循环分支，每轮会错两次：进入循环时一次，离开循环时一次。"
+      },
+      "two": {
+        "title": "2 位预测器",
+        "what": "用两位计数，连续错两次才改变预测。同一循环每轮只错一次，即离开循环时（图 4.63）。"
+      }
+    },
+    "state": {
+      "one0": "不成立",
+      "one1": "成立",
+      "two00": "强烈不成立",
+      "two01": "弱不成立",
+      "two10": "弱成立",
+      "two11": "强烈成立"
+    },
+    "outcome": {
+      "taken": "成立",
+      "notTaken": "不成立"
+    },
+    "result": {
+      "hit": "正确",
+      "miss": "错误"
+    },
+    "current": "结果出现前预测为 {{predicted}}；状态 {{before}} → {{after}}。",
+    "accuracy": "{{total}} 次中正确 {{hits}} 次（{{percent}}%）",
+    "note": "追踪从循环退出后的稳定状态开始：1 位预测器已翻转为不成立，而 2 位预测器仍处于弱成立。循环分支成立九次，然后不成立一次，与书中的例子相同。",
+    "steps": {
+      "row": "第 {{index}} 个结果：分支{{outcome}}。1 位预测器预测{{onePredicted}}：{{oneResult}}（{{oneBefore}} → {{oneAfter}}，{{oneHits}}/{{oneTotal}}）。2 位预测器预测{{twoPredicted}}：{{twoResult}}（{{twoBefore}} → {{twoAfter}}，{{twoHits}}/{{twoTotal}}）。"
+    }
   }
 }
