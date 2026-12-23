@@ -403,6 +403,24 @@
         "1-bit predictor",
         "2-bit predictor"
       ]
+    },
+    "memory-hierarchy": {
+      "title": "Memory Hierarchy and Locality",
+      "description": "See why caches exist: watch a trace hit or miss in a small upper level, and how temporal and spatial locality change the hit rate.",
+      "tags": [
+        "Temporal & spatial locality",
+        "Hit rate",
+        "Average access time"
+      ]
+    },
+    "memory-technologies": {
+      "title": "Memory Technologies",
+      "description": "Compare SRAM, DRAM, flash and magnetic disk by access time and cost on a log scale, with the disk rotation delay worked out.",
+      "tags": [
+        "SRAM / DRAM / Flash / Disk",
+        "Access time & cost",
+        "Rotational latency"
+      ]
     }
   },
   "btree": {

@@ -119,3 +119,26 @@ export const CO_STAT_CLASS =
   'flex min-w-0 flex-col gap-0.5 rounded-lg border border-border bg-background/60 px-3 py-2';
 export const CO_STAT_LABEL_CLASS = 'text-[11px] uppercase tracking-[0.06em] text-text-subtle';
 export const CO_STAT_VALUE_CLASS = 'font-mono text-[15px] font-bold text-foreground';
+
+export const CO_STAT_GRID_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-3';
+
+export const CO_TECH_GRID_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4';
+export const CO_TECH_CARD_CLASS =
+  'flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-background/60 p-2.5';
+export const CO_TECH_CARD_ACTIVE_CLASS =
+  'flex min-w-0 flex-col gap-1.5 rounded-lg border border-accent bg-accent/10 p-2.5';
+export const CO_TECH_ROW_CLASS = 'flex flex-wrap items-baseline justify-between gap-1 text-[11px]';
+export const CO_TECH_VALUE_CLASS = 'font-mono text-[11px] font-semibold text-foreground';
+export const CO_TECH_CHART_CLASS = 'flex min-w-0 flex-col gap-1.5';
+export const CO_TECH_CHART_ROW_CLASS = 'flex items-center gap-2';
+export const CO_TECH_CHART_LABEL_CLASS =
+  'w-24 shrink-0 text-[11px] font-semibold text-text-subtle';
+export const CO_TECH_TRACK_CLASS = 'relative h-3 min-w-0 flex-1 rounded-full bg-muted';
+export const CO_TECH_BAR_ACTIVE_CLASS = 'absolute top-0 h-3 rounded-full bg-accent';
+export const CO_TECH_BAR_IDLE_CLASS = 'absolute top-0 h-3 rounded-full bg-accent/25';
+export const CO_TECH_AXIS_CLASS =
+  'relative ml-[6.5rem] h-4 font-mono text-[10px] text-text-subtle';
+export const CO_TECH_TICK_CLASS = 'absolute top-0';
+export const CO_FORMULA_CLASS = 'font-mono text-[11px] text-foreground';
+export const CO_ROTATION_ROW_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-3';
+export const CO_TRACE_ROW_CLASS = 'flex flex-wrap items-center gap-1.5';
