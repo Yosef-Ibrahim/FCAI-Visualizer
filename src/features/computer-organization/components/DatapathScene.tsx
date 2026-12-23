@@ -1,6 +1,7 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { motionFor } from '@/shared/motion/sceneMotion';
+import { useT } from '@/hooks/useT';
 import type { DatapathStep } from '../engine/datapath';
 import {
   COMPONENTS,
@@ -10,10 +11,14 @@ import {
   type ComponentNode,
 } from '../utils/datapathGeometry';
 import {
+  CO_COMPONENT_HIT_CLASS,
   CO_LABEL_ACTIVE_CLASS,
   CO_LABEL_IDLE_CLASS,
   CO_NODE_ACTIVE_CLASS,
   CO_NODE_IDLE_CLASS,
+  CO_NODE_SELECTED_CLASS,
+  CO_NODE_SELECTED_HALO_CLASS,
+  CO_VALUE_CHIP_CLASS,
   CO_WIRE_ACTIVE_CLASS,
   CO_WIRE_IDLE_CLASS,
 } from '../computerOrganizationStyles';
@@ -43,9 +48,13 @@ const WIRE_VALUE: Record<string, string> = {
   aluControlToAlu: 'aluControl',
 };
 
-function NodeShape({ node, active }: { node: ComponentNode; active: boolean }) {
-  const className = active ? CO_NODE_ACTIVE_CLASS : CO_NODE_IDLE_CLASS;
-  const strokeWidth = active ? 2.4 : 1.4;
+interface NodeShapeProps {
+  node: ComponentNode;
+  className: string;
+  strokeWidth: number;
+}
+
+function NodeShape({ node, className, strokeWidth }: NodeShapeProps) {
   const { x, y, w, h } = node;
 
   if (node.shape === 'mux') {
@@ -71,12 +80,18 @@ interface SceneProps {
   step: DatapathStep;
   speed: number;
   ariaLabel: string;
+  /** Id of the block the reader clicked, or null. */
+  selected: string | null;
+  /** Called with the clicked block id; the page toggles the selection. */
+  onSelect: (id: string) => void;
 }
 
-export default function DatapathScene({ step, speed, ariaLabel }: SceneProps) {
+export default function DatapathScene({ step, speed, ariaLabel, selected, onSelect }: SceneProps) {
+  const t = useT('computerOrganization');
   const reduceMotion = useReducedMotion() ?? false;
   const transition = motionFor(speed, reduceMotion);
   const markerId = useId();
+  const [hovered, setHovered] = useState<string | null>(null);
   const activeComponents = new Set(step.activeComponents);
   const activeWires = new Set(step.activeWires);
 
@@ -86,7 +101,7 @@ export default function DatapathScene({ step, speed, ariaLabel }: SceneProps) {
       <svg
         viewBox={`0 0 ${DATAPATH_WIDTH} ${DATAPATH_HEIGHT}`}
         preserveAspectRatio="xMidYMid meet"
-        role="img"
+        role="group"
         aria-label={ariaLabel}
         className="mx-auto block h-auto w-full min-w-[860px] max-w-[1240px] [direction:ltr]"
       >
@@ -100,6 +115,7 @@ export default function DatapathScene({ step, speed, ariaLabel }: SceneProps) {
           const active = activeWires.has(wire.id);
           const valueKey = WIRE_VALUE[wire.id];
           const value = valueKey ? step.values[valueKey] : undefined;
+          const chipWidth = value ? Math.max(18, value.length * 6.4 + 9) : 0;
           return (
             <g key={wire.id}>
               <motion.path
@@ -112,14 +128,25 @@ export default function DatapathScene({ step, speed, ariaLabel }: SceneProps) {
                 transition={transition}
               />
               {active && value !== undefined && (
-                <text
-                  x={wire.labelX}
-                  y={wire.labelY}
-                  textAnchor="middle"
-                  className={`font-mono text-[10px] ${CO_LABEL_ACTIVE_CLASS}`}
-                >
-                  {value}
-                </text>
+                <g>
+                  <rect
+                    x={wire.labelX - chipWidth / 2}
+                    y={wire.labelY - 11}
+                    width={chipWidth}
+                    height={16}
+                    rx={4}
+                    strokeWidth={0.8}
+                    className={CO_VALUE_CHIP_CLASS}
+                  />
+                  <text
+                    x={wire.labelX}
+                    y={wire.labelY}
+                    textAnchor="middle"
+                    className={`font-mono text-[10px] font-semibold ${CO_LABEL_ACTIVE_CLASS}`}
+                  >
+                    {value}
+                  </text>
+                </g>
               )}
             </g>
           );
@@ -127,39 +154,68 @@ export default function DatapathScene({ step, speed, ariaLabel }: SceneProps) {
 
         {COMPONENTS.map((node) => {
           const active = activeComponents.has(node.id);
+          const isSelected = selected === node.id;
+          const isHovered = hovered === node.id;
+          const lit = active || isSelected || isHovered;
           const cx = node.x + node.w / 2;
           const labelY = node.labelBelow ? node.y + node.h + 14 : node.y + node.h / 2 + 4;
           const firstLine = node.y + node.h / 2 + 4 - ((node.lines.length - 1) * 12) / 2;
+          const labelClass = lit ? CO_LABEL_ACTIVE_CLASS : CO_LABEL_IDLE_CLASS;
+          const shapeClass = isSelected
+            ? CO_NODE_SELECTED_CLASS
+            : active
+              ? CO_NODE_ACTIVE_CLASS
+              : CO_NODE_IDLE_CLASS;
+          const strokeWidth = isSelected ? 2.8 : active ? 2.4 : 1.4;
           return (
-            <motion.g
+            <g
               key={node.id}
-              animate={{ opacity: active ? 1 : 0.4 }}
-              transition={transition}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isSelected}
+              aria-label={t(`components.${node.id}.title`)}
+              className={CO_COMPONENT_HIT_CLASS}
+              onClick={() => onSelect(node.id)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  event.preventDefault();
+                  onSelect(node.id);
+                }
+              }}
+              onMouseEnter={() => setHovered(node.id)}
+              onMouseLeave={() => setHovered((value) => (value === node.id ? null : value))}
             >
-              <NodeShape node={node} active={active} />
-              {node.lines.map((line, index) => (
-                <text
-                  key={line}
-                  x={cx}
-                  y={node.labelBelow ? labelY + index * 12 : firstLine + index * 12}
-                  textAnchor="middle"
-                  className={`text-[11px] ${active ? CO_LABEL_ACTIVE_CLASS : CO_LABEL_IDLE_CLASS}`}
-                >
-                  {line}
-                </text>
-              ))}
-              {node.pins?.map((pin) => (
-                <text
-                  key={`${pin.text}-${pin.y}`}
-                  x={pin.x}
-                  y={pin.y}
-                  textAnchor={pin.anchor ?? 'start'}
-                  className={`text-[9px] ${active ? CO_LABEL_ACTIVE_CLASS : CO_LABEL_IDLE_CLASS}`}
-                >
-                  {pin.text}
-                </text>
-              ))}
-            </motion.g>
+              <motion.g animate={{ opacity: lit ? 1 : 0.4 }} transition={transition}>
+                {isSelected && (
+                  <g strokeOpacity={0.25}>
+                    <NodeShape node={node} className={CO_NODE_SELECTED_HALO_CLASS} strokeWidth={10} />
+                  </g>
+                )}
+                <NodeShape node={node} className={shapeClass} strokeWidth={strokeWidth} />
+                {node.lines.map((line, index) => (
+                  <text
+                    key={line}
+                    x={cx}
+                    y={node.labelBelow ? labelY + index * 12 : firstLine + index * 12}
+                    textAnchor="middle"
+                    className={`text-[11px] ${labelClass}`}
+                  >
+                    {line}
+                  </text>
+                ))}
+                {node.pins?.map((pin) => (
+                  <text
+                    key={`${pin.text}-${pin.y}`}
+                    x={pin.x}
+                    y={pin.y}
+                    textAnchor={pin.anchor ?? 'start'}
+                    className={`text-[9px] ${labelClass}`}
+                  >
+                    {pin.text}
+                  </text>
+                ))}
+              </motion.g>
+            </g>
           );
         })}
       </svg>

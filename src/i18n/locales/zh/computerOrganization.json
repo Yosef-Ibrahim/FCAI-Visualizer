@@ -2,7 +2,7 @@
   "page": {
     "eyebrow": "第 4 章 · 处理器",
     "title": "一条 MIPS 指令如何走完数据通路",
-    "description": "先选指令格式，再选一条指令，沿着单周期数据通路逐步跟踪。然后把整个程序送进流水线，看看冒险要付多少代价。周期仍是周期；经过的时间单独按“周期 × 时钟周期”给出。",
+    "description": "先选指令格式，再选一条指令，沿着单周期数据通路逐步跟踪。然后把整个程序送进流水线，看看冒险要付多少代价。周期仍是周期；经过的时间单独按“周期 × 时钟周期”给出。 点击图中的任意部件，可以看到它的作用和驱动它的控制信号。",
     "visuals": "选择视图",
     "stage": "数据通路阶段",
     "formats": "指令格式",
@@ -73,5 +73,95 @@
       "normal": "正常",
       "fast": "快"
     }
+  },
+  "components": {
+    "hintTitle": "点击任意部件查看它的作用",
+    "hint": "选中图中的任意部件，就能看到它的作用，以及当前指令下驱动它的控制信号。",
+    "clear": "取消选择",
+    "signals": "驱动该部件的控制信号",
+    "pc": {
+      "title": "程序计数器 (PC)",
+      "what": "保存当前指令的地址。它把地址送到指令存储器和 PC + 4 加法器，并从 PC 多路选择器接收下一个地址。"
+    },
+    "imem": {
+      "title": "指令存储器 (Instruction memory)",
+      "what": "读出 PC 地址处的 32 位指令。指令字分成操作码（第 31–26 位）、rs、rt、rd、16 位立即数和跳转目标。"
+    },
+    "pcAdder": {
+      "title": "PC + 4 加法器",
+      "what": "把 PC 加 4，指向下一条指令。结果送到 PC 多路选择器的输入 0，也送到分支加法器用于计算分支目标。"
+    },
+    "pcMux": {
+      "title": "PC 多路选择器",
+      "what": "选择下一个 PC。输入 0 是 PC + 4，输入 1 是分支目标或跳转地址。PCSrc = Branch AND Zero 选择输入 1，Jump 也使用输入 1。"
+    },
+    "regDstMux": {
+      "title": "RegDst 多路选择器",
+      "what": "选择用哪个字段作为目标寄存器。输入 0 是 lw 和 addi 的 rt（第 20–16 位），输入 1 是 R 型指令的 rd（第 15–11 位）。"
+    },
+    "registers": {
+      "title": "寄存器堆 (Registers)",
+      "what": "保存 32 个寄存器。它同时读两个寄存器（Read register 1 和 2），只在 RegWrite 为 1 时，于时钟边沿写入一个寄存器。"
+    },
+    "aluSrcMux": {
+      "title": "ALUSrc 多路选择器",
+      "what": "选择 ALU 的第二个操作数。输入 0 是 R 型和 beq 的 Read data 2（rt 的值），输入 1 是 lw、sw、addi 的符号扩展立即数。"
+    },
+    "alu": {
+      "title": "算术逻辑单元 (ALU)",
+      "what": "执行 ALU 控制选中的运算：加、减、AND、OR、左移或小于则置 1。它还输出 Zero 标志，结果等于 0 时为 1。"
+    },
+    "aluControl": {
+      "title": "ALU 控制 (ALU control)",
+      "what": "一个小的控制单元。它从主控制单元接收 ALUOp，对 R 型指令还接收 funct 字段（第 5–0 位），然后向 ALU 发送 4 位运算码来选择运算。"
+    },
+    "dmem": {
+      "title": "数据存储器 (Data memory)",
+      "what": "以 ALU 的结果为地址读写数据。MemRead 为 1 时把读出的数据送到 MemtoReg 多路选择器。MemWrite 为 1 时写入 Read data 2。"
+    },
+    "memToRegMux": {
+      "title": "MemtoReg 多路选择器",
+      "what": "选择写回寄存器堆的值。输入 0 是 R 型和 addi 的 ALU 结果，输入 1 是 lw 从存储器读出的数据。"
+    },
+    "signExtend": {
+      "title": "符号扩展 (Sign-extend)",
+      "what": "把 16 位立即数变成 32 位值。它把第 15 位复制到高 16 位，使负偏移保持符号。结果送到 ALUSrc 多路选择器和 Shift left 2。"
+    },
+    "shiftLeft": {
+      "title": "左移 2 位 (Shift left 2)",
+      "what": "把偏移左移 2 位，即乘以 4。分支偏移以字为单位，这一步把它变成字节地址。跳转路径也这样使用。"
+    },
+    "branchAdder": {
+      "title": "分支加法器",
+      "what": "把移位后的分支偏移加到 PC + 4。和就是分支目标，送到 PC 多路选择器的输入 1。"
+    },
+    "branchAnd": {
+      "title": "分支 AND 门",
+      "what": "把 ALU 的 Zero 标志与 Branch 控制信号做 AND。只有 beq 且两个寄存器相等时输出才为 1。这个输出就是 PCSrc，用来驱动 PC 多路选择器。"
+    },
+    "control": {
+      "title": "控制单元 (Control)",
+      "what": "主译码器。它读取 6 位操作码（第 31–26 位），设置九个控制信号：RegDst、ALUSrc、MemtoReg、RegWrite、MemRead、MemWrite、Branch、Jump 和 ALUOp，并把 ALUOp 送到 ALU 控制。"
+    }
+  },
+  "control": {
+    "title": "控制单元及其信号",
+    "lead": "操作码进入主控制单元。主控制单元设置下面九个信号，并把 ALUOp 送到 ALU 控制。ALU 控制把 ALUOp 与 funct 字段组合，向 ALU 发送 4 位运算码。",
+    "current": "{{text}} 的取值：",
+    "columnSignal": "信号",
+    "columnValue": "值",
+    "columnWhat": "作用",
+    "signal": {
+      "RegDst": "选择目标寄存器字段。0 = rt（lw、addi），1 = rd（R 型）。",
+      "ALUSrc": "选择 ALU 的第二个操作数。0 = Read data 2，1 = 符号扩展立即数。",
+      "MemtoReg": "选择写回的值。0 = ALU 结果，1 = 从存储器读出的数据。",
+      "RegWrite": "1 = 把 Write data 写入寄存器堆。",
+      "MemRead": "1 = 在 ALU 结果地址处读数据存储器。",
+      "MemWrite": "1 = 把 Read data 2 写入数据存储器。",
+      "Branch": "1 = 这条 beq 指令可能分支。它在 AND 门中与 Zero 结合。",
+      "Jump": "1 = 把跳转地址装入 PC。",
+      "ALUOp": "告诉 ALU 控制如何工作：00 = 加（lw、sw、addi），01 = 减（beq），10 = 读取 funct（R 型）。"
+    },
+    "aluControl": "ALU 控制向 ALU 发送 {{code}}，因此 ALU 执行 {{op}}。"
   }
 }
