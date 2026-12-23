@@ -1,0 +1,26 @@
+[
+  {
+    "id": "instruction-formats:step-01",
+    "description": "R-format: op 0 (6 bits), then rs, rt, rd, shamt and funct 32 (6 bits). add $s1,$s2,$s3 assembles to 0x02538820."
+  },
+  {
+    "id": "instruction-formats:step-02",
+    "description": "Decode 0x00AF8020 field by field: op is 0, rs = 5 ($a1), rt = 15 ($t7), rd = 16 ($s0) and funct 32 selects add. The instruction is add $s0,$a1,$t7."
+  },
+  {
+    "id": "instruction-formats:step-03",
+    "description": "I-format: op 35, rs, rt and a 16-bit immediate 32. lw $t0,32($s3) assembles to 0x8E680020."
+  },
+  {
+    "id": "instruction-formats:step-04",
+    "description": "I-format store: op 43, rs, rt and a 16-bit immediate 100. sw $s1,100($s2) assembles to 0xAE510064."
+  },
+  {
+    "id": "instruction-formats:step-05",
+    "description": "J-format: op 2 and a 26-bit address 10000. j 10000 assembles to 0x08002710."
+  },
+  {
+    "id": "instruction-formats:step-06",
+    "description": "The jump target keeps the upper four bits of PC + 4 (0x00400004) and shifts the address field 10000 left by 2: target = 0x00009C40."
+  }
+]

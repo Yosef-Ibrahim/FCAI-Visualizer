@@ -1,0 +1,182 @@
+[
+  {
+    "id": "cache-associative:step-01",
+    "description": "Switch to 2-way: the 8 rows pair up into 4 sets of 2 ways. Index shrinks to 2 bits (sets 0 to 3) and the tag grows to 26 bits."
+  },
+  {
+    "id": "cache-associative:step-02",
+    "description": "The field widths follow the sets: index 2 bits, tag 26 bits. Across designs the tag storage grows from 66K to 70K, 74K and 115K bits."
+  },
+  {
+    "id": "cache-associative:step-03",
+    "description": "Reset the cache for 2-way: every valid bit, tag and word clears, while the same 14 addresses stay in the trace."
+  },
+  {
+    "id": "cache-associative:step-04",
+    "description": "2-way step 1 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Set 0 has no matching tag: MISS, so block 0 loads into way 0. Now 0 hits, 1 misses, hit rate 0%."
+  },
+  {
+    "id": "cache-associative:step-05",
+    "description": "2-way step 2 of 14: 0x0004 → block 0, index 0, tag 0, offset 4 (word w1). Tag 0 matches block 0 in set 0, way 0: HIT. Now 1 hits, 1 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-associative:step-06",
+    "description": "2-way step 3 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Tag 0 matches block 0 in set 0, way 0: HIT. Now 2 hits, 1 misses, hit rate 66.7%."
+  },
+  {
+    "id": "cache-associative:step-07",
+    "description": "2-way step 4 of 14: 0x0010 → block 1, index 1, tag 0, offset 0 (word w0). Set 1 has no matching tag: MISS, so block 1 loads into way 0. Now 2 hits, 2 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-associative:step-08",
+    "description": "2-way step 5 of 14: 0x0018 → block 1, index 1, tag 0, offset 8 (word w2). Tag 0 matches block 1 in set 1, way 0: HIT. Now 3 hits, 2 misses, hit rate 60%."
+  },
+  {
+    "id": "cache-associative:step-09",
+    "description": "2-way step 6 of 14: 0x0020 → block 2, index 2, tag 0, offset 0 (word w0). Set 2 has no matching tag: MISS, so block 2 loads into way 0. Now 3 hits, 3 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-associative:step-10",
+    "description": "2-way step 7 of 14: 0x0024 → block 2, index 2, tag 0, offset 4 (word w1). Tag 0 matches block 2 in set 2, way 0: HIT. Now 4 hits, 3 misses, hit rate 57.1%."
+  },
+  {
+    "id": "cache-associative:step-11",
+    "description": "2-way step 8 of 14: 0x0080 → block 8, index 0, tag 2, offset 0 (word w0). Set 0 has no matching tag: MISS, so block 8 loads into way 1. Now 4 hits, 4 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-associative:step-12",
+    "description": "2-way step 9 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Tag 0 matches block 0 in set 0, way 0: HIT. Now 5 hits, 4 misses, hit rate 55.6%."
+  },
+  {
+    "id": "cache-associative:step-13",
+    "description": "2-way step 10 of 14: 0x0080 → block 8, index 0, tag 2, offset 0 (word w0). Tag 2 matches block 8 in set 0, way 1: HIT. Now 6 hits, 4 misses, hit rate 60%."
+  },
+  {
+    "id": "cache-associative:step-14",
+    "description": "2-way step 11 of 14: 0x0024 → block 2, index 2, tag 0, offset 4 (word w1). Tag 0 matches block 2 in set 2, way 0: HIT. Now 7 hits, 4 misses, hit rate 63.6%."
+  },
+  {
+    "id": "cache-associative:step-15",
+    "description": "2-way step 12 of 14: 0x0040 → block 4, index 0, tag 1, offset 0 (word w0). Set 0 is full: MISS, block 0 leaves way 0 and block 4 takes its place. Now 7 hits, 5 misses, hit rate 58.3%."
+  },
+  {
+    "id": "cache-associative:step-16",
+    "description": "2-way step 13 of 14: 0x0008 → block 0, index 0, tag 0, offset 8 (word w2). Set 0 is full: MISS, block 8 leaves way 1 and block 0 takes its place. Now 7 hits, 6 misses, hit rate 53.8%."
+  },
+  {
+    "id": "cache-associative:step-17",
+    "description": "2-way step 14 of 14: 0x0020 → block 2, index 2, tag 0, offset 0 (word w0). Tag 0 matches block 2 in set 2, way 0: HIT. Now 8 hits, 6 misses, hit rate 57.1%."
+  },
+  {
+    "id": "cache-associative:step-18",
+    "description": "Compare both runs: the direct-mapped cache has 8 misses and the 2-way cache 6. Hits rise from 6 to 8, so hit rate rises from 42.9% to 57.1%."
+  },
+  {
+    "id": "cache-associative:step-19",
+    "description": "Switch to 4-way: 2 sets of 4 ways. Index is 1 bit (set 0 or 1) and the tag is 27 bits."
+  },
+  {
+    "id": "cache-associative:step-20",
+    "description": "Run the whole trace in 4-way: 9 hits and 5 misses, hit rate 64.3%. Every compulsory miss is still there and no conflict miss remains."
+  },
+  {
+    "id": "cache-associative:step-21",
+    "description": "Replay access 13 (0x0008) in both grids: 2-way lost block 0 to block 4 and misses; 4-way still holds block 0 and hits. This is the one access where 4-way beats 2-way."
+  },
+  {
+    "id": "cache-associative:step-22",
+    "description": "Show the floor: 8 misses in 1-way, 6 in 2-way, 5 in 4-way. The dashed line at 5 is the compulsory misses — the best this trace can do."
+  },
+  {
+    "id": "cache-associative:step-23",
+    "description": "Open the replacement panel: on a miss the set offers 1, 2 or 4 candidates to evict, one per way."
+  },
+  {
+    "id": "cache-associative:step-24",
+    "description": "Turn on the LRU view: each way shows a last-used stamp, and the LRU arrow points at the oldest block in the set."
+  },
+  {
+    "id": "cache-associative:step-25",
+    "description": "LRU walk 1, access 1 (0x0000): set 0 fills way 0 with block 0, and way 1 stays empty."
+  },
+  {
+    "id": "cache-associative:step-26",
+    "description": "LRU walk 2, access 8 (0x0080): set 0 now holds block 0 and block 8. Block 0 was used at access 3 and block 8 at access 8, so the LRU arrow points at way 0."
+  },
+  {
+    "id": "cache-associative:step-27",
+    "description": "LRU walk 3, access 9 (0x0000): block 0 hits on way 0 and its stamp becomes 9, so the LRU arrow flips to way 1."
+  },
+  {
+    "id": "cache-associative:step-28",
+    "description": "LRU walk 4, access 12 (0x0040): block 4 needs set 0, the arrow marks way 0, block 0 slides out and block 4 enters."
+  },
+  {
+    "id": "cache-associative:step-29",
+    "description": "Exact LRU costs hardware: 2-way needs 1 bit, 4-way has 6 states and 8-way has 8! = 40320 orders."
+  },
+  {
+    "id": "cache-associative:step-30",
+    "description": "The AMAT formula: average memory access time = hit time + miss rate × miss penalty."
+  },
+  {
+    "id": "cache-associative:step-31",
+    "description": "Work the book's example: 1 + 0.05 × 20 = 2 cycles, which is 2 ns at a 1 ns clock."
+  },
+  {
+    "id": "cache-associative:step-32",
+    "description": "Apply it to the three designs with hit time 1 cycle and miss penalty 100 cycles: 58.14, 43.86 and 36.71 cycles for 1-way, 2-way and 4-way."
+  },
+  {
+    "id": "cache-associative:step-33",
+    "description": "Break the assumption that hit time stays constant: 4-way needs 4 tag comparators and a 4-to-1 mux, and that delay adds to the hit time."
+  },
+  {
+    "id": "cache-associative:step-34",
+    "description": "Show the CPI arithmetic from §5.4: load-use stalls 2% × 100 = 2.00 cycles, cache stalls 36% × 4% × 100 = 1.44 cycles, total 3.44."
+  },
+  {
+    "id": "cache-associative:step-35",
+    "description": "Add it up: 2.00 + 3.44 = 5.44 CPI. A perfect cache would give CPI 2, so the memory system makes the CPU 2.72× slower."
+  },
+  {
+    "id": "cache-associative:step-36",
+    "description": "Stalls take 63% of the time at CPI 5.44; if the pipeline had CPI 1, that share would rise to 77%."
+  },
+  {
+    "id": "cache-associative:step-37",
+    "description": "The book's measured data miss rates (Fig. 5.16): 10.3% for 1-way, 8.6% for 2-way, 8.3% for 4-way and 8.1% for 8-way."
+  },
+  {
+    "id": "cache-associative:step-38",
+    "description": "The gain is mostly at 1 → 2-way, about 15% fewer misses; going from 4-way to 8-way adds very little."
+  },
+  {
+    "id": "cache-associative:step-39",
+    "description": "Open the three Cs: compulsory misses (first touch), capacity misses (working set too big) and conflict misses (too many blocks in one set)."
+  },
+  {
+    "id": "cache-associative:step-40",
+    "description": "Capacity counter-example: 6 distinct blocks touch a 4-way cache of 4 blocks. Every block evicts another, so every touch misses."
+  },
+  {
+    "id": "cache-associative:step-41",
+    "description": "Move the block-size slider from 16 to 32 to 64 bytes: misses fall, but each miss moves more bytes, so the miss penalty grows and AMAT can turn up."
+  },
+  {
+    "id": "cache-associative:step-42",
+    "description": "Show the cache levels: L1 data cache misses 5–10% of loads, L2 about 4%, L3 about 1%, and DRAM serves what is left."
+  },
+  {
+    "id": "cache-associative:step-43",
+    "description": "Recap card 1: the address splits into tag | index | offset = 25 | 3 | 4 bits for a 128-byte cache with 16-byte blocks."
+  },
+  {
+    "id": "cache-associative:step-44",
+    "description": "Recap card 2: index = block mod sets. More ways mean a smaller index and a bigger tag."
+  },
+  {
+    "id": "cache-associative:step-45",
+    "description": "Recap card 3: AMAT = hit time + miss rate × miss penalty. That is the whole cache trade-off."
+  }
+]

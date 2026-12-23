@@ -1,0 +1,174 @@
+[
+  {
+    "id": "cache-direct:step-01",
+    "description": "Open the tool: the cache grid is empty, the address inspector waits on the right, and the controls hold associativity, reset, step and run."
+  },
+  {
+    "id": "cache-direct:step-02",
+    "description": "The hierarchy is CPU → L1 cache → DRAM: about 1 cycle, 1 ns and 100 ns for one access."
+  },
+  {
+    "id": "cache-direct:step-03",
+    "description": "Set the cache to 128 bytes with 16-byte blocks: 128 / 16 = 8 blocks, so the grid has 8 rows, labelled 0 to 7."
+  },
+  {
+    "id": "cache-direct:step-04",
+    "description": "Hover row 0 to expand it: VALID, TAG and the four words w0 to w3 sit inside one block."
+  },
+  {
+    "id": "cache-direct:step-05",
+    "description": "Press Reset: every valid bit, tag and word clears, and the access, hit and miss counters go back to zero."
+  },
+  {
+    "id": "cache-direct:step-06",
+    "description": "A miss to DRAM costs over 100 cycles: one CPU cell and 99 stall cells make the miss penalty."
+  },
+  {
+    "id": "cache-direct:step-07",
+    "description": "Repeat that strip five times: five misses in a row keep the CPU idle while the stall cells add up."
+  },
+  {
+    "id": "cache-direct:step-08",
+    "description": "Load the loop example: for i in 0..3, sum += a[i], with the four words a[0] to a[3] at addresses 0, 4, 8 and 12."
+  },
+  {
+    "id": "cache-direct:step-09",
+    "description": "sum is the same address four times: it hits after the first load, which is temporal locality."
+  },
+  {
+    "id": "cache-direct:step-10",
+    "description": "a[0] to a[3] are lit in order: the four words are 0, 4, 8 and 12, all inside one 16-byte block."
+  },
+  {
+    "id": "cache-direct:step-11",
+    "description": "The 16-byte block around those four words moves into row 0: one miss brings all four words, which is spatial locality."
+  },
+  {
+    "id": "cache-direct:step-12",
+    "description": "Name the four measurements on the grid: a hit, a miss, hit rate = hits / accesses, and miss rate = misses / accesses."
+  },
+  {
+    "id": "cache-direct:step-13",
+    "description": "The desk analogy: the desk holds 8 books (the cache), the shelf holds the rest (memory), and a new book swaps one off the desk."
+  },
+  {
+    "id": "cache-direct:step-14",
+    "description": "Draw the 32-bit address as one bar of 32 bits, the same for every access."
+  },
+  {
+    "id": "cache-direct:step-15",
+    "description": "Split off the low 4 bits as the offset: 16 bytes per block means 2 bits pick the word and 2 bits pick the byte; for 0x0084 the offset is 4 and the word is w1."
+  },
+  {
+    "id": "cache-direct:step-16",
+    "description": "Toggle between 0x0080 and 0x0084: both are in block 8, the offset changes from 0 to 4 and the word pointer from w0 to w1."
+  },
+  {
+    "id": "cache-direct:step-17",
+    "description": "Split off the next 3 bits as the index: 2^3 = 8 rows, so 0x0084 has block 8 and index 8 mod 8 = 0."
+  },
+  {
+    "id": "cache-direct:step-18",
+    "description": "The remaining 25 bits are the tag: 32 − 4 − 3 = 25, and block 8 gives tag 8 / 8 = 1."
+  },
+  {
+    "id": "cache-direct:step-19",
+    "description": "The three formulas: block = address / 16, index = block mod 8, and tag = block / 8."
+  },
+  {
+    "id": "cache-direct:step-20",
+    "description": "Type 0x0084: binary split, then block 8, index 0, tag 1, offset 4 and word w1, with every step of the arithmetic shown."
+  },
+  {
+    "id": "cache-direct:step-21",
+    "description": "Walk the lookup: index 0 picks row 0, the valid bit is 0 because the cache is empty, and the verdict badge shows MISS."
+  },
+  {
+    "id": "cache-direct:step-22",
+    "description": "Blocks 0 to 7 all have tag 0 and index equal to the block; block 8 has index 0 and tag 1, so blocks 0 and 8 share row 0."
+  },
+  {
+    "id": "cache-direct:step-23",
+    "description": "Tag storage for a 16 KiB cache with 4-word blocks: 1024 blocks × 18 tag bits plus 1024 valid bits gives 147 Kibibits = 18.4 KiB, about 1.15× the data."
+  },
+  {
+    "id": "cache-direct:step-24",
+    "description": "Label every row as a one-way set, set 0 to set 7: direct-mapped is 1-way set associative."
+  },
+  {
+    "id": "cache-direct:step-25",
+    "description": "Load the 14-address trace: the first address 0x0000 is highlighted, the cache is empty and the counters read 0 hits, 0 misses, 0%."
+  },
+  {
+    "id": "cache-direct:step-26",
+    "description": "1-way step 1 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Set 0 has no matching tag: MISS, so block 0 loads into way 0. Now 0 hits, 1 misses, hit rate 0%."
+  },
+  {
+    "id": "cache-direct:step-27",
+    "description": "1-way step 2 of 14: 0x0004 → block 0, index 0, tag 0, offset 4 (word w1). Tag 0 matches block 0 in set 0, way 0: HIT. Now 1 hits, 1 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-direct:step-28",
+    "description": "1-way step 3 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Tag 0 matches block 0 in set 0, way 0: HIT. Now 2 hits, 1 misses, hit rate 66.7%."
+  },
+  {
+    "id": "cache-direct:step-29",
+    "description": "1-way step 4 of 14: 0x0010 → block 1, index 1, tag 0, offset 0 (word w0). Set 1 has no matching tag: MISS, so block 1 loads into way 0. Now 2 hits, 2 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-direct:step-30",
+    "description": "1-way step 5 of 14: 0x0018 → block 1, index 1, tag 0, offset 8 (word w2). Tag 0 matches block 1 in set 1, way 0: HIT. Now 3 hits, 2 misses, hit rate 60%."
+  },
+  {
+    "id": "cache-direct:step-31",
+    "description": "1-way step 6 of 14: 0x0020 → block 2, index 2, tag 0, offset 0 (word w0). Set 2 has no matching tag: MISS, so block 2 loads into way 0. Now 3 hits, 3 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-direct:step-32",
+    "description": "1-way step 7 of 14: 0x0024 → block 2, index 2, tag 0, offset 4 (word w1). Tag 0 matches block 2 in set 2, way 0: HIT. Now 4 hits, 3 misses, hit rate 57.1%."
+  },
+  {
+    "id": "cache-direct:step-33",
+    "description": "Step 8a, 0x0080: block 8 wants row 0, which holds block 0. The stored tag 0 and the incoming tag 1 do not match, so this will be a miss."
+  },
+  {
+    "id": "cache-direct:step-34",
+    "description": "1-way step 8 of 14: 0x0080 → block 8, index 0, tag 1, offset 0 (word w0). Set 0 is full: MISS, block 0 leaves way 0 and block 8 takes its place. Now 4 hits, 4 misses, hit rate 50%."
+  },
+  {
+    "id": "cache-direct:step-35",
+    "description": "Name the failure: block 8 replaced block 0 in row 0; when blocks that share one row keep replacing each other, the miss is a conflict miss."
+  },
+  {
+    "id": "cache-direct:step-36",
+    "description": "1-way step 9 of 14: 0x0000 → block 0, index 0, tag 0, offset 0 (word w0). Set 0 is full: MISS, block 8 leaves way 0 and block 0 takes its place. Now 4 hits, 5 misses, hit rate 44.4%."
+  },
+  {
+    "id": "cache-direct:step-37",
+    "description": "1-way step 10 of 14: 0x0080 → block 8, index 0, tag 1, offset 0 (word w0). Set 0 is full: MISS, block 0 leaves way 0 and block 8 takes its place. Now 4 hits, 6 misses, hit rate 40%."
+  },
+  {
+    "id": "cache-direct:step-38",
+    "description": "1-way step 11 of 14: 0x0024 → block 2, index 2, tag 0, offset 4 (word w1). Tag 0 matches block 2 in set 2, way 0: HIT. Now 5 hits, 6 misses, hit rate 45.5%."
+  },
+  {
+    "id": "cache-direct:step-39",
+    "description": "1-way step 12 of 14: 0x0040 → block 4, index 4, tag 0, offset 0 (word w0). Set 4 has no matching tag: MISS, so block 4 loads into way 0. Now 5 hits, 7 misses, hit rate 41.7%."
+  },
+  {
+    "id": "cache-direct:step-40",
+    "description": "1-way step 13 of 14: 0x0008 → block 0, index 0, tag 0, offset 8 (word w2). Set 0 is full: MISS, block 8 leaves way 0 and block 0 takes its place. Now 5 hits, 8 misses, hit rate 38.5%."
+  },
+  {
+    "id": "cache-direct:step-41",
+    "description": "1-way step 14 of 14: 0x0020 → block 2, index 2, tag 0, offset 0 (word w0). Tag 0 matches block 2 in set 2, way 0: HIT. Now 6 hits, 8 misses, hit rate 42.9%."
+  },
+  {
+    "id": "cache-direct:step-42",
+    "description": "Split the 8 misses: 5 are compulsory (the first touch of blocks 0, 1, 2, 4 and 8) and 3 are conflict misses on row 0."
+  },
+  {
+    "id": "cache-direct:step-43",
+    "description": "Freeze on the cause: one slot per row means any two blocks that map to the same row keep throwing each other out."
+  }
+]

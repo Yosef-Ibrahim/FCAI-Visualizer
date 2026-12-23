@@ -1,0 +1,38 @@
+[
+  {
+    "id": "ieee754:step-01",
+    "description": "Single precision uses 1 sign bit, 8 exponent bits with a bias of 127, and 23 fraction bits: 32 bits in total."
+  },
+  {
+    "id": "ieee754:step-02",
+    "description": "Write 0.75 in binary: 0.75 = 0.11₂. Normalize it: 1.1 × 2^-1. The leading 1 is hidden and the exponent is -1."
+  },
+  {
+    "id": "ieee754:step-03",
+    "description": "The number is positive, so the sign bit is 0."
+  },
+  {
+    "id": "ieee754:step-04",
+    "description": "Bias the exponent: -1 + 127 = 126, which is 01111110 in 8 bits."
+  },
+  {
+    "id": "ieee754:step-05",
+    "description": "The significand 1.1 has one bit after the leading 1. Pad it with zeros to 23 bits: 10000000000000000000000."
+  },
+  {
+    "id": "ieee754:step-06",
+    "description": "Assemble the three fields: 0 01111110 10000000000000000000000 = 0x3F400000. The stored float is 0.75."
+  },
+  {
+    "id": "ieee754:step-07",
+    "description": "Double precision stores the same value with an 11-bit exponent (bias 1023) and 52 fraction bits: exponent field 1022 gives 0x3FE8000000000000."
+  },
+  {
+    "id": "ieee754:step-08",
+    "description": "Unpack 0xC0A00000 = 11000000101000000000000000000000: sign 1, exponent field 129 and fraction 01000000000000000000000."
+  },
+  {
+    "id": "ieee754:step-09",
+    "description": "From 0xC0A00000: the sign bit is 1, so the number is negative. Exponent 129 − 127 = 2, significand 1.01 = 1.25, so the value is −1.25 × 2^2 = -5.0."
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "memory-layout:step-01",
+    "description": "Big-endian stores the most significant byte first: 0x11223344 at 0x10000000 becomes the bytes 11 22 33 44."
+  },
+  {
+    "id": "memory-layout:step-02",
+    "description": "Little-endian stores the least significant byte first: 0x11223344 at 0x10000000 becomes the bytes 44 33 22 11."
+  },
+  {
+    "id": "memory-layout:step-03",
+    "description": "int A[4] with 4-byte elements starts at 0x1000. Each element is one word apart, so A[3] sits at 0x100C."
+  },
+  {
+    "id": "memory-layout:step-04",
+    "description": "A[8] is 8 × 4 = 32 bytes from the base 0x1000, at 0x1020. The compiler encodes that offset in lw $t0,32($s3)."
+  },
+  {
+    "id": "memory-layout:step-05",
+    "description": "struct { char tag; int value; char kind; } at 0x1000: tag at 0x1000, three padding bytes so value starts at 0x1004, kind at 0x1008, then three more padding bytes. The struct takes 12 bytes, of which 6 are padding."
+  },
+  {
+    "id": "memory-layout:step-06",
+    "description": "MIPS words must start at addresses that are multiples of 4. A word at 0x1001 would cover bytes 0x1001 to 0x1004, crossing the word boundary at 0x1004, so the compiler must pad instead."
+  },
+  {
+    "id": "memory-layout:step-07",
+    "description": "Reorder the fields to { int value; char tag; char kind; }: value at 0x1000, tag at 0x1004, kind at 0x1005, then only 2 padding bytes. The struct is 8 bytes."
+  }
+]

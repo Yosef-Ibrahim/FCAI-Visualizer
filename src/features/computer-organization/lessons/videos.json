@@ -1,0 +1,41 @@
+{
+  "cache-direct:page": { "youtube_id": "eObN3u3eAnU", "t": 0 },
+  "cache-direct:step-01": { "youtube_id": "eObN3u3eAnU", "t": 0 },
+  "cache-direct:step-02": { "youtube_id": "eObN3u3eAnU", "t": 120 },
+  "cache-direct:step-05": { "youtube_id": "eObN3u3eAnU", "t": 320 },
+  "cache-direct:step-09": { "youtube_id": "eObN3u3eAnU", "t": 440 },
+
+  "cache-associative:page": { "youtube_id": "gr5M9CULUZw", "t": 0 },
+  "cache-associative:step-01": { "youtube_id": "gr5M9CULUZw", "t": 30 },
+  "cache-associative:step-04": { "youtube_id": "gr5M9CULUZw", "t": 180 },
+  "cache-associative:step-06": { "youtube_id": "gr5M9CULUZw", "t": 300 },
+
+  "virtual-memory:page": { "youtube_id": "A9WLYbE0p-I", "t": 0 },
+  "virtual-memory:step-01": { "youtube_id": "A9WLYbE0p-I", "t": 120 },
+  "virtual-memory:step-03": { "youtube_id": "A9WLYbE0p-I", "t": 400 },
+  "virtual-memory:step-07": { "youtube_id": "A9WLYbE0p-I", "t": 589 },
+  "virtual-memory:step-10": { "youtube_id": "A9WLYbE0p-I", "t": 858 },
+
+  "instruction-formats:page": { "youtube_id": "IuH_8t7vPu8", "t": 0 },
+  "instruction-formats:step-01": { "youtube_id": "IuH_8t7vPu8", "t": 60 },
+  "instruction-formats:step-03": { "youtube_id": "IuH_8t7vPu8", "t": 200 },
+  "instruction-formats:step-05": { "youtube_id": "IuH_8t7vPu8", "t": 340 },
+
+  "dram:page": { "youtube_id": "7J7X7aZvMXQ", "t": 0 },
+  "dram:step-01": { "youtube_id": "7J7X7aZvMXQ", "t": 660 },
+  "dram:step-05": { "youtube_id": "7J7X7aZvMXQ", "t": 1506 },
+
+  "ieee754:page": { "youtube_id": "8afbTaA-gOQ", "t": 0 },
+  "ieee754:step-01": { "youtube_id": "8afbTaA-gOQ", "t": 0 },
+  "ieee754:step-04": { "youtube_id": "8afbTaA-gOQ", "t": 180 },
+  "ieee754:step-06": { "youtube_id": "8afbTaA-gOQ", "t": 384 },
+  "ieee754:step-08": { "youtube_id": "8afbTaA-gOQ", "t": 462 },
+  "ieee754:step-09": { "youtube_id": "8afbTaA-gOQ", "t": 520 },
+
+  "memory-layout:page": { "youtube_id": "zyGMyV955Rw", "t": 0 },
+  "memory-layout:step-01": { "youtube_id": "zyGMyV955Rw", "t": 0 },
+  "memory-layout:step-03": { "youtube_id": "zyGMyV955Rw", "t": 120 },
+  "memory-layout:step-05": { "youtube_id": "zyGMyV955Rw", "t": 260 },
+  "memory-layout:step-06": { "youtube_id": "hpPmH_-vYWo", "t": 0 },
+  "memory-layout:step-07": { "youtube_id": "zyGMyV955Rw", "t": 380 }
+}
