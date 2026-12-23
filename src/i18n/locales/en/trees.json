@@ -160,6 +160,7 @@
     "intervalsPlaceholder": "15, 20\n10, 30",
     "intervalPlaceholder": "15, 20",
     "intervalsHelp": "Enter up to {{count}} intervals, one start,end pair per line.",
+    "intervalHelp": "Enter one interval as a start,end pair.",
     "overlapResults": "Overlap results",
     "intervalQueryModes": {
       "all": "All overlaps",

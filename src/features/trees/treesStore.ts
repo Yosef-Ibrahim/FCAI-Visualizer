@@ -8,6 +8,10 @@ import * as trieEngine from './engine/trie';
 import type { BinaryTree, OrderedDirection, TreeStep } from './engine/common';
 import type { BTree, BTreeStep } from './engine/bTree';
 import type {
+  IntervalTreeLinkSpeed,
+  IntervalTreeUrlState,
+} from './intervalTreeUrl';
+import type {
   Interval,
   IntervalQueryMode,
   IntervalStrategy,
@@ -30,6 +34,14 @@ export type TreeCodeLang = 'js' | 'python' | 'cpp' | 'java' | 'csharp';
 export type AnyTreeState = BinaryTree | BTree | Trie | IntervalTree;
 export type AnyTreeStep = TreeStep | BTreeStep | TrieStep | IntervalTreeStep;
 export type TreeNotice = { key: string; params?: Record<string, unknown> } | null;
+
+export interface IntervalTreeRunContext {
+  baseIntervals: Interval[];
+  runIntervals: Interval[];
+  runOperation: TreeOperation;
+  runStrategy: IntervalStrategy;
+  runQueryMode: IntervalQueryMode;
+}
 
 export const SPEED_OPTIONS = Object.freeze([0.5, 1, 2] as const);
 export const SPEED_DELAYS: Readonly<Record<number, number>> = Object.freeze({ 0.5: 900, 1: 620, 2: 320 });
@@ -195,6 +207,70 @@ function parseIntervals(input: string, single = false): IntervalsParseResult {
   return { intervals };
 }
 
+function executeIntervalRun(
+  baseTree: IntervalTree,
+  baseIntervals: readonly Interval[],
+  runIntervals: readonly Interval[],
+  operation: TreeOperation,
+  strategy: IntervalStrategy,
+  queryMode: IntervalQueryMode,
+): { tree: IntervalTree; steps: IntervalTreeStep[]; history: Interval[]; notice: TreeNotice } {
+  let tree = baseTree;
+  const history = baseIntervals.map(({ start, end }) => ({ start, end }));
+  const steps: IntervalTreeStep[] = [];
+  let notice: TreeNotice = null;
+
+  if (operation === 'insert') {
+    for (const interval of runIntervals) {
+      const result = intervalTreeEngine.insert(tree, interval, strategy);
+      tree = result.tree;
+      steps.push(...result.steps);
+      if (result.inserted) history.push({ ...interval });
+    }
+  } else if (operation === 'search') {
+    const result = intervalTreeEngine.searchOverlaps(tree, runIntervals[0], queryMode);
+    steps.push(...result.steps);
+  } else {
+    const target = runIntervals[0];
+    const result = intervalTreeEngine.remove(tree, target, strategy);
+    tree = result.tree;
+    steps.push(...result.steps);
+    if (result.deleted) {
+      const index = history.findIndex((item) => item.start === target.start && item.end === target.end);
+      if (index >= 0) history.splice(index, 1);
+    } else {
+      notice = {
+        key: 'trees:visualizer.notice.notFound',
+        params: { value: `[${target.start}, ${target.end}]` },
+      };
+    }
+  }
+
+  return { tree, steps, history, notice };
+}
+
+function speedFromLink(speed: IntervalTreeLinkSpeed): number {
+  if (speed === 'slow') return 0.5;
+  if (speed === 'fast') return 2;
+  return 1;
+}
+
+function intervalRunContext(
+  baseIntervals: readonly Interval[],
+  runIntervals: readonly Interval[],
+  operation: TreeOperation,
+  strategy: IntervalStrategy,
+  queryMode: IntervalQueryMode,
+): IntervalTreeRunContext {
+  return {
+    baseIntervals: baseIntervals.map(({ start, end }) => ({ start, end })),
+    runIntervals: runIntervals.map(({ start, end }) => ({ start, end })),
+    runOperation: operation,
+    runStrategy: strategy,
+    runQueryMode: queryMode,
+  };
+}
+
 function singleValue(type: Exclude<TreeVisualizerType, 'interval'>, draft: string): SingleValueResult {
   if (type === 'trie') {
     const parsed = parseWords(draft);
@@ -307,6 +383,9 @@ export interface TreesStoreState {
   traversal: TreeTraversal;
   intervalStrategy: IntervalStrategy;
   intervalQueryMode: IntervalQueryMode;
+  intervalTreeHistory: Interval[];
+  intervalRunContext: IntervalTreeRunContext | null;
+  intervalUrlStateActive: boolean;
   codeOpen: boolean;
   notice: TreeNotice;
   setType: (type: string) => void;
@@ -318,6 +397,7 @@ export interface TreesStoreState {
   setTraversal: (traversal: string) => void;
   setIntervalStrategy: (strategy: string) => void;
   setIntervalQueryMode: (mode: string) => void;
+  restoreIntervalTreeUrlState: (state: IntervalTreeUrlState) => void;
   setCodeOpen: (open: boolean) => void;
   run: () => void;
   runSample: () => void;
@@ -345,6 +425,9 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
   traversal: 'inorder',
   intervalStrategy: 'avl',
   intervalQueryMode: 'all',
+  intervalTreeHistory: [],
+  intervalRunContext: null,
+  intervalUrlStateActive: false,
   codeOpen: false,
   notice: null,
 
@@ -361,6 +444,9 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
       inputDraft: '',
       operation: 'insert',
       lastOp: 'insert',
+      intervalTreeHistory: [],
+      intervalRunContext: null,
+      intervalUrlStateActive: false,
       notice: null,
     });
   },
@@ -398,22 +484,29 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
 
   setIntervalStrategy: (strategy) => {
     if (!isIntervalStrategy(strategy)) return;
-    const { type, tree } = get();
+    const { type, tree, intervalQueryMode } = get();
     if (type !== 'interval' || strategy === get().intervalStrategy) return;
-    let rebuilt: IntervalTree = intervalTreeEngine.createTree(strategy);
-    const steps: IntervalTreeStep[] = [];
-    for (const interval of intervalTreeEngine.inOrder(tree as IntervalTree)) {
-      const result = intervalTreeEngine.insert(rebuilt, interval, strategy);
-      rebuilt = result.tree;
-      steps.push(...result.steps);
-    }
+    const rebuiltIntervals = intervalTreeEngine.inOrder(tree as IntervalTree);
+    const result = executeIntervalRun(
+      intervalTreeEngine.createTree(strategy),
+      [],
+      rebuiltIntervals,
+      'insert',
+      strategy,
+      intervalQueryMode,
+    );
     set({
       intervalStrategy: strategy,
-      tree: rebuilt,
-      steps,
-      stepIdx: steps.length ? 0 : -1,
-      playing: steps.length > 1,
+      tree: result.tree,
+      steps: result.steps,
+      stepIdx: result.steps.length ? 0 : -1,
+      playing: result.steps.length > 1,
       lastOp: 'insert',
+      intervalTreeHistory: result.history,
+      intervalRunContext: result.history.length
+        ? intervalRunContext([], rebuiltIntervals, 'insert', strategy, intervalQueryMode)
+        : null,
+      intervalUrlStateActive: true,
       notice: null,
     });
   },
@@ -422,60 +515,91 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
     if (isIntervalQueryMode(mode)) set({ intervalQueryMode: mode });
   },
 
+  restoreIntervalTreeUrlState: (linkState) => {
+    const baseIntervals = linkState.baseIntervals.map(({ start, end }) => ({ start, end }));
+    const baseTree = intervalTreeEngine.fromArray(baseIntervals, linkState.strategy);
+    const result = executeIntervalRun(
+      baseTree,
+      baseIntervals,
+      linkState.runIntervals,
+      linkState.runOperation,
+      linkState.strategy,
+      linkState.runQueryMode,
+    );
+    const reset = linkState.stepIndex === -1;
+    const stepIndex = result.steps.length
+      ? Math.min(result.steps.length - 1, Math.max(0, linkState.stepIndex))
+      : -1;
+    const speed = speedFromLink(linkState.speed);
+
+    set({
+      type: 'interval',
+      tree: result.tree,
+      steps: reset ? [] : result.steps,
+      stepIdx: reset ? -1 : stepIndex,
+      playing: false,
+      speed,
+      inputDraft: linkState.draft,
+      operation: linkState.operation,
+      lastOp: linkState.runOperation,
+      traversal: linkState.traversal,
+      intervalStrategy: linkState.strategy,
+      intervalQueryMode: linkState.queryMode,
+      intervalTreeHistory: result.history,
+      intervalRunContext: intervalRunContext(
+        baseIntervals,
+        linkState.runIntervals,
+        linkState.runOperation,
+        linkState.strategy,
+        linkState.runQueryMode,
+      ),
+      intervalUrlStateActive: true,
+      notice: result.notice,
+    });
+  },
+
   setCodeOpen: (open) => set({ codeOpen: Boolean(open) }),
 
   run: () => {
-    const { type, tree, inputDraft, operation, intervalStrategy, intervalQueryMode } = get();
+    const {
+      type,
+      tree,
+      inputDraft,
+      operation,
+      intervalStrategy,
+      intervalQueryMode,
+      intervalTreeHistory,
+    } = get();
     if (type === 'interval') {
-      const intervalTree = tree as IntervalTree;
       const parsed = parseIntervals(inputDraft, operation !== 'insert');
       if ('error' in parsed) {
         set({ notice: parsed.error });
         return;
       }
-      if (operation === 'insert') {
-        let nextTree: IntervalTree = intervalTree;
-        const steps: IntervalTreeStep[] = [];
-        for (const interval of parsed.intervals) {
-          const result = intervalTreeEngine.insert(nextTree, interval, intervalStrategy);
-          nextTree = result.tree;
-          steps.push(...result.steps);
-        }
-        set({
-          tree: nextTree,
-          steps,
-          stepIdx: steps.length ? 0 : -1,
-          playing: steps.length > 1,
-          lastOp: 'insert',
-          notice: null,
-        });
-        return;
-      }
-      if (operation === 'search') {
-        const result = intervalTreeEngine.searchOverlaps(intervalTree, parsed.intervals[0], intervalQueryMode);
-        set({
-          tree: intervalTree,
-          steps: result.steps,
-          stepIdx: result.steps.length ? 0 : -1,
-          playing: result.steps.length > 1,
-          lastOp: operation,
-          notice: null,
-        });
-        return;
-      }
-      const result = intervalTreeEngine.remove(intervalTree, parsed.intervals[0], intervalStrategy);
+      const result = executeIntervalRun(
+        tree as IntervalTree,
+        intervalTreeHistory,
+        parsed.intervals,
+        operation,
+        intervalStrategy,
+        intervalQueryMode,
+      );
       set({
         tree: result.tree,
         steps: result.steps,
         stepIdx: result.steps.length ? 0 : -1,
         playing: result.steps.length > 1,
         lastOp: operation,
-        notice: result.deleted === false
-          ? {
-            key: 'trees:visualizer.notice.notFound',
-            params: { value: `[${parsed.intervals[0].start}, ${parsed.intervals[0].end}]` },
-          }
-          : null,
+        intervalTreeHistory: result.history,
+        intervalRunContext: intervalRunContext(
+          intervalTreeHistory,
+          parsed.intervals,
+          operation,
+          intervalStrategy,
+          intervalQueryMode,
+        ),
+        intervalUrlStateActive: true,
+        notice: result.notice,
       });
       return;
     }
@@ -536,23 +660,33 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
   },
 
   runSample: () => {
-    const { type, bTreeOrder, intervalStrategy } = get();
+    const { type, bTreeOrder, intervalStrategy, intervalQueryMode } = get();
     if (type === 'interval') {
-      let tree = intervalTreeEngine.createTree(intervalStrategy);
-      const steps: IntervalTreeStep[] = [];
-      for (const interval of SAMPLE_INTERVALS) {
-        const result = intervalTreeEngine.insert(tree, interval, intervalStrategy);
-        tree = result.tree;
-        steps.push(...result.steps);
-      }
+      const result = executeIntervalRun(
+        intervalTreeEngine.createTree(intervalStrategy),
+        [],
+        SAMPLE_INTERVALS,
+        'insert',
+        intervalStrategy,
+        intervalQueryMode,
+      );
       set({
-        tree,
-        steps,
-        stepIdx: steps.length ? 0 : -1,
-        playing: steps.length > 1,
+        tree: result.tree,
+        steps: result.steps,
+        stepIdx: result.steps.length ? 0 : -1,
+        playing: result.steps.length > 1,
         inputDraft: SAMPLE_INTERVALS.map((item) => `${item.start}, ${item.end}`).join('\n'),
         operation: 'insert',
         lastOp: 'insert',
+        intervalTreeHistory: result.history,
+        intervalRunContext: intervalRunContext(
+          [],
+          SAMPLE_INTERVALS,
+          'insert',
+          intervalStrategy,
+          intervalQueryMode,
+        ),
+        intervalUrlStateActive: true,
         notice: null,
       });
       return;
@@ -613,6 +747,9 @@ export const useTreesStore = create<TreesStoreState>((set, get) => ({
       stepIdx: -1,
       playing: false,
       inputDraft: '',
+      intervalTreeHistory: [],
+      intervalRunContext: null,
+      intervalUrlStateActive: type === 'interval',
       notice: null,
     });
   },

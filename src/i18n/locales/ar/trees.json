@@ -160,6 +160,7 @@
     "intervalsPlaceholder": "15، 20\n10، 30",
     "intervalPlaceholder": "15، 20",
     "intervalsHelp": "أدخل حتى {{count}} فواصل، زوج بداية ونهاية في كل سطر.",
+    "intervalHelp": "أدخل فاصلاً واحداً بصيغة بداية، نهاية.",
     "overlapResults": "نتائج التداخل",
     "intervalQueryModes": {
       "all": "كل التداخلات",
