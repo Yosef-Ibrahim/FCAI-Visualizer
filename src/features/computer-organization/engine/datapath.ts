@@ -118,7 +118,8 @@ export function singleCycleSteps(
       ['pc', 'imem', 'pcAdder', 'pcMux'],
       ['pcToImem', 'pcToAdder', 'fourToAdder', 'adderToPcMux', 'pcMuxToPc'],
       instruction,
-      { pc: String(state.pc), pcPlus4: String(state.pc + 4), instruction: hex }),
+      { pc: String(state.pc), pcPlus4: String(state.pc + 4), instruction: hex },
+      { pc: state.pc }),
     step('decode', 'decode',
       ['imem', 'control', 'registers', 'regDstMux'],
       ['imemToControl', 'imemToRs', 'imemToRt', 'imemToRd', 'rsToRegs', 'rtToRegs', 'regDstToRegs'],
@@ -130,7 +131,8 @@ export function singleCycleSteps(
         rd: `$t${rd - 8}`,
         valueRs: String(a),
         valueRt: String(b),
-      }),
+      },
+      { opcode: instruction.fields.opcode }),
   ];
 
   // J-format has no register or ALU work: the target field goes straight to the PC.

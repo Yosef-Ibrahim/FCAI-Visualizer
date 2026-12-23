@@ -10,6 +10,7 @@ import {
   VIZ_TITLE_CLASS,
 } from '@/shared/styles/vizShell';
 import {
+  CO_INFO_GRID_CLASS,
   CO_NARRATION_CLASS,
   CO_PAGE_CLASS,
   CO_RAIL_CLASS,
@@ -20,6 +21,8 @@ import {
   CO_TAB_CLASS,
   CO_TABS_CLASS,
 } from './computerOrganizationStyles';
+import ComponentInspector from './components/ComponentInspector';
+import ControlPanel from './components/ControlPanel';
 import DatapathScene from './components/DatapathScene';
 import { PipelineGrid, TimingStrip } from './components/PipelineGrid';
 import { SINGLE_CYCLE_PROGRAMS, stepsFor } from './engine/datapath';
@@ -52,6 +55,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [selected, setSelected] = useState<string | null>(null);
 
   const datapathSteps = useMemo(() => stepsFor(kind), [kind]);
   const diagram = useMemo(() => pipelineDiagram(), []);
@@ -177,7 +181,25 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
                 </button>
               ))}
             </div>
-            {step && <DatapathScene step={step} speed={speed} ariaLabel={t('page.stage')} />}
+            {step && (
+              <>
+                <DatapathScene
+                  step={step}
+                  speed={speed}
+                  ariaLabel={t('page.stage')}
+                  selected={selected}
+                  onSelect={(id) => setSelected((value) => (value === id ? null : id))}
+                />
+                <div className={CO_INFO_GRID_CLASS}>
+                  <ComponentInspector
+                    selected={selected}
+                    control={step.control}
+                    onClear={() => setSelected(null)}
+                  />
+                  <ControlPanel kind={kind} text={SINGLE_CYCLE_PROGRAMS[kind].text} />
+                </div>
+              </>
+            )}
           </>
         )}
 
@@ -250,21 +272,24 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
       />
 
       <ol className={CO_RAIL_CLASS} aria-label={t('page.steps')}>
-        {frameKeys.map((key, position) => (
-          <li key={`${key}-${position}`}>
-            <button
-              type="button"
-              className={CO_RAIL_ITEM_CLASS}
-              aria-current={position === current ? 'step' : undefined}
-              onClick={() => {
-                setPlaying(false);
-                setIndex(position);
-              }}
-            >
-              {position + 1}. {step ? t(step.msgKey, step.msgParams) : t(key)}
-            </button>
-          </li>
-        ))}
+        {frameKeys.map((key, position) => {
+          const railStep = visual === 'single-cycle' ? datapathSteps[position] : undefined;
+          return (
+            <li key={`${key}-${position}`}>
+              <button
+                type="button"
+                className={CO_RAIL_ITEM_CLASS}
+                aria-current={position === current ? 'step' : undefined}
+                onClick={() => {
+                  setPlaying(false);
+                  setIndex(position);
+                }}
+              >
+                {position + 1}. {railStep ? t(railStep.msgKey, railStep.msgParams) : t(key)}
+              </button>
+            </li>
+          );
+        })}
       </ol>
     </div>
   );
