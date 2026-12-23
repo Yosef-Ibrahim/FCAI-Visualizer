@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CONTROL, KINDS_BY_FORMAT, REG, aluControlOp, decodeWord } from './instructions';
 import { SAMPLE_ADD, SAMPLE_STATE, aluResult, singleCycleSteps, stepsFor } from './datapath';
+import { COMPONENT_IDS, COMPONENT_SIGNALS, CONTROL_SIGNAL_KEYS, aluControlSummary, readSignals } from './control';
 
 describe('instruction fields', () => {
   it('decodes add $t1, $t2, $t3 as 0 / 10 / 11 / 9 / 0 / 32', () => {
@@ -98,6 +99,38 @@ describe('step order', () => {
     const last = stepsFor('add').at(-1);
     expect(last?.values.writeReg).toBe('$t1');
     expect(last?.values.writeData).toBe('26');
+  });
+
+  it('passes the placeholders the fetch and decode sentences read', () => {
+    const [fetch, decode] = stepsFor('add');
+    expect(fetch.msgParams).toMatchObject({ pc: 0 });
+    expect(decode.msgParams).toMatchObject({ opcode: 0 });
+  });
+});
+
+describe('control guide', () => {
+  it('maps blocks to real signals and lists every block id', () => {
+    for (const id of Object.keys(COMPONENT_SIGNALS)) {
+      expect(COMPONENT_IDS).toContain(id);
+      for (const key of COMPONENT_SIGNALS[id]) {
+        expect(CONTROL_SIGNAL_KEYS).toContain(key);
+      }
+    }
+    expect(COMPONENT_SIGNALS.control).toEqual([...CONTROL_SIGNAL_KEYS]);
+  });
+
+  it('reads nine signals and marks the asserted ones', () => {
+    const readings = readSignals(CONTROL.add);
+    expect(readings).toHaveLength(9);
+    expect(readings.find((reading) => reading.key === 'RegWrite')).toMatchObject({ bits: '1', asserted: true });
+    expect(readings.find((reading) => reading.key === 'ALUOp')).toMatchObject({ bits: '10', asserted: true });
+    expect(readSignals(CONTROL.sw).find((reading) => reading.key === 'ALUOp')).toMatchObject({ bits: '00', asserted: false });
+  });
+
+  it('summarises the ALU control code and operation', () => {
+    expect(aluControlSummary('add')).toEqual({ code: '0010', op: 'add' });
+    expect(aluControlSummary('beq')).toEqual({ code: '0110', op: 'sub' });
+    expect(aluControlSummary('sll')).toEqual({ code: '0011', op: 'sll' });
   });
 });
 

@@ -2,7 +2,7 @@
   "page": {
     "eyebrow": "Chapter 4 · The Processor",
     "title": "How one MIPS instruction travels the datapath",
-    "description": "Pick a format, then an instruction, and follow it across the single-cycle datapath. Then pipeline a whole program and price the hazards. Cycles stay cycles; elapsed time is shown apart, as cycles × clock period.",
+    "description": "Pick a format, then an instruction, and follow it across the single-cycle datapath. Then pipeline a whole program and price the hazards. Cycles stay cycles; elapsed time is shown apart, as cycles × clock period. Click any block in the diagram to see what it does and which control signals drive it.",
     "visuals": "Choose a visual",
     "stage": "Datapath stage",
     "formats": "Instruction format",
@@ -73,5 +73,95 @@
       "normal": "Normal",
       "fast": "Fast"
     }
+  },
+  "components": {
+    "hintTitle": "Click a block to learn what it does",
+    "hint": "Select any block in the diagram. You will see its job, and the control signals that drive it for the current instruction.",
+    "clear": "Clear selection",
+    "signals": "Control signals on this block",
+    "pc": {
+      "title": "Program counter (PC)",
+      "what": "Holds the address of the current instruction. It sends that address to instruction memory and to the PC + 4 adder, and it takes the next address from the PC mux."
+    },
+    "imem": {
+      "title": "Instruction memory",
+      "what": "Reads the 32-bit instruction at the address from the PC. The word splits into opcode (bits 31–26), rs, rt, rd, the 16-bit immediate and the jump target."
+    },
+    "pcAdder": {
+      "title": "PC + 4 adder",
+      "what": "Adds 4 to the PC to point to the next instruction. The result goes to input 0 of the PC mux, and to the branch adder for branch targets."
+    },
+    "pcMux": {
+      "title": "PC source mux",
+      "what": "Picks the next PC. Input 0 is PC + 4. Input 1 is the branch target or the jump address. PCSrc = Branch AND Zero picks input 1; Jump also uses it."
+    },
+    "regDstMux": {
+      "title": "RegDst mux",
+      "what": "Picks which field names the destination register. Input 0 is rt (bits 20–16) for lw and addi. Input 1 is rd (bits 15–11) for R-type instructions."
+    },
+    "registers": {
+      "title": "Register file",
+      "what": "Holds the 32 registers. It reads two registers at once (Read register 1 and 2) and writes one register on the clock edge, only when RegWrite is 1."
+    },
+    "aluSrcMux": {
+      "title": "ALUSrc mux",
+      "what": "Picks the second ALU operand. Input 0 is Read data 2 (the value of rt) for R-type and beq. Input 1 is the sign-extended immediate for lw, sw and addi."
+    },
+    "alu": {
+      "title": "Arithmetic logic unit (ALU)",
+      "what": "Does the operation ALU control picks: add, subtract, AND, OR, shift left, or set on less than. It also outputs the Zero flag, which is 1 when the result is 0."
+    },
+    "aluControl": {
+      "title": "ALU control",
+      "what": "A small control unit. It takes ALUOp from the main Control unit and, for R-type instructions, the funct field (bits 5–0). It then sends a 4-bit code to the ALU to select the operation."
+    },
+    "dmem": {
+      "title": "Data memory",
+      "what": "Reads or writes data at the address in the ALU result. MemRead 1 sends the read data to the MemtoReg mux. MemWrite 1 stores Read data 2."
+    },
+    "memToRegMux": {
+      "title": "MemtoReg mux",
+      "what": "Picks the value that goes back to the register file. Input 0 is the ALU result for R-type and addi. Input 1 is the data read from memory for lw."
+    },
+    "signExtend": {
+      "title": "Sign-extend",
+      "what": "Turns the 16-bit immediate into a 32-bit value. It copies bit 15 into the top 16 bits, so a negative offset keeps its sign. The result feeds the ALUSrc mux and Shift left 2."
+    },
+    "shiftLeft": {
+      "title": "Shift left 2",
+      "what": "Shifts the offset left by 2 bits, which multiplies it by 4. Branch offsets count words, so this turns them into byte addresses. The jump path uses it the same way."
+    },
+    "branchAdder": {
+      "title": "Branch adder",
+      "what": "Adds the shifted branch offset to PC + 4. The sum is the branch target, sent to input 1 of the PC mux."
+    },
+    "branchAnd": {
+      "title": "Branch AND gate",
+      "what": "ANDs the ALU Zero flag with the Branch control signal. Its output is 1 only for beq when the two registers are equal. That output is PCSrc, which drives the PC mux."
+    },
+    "control": {
+      "title": "Control unit",
+      "what": "The main decoder. It reads the 6-bit opcode (bits 31–26) and sets nine control signals: RegDst, ALUSrc, MemtoReg, RegWrite, MemRead, MemWrite, Branch, Jump and ALUOp. It sends ALUOp to ALU control."
+    }
+  },
+  "control": {
+    "title": "Control unit and its signals",
+    "lead": "The opcode goes into the main Control unit. The Control unit sets the nine signals below and sends ALUOp to ALU control. ALU control combines ALUOp with the funct field and sends the 4-bit operation code to the ALU.",
+    "current": "Values for {{text}}:",
+    "columnSignal": "Signal",
+    "columnValue": "Value",
+    "columnWhat": "What it does",
+    "signal": {
+      "RegDst": "Picks the destination register field. 0 = rt (lw, addi), 1 = rd (R-type).",
+      "ALUSrc": "Picks the second ALU operand. 0 = Read data 2, 1 = sign-extended immediate.",
+      "MemtoReg": "Picks the value written back. 0 = ALU result, 1 = data read from memory.",
+      "RegWrite": "1 = write Write data into the register file.",
+      "MemRead": "1 = read data memory at the ALU result address.",
+      "MemWrite": "1 = write Read data 2 into data memory.",
+      "Branch": "1 = this beq instruction can branch. It joins with Zero in the AND gate.",
+      "Jump": "1 = load the jump address into the PC.",
+      "ALUOp": "Tells ALU control how to work: 00 = add (lw, sw, addi), 01 = subtract (beq), 10 = read funct (R-type)."
+    },
+    "aluControl": "ALU control sends {{code}} to the ALU, so the ALU performs {{op}}."
   }
 }

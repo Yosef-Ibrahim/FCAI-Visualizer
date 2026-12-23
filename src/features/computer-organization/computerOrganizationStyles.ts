@@ -34,8 +34,38 @@ export const CO_WIRE_ACTIVE_CLASS = 'stroke-accent';
 export const CO_WIRE_IDLE_CLASS = 'stroke-border';
 export const CO_NODE_ACTIVE_CLASS = 'fill-surface stroke-accent';
 export const CO_NODE_IDLE_CLASS = 'fill-surface stroke-border';
+export const CO_NODE_SELECTED_CLASS = 'fill-surface stroke-accent';
+export const CO_NODE_SELECTED_HALO_CLASS = 'fill-none stroke-accent';
+export const CO_COMPONENT_HIT_CLASS = 'cursor-pointer outline-none';
+export const CO_VALUE_CHIP_CLASS = 'fill-surface stroke-accent';
 export const CO_LABEL_ACTIVE_CLASS = 'fill-foreground';
 export const CO_LABEL_IDLE_CLASS = 'fill-text-subtle';
+
+export const CO_INFO_GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2';
+export const CO_PANEL_CLASS =
+  'flex min-w-0 flex-col gap-2 rounded-[12px] border border-border bg-background/60 p-3';
+export const CO_PANEL_HEAD_CLASS = 'flex items-start justify-between gap-2';
+export const CO_PANEL_TITLE_CLASS = 'm-0 text-[14px] font-bold text-foreground';
+export const CO_PANEL_TEXT_CLASS = 'm-0 text-[12.5px] leading-[1.6] text-text-subtle';
+export const CO_CLEAR_CLASS = [
+  'shrink-0 rounded-md border border-border px-2 py-1 text-[11px] font-semibold text-text-subtle',
+  'hover:border-accent hover:text-foreground',
+].join(' ');
+export const CO_CHIP_LIST_CLASS = 'm-0 flex list-none flex-wrap gap-1.5 p-0';
+export const CO_CHIP_ON_CLASS =
+  'rounded-md border border-accent bg-accent/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-foreground';
+export const CO_CHIP_OFF_CLASS =
+  'rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text-subtle';
+export const CO_SIGNAL_TABLE_CLASS = 'w-full min-w-[460px] border-collapse text-[12px]';
+export const CO_SIGNAL_HEAD_CLASS =
+  'border border-border px-2 py-1 text-start text-[11px] font-bold uppercase tracking-[0.08em] text-text-subtle';
+export const CO_SIGNAL_NAME_CLASS =
+  'border border-border px-2 py-1 text-start font-mono font-semibold text-foreground';
+export const CO_SIGNAL_VALUE_CLASS =
+  'border border-border px-2 py-1 text-center font-mono font-bold text-foreground';
+export const CO_SIGNAL_WHAT_CLASS = 'border border-border px-2 py-1 text-start leading-[1.5] text-text-subtle';
+export const CO_SIGNAL_ROW_ON_CLASS = 'bg-accent/10';
+export const CO_SIGNAL_ROW_OFF_CLASS = '';
 
 export const CO_TABLE_CLASS =
   'w-full min-w-[520px] border-collapse text-[12px] tabular-nums';
