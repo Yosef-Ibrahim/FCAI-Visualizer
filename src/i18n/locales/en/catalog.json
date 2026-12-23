@@ -376,6 +376,33 @@
         "False positives",
         "Membership"
       ]
+    },
+    "logic": {
+      "title": "Logic Design Conventions",
+      "description": "Tell combinational elements from state elements, then watch a rising clock edge update a register while the logic between edges settles.",
+      "tags": [
+        "Combinational vs state",
+        "Edge-triggered clock",
+        "Chapter 4 elements"
+      ]
+    },
+    "pipelined-control": {
+      "title": "Pipelined Control",
+      "description": "See the nine control lines grouped by stage and carried with each instruction through the pipeline registers.",
+      "tags": [
+        "EX / MEM / WB groups",
+        "Pipeline registers",
+        "Nine signals"
+      ]
+    },
+    "branch-prediction": {
+      "title": "Control Hazards and Branch Prediction",
+      "description": "Price a taken branch when it resolves in MEM or in ID, then step a 1-bit and a 2-bit predictor through the book’s loop branch.",
+      "tags": [
+        "Branch penalty",
+        "1-bit predictor",
+        "2-bit predictor"
+      ]
     }
   },
   "btree": {

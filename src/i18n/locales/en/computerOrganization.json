@@ -14,7 +14,10 @@
     "single-cycle": "Single-cycle datapath",
     "pipeline": "Five-stage pipeline",
     "hazards": "Hazards",
-    "compare": "Single-cycle vs pipeline"
+    "compare": "Single-cycle vs pipeline",
+    "logic": "Logic design conventions",
+    "pipelined-control": "Pipelined control",
+    "branch-prediction": "Control hazards and branch prediction"
   },
   "format": {
     "R": "R-format",
@@ -163,5 +166,129 @@
       "ALUOp": "Tells ALU control how to work: 00 = add (lw, sw, addi), 01 = subtract (beq), 10 = read funct (R-type)."
     },
     "aluControl": "ALU control sends {{code}} to the ALU, so the ALU performs {{op}}."
+  },
+  "logic": {
+    "figure": "Figure 4.4: a state element and a combinational block around a clock",
+    "note": "Combinational logic answers its inputs at once. A state element writes only on the clock edge. That is why a register can be read and written in the same cycle with no race: between edges the feedback path is stable, and D settles before the edge stores it.",
+    "kind": {
+      "combinational": "Combinational",
+      "state": "State element"
+    },
+    "elements": {
+      "and": {
+        "name": "AND gate",
+        "what": "Outputs 1 only when both inputs are 1. Same inputs, same output, always."
+      },
+      "or": {
+        "name": "OR gate",
+        "what": "Outputs 1 when at least one input is 1. It stores nothing."
+      },
+      "adder": {
+        "name": "Adder",
+        "what": "Adds its two inputs and puts the sum on the output. The datapath uses adders for PC + 4 and branch targets."
+      },
+      "alu": {
+        "name": "ALU",
+        "what": "Does the operation its control input selects: add, subtract, AND, OR, or compare. It is the combinational block in EX."
+      },
+      "mux": {
+        "name": "Multiplexor",
+        "what": "Lets one of its inputs pass to the output. A control line picks which one, for example PC + 4 or the branch target."
+      },
+      "register": {
+        "name": "Register",
+        "what": "A state element. It holds a value and writes a new one only at the clock edge, when its write signal is 1. It can be read at any time."
+      },
+      "memory": {
+        "name": "Memory",
+        "what": "A larger state element. Read data is available at once; a write happens at the clock edge when MemWrite is 1."
+      }
+    },
+    "steps": {
+      "before": "Cycle {{cycle}}, before the rising edge: the register outputs Q = {{q}} and the +4 block puts D = {{d}} on its input. Q stays {{q}} until the clock edge.",
+      "edge": "Cycle {{cycle}}, rising clock edge: the register latches D, so Q becomes {{q}}."
+    }
+  },
+  "pipelinedControl": {
+    "title": "Where each control group is used",
+    "instruction": "Instruction in the pipeline",
+    "empty": "empty",
+    "group": {
+      "ID": "ID line",
+      "EX": "EX group",
+      "MEM": "MEM group",
+      "WB": "WB group"
+    },
+    "stage": {
+      "IF": "Instruction fetch",
+      "ID": "Decode and register read",
+      "EX": "Execute or address",
+      "MEM": "Memory access",
+      "WB": "Write-back"
+    },
+    "uses": {
+      "IF": "Fetches every cycle; no control lines to set.",
+      "ID": "Reads the opcode, sets the nine lines and packs the groups.",
+      "EX": "Reads the EX group from ID/EX.",
+      "MEM": "Reads the MEM group from EX/MEM.",
+      "WB": "Reads the WB group from MEM/WB."
+    },
+    "note": "Pipelining does not change what the control lines mean. The Control unit sets them once in ID. They then ride with the instruction in the pipeline registers: the EX group in ID/EX, the MEM and WB groups in EX/MEM, and the WB group alone in MEM/WB. Jump is resolved in ID, so it does not travel to later stages.",
+    "steps": {
+      "fetch": "Cycle 1 — IF: fetch {{text}}. The Control unit has not read the opcode yet, so no control lines are set.",
+      "decode": "Cycle 2 — ID: the Control unit reads the opcode and sets the nine lines. It packs the EX, MEM and WB groups into ID/EX with the instruction; the Jump line is used here in ID.",
+      "execute": "Cycle 3 — EX: the EX group is used here ({{signals}}). The MEM and WB groups move on in EX/MEM.",
+      "memory": "Cycle 4 — MEM: the MEM group is used here ({{signals}}). The WB group moves on in MEM/WB.",
+      "writeback": "Cycle 5 — WB: the WB group is used here ({{signals}}). The instruction leaves the pipeline."
+    }
+  },
+  "branchPrediction": {
+    "penaltyTitle": "Cost of a taken branch",
+    "flushed": "Flushed stages:",
+          "penalty": "Cycles lost per taken branch: {{cycles}}",
+    "scheme": {
+      "mem": {
+        "title": "Resolve the branch in MEM",
+        "what": "In the basic pipeline the ALU compares the two registers in MEM. A taken branch has already fetched three instructions behind it, so all three are flushed: a penalty of 3 cycles."
+      },
+      "id": {
+        "title": "Resolve the branch in ID",
+        "what": "Move the branch adder and an equality comparator into ID. The decision arrives one stage earlier, so only the one instruction fetched behind the branch is flushed: a penalty of 1 cycle."
+      }
+    },
+    "predictorTitle": "Predictors on the loop branch",
+    "outcomesLabel": "Branch outcomes: nine taken, then one not taken",
+    "mode": {
+      "one": {
+        "title": "1-bit predictor",
+        "what": "The bit flips on every miss. A loop branch taken nine times and not taken once misses twice per pass: once when the loop is entered and once when it exits."
+      },
+      "two": {
+        "title": "2-bit predictor",
+        "what": "Two bits count: the prediction changes only after two misses. The same loop misses once per pass, when the loop exits (Figure 4.63)."
+      }
+    },
+    "state": {
+      "one0": "Not taken",
+      "one1": "Taken",
+      "two00": "Strongly not taken",
+      "two01": "Weakly not taken",
+      "two10": "Weakly taken",
+      "two11": "Strongly taken"
+    },
+    "outcome": {
+      "taken": "taken",
+      "notTaken": "not taken"
+    },
+    "result": {
+      "hit": "correct",
+      "miss": "wrong"
+    },
+    "current": "Predicted {{predicted}} before the outcome; state {{before}} → {{after}}.",
+    "accuracy": "{{hits}} of {{total}} correct ({{percent}}%)",
+    "note": "The trace starts from the steady state after a loop exit: the 1-bit predictor has flipped to not taken, while the 2-bit predictor is still weakly taken. The loop branch is taken nine times, then not taken once, as in the book’s example.",
+    "steps": {
+      "row": "Outcome {{index}}: branch is {{outcome}}. 1-bit predicts {{onePredicted}}: {{oneResult}} ({{oneBefore}} → {{oneAfter}}, {{oneHits}}/{{oneTotal}}). 2-bit predicts {{twoPredicted}}: {{twoResult}} ({{twoBefore}} → {{twoAfter}}, {{twoHits}}/{{twoTotal}})."
+    }
   }
 }

@@ -21,10 +21,16 @@ import {
   CO_TAB_CLASS,
   CO_TABS_CLASS,
 } from './computerOrganizationStyles';
+import BranchPredictionView from './components/BranchPredictionView';
 import ComponentInspector from './components/ComponentInspector';
 import ControlPanel from './components/ControlPanel';
 import DatapathScene from './components/DatapathScene';
+import LogicView from './components/LogicView';
 import { PipelineGrid, TimingStrip } from './components/PipelineGrid';
+import PipelinedControlView from './components/PipelinedControlView';
+import { predictionRows } from './engine/controlHazards';
+import { clockTrace } from './engine/logic';
+import { CONTROL_TRACE_KINDS, controlTrace } from './engine/pipelinedControl';
 import { SINGLE_CYCLE_PROGRAMS, stepsFor } from './engine/datapath';
 import { KINDS_BY_FORMAT, type InstructionFormat, type InstructionKind } from './engine/instructions';
 import type { ComputerOrganizationVisual } from './topics';
@@ -37,27 +43,40 @@ import {
 type Visual = ComputerOrganizationVisual;
 
 const VISUALS: Array<{ id: Visual; section: string }> = [
+  { id: 'logic', section: '§4.2' },
   { id: 'single-cycle', section: '§4.3–4.4' },
   { id: 'pipeline', section: '§4.5–4.6' },
+  { id: 'pipelined-control', section: '§4.6' },
   { id: 'hazards', section: '§4.7–4.8' },
+  { id: 'branch-prediction', section: '§4.8' },
   { id: 'compare', section: '§4.10' },
 ];
 
 const FORMATS: InstructionFormat[] = ['R', 'I', 'J'];
+const MULTI_STEP_VISUALS: ReadonlySet<Visual> = new Set<Visual>([
+  'single-cycle',
+  'logic',
+  'pipelined-control',
+  'branch-prediction',
+]);
 
-/** One page for the chapter's four visuals; the route picks the start tab. */
+/** One page for the chapter's visuals; the route picks the start tab. */
 export default function ComputerOrganizationPage({ visual: initialVisual }: { visual?: Visual } = {}) {
   const t = useT('computerOrganization');
   const reduceMotion = useReducedMotion() ?? false;
   const [visual, setVisual] = useState<Visual>(initialVisual ?? 'single-cycle');
   const [format, setFormat] = useState<InstructionFormat>('R');
   const [kind, setKind] = useState<InstructionKind>('add');
+  const [controlKind, setControlKind] = useState<InstructionKind>('lw');
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
 
   const datapathSteps = useMemo(() => stepsFor(kind), [kind]);
+  const logicSteps = useMemo(() => clockTrace(), []);
+  const controlSteps = useMemo(() => controlTrace(controlKind), [controlKind]);
+  const prediction = useMemo(() => predictionRows(), []);
   const diagram = useMemo(() => pipelineDiagram(), []);
   const comparison = useMemo(() => compareImplementations(), []);
   const hazards = useMemo(() => hazardDiagrams(), []);
@@ -65,14 +84,19 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   /** Every visual exposes one frame list so the dock and the rail stay shared. */
   const frameKeys = useMemo(() => {
     if (visual === 'single-cycle') return datapathSteps.map((step) => step.msgKey);
+    if (visual === 'logic') return logicSteps.map((step) => step.msgKey);
+    if (visual === 'pipelined-control') return controlSteps.map((step) => step.msgKey);
+    if (visual === 'branch-prediction') return prediction.map((row) => `branchPrediction.row.${row.index}`);
     if (visual === 'hazards') return hazards.map((hazard) => `hazards.${hazard.id}.note`);
     if (visual === 'compare') return ['compare.note'];
     return ['pipeline.note'];
-  }, [visual, datapathSteps, hazards]);
+  }, [visual, datapathSteps, logicSteps, controlSteps, prediction, hazards]);
 
   const total = frameKeys.length;
   const current = Math.min(index, Math.max(0, total - 1));
   const step = datapathSteps[current];
+  const logicStep = logicSteps[current];
+  const controlStep = controlSteps[current];
 
   const resetIndex = () => {
     setIndex(0);
@@ -82,7 +106,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const hasMore = current < total - 1;
 
   useEffect(() => {
-    if (!playing || visual !== 'single-cycle' || !hasMore) return undefined;
+    if (!playing || !MULTI_STEP_VISUALS.has(visual) || !hasMore) return undefined;
     const timer = window.setTimeout(
       () => setIndex((value) => Math.min(value + 1, total - 1)),
       reduceMotion ? 0 : 900 / speed,
@@ -107,7 +131,50 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   }, [total]);
 
   const section = VISUALS.find((entry) => entry.id === visual)?.section ?? '';
-  const narration = step ? t(step.msgKey, step.msgParams) : t(frameKeys[current] ?? 'compare.note');
+
+  /** One sentence per frame, shared by the status line and the rail. */
+  const narrationAt = (position: number): string => {
+    if (visual === 'single-cycle') {
+      const entry = datapathSteps[position];
+      return entry ? t(entry.msgKey, entry.msgParams) : '';
+    }
+    if (visual === 'logic') {
+      const entry = logicSteps[position];
+      return entry ? t(entry.msgKey, entry.msgParams) : '';
+    }
+    if (visual === 'pipelined-control') {
+      const entry = controlSteps[position];
+      return entry ? t(entry.msgKey, entry.msgParams) : '';
+    }
+    if (visual === 'branch-prediction') {
+      const row = prediction[position];
+      if (!row) return '';
+      return t('branchPrediction.steps.row', {
+        index: row.index,
+        outcome: t(`branchPrediction.outcome.${row.outcome}`),
+        onePredicted: t(`branchPrediction.outcome.${row.oneBit.predicted}`),
+        oneResult: t(row.oneBit.hit ? 'branchPrediction.result.hit' : 'branchPrediction.result.miss'),
+        oneBefore: row.oneBit.stateBefore,
+        oneAfter: row.oneBit.stateAfter,
+        oneHits: row.oneBit.hits,
+        oneTotal: row.oneBit.total,
+        twoPredicted: t(`branchPrediction.outcome.${row.twoBit.predicted}`),
+        twoResult: t(row.twoBit.hit ? 'branchPrediction.result.hit' : 'branchPrediction.result.miss'),
+        twoBefore: row.twoBit.stateBefore,
+        twoAfter: row.twoBit.stateAfter,
+        twoHits: row.twoBit.hits,
+        twoTotal: row.twoBit.total,
+      });
+    }
+    return t(frameKeys[position] ?? 'compare.note');
+  };
+
+  const narration = narrationAt(current);
+  const headerText = visual === 'pipelined-control'
+    ? SINGLE_CYCLE_PROGRAMS[controlKind].text
+    : visual === 'branch-prediction'
+      ? SINGLE_CYCLE_PROGRAMS.beq.text
+      : SINGLE_CYCLE_PROGRAMS[kind].text;
 
   return (
     <div className={CO_PAGE_CLASS}>
@@ -142,9 +209,13 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
             {t(`visual.${visual}`)} · {t('page.section')} {section}
           </span>
           <span className={CO_SECTION_CLASS} dir="ltr">
-            {SINGLE_CYCLE_PROGRAMS[kind].text}
+            {headerText}
           </span>
         </div>
+
+        {visual === 'logic' && logicStep && (
+          <LogicView step={logicStep} ariaLabel={t('page.stage')} />
+        )}
 
         {visual === 'single-cycle' && (
           <>
@@ -210,6 +281,28 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
           </>
         )}
 
+        {visual === 'pipelined-control' && (
+          <>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.instructions')}>
+              {CONTROL_TRACE_KINDS.map((entry) => (
+                <button
+                  key={entry}
+                  type="button"
+                  className={CO_TAB_CLASS}
+                  aria-pressed={controlKind === entry}
+                  onClick={() => {
+                    setControlKind(entry);
+                    resetIndex();
+                  }}
+                >
+                  {SINGLE_CYCLE_PROGRAMS[entry].text.split(' ')[0]}
+                </button>
+              ))}
+            </div>
+            {controlStep && <PipelinedControlView kind={controlKind} step={controlStep} />}
+          </>
+        )}
+
         {visual === 'hazards' && (
           <div className="flex flex-col gap-3">
             {hazards.map((hazard, position) => (
@@ -234,6 +327,8 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
             ))}
           </div>
         )}
+
+        {visual === 'branch-prediction' && <BranchPredictionView rows={prediction} index={current} />}
 
         {visual === 'compare' && (
           <>
@@ -272,24 +367,21 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
       />
 
       <ol className={CO_RAIL_CLASS} aria-label={t('page.steps')}>
-        {frameKeys.map((key, position) => {
-          const railStep = visual === 'single-cycle' ? datapathSteps[position] : undefined;
-          return (
-            <li key={`${key}-${position}`}>
-              <button
-                type="button"
-                className={CO_RAIL_ITEM_CLASS}
-                aria-current={position === current ? 'step' : undefined}
-                onClick={() => {
-                  setPlaying(false);
-                  setIndex(position);
-                }}
-              >
-                {position + 1}. {railStep ? t(railStep.msgKey, railStep.msgParams) : t(key)}
-              </button>
-            </li>
-          );
-        })}
+        {frameKeys.map((key, position) => (
+          <li key={`${key}-${position}`}>
+            <button
+              type="button"
+              className={CO_RAIL_ITEM_CLASS}
+              aria-current={position === current ? 'step' : undefined}
+              onClick={() => {
+                setPlaying(false);
+                setIndex(position);
+              }}
+            >
+              {position + 1}. {narrationAt(position)}
+            </button>
+          </li>
+        ))}
       </ol>
     </div>
   );

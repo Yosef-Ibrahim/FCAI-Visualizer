@@ -67,6 +67,47 @@ export const CO_SIGNAL_WHAT_CLASS = 'border border-border px-2 py-1 text-start l
 export const CO_SIGNAL_ROW_ON_CLASS = 'bg-accent/10';
 export const CO_SIGNAL_ROW_OFF_CLASS = '';
 
+export const CO_ELEMENT_GRID_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3';
+export const CO_ELEMENT_CARD_CLASS =
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-background/60 p-2.5';
+export const CO_ELEMENT_HEAD_CLASS = 'flex flex-wrap items-center justify-between gap-1.5';
+export const CO_ELEMENT_NAME_CLASS = 'font-mono text-[12px] font-semibold text-foreground';
+export const CO_BADGE_COMBO_CLASS =
+  'rounded-md border border-border px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-text-subtle';
+export const CO_BADGE_STATE_CLASS =
+  'rounded-md border border-accent bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-foreground';
+export const CO_ELEMENT_TEXT_CLASS = 'm-0 text-[12px] leading-[1.5] text-text-subtle';
+
+export const CO_STAGE_TRACK_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-3 lg:grid-cols-5';
+export const CO_STAGE_CARD_CLASS =
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-background/60 p-2';
+export const CO_STAGE_CARD_ACTIVE_CLASS =
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-accent bg-accent/10 p-2';
+export const CO_STAGE_CODE_CLASS = 'font-mono text-[12px] font-bold text-foreground';
+export const CO_STAGE_NAME_CLASS = 'text-[12px] font-semibold leading-[1.4] text-foreground';
+export const CO_REG_GRID_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4';
+export const CO_REG_CARD_CLASS =
+  'flex min-w-0 flex-col gap-1.5 rounded-lg border border-border bg-background/60 p-2';
+export const CO_REG_CARD_ACTIVE_CLASS =
+  'flex min-w-0 flex-col gap-1.5 rounded-lg border border-accent bg-accent/10 p-2';
+export const CO_REG_TITLE_CLASS = 'font-mono text-[11px] font-bold text-foreground';
+export const CO_REG_TEXT_CLASS = 'font-mono text-[11px] leading-[1.4] text-text-subtle';
+
+export const CO_SCHEME_GRID_CLASS = 'grid grid-cols-1 gap-2 lg:grid-cols-2';
+export const CO_PREDICTOR_GRID_CLASS = 'grid grid-cols-1 gap-3 lg:grid-cols-2';
+export const CO_STATE_ROW_CLASS = 'flex flex-wrap items-center gap-1.5';
+export const CO_STATE_BOX_CLASS =
+  'flex min-w-0 flex-col gap-0.5 rounded-md border border-border bg-background/60 px-2 py-1 text-[11px] text-text-subtle';
+export const CO_STATE_BOX_ACTIVE_CLASS =
+  'flex min-w-0 flex-col gap-0.5 rounded-md border border-accent bg-accent/15 px-2 py-1 text-[11px] font-semibold text-foreground';
+export const CO_STATE_CODE_CLASS = 'font-mono text-[10px] text-text-subtle';
+export const CO_OUTCOME_ROW_CLASS = 'flex flex-wrap gap-1.5';
+export const CO_OUTCOME_CHIP_CLASS =
+  'rounded-md border border-border px-2 py-0.5 font-mono text-[11px] text-text-subtle';
+export const CO_OUTCOME_CHIP_ACTIVE_CLASS =
+  'rounded-md border border-accent bg-accent px-2 py-0.5 font-mono text-[11px] font-semibold text-accent-ink';
+export const CO_ACCURACY_CLASS = 'font-mono text-[15px] font-bold text-foreground';
+
 export const CO_TABLE_CLASS =
   'w-full min-w-[520px] border-collapse text-[12px] tabular-nums';
 
