@@ -1,0 +1,46 @@
+[
+  {
+    "id": "virtual-memory:step-01",
+    "description": "Virtual address 0x00403ABC splits into VPN 0x00403 (20 bits) and page offset 0xABC (12 bits)."
+  },
+  {
+    "id": "virtual-memory:step-02",
+    "description": "Look up VPN 0x00403 in the TLB: no entry matches, so this is a TLB miss."
+  },
+  {
+    "id": "virtual-memory:step-03",
+    "description": "Page table walk: the PTE for VPN 0x00403 is valid and holds physical page number 0x000C2."
+  },
+  {
+    "id": "virtual-memory:step-04",
+    "description": "The translation VPN 0x00403 → PPN 0x000C2 is written into the TLB."
+  },
+  {
+    "id": "virtual-memory:step-05",
+    "description": "Physical address = PPN 0x000C2 in the upper bits + the same offset 0xABC = 0x000C2ABC."
+  },
+  {
+    "id": "virtual-memory:step-06",
+    "description": "Virtual address 0x00403048 splits into VPN 0x00403 and offset 0x048. VPN 0x00403 is in the TLB with PPN 0x000C2, so the TLB hits and the physical address is 0x000C2048."
+  },
+  {
+    "id": "virtual-memory:step-07",
+    "description": "Virtual address 0x0050F100 splits into VPN 0x0050F (20 bits) and page offset 0x100 (12 bits)."
+  },
+  {
+    "id": "virtual-memory:step-08",
+    "description": "Look up VPN 0x0050F in the TLB: no entry matches, so this is a TLB miss."
+  },
+  {
+    "id": "virtual-memory:step-09",
+    "description": "Page table walk: the PTE for VPN 0x0050F has valid = 0. The page is not in main memory, so the access raises a page fault."
+  },
+  {
+    "id": "virtual-memory:step-10",
+    "description": "The OS copies the page for VPN 0x0050F from disk into a free frame (PPN 0x000D5) and updates the page table and the TLB."
+  },
+  {
+    "id": "virtual-memory:step-11",
+    "description": "Physical address = PPN 0x000D5 in the upper bits + the same offset 0x100 = 0x000D5100."
+  }
+]

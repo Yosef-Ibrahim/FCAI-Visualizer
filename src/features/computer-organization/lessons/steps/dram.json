@@ -1,0 +1,22 @@
+[
+  {
+    "id": "dram:step-01",
+    "description": "Address 10110 selects row 2 and column 6. A different row is open, so this is a row miss: the row is activated in 60 ns. Total 60 ns (0 row hits, 1 row misses)."
+  },
+  {
+    "id": "dram:step-02",
+    "description": "Address 10001 selects row 2 and column 1. That row is already open in the row buffer, so this is a row hit: one column access of 10 ns. Total 70 ns (1 row hits, 1 row misses)."
+  },
+  {
+    "id": "dram:step-03",
+    "description": "Address 11101 selects row 3 and column 5. A different row is open, so this is a row miss: the row is activated in 60 ns. Total 130 ns (1 row hits, 2 row misses)."
+  },
+  {
+    "id": "dram:step-04",
+    "description": "Address 11010 selects row 3 and column 2. That row is already open in the row buffer, so this is a row hit: one column access of 10 ns. Total 140 ns (2 row hits, 2 row misses)."
+  },
+  {
+    "id": "dram:step-05",
+    "description": "Address 10110 selects row 2 and column 6. A different row is open, so this is a row miss: the row is activated in 60 ns. Total 200 ns (2 row hits, 3 row misses)."
+  }
+]

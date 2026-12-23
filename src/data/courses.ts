@@ -30,7 +30,7 @@ export const dataStructureCourse = {
   description: 'Build a strong foundation in the structures and algorithms that power modern software. Explore each concept through an interactive visualizer.',
   icon: Layers3,
   color: 'blue',
-  lessonCount: 9,
+  lessonCount: 8,
   topics: [
     {
       id: 'arrays',
@@ -99,7 +99,7 @@ export const advancedDataStructureCourse = {
   description: 'Study hierarchical and prefix-based structures that keep data organized as collections grow.',
   icon: GitBranch,
   color: 'gold',
-  lessonCount: 12,
+  lessonCount: 13,
   topics: [
     {
       id: 'trees',

@@ -1,7 +1,24 @@
-import { CircuitBoard, Cpu, Gauge, GitCompareArrows, GitFork, HardDrive, Layers, SlidersHorizontal, Waypoints } from 'lucide-react';
+import {
+  Binary,
+  Boxes,
+  Calculator,
+  CircuitBoard,
+  Cpu,
+  Gauge,
+  GitCompareArrows,
+  GitFork,
+  HardDrive,
+  Layers,
+  MemoryStick,
+  SlidersHorizontal,
+  Table2,
+  Waypoints,
+} from 'lucide-react';
+import type { LessonId } from './lessons/types';
 
 export const CO_COURSE_PATH = '/courses/computer-organization';
 
+/** Chapter 4–5 visuals rendered by `ComputerOrganizationPage`. */
 export type ComputerOrganizationVisual =
   | 'logic'
   | 'single-cycle'
@@ -13,14 +30,25 @@ export type ComputerOrganizationVisual =
   | 'memory-hierarchy'
   | 'memory-technologies';
 
-export const computerOrganizationTopics: ReadonlyArray<{
-  id: ComputerOrganizationVisual;
+/** Step-based lessons rendered by `ComputerOrganizationLessonPage`. */
+export type ComputerOrganizationLessonId = LessonId;
+
+export type ComputerOrganizationTopicId =
+  | ComputerOrganizationVisual
+  | ComputerOrganizationLessonId;
+
+export interface ComputerOrganizationTopic {
+  id: ComputerOrganizationTopicId;
   title: string;
   description: string;
   icon: typeof Cpu;
   tags: string[];
   section: string;
-}> = [
+}
+
+export const computerOrganizationVisuals: ReadonlyArray<
+  ComputerOrganizationTopic & { id: ComputerOrganizationVisual }
+> = [
   {
     id: 'logic',
     title: 'Logic Design Conventions',
@@ -93,4 +121,70 @@ export const computerOrganizationTopics: ReadonlyArray<{
     tags: ['SRAM / DRAM / Flash / Disk', 'Access time & cost', 'Rotational latency'],
     section: '§5.2',
   },
+];
+
+export const computerOrganizationLessons: ReadonlyArray<
+  ComputerOrganizationTopic & { id: ComputerOrganizationLessonId }
+> = [
+  {
+    id: 'cache-direct',
+    title: 'Direct-Mapped Caches',
+    description: 'Split a 32-bit address into tag, index and offset with the arithmetic shown, then step 14 addresses through a 128-byte cache with 16-byte blocks: 6 hits, 8 misses and a 42.9% hit rate.',
+    icon: Layers,
+    tags: ['128 B cache · 16 B blocks', '14-address trace', '6 hits · 8 misses · 42.9%'],
+    section: '§5.3',
+  },
+  {
+    id: 'cache-associative',
+    title: 'Set-Associative Caches',
+    description: 'Regroup the same 8 blocks into 2-way and 4-way sets, replay the same 14 addresses, compare 8 / 6 / 5 misses and toggle the LRU view; AMAT, CPI and the three Cs close the walkthrough.',
+    icon: Boxes,
+    tags: ['Direct 8 · 2-way 6 · 4-way 5 misses', 'LRU view toggle', 'AMAT and CPI'],
+    section: '§5.4',
+  },
+  {
+    id: 'virtual-memory',
+    title: 'Virtual Memory and the TLB',
+    description: 'Split a virtual address into VPN and page offset, then follow the TLB lookup, the page table walk, a page fault and the retry until the physical address comes out.',
+    icon: Waypoints,
+    tags: ['32-bit VA, 4 KiB pages', 'TLB and page table', 'Page fault and retry'],
+    section: '§5.7',
+  },
+  {
+    id: 'instruction-formats',
+    title: 'MIPS Instruction Formats',
+    description: 'Lay out the 32 bits of R, I and J instructions field by field — add, lw, sw and j — decode 0x00AF8020 back to assembly, and work out the jump target.',
+    icon: Binary,
+    tags: ['R / I / J fields', 'Decode a machine word', 'Jump target'],
+    section: '§2.5',
+  },
+  {
+    id: 'dram',
+    title: 'DRAM and the Row Buffer',
+    description: 'Split an address into row and column, watch the row buffer open on a row miss and serve a 10 ns column hit, and total the elapsed time of the trace.',
+    icon: MemoryStick,
+    tags: ['Row and column bits', 'Row hit / row miss', '60 ns vs 10 ns'],
+    section: '§5.2',
+  },
+  {
+    id: 'ieee754',
+    title: 'IEEE 754 Floating Point',
+    description: 'Encode 0.75 as sign, exponent and fraction step by step in single and double precision, then unpack 0xC0A00000 back to −5.0.',
+    icon: Calculator,
+    tags: ['1 / 8 / 23 bits', '0.75 → 0x3F400000', 'Decode 0xC0A00000'],
+    section: '§3.5',
+  },
+  {
+    id: 'memory-layout',
+    title: 'Memory Layout, Endianness and Alignment',
+    description: 'Store one word big-endian and little-endian, address an int array with lw, and see padding and alignment grow a struct from 8 to 12 bytes.',
+    icon: Table2,
+    tags: ['Big vs little endian', 'Array offsets', 'Struct padding and alignment'],
+    section: '§2.3',
+  },
+];
+
+export const computerOrganizationTopics: ReadonlyArray<ComputerOrganizationTopic> = [
+  ...computerOrganizationVisuals,
+  ...computerOrganizationLessons,
 ];
