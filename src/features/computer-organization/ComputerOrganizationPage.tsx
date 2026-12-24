@@ -22,6 +22,7 @@ import {
   CO_TABS_CLASS,
 } from './computerOrganizationStyles';
 import BranchPredictionView from './components/BranchPredictionView';
+import CompareView from './components/CompareView';
 import ComponentInspector from './components/ComponentInspector';
 import ControlPanel from './components/ControlPanel';
 import DatapathScene from './components/DatapathScene';
@@ -39,10 +40,12 @@ import { SINGLE_CYCLE_PROGRAMS, stepsFor } from './engine/datapath';
 import { KINDS_BY_FORMAT, type InstructionFormat, type InstructionKind } from './engine/instructions';
 import type { ComputerOrganizationVisual } from './topics';
 import {
+  compareBreakdown,
   compareImplementations,
   hazardDiagrams,
   pipelineDiagram,
 } from './engine/pipeline';
+import { buildFrames, railText, statusText } from './narration';
 
 type Visual = ComputerOrganizationVisual;
 
@@ -92,21 +95,29 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const diagram = useMemo(() => pipelineDiagram(), []);
   const comparison = useMemo(() => compareImplementations(), []);
   const hazards = useMemo(() => hazardDiagrams(), []);
+  const breakdown = useMemo(() => compareBreakdown(), []);
 
-  /** Every visual exposes one frame list so the dock and the rail stay shared. */
-  const frameKeys = useMemo(() => {
-    if (visual === 'single-cycle') return datapathSteps.map((step) => step.msgKey);
-    if (visual === 'logic') return logicSteps.map((step) => step.msgKey);
-    if (visual === 'pipelined-control') return controlSteps.map((step) => step.msgKey);
-    if (visual === 'branch-prediction') return prediction.map((row) => `branchPrediction.row.${row.index}`);
-    if (visual === 'memory-hierarchy') return hierarchySteps.map((entry) => entry.msgKey);
-    if (visual === 'memory-technologies') return techSteps.map((entry) => entry.msgKey);
-    if (visual === 'hazards') return hazards.map((hazard) => `hazards.${hazard.id}.note`);
-    if (visual === 'compare') return ['compare.note'];
-    return ['pipeline.note'];
-  }, [visual, datapathSteps, logicSteps, controlSteps, hierarchySteps, techSteps, prediction, hazards]);
+  /**
+   * One frame list per visual, each frame carrying its own interpolation
+   * values, so the status line and the rail can never render a key bare.
+   */
+  const frames = useMemo(
+    () =>
+      buildFrames({
+        visual,
+        t,
+        datapathSteps,
+        logicSteps,
+        controlSteps,
+        hierarchySteps,
+        techSteps,
+        prediction,
+        hazards,
+      }),
+    [visual, t, datapathSteps, logicSteps, controlSteps, hierarchySteps, techSteps, prediction, hazards],
+  );
 
-  const total = frameKeys.length;
+  const total = frames.length;
   const current = Math.min(index, Math.max(0, total - 1));
   const step = datapathSteps[current];
   const logicStep = logicSteps[current];
@@ -148,52 +159,8 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
 
   const section = VISUALS.find((entry) => entry.id === visual)?.section ?? '';
 
-  /** One sentence per frame, shared by the status line and the rail. */
-  const narrationAt = (position: number): string => {
-    if (visual === 'single-cycle') {
-      const entry = datapathSteps[position];
-      return entry ? t(entry.msgKey, entry.msgParams) : '';
-    }
-    if (visual === 'logic') {
-      const entry = logicSteps[position];
-      return entry ? t(entry.msgKey, entry.msgParams) : '';
-    }
-    if (visual === 'pipelined-control') {
-      const entry = controlSteps[position];
-      return entry ? t(entry.msgKey, entry.msgParams) : '';
-    }
-    if (visual === 'memory-hierarchy') {
-      const entry = hierarchySteps[position];
-      return entry ? t(entry.msgKey, entry.msgParams) : '';
-    }
-    if (visual === 'memory-technologies') {
-      const entry = techSteps[position];
-      return entry ? t(entry.msgKey, entry.msgParams) : '';
-    }
-    if (visual === 'branch-prediction') {
-      const row = prediction[position];
-      if (!row) return '';
-      return t('branchPrediction.steps.row', {
-        index: row.index,
-        outcome: t(`branchPrediction.outcome.${row.outcome}`),
-        onePredicted: t(`branchPrediction.outcome.${row.oneBit.predicted}`),
-        oneResult: t(row.oneBit.hit ? 'branchPrediction.result.hit' : 'branchPrediction.result.miss'),
-        oneBefore: row.oneBit.stateBefore,
-        oneAfter: row.oneBit.stateAfter,
-        oneHits: row.oneBit.hits,
-        oneTotal: row.oneBit.total,
-        twoPredicted: t(`branchPrediction.outcome.${row.twoBit.predicted}`),
-        twoResult: t(row.twoBit.hit ? 'branchPrediction.result.hit' : 'branchPrediction.result.miss'),
-        twoBefore: row.twoBit.stateBefore,
-        twoAfter: row.twoBit.stateAfter,
-        twoHits: row.twoBit.hits,
-        twoTotal: row.twoBit.total,
-      });
-    }
-    return t(frameKeys[position] ?? 'compare.note');
-  };
-
-  const narration = narrationAt(current);
+  const narration = statusText(frames[current], t);
+  const collapsedRail = total > 6;
   const headerText = visual === 'memory-hierarchy'
     ? hierarchyStep ? t('memoryHierarchy.header', { word: hierarchyStep.word, block: hierarchyStep.block }) : ''
     : visual === 'memory-technologies'
@@ -210,7 +177,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
         <div className={VIZ_PAGE_CLASS}>
           <p className={VIZ_EYEBROW_CLASS}>{t('page.eyebrow')}</p>
           <h1 className={VIZ_TITLE_CLASS}>{t('page.title')}</h1>
-          <p className={VIZ_DESCRIPTION_CLASS}>{t('page.description')}</p>
+          <p className={VIZ_DESCRIPTION_CLASS}>{t(`visualIntro.${visual}`)}</p>
         </div>
       </header>
 
@@ -349,7 +316,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
                   <PipelineGrid diagram={hazard.diagram} />
                 </div>
                 <p className="m-0 mt-2 text-[12px] leading-[1.5] text-text-subtle">
-                  {t(`hazards.${hazard.id}.note`, { delay: hazard.id === 'forwarding' ? 0 : 1 })}
+                  {t(`hazards.${hazard.id}.note`, { delay: hazard.delay })}
                 </p>
               </section>
             ))}
@@ -391,59 +358,61 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
           <MemoryTechnologiesView step={techStep} />
         )}
 
-        {visual === 'compare' && (
-          <>
-            <PipelineGrid diagram={diagram} />
-            <TimingStrip result={comparison} />
-            <p className="m-0 text-[12px] leading-[1.5] text-text-subtle">{t('compare.note')}</p>
-          </>
-        )}
+        {visual === 'compare' && <CompareView breakdown={breakdown} />}
 
         <p className={CO_NARRATION_CLASS} role="status">
           {narration}
         </p>
       </section>
 
-      <PlaybackDock
-        stepIndex={current}
-        totalSteps={total}
-        isPlaying={playing && hasMore}
-        speed={speed}
-        onToggle={() => setPlaying((value) => !value)}
-        onPrev={() => {
-          setPlaying(false);
-          setIndex((value) => Math.max(value - 1, 0));
-        }}
-        onNext={() => {
-          setPlaying(false);
-          setIndex((value) => Math.min(value + 1, total - 1));
-        }}
-        onSeek={(value) => {
-          setPlaying(false);
-          setIndex(value);
-        }}
-        onReset={resetIndex}
-        onSpeedChange={setSpeed}
-        namespace="computerOrganization:visualizer"
-      />
+      {total > 1 && (
+        <PlaybackDock
+          stepIndex={current}
+          totalSteps={total}
+          isPlaying={playing && hasMore}
+          speed={speed}
+          onToggle={() => setPlaying((value) => !value)}
+          onPrev={() => {
+            setPlaying(false);
+            setIndex((value) => Math.max(value - 1, 0));
+          }}
+          onNext={() => {
+            setPlaying(false);
+            setIndex((value) => Math.min(value + 1, total - 1));
+          }}
+          onSeek={(value) => {
+            setPlaying(false);
+            setIndex(value);
+          }}
+          onReset={resetIndex}
+          onSpeedChange={setSpeed}
+          namespace="computerOrganization:visualizer"
+        />
+      )}
 
-      <ol className={CO_RAIL_CLASS} aria-label={t('page.steps')}>
-        {frameKeys.map((key, position) => (
-          <li key={`${key}-${position}`}>
-            <button
-              type="button"
-              className={CO_RAIL_ITEM_CLASS}
-              aria-current={position === current ? 'step' : undefined}
-              onClick={() => {
-                setPlaying(false);
-                setIndex(position);
-              }}
-            >
-              {position + 1}. {narrationAt(position)}
-            </button>
-          </li>
-        ))}
-      </ol>
+      {total > 1 && (
+        <ol className={CO_RAIL_CLASS} aria-label={t('page.steps')}>
+          {frames.map((frame, position) => {
+            // A long rail is a second copy of the page: keep only the live row.
+            if (collapsedRail && position !== current) return null;
+            return (
+              <li key={`${frame.key}-${position}`}>
+                <button
+                  type="button"
+                  className={CO_RAIL_ITEM_CLASS}
+                  aria-current={position === current ? 'step' : undefined}
+                  onClick={() => {
+                    setPlaying(false);
+                    setIndex(position);
+                  }}
+                >
+                  {position + 1}. {railText(frame, t)}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
   );
 }

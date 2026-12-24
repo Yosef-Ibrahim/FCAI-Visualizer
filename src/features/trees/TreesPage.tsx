@@ -1,6 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useReducedMotion } from 'framer-motion';
-import { useParams } from 'react-router';
+import { useParams, useLocation } from 'react-router';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import AdvancedCodeWorkbench from '@/components/shared/AdvancedCodeWorkbench';
 import TreeCodeDrawer from './components/TreeCodeDrawer';
@@ -14,6 +14,11 @@ import type { IntervalTreeNode } from './engine/intervalTree';
 import type { Trie, TrieSnapshot } from './engine/trie';
 import { TREE_TYPES, useTreesStore } from './treesStore';
 import type { TreeVisualizerType } from './treesStore';
+import {
+  parseIntervalTreeUrlState,
+  speedToIntervalTreeLink,
+  writeIntervalTreeUrlState,
+} from './intervalTreeUrl';
 import { useTrees } from './useTrees';
 import { layoutFor } from './utils/treeLayouts';
 import type { DisplayedTree } from './utils/treeLayouts';
@@ -37,6 +42,7 @@ export interface TreesPageProps {
 export default function TreesPage({ fixedType }: TreesPageProps) {
   useTrees();
   const { type: routeType } = useParams();
+  const location = useLocation();
   const reduceMotion = useReducedMotion();
 
   const type = useTreesStore((state) => state.type);
@@ -53,6 +59,8 @@ export default function TreesPage({ fixedType }: TreesPageProps) {
   const intervalStrategy = useTreesStore((state) => state.intervalStrategy);
   const intervalQueryMode = useTreesStore((state) => state.intervalQueryMode);
   const traversal = useTreesStore((state) => state.traversal);
+  const intervalRunContext = useTreesStore((state) => state.intervalRunContext);
+  const intervalUrlStateActive = useTreesStore((state) => state.intervalUrlStateActive);
   const codeOpen = useTreesStore((state) => state.codeOpen);
   const notice = useTreesStore((state) => state.notice);
 
@@ -62,9 +70,68 @@ export default function TreesPage({ fixedType }: TreesPageProps) {
       ? (PARAM_TYPES[routeType] ?? ((TREE_TYPES as readonly string[]).includes(routeType) ? (routeType as TreeVisualizerType) : 'bst'))
       : 'bst';
 
+  const urlStateInitialized = useRef(false);
+
   useEffect(() => {
-    useTreesStore.getState().setType(requested);
-  }, [requested]);
+    const store = useTreesStore.getState();
+    if (requested === 'interval') {
+      const parsed = parseIntervalTreeUrlState(location.search);
+      if (parsed.kind === 'state') {
+        store.restoreIntervalTreeUrlState(parsed.state);
+      } else {
+        useTreesStore.setState(useTreesStore.getInitialState(), true);
+        useTreesStore.getState().setType(requested);
+      }
+    } else {
+      if (store.type !== requested) {
+        useTreesStore.setState(useTreesStore.getInitialState(), true);
+      }
+      useTreesStore.getState().setType(requested);
+    }
+    urlStateInitialized.current = true;
+  }, [requested, location.search]);
+
+  useEffect(() => {
+    if (!urlStateInitialized.current || requested !== 'interval') return;
+    const state = useTreesStore.getState();
+    if (!state.intervalUrlStateActive) return;
+
+    const url = new URL(window.location.href);
+    const linkState = state.intervalRunContext
+      ? {
+        baseIntervals: state.intervalRunContext.baseIntervals,
+        runIntervals: state.intervalRunContext.runIntervals,
+        runOperation: state.intervalRunContext.runOperation,
+        runQueryMode: state.intervalRunContext.runQueryMode,
+        operation: state.operation,
+        strategy: state.intervalStrategy,
+        queryMode: state.intervalQueryMode,
+        traversal: state.traversal,
+        speed: speedToIntervalTreeLink(state.speed),
+        draft: state.inputDraft,
+        stepIndex: state.stepIdx,
+      }
+      : null;
+    writeIntervalTreeUrlState(url.searchParams, linkState);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [
+    requested,
+    type,
+    intervalUrlStateActive,
+    intervalRunContext,
+    stepIdx,
+    steps,
+    speed,
+    inputDraft,
+    operation,
+    intervalStrategy,
+    intervalQueryMode,
+    traversal,
+  ]);
 
   const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
   const committed = useMemo<DisplayedTree>(

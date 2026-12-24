@@ -160,6 +160,7 @@
     "intervalsPlaceholder": "15, 20\n10, 30",
     "intervalPlaceholder": "15, 20",
     "intervalsHelp": "最大{{count}}個。1行に開始値と終了値を入力します。",
+    "intervalHelp": "開始値と終了値を1組入力します。",
     "overlapResults": "検索結果",
     "intervalQueryModes": {
       "all": "すべて",

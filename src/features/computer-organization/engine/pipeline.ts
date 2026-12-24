@@ -171,8 +171,43 @@ export interface HazardDiagram {
   producer: string;
   consumer: string;
   register: string;
+  /**
+   * Cycles the consumer loses to this hazard, read off the diagram itself.
+   * Every string that mentions the delay reads this field, so a caption and a
+   * step list built from the same hazard can never disagree.
+   */
+  delay: number;
 }
 
+/** Bubbles the diagram inserts, in issue order, with the cycle each one starts. */
+export interface BubbleSlot {
+  kind: BubbleKind;
+  /** 1-based cycle the bubble's first stage occupies. */
+  cycle: number;
+}
+
+export function bubbleSlots(diagram: PipelineDiagram): BubbleSlot[] {
+  return diagram.rows
+    .filter((row) => row.bubble)
+    .map((row) => ({
+      kind: row.bubbleKind ?? 'stall',
+      cycle: row.cells.findIndex((cell) => cell !== null) + 1,
+    }));
+}
+
+/** Cycles an instruction spends held in ID, beyond its one normal ID cycle. */
+function heldCycles(diagram: PipelineDiagram): number {
+  return diagram.rows.reduce((total, row) => {
+    if (row.bubble) return total;
+    return total + Math.max(0, row.cells.filter((cell) => cell === 'ID').length - 1);
+  }, 0);
+}
+
+/**
+ * The same hazard shown three ways: the forwarded value, the stall bubble it
+ * replaces, and the bubble a taken branch leaves behind. Each grid isolates one
+ * mechanism, so only the bubble being taught appears.
+ */
 export function hazardDiagrams(program = PIPELINE_PROGRAM): HazardDiagram[] {
   const load = program[0];
   const user = program[1];
@@ -182,15 +217,93 @@ export function hazardDiagrams(program = PIPELINE_PROGRAM): HazardDiagram[] {
     consumer: user.text,
     register: `$t${REG.t4 - 8}`,
   };
+  const forwarded = pipelineDiagram(program, { dataHazard: 'forward', branchFlush: false });
+  const stalled = pipelineDiagram(program, { dataHazard: 'stall', branchFlush: false });
+  const controlled = pipelineDiagram(program, { dataHazard: 'forward', branchFlush: true });
   return [
-    { id: 'forwarding', diagram: pipelineDiagram(program, { dataHazard: 'forward', branchFlush: false }), ...pair },
-    { id: 'stall', diagram: pipelineDiagram(program, { dataHazard: 'stall', branchFlush: false }), ...pair },
+    { id: 'forwarding', diagram: forwarded, delay: heldCycles(forwarded), ...pair },
+    { id: 'stall', diagram: stalled, delay: heldCycles(stalled), ...pair },
     {
       id: 'control',
-      diagram: pipelineDiagram(program, { dataHazard: 'forward', branchFlush: true }),
+      diagram: controlled,
+      delay: controlled.rows.filter((row) => row.bubble).length,
       producer: branch?.text ?? 'beq',
       consumer: '',
       register: 'PC',
     },
   ];
+}
+
+/** One instruction's share of the run, priced both ways. */
+export interface InstructionCost {
+  index: number;
+  text: string;
+  /** 1-based cycle it enters IF. */
+  issueCycle: number;
+  /** 1-based cycle it leaves WB, or null when it never completes. */
+  doneCycle: number | null;
+  /** Cycles from IF through WB: the instruction's latency. */
+  latencyCycles: number;
+  /** Time it owns the whole machine in the single-cycle design. */
+  singlePs: number;
+  /** Time it adds to the pipeline's run: one cycle of throughput. */
+  pipelinedPs: number;
+  /** True when it reads a register the instruction before it writes. */
+  dependent: boolean;
+  /** True when it takes that operand from the forwarding path. */
+  forwarded: boolean;
+}
+
+export interface ImplementationBreakdown {
+  program: string[];
+  rows: InstructionCost[];
+  bubbles: BubbleSlot[];
+  stallPs: number;
+  flushPs: number;
+  hazardPs: number;
+  totals: Comparison;
+}
+
+/**
+ * The same program priced instruction by instruction: what each one costs the
+ * single-cycle machine, when it enters and leaves the pipeline, and what the
+ * hazards add. Every number is read off the diagram, so the two views agree.
+ */
+export function compareBreakdown(
+  program = PIPELINE_PROGRAM,
+  options: PipelineOptions = DEFAULT_OPTIONS,
+): ImplementationBreakdown {
+  const diagram = pipelineDiagram(program, options);
+  const instructionRows = diagram.rows.filter((row) => !row.bubble);
+
+  const rows: InstructionCost[] = instructionRows.map((row, at) => {
+    const first = row.cells.findIndex((cell) => cell !== null);
+    const last = row.cells.reduce((end, cell, index) => (cell ? index : end), -1);
+    const previous = program[at - 1];
+    return {
+      index: at,
+      text: row.text,
+      issueCycle: first + 1,
+      doneCycle: last >= 0 ? last + 1 : null,
+      latencyCycles: last - first + 1,
+      singlePs: SINGLE_CYCLE_PERIOD_PS,
+      pipelinedPs: PIPELINE_PERIOD_PS,
+      dependent: previous ? readsWritten(previous, program[at]) : false,
+      forwarded: Boolean(row.forwarded),
+    };
+  });
+
+  const bubbles = bubbleSlots(diagram);
+  const stallPs = bubbles.filter((bubble) => bubble.kind === 'stall').length * PIPELINE_PERIOD_PS;
+  const flushPs = bubbles.filter((bubble) => bubble.kind === 'flush').length * PIPELINE_PERIOD_PS;
+
+  return {
+    program: program.map((instruction) => instruction.text),
+    rows,
+    bubbles,
+    stallPs,
+    flushPs,
+    hazardPs: stallPs + flushPs,
+    totals: compareImplementations(program, options),
+  };
 }

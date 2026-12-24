@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useT } from '@/hooks/useT';
 import {
   CO_SECTION_CLASS,
@@ -16,7 +16,6 @@ import {
   type CachePanel,
   type CacheSetView,
   type CacheStats,
-  type CacheWayView,
   type CacheWalkStep,
 } from '../../engine/cacheWalkthrough';
 import type { TranslateFn } from '@/hooks/useT';
@@ -34,13 +33,11 @@ import {
   LESSON_CARD_CLASS,
   LESSON_CARD_TITLE_CLASS,
   LESSON_CONTROLS_CLASS,
-  LESSON_FIELD_BITS_CLASS,
   LESSON_FIELD_CLASS,
   LESSON_FIELD_INDEX_CLASS,
   LESSON_FIELD_NAME_CLASS,
   LESSON_FIELD_OFFSET_CLASS,
   LESSON_FIELD_RANGE_CLASS,
-  LESSON_FIELD_ROW_CLASS,
   LESSON_FIELD_TAG_CLASS,
   LESSON_FORMULA_CLASS,
   LESSON_GRID_THREE_CLASS,
@@ -62,10 +59,6 @@ import {
   LESSON_TOGGLE_ON_CLASS,
   LESSON_TRACE_CHIP_ACTIVE_CLASS,
   LESSON_TRACE_CHIP_CLASS,
-  LESSON_WAY_ACTIVE_CLASS,
-  LESSON_WAY_CLASS,
-  LESSON_WAY_LRU_CLASS,
-  LESSON_WORD_ACTIVE_CLASS,
   LESSON_WORD_CLASS,
 } from '../lessonStyles';
 
@@ -84,105 +77,7 @@ function VerdictBadge({ verdict, compare }: { verdict: 'hit' | 'miss' | null; co
   );
 }
 
-function WayCard({
-  way,
-  wayIndex,
-  active,
-  lruVisible,
-  associativity,
-}: {
-  way: CacheWayView;
-  wayIndex: number;
-  active: boolean;
-  lruVisible: boolean;
-  associativity: CacheAssoc;
-}) {
-  const t = useT('coLessons');
-  const lru = lruVisible && way.lru;
-  const className = lru ? LESSON_WAY_LRU_CLASS : active ? LESSON_WAY_ACTIVE_CLASS : LESSON_WAY_CLASS;
-  return (
-    <div className={className} data-way={wayIndex}>
-      <div className="flex items-center justify-between gap-1">
-        <span className="font-mono text-[10px] text-text-subtle">
-          {associativity === 1 ? t('cacheWalk.labels.rowTitle', { index: wayIndex }) : t('cacheWalk.labels.wayTitle', { index: wayIndex })}
-        </span>
-        <div className="flex items-center gap-1">
-          {lru && <span className={LESSON_BADGE_MISS_CLASS}>{t('cacheWalk.labels.lruEvict')}</span>}
-          {lruVisible && way.lastUsed !== null && (
-            <span className="font-mono text-[10px] text-text-subtle">
-              {t('cacheWalk.labels.lastUsed', { use: way.lastUsed })}
-            </span>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-wrap gap-2 font-mono text-[11px] text-foreground [direction:ltr]">
-        <span>
-          {t('cacheWalk.labels.valid')} = <strong>{way.valid ? '1' : '0'}</strong>
-        </span>
-        <span>
-          {t('labels.tag')} = <strong>{way.tag ?? '—'}</strong>
-        </span>
-      </div>
-      <div className="flex flex-wrap gap-1 [direction:ltr]">
-        {way.words.map((word, position) => (
-          <span key={position} className={active ? LESSON_WORD_ACTIVE_CLASS : LESSON_WORD_CLASS}>
-            {t('cacheWalk.labels.wordShort', { index: position })} · {word ?? '—'}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SetCard({
-  set,
-  associativity,
-  activeSet,
-  activeWay,
-  lruVisible,
-}: {
-  set: CacheSetView;
-  associativity: CacheAssoc;
-  activeSet: number | null;
-  activeWay: number | null;
-  lruVisible: boolean;
-}) {
-  const t = useT('coLessons');
-  if (associativity === 1) {
-    const way = set.ways[0];
-    return (
-      <div className={activeSet === set.index ? LESSON_CARD_ACTIVE_CLASS : LESSON_CARD_CLASS}>
-        <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.setTitle', { index: set.index })}</span>
-        <WayCard
-          way={way}
-          wayIndex={set.index}
-          active={activeSet === set.index && activeWay === 0}
-          lruVisible={lruVisible}
-          associativity={associativity}
-        />
-      </div>
-    );
-  }
-  return (
-    <div className={activeSet === set.index ? LESSON_CARD_ACTIVE_CLASS : LESSON_CARD_CLASS}>
-      <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.setTitle', { index: set.index })}</span>
-      <div className="grid min-w-0 grid-cols-1 gap-1.5 sm:grid-cols-2">
-        {set.ways.map((way, wayIndex) => (
-          <WayCard
-            key={wayIndex}
-            way={way}
-            wayIndex={wayIndex}
-            active={activeSet === set.index && activeWay === wayIndex}
-            lruVisible={lruVisible}
-            associativity={associativity}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function CacheGrid({
+function CacheTable({
   sets,
   associativity,
   activeSet,
@@ -195,34 +90,114 @@ function CacheGrid({
   activeWay: number | null;
   lruVisible: boolean;
 }) {
-  if (associativity === 1) {
-    return (
-      <div className="flex min-w-0 flex-col gap-1.5">
-        {sets.map((set) => (
-          <SetCard
-            key={set.index}
-            set={set}
-            associativity={associativity}
-            activeSet={activeSet}
-            activeWay={activeWay}
-            lruVisible={lruVisible}
-          />
-        ))}
-      </div>
-    );
-  }
+  const t = useT('coLessons');
+  const ways = sets[0]?.ways.length ?? associativity;
+  const head = 'border-b border-border/60 px-0.5 pb-1 text-center font-mono text-[9px] leading-tight break-words text-text-subtle';
+  const cell = 'border-b border-border/30 px-1 py-1 font-mono text-[11px]';
   return (
-    <div className={LESSON_GRID_TWO_CLASS}>
-      {sets.map((set) => (
-        <SetCard
-          key={set.index}
-          set={set}
-          associativity={associativity}
-          activeSet={activeSet}
-          activeWay={activeWay}
-          lruVisible={lruVisible}
-        />
-      ))}
+    <div className="min-w-0 overflow-x-auto">
+      <table className="w-full table-fixed border-collapse [direction:ltr]">
+        <colgroup>
+          <col style={{ width: '2.75rem' }} />
+          {Array.from({ length: ways }, (_, wayIndex) => (
+            <Fragment key={wayIndex}>
+              <col style={{ width: '1.5rem' }} />
+              <col style={{ width: '3rem' }} />
+              <col />
+            </Fragment>
+          ))}
+        </colgroup>
+        <thead>
+          <tr>
+            <th className={`${head} text-start`}>{t('cacheWalk.labels.colSet')}</th>
+            {Array.from({ length: ways }, (_, wayIndex) => (
+              <Fragment key={wayIndex}>
+                <th className={head}>{t('cacheWalk.labels.valid')}</th>
+                <th className={head}>{t('cacheWalk.labels.colTag')}</th>
+                <th className={`${head} text-start`}>{t('cacheWalk.labels.colData')}</th>
+              </Fragment>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {sets.map((set) => {
+            const rowActive = activeSet === set.index;
+            return (
+              <tr key={set.index} className={rowActive ? 'bg-accent/10' : undefined}>
+                <td
+                  className={`${cell} text-start text-[10px] ${rowActive ? 'font-bold text-foreground' : 'text-text-subtle'}`}
+                >
+                  {set.index}
+                </td>
+                {set.ways.map((way, wayIndex) => {
+                  const wayActive = rowActive && activeWay === wayIndex;
+                  const lru = lruVisible && way.lru;
+                  const base = `${cell} text-center ${wayActive ? 'bg-accent/20' : ''} ${lru ? 'bg-destructive/10' : ''}`;
+                  return (
+                    <Fragment key={wayIndex}>
+                      <td className={`${base} ${way.valid ? 'font-bold text-foreground' : 'text-text-subtle'}`}>
+                        {way.valid ? '1' : '0'}
+                      </td>
+                      <td className={`${base} ${way.valid ? 'text-foreground' : 'text-text-subtle'}`}>
+                        {way.tag ?? '—'}
+                      </td>
+                      <td className={`${base} text-start`}>
+                        <span className="inline-flex flex-wrap items-center gap-1">
+                          {way.words.map((word, position) => (
+                            <Fragment key={position}>
+                              {position > 0 && <span className="text-[10px] text-text-subtle">·</span>}
+                              <span
+                                className={`rounded px-1 text-[10px] ${
+                                  wayActive ? 'bg-accent/25 text-foreground' : 'text-text-subtle'
+                                }`}
+                              >
+                                {ways > 1 ? '' : `${t('cacheWalk.labels.wordShort', { index: position })} `}
+                                {word ?? '—'}
+                              </span>
+                            </Fragment>
+                          ))}
+                          {lru && (
+                            <span className="rounded bg-destructive/15 px-1 text-[9px] font-bold text-destructive">
+                              {t('cacheWalk.labels.lruEvict')}
+                            </span>
+                          )}
+                        </span>
+                      </td>
+                    </Fragment>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function CacheComparator({ step }: { step: CacheWalkStep }) {
+  const t = useT('coLessons');
+  const set = step.activeSet === null ? undefined : step.sets.find((entry) => entry.index === step.activeSet);
+  const way = set && step.activeWay !== null ? set.ways[step.activeWay] : undefined;
+  const stored = step.tagCompare ? step.tagCompare.stored : way && way.valid ? way.tag : null;
+  const incoming = step.tagCompare ? step.tagCompare.incoming : step.inspector ? step.inspector.tag : null;
+  const valid = way ? way.valid : null;
+  const box = 'rounded border border-border/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground';
+  return (
+    <div className="flex min-w-0 flex-wrap items-center gap-1 [direction:ltr]">
+      <span className={box}>
+        {t('cacheWalk.labels.storedTag', { tag: stored ?? '—' })}
+      </span>
+      <span className="font-mono text-[11px] text-text-subtle">=</span>
+      <span className={box}>
+        {t('cacheWalk.labels.incomingTag', { tag: incoming ?? '—' })}
+      </span>
+      <span className="font-mono text-[11px] text-text-subtle">∧</span>
+      <span className={box}>
+        {t('cacheWalk.labels.valid')} {valid === null ? '—' : valid ? '1' : '0'}
+      </span>
+      <span className="font-mono text-[11px] text-text-subtle">→</span>
+      <VerdictBadge verdict={step.verdict} compare={false} />
     </div>
   );
 }
@@ -231,9 +206,6 @@ function Inspector({ step }: { step: CacheWalkStep }) {
   const t = useT('coLessons');
   const inspector = step.inspector;
   if (!inspector) return null;
-  const tagBits = inspector.bits.slice(0, inspector.tagBits);
-  const indexBits = inspector.bits.slice(inspector.tagBits, inspector.tagBits + inspector.indexBits);
-  const offsetBits = inspector.bits.slice(inspector.tagBits + inspector.indexBits);
   const field = (show: boolean, tone: 'tag' | 'index' | 'offset') => {
     if (!show) return LESSON_FIELD_CLASS;
     if (tone === 'tag') return LESSON_FIELD_TAG_CLASS;
@@ -248,47 +220,37 @@ function Inspector({ step }: { step: CacheWalkStep }) {
           {t('cacheWalk.labels.hexValue', { hex: inspector.hex })}
         </span>
       </div>
-      <div className={LESSON_SCENE_SCROLL_CLASS}>
-        <div className="flex min-w-[520px] flex-col gap-1.5">
-          <span className="font-mono text-[10px] text-text-subtle">{t('cacheWalk.labels.addressBar')}</span>
-          <div className={LESSON_FIELD_ROW_CLASS}>
-            <div
-              className={field(inspector.show.tag, 'tag')}
-              style={{ flexGrow: inspector.tagBits, flexBasis: 0 }}
-            >
-              <span className={LESSON_FIELD_NAME_CLASS}>
-                {t('cacheWalk.labels.fieldTag', { bits: inspector.tagBits })}
-              </span>
-              <span className={LESSON_FIELD_BITS_CLASS}>{tagBits}</span>
-              <span className={LESSON_FIELD_RANGE_CLASS}>
-                {inspector.show.tag ? t('cacheWalk.labels.valueTag', { value: inspector.tag }) : '—'}
-              </span>
-            </div>
-            <div
-              className={field(inspector.show.index, 'index')}
-              style={{ flexGrow: inspector.indexBits, flexBasis: 0 }}
-            >
-              <span className={LESSON_FIELD_NAME_CLASS}>
-                {t('cacheWalk.labels.fieldIndex', { bits: inspector.indexBits })}
-              </span>
-              <span className={LESSON_FIELD_BITS_CLASS}>{indexBits}</span>
-              <span className={LESSON_FIELD_RANGE_CLASS}>
-                {inspector.show.index ? t('cacheWalk.labels.valueIndex', { value: inspector.index }) : '—'}
-              </span>
-            </div>
-            <div
-              className={field(inspector.show.offset, 'offset')}
-              style={{ flexGrow: inspector.offsetBits, flexBasis: 0 }}
-            >
-              <span className={LESSON_FIELD_NAME_CLASS}>
-                {t('cacheWalk.labels.fieldOffset')}
-              </span>
-              <span className={LESSON_FIELD_BITS_CLASS}>{offsetBits}</span>
-              <span className={LESSON_FIELD_RANGE_CLASS}>
-                {inspector.show.offset ? t('cacheWalk.labels.valueOffset', { value: inspector.offset }) : '—'}
-              </span>
-            </div>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="font-mono text-[10px] text-text-subtle">{t('cacheWalk.labels.addressBar')}</span>
+        <div className="flex min-w-0 items-stretch gap-1 [direction:ltr]">
+          <div className={field(inspector.show.tag, 'tag')} style={{ flexGrow: inspector.tagBits, flexBasis: 0, minWidth: 0 }}>
+            <span className={LESSON_FIELD_NAME_CLASS}>{t('cacheWalk.labels.fieldTag', { bits: inspector.tagBits })}</span>
+            <span className={LESSON_FIELD_RANGE_CLASS}>
+              {inspector.show.tag ? t('cacheWalk.labels.valueTag', { value: inspector.tag }) : '—'}
+            </span>
           </div>
+          <div className={field(inspector.show.index, 'index')} style={{ flexGrow: inspector.indexBits, flexBasis: 0, minWidth: '4.75rem' }}>
+            <span className={LESSON_FIELD_NAME_CLASS}>
+              {t('cacheWalk.labels.fieldIndex', { bits: inspector.indexBits })}
+            </span>
+            <span className={LESSON_FIELD_RANGE_CLASS}>
+              {inspector.show.index ? t('cacheWalk.labels.valueIndex', { value: inspector.index }) : '—'}
+            </span>
+          </div>
+          <div className={field(inspector.show.offset, 'offset')} style={{ flexGrow: inspector.offsetBits, flexBasis: 0, minWidth: '4.75rem' }}>
+            <span className={LESSON_FIELD_NAME_CLASS}>{t('cacheWalk.labels.fieldOffset')}</span>
+            <span className={LESSON_FIELD_RANGE_CLASS}>
+              {inspector.show.offset ? t('cacheWalk.labels.valueOffset', { value: inspector.offset }) : '—'}
+            </span>
+          </div>
+        </div>
+        <div className="flex items-center font-mono text-[9px] text-text-subtle [direction:ltr]">
+          <span style={{ flexGrow: inspector.tagBits, flexBasis: 0 }}>31</span>
+          <span style={{ flexGrow: inspector.indexBits, flexBasis: 0, minWidth: '4.75rem' }}>{32 - inspector.tagBits}</span>
+          <span style={{ flexGrow: inspector.offsetBits, flexBasis: 0, minWidth: '4.75rem' }}>
+            {32 - inspector.tagBits - inspector.indexBits}
+          </span>
+          <span>0</span>
         </div>
       </div>
       <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-foreground [direction:ltr]">
@@ -750,13 +712,14 @@ export default function CacheWalkScene({
               {step.variant === 'conflictMiss' && (
                 <span className={LESSON_BADGE_MISS_CLASS}>{t('cacheWalk.labels.conflictMiss')}</span>
               )}
-              <CacheGrid
+              <CacheTable
                 sets={step.sets}
                 associativity={step.associativity}
                 activeSet={step.activeSet}
                 activeWay={step.activeWay}
                 lruVisible={showLru}
               />
+              {step.inspector && <CacheComparator step={step} />}
               {showLru && <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.lruNote')}</p>}
             </div>
           )}
@@ -796,7 +759,7 @@ export default function CacheWalkScene({
                 <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.primaryFourWay')}</span>
                 <VerdictBadge verdict={step.verdict} compare={false} />
               </div>
-              <CacheGrid
+              <CacheTable
                 sets={step.sets}
                 associativity={step.associativity}
                 activeSet={step.activeSet}
@@ -810,7 +773,7 @@ export default function CacheWalkScene({
                 <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.secondaryTwoWay')}</span>
                 <VerdictBadge verdict={step.secondary.verdict} compare={false} />
               </div>
-              <CacheGrid
+              <CacheTable
                 sets={step.secondary.sets}
                 associativity={step.secondary.associativity}
                 activeSet={step.secondary.activeSet}

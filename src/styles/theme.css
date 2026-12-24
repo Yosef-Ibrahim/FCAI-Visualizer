@@ -57,6 +57,9 @@
   --color-text-muted: var(--text-muted);
   --color-text-subtle: var(--text-subtle);
   --color-border: var(--border);
+  /* Unlit strokes in diagrams: readable against the surface, clearly dimmer
+   * than an active accent stroke. Never below 3:1 against --surface. */
+  --color-diagram-idle: var(--diagram-idle);
   --color-input: var(--input);
   --color-input-background: var(--input-bg);
   --color-ring: var(--ring);
@@ -148,6 +151,7 @@
   --text: #292b38;
   --text-muted: #4c5364;
   --text-subtle: #5b6273;
+  --diagram-idle: color-mix(in srgb, var(--text-subtle) 72%, var(--surface));
   --accent: #3b1eff;
   --accent-hover: #2e10d6;
   --accent-ink: #ffffff;
@@ -216,6 +220,7 @@
   --text: #d7e8fa;
   --text-muted: #a9b8ce;
   --text-subtle: #93a2b8;
+  --diagram-idle: color-mix(in srgb, var(--text-subtle) 65%, var(--surface));
   --accent: #8b7bff;
   --accent-hover: #a79bff;
   --accent-ink: #14161f;

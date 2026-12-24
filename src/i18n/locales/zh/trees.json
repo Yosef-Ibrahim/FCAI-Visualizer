@@ -160,6 +160,7 @@
     "intervalsPlaceholder": "15, 20\n10, 30",
     "intervalPlaceholder": "15, 20",
     "intervalsHelp": "最多输入 {{count}} 个区间，每行填写起点和终点。",
+    "intervalHelp": "输入一组起点和终点。",
     "overlapResults": "重叠结果",
     "intervalQueryModes": {
       "all": "全部重叠",

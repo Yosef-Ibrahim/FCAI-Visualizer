@@ -176,7 +176,9 @@ export default function TreeOperationsRail({
             {isTrie
               ? t('visualizer.wordHelp', { length: MAX_WORD_LENGTH })
               : isInterval
-                ? t('visualizer.intervalsHelp', { count: MAX_BATCH })
+                ? operation === 'insert'
+                  ? t('visualizer.intervalsHelp', { count: MAX_BATCH })
+                  : t('visualizer.intervalHelp')
                 : t('visualizer.valuesHelp', { count: MAX_BATCH })}
           </span>
         )}
