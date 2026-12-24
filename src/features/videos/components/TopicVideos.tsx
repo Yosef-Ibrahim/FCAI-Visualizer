@@ -1,14 +1,17 @@
 import { Link } from 'react-router';
+import { ExternalLink, Video } from 'lucide-react';
 import { useT } from '../../../hooks/useT';
-import { videosForTopic } from '../../../../content/videos';
+import { videosForTopic, YOUTUBE_CHANNEL_URL } from '../../../../content/videos';
 import VideoCard from './VideoCard';
 import {
+  VD_TOPIC_ACTIONS_CLASS,
   VD_TOPIC_ALL_CLASS,
   VD_TOPIC_GRID_CLASS,
   VD_TOPIC_HEAD_CLASS,
   VD_TOPIC_SECTION_CLASS,
   VD_TOPIC_SINGLE_CLASS,
   VD_TOPIC_TITLE_CLASS,
+  vdChannelLinkClass,
 } from '../videosStyles';
 
 export interface TopicVideosProps {
@@ -35,9 +38,21 @@ export default function TopicVideos({ course, topic }: TopicVideosProps) {
         <h2 className={VD_TOPIC_TITLE_CLASS} id="topic-videos-title">
           {t('topic.heading')}
         </h2>
-        <Link className={VD_TOPIC_ALL_CLASS} to="/videos">
-          {t('topic.allVideos')}
-        </Link>
+        <div className={VD_TOPIC_ACTIONS_CLASS}>
+          <a
+            className={vdChannelLinkClass(true)}
+            href={YOUTUBE_CHANNEL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Video size={14} aria-hidden="true" />
+            {t('channelLink')}
+            <ExternalLink size={12} aria-hidden="true" />
+          </a>
+          <Link className={VD_TOPIC_ALL_CLASS} to="/videos">
+            {t('topic.allVideos')}
+          </Link>
+        </div>
       </div>
       <div className={videos.length > 1 ? VD_TOPIC_GRID_CLASS : VD_TOPIC_SINGLE_CLASS}>
         {videos.map((video) => (

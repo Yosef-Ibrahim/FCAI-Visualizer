@@ -62,7 +62,8 @@ export const VD_TOPIC_SECTION_CLASS = [
   'flex flex-col gap-3 rounded-md border border-border bg-surface p-4 max-[640px]:p-3',
   '[box-shadow:var(--shadow-sm)]',
 ].join(' ');
-export const VD_TOPIC_HEAD_CLASS = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-1';
+export const VD_TOPIC_HEAD_CLASS = 'flex flex-wrap items-center justify-between gap-x-4 gap-y-2';
+export const VD_TOPIC_ACTIONS_CLASS = 'flex flex-wrap items-center gap-x-3 gap-y-1.5 max-[640px]:gap-x-2';
 export const VD_TOPIC_TITLE_CLASS = `m-0 text-[16px] leading-[normal] text-foreground ${HEAD}`;
 export const VD_TOPIC_ALL_CLASS = `inline-flex min-h-8 items-center gap-1 rounded-[8px] px-1 text-[12px] font-bold leading-[normal] text-link no-underline hover:underline ${FOCUS}`;
 
