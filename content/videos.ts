@@ -30,15 +30,27 @@ export interface VideoEntry {
 export const VIDEOS: readonly VideoEntry[] = Object.freeze([
   {
     id: 'interval-tree-explained',
-    youtubeId: 'CYFylddYz4',
+    youtubeId: 'CYFydlddYz4',
     title: 'Interval Trees Explained: Find Every Overlap in O(log n)',
     course: 'advanced-data-structure',
     topic: 'interval-tree',
     kind: 'explanation',
-    durationSeconds: 640,
+    durationSeconds: 1181,
     lang: 'en',
-    publishedAt: '2026-12-20',
+    publishedAt: '2026-12-24',
     description: 'How an interval tree stores maximum endpoints so an overlap query can skip whole subtrees.',
+  },
+  {
+    id: 'interval-tree-walkthrough',
+    youtubeId: 'huhlmHUf2wc',
+    title: 'Interval Tree Visualizer: Build the Tree, Run the Search',
+    course: 'advanced-data-structure',
+    topic: 'interval-tree',
+    kind: 'walkthrough',
+    durationSeconds: 638,
+    lang: 'en',
+    publishedAt: '2026-12-24',
+    description: 'A tour of the interval tree visualizer on the site: build the tree, insert intervals and run an overlap search step by step.',
   },
 ]);
 
