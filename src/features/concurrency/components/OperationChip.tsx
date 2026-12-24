@@ -30,7 +30,7 @@ export default function OperationChip({ snapshot, current, future, highlighted, 
       data-verdict={verdict}
       data-released={released || undefined}
       className={cn(
-        'flex w-full min-w-0 flex-col gap-0.5 rounded-md border px-1.5 py-1 leading-tight transition-[opacity,box-shadow]',
+        'flex w-full min-w-0 flex-col gap-0.5 rounded-md border px-1.5 py-1 leading-[normal] transition-[opacity,box-shadow]',
         VERDICT_CHIP_CLASS[verdict],
         future && 'opacity-45',
         released && 'border-dashed',

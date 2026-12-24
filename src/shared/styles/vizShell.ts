@@ -12,16 +12,19 @@ export const VIZ_PAGE_CLASS = [
 
 export const VIZ_HEADER_CLASS = [
   'flex flex-wrap items-start justify-between gap-4 rounded-[16px] border border-border',
-  'bg-surface px-[18px] py-4 max-[639px]:p-3',
+  'bg-surface px-[18px] py-4 max-[639px]:gap-2 max-[639px]:p-2.5',
 ].join(' ');
 
+// On a phone the hero keeps the title and one line of description; the
+// eyebrow is dropped so the stage starts near the top of the screen.
 export const VIZ_EYEBROW_CLASS =
-  'mx-0 mt-0 mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent';
+  'mx-0 mt-0 mb-1 text-[11px] font-bold uppercase tracking-[0.14em] text-accent max-[639px]:hidden';
 
-export const VIZ_TITLE_CLASS = 'm-0 leading-[1.15] text-foreground [font-size:clamp(22px,3vw,32px)]';
+export const VIZ_TITLE_CLASS =
+  'm-0 leading-[1.15] text-foreground [font-size:clamp(22px,3vw,32px)] max-[639px]:[font-size:20px]';
 
 export const VIZ_DESCRIPTION_CLASS =
-  'mx-0 mt-[6px] mb-0 max-w-[62ch] text-[13px] leading-[1.55] text-text-subtle';
+  'mx-0 mt-[6px] mb-0 max-w-[62ch] text-[13px] leading-[1.55] text-text-subtle max-[639px]:mt-1 max-[639px]:line-clamp-1';
 
 export const VIZ_STATS_CLASS = 'flex flex-wrap gap-[6px]';
 

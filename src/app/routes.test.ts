@@ -12,7 +12,7 @@ import {
 } from './routes';
 import { COURSES } from '../data/courses';
 
-const NAMESPACES = ['common', 'catalog', 'trees', 'algorithms', 'dataStructures', 'home', 'about'];
+const NAMESPACES = ['common', 'catalog', 'trees', 'algorithms', 'dataStructures', 'home', 'about', 'videos'];
 
 const EN: Record<string, unknown> = Object.fromEntries(NAMESPACES.map((ns) => [
   ns,

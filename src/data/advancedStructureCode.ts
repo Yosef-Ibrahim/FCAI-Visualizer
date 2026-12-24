@@ -7,6 +7,7 @@ import {
 } from './listingFragments';
 import type { ListingLanguage } from './listingFragments';
 import { INTERVAL_TREE_IMPLEMENTATION } from './intervalTreeImplementation';
+import { SEGMENT_TREE_IMPLEMENTATION } from './segmentTreeImplementation';
 import {
   BLOOM_FILTER_IMPLEMENTATION,
   DISJOINT_SETS_IMPLEMENTATION,
@@ -16,6 +17,7 @@ import {
 
 const implementations = {
   interval: INTERVAL_TREE_IMPLEMENTATION,
+  segmentTree: SEGMENT_TREE_IMPLEMENTATION,
   rangeTree: RANGE_TREE_IMPLEMENTATION,
   kdTree: KD_TREE_IMPLEMENTATION,
   disjointSets: DISJOINT_SETS_IMPLEMENTATION,
@@ -732,6 +734,22 @@ const SPECS = {
     defaultHelper: 'union',
     stepIds: ['init', 'find-loop', 'find-root', 'compare', 'link', 'same', 'done'],
   },
+  segmentTree: {
+    helpers: ['build', 'query', 'pointUpdate', 'rangeUpdate', 'rangeUpdateNaive', 'apply', 'push', 'merge'],
+    aliases: {
+      pointUpdate: { python: 'point_update', csharp: 'PointUpdate' },
+      rangeUpdate: { python: 'range_update', csharp: 'RangeUpdate' },
+      rangeUpdateNaive: { python: 'range_update_naive', csharp: 'RangeUpdateNaive' },
+      apply: { csharp: 'Apply' },
+      push: { csharp: 'Push' },
+      merge: { csharp: 'Combine' },
+    },
+    defaultHelper: 'build',
+    stepIds: [
+      'size', 'indexing', 'padding', 'leaf', 'combine', 'complete', 'start', 'disjoint',
+      'found', 'partial', 'push', 'merge', 'descend', 'leaf-update', 'recompute', 'naive',
+    ],
+  },
   bloomFilter: {
     helpers: ['hash', 'insert', 'query', 'falsePositiveRate'],
     defaultHelper: 'query',
@@ -792,6 +810,7 @@ function makeStructureCode(key: AdvancedStructureKey): StructureCodeBundle {
 
 export const ADVANCED_STRUCTURE_CODE = Object.freeze({
   interval: makeStructureCode('interval'),
+  segmentTree: makeStructureCode('segmentTree'),
   rangeTree: makeStructureCode('rangeTree'),
   kdTree: makeStructureCode('kdTree'),
   disjointSets: makeStructureCode('disjointSets'),

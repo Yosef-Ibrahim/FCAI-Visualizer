@@ -18,6 +18,7 @@ const TARGETS: readonly AdvancedStructureKey[] = [
   'kdTree',
   'disjointSets',
   'bloomFilter',
+  'segmentTree',
 ];
 const TREE_TARGETS: readonly TreeType[] = ['bst', 'avl', 'rbt'];
 

@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "label": "الفيديوهات"
+  },
+  "channelLink": "شاهد على YouTube",
+  "page": {
+    "eyebrow": "مكتبة الفيديو",
+    "title": "الفيديوهات",
+    "description": "شروح قصيرة و walkthroughs لمواضيع الموقع. اختر موضوعًا، أو ابحث بالعنوان أو باسم الـ topic.",
+    "searchLabel": "ابحث في الفيديوهات",
+    "searchPlaceholder": "ابحث بالعنوان أو الـ topic، مثل interval أو segment",
+    "courseLabel": "الكورس",
+    "allCourses": "كل الكورسات",
+    "results": "{{count}} فيديو",
+    "empty": "لا توجد فيديوهات مطابقة. جرّب عنوانًا أو topic أو course آخر."
+  },
+  "topic": {
+    "heading": "فيديوهات هذا الموضوع",
+    "allVideos": "كل الفيديوهات"
+  },
+  "kind": {
+    "explanation": "Explanation",
+    "walkthrough": "Walkthrough على الموقع"
+  },
+  "card": {
+    "play": "شغّل {{title}}",
+    "watchOnYoutube": "شاهد على YouTube",
+    "openVideo": "افتح في صفحة الفيديوهات",
+    "duration": "المدة {{duration}}"
+  }
+}

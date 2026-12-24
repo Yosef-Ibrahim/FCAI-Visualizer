@@ -170,6 +170,15 @@
         "O(L) 検索"
       ]
     },
+    "segment-tree": {
+      "title": "セグメント木",
+      "description": "array から tree を build し、range query、point update、lazy range update を追跡します。",
+      "tags": [
+        "Range query",
+        "Lazy propagation",
+        "Point & range updates"
+      ]
+    },
     "interval-tree": {
       "title": "区間木",
       "description": "範囲を保存し、部分木の最大終点を使った重なり検索を追跡します。",

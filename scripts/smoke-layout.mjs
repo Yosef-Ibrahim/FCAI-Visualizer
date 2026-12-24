@@ -6,7 +6,8 @@
 //   1. the page scrolls horizontally,
 //   2. an interactive control is clipped outside the viewport,
 //   3. a control sits underneath the floating contact dock at maximum scroll,
-//   4. a data-structure operation label or tab overflows its container.
+//   4. a data-structure operation label or tab overflows its container,
+//   5. a text box is smaller than its text, so glyphs get cut in either axis.
 //
 // Usage:
 //   npm run build && npm run smoke:layout
@@ -45,7 +46,11 @@ const ROUTES = await loadSmokeRoutes();
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
   { name: 'tablet', width: 768, height: 1024 },
+  { name: 'desktop', width: 1440, height: 900 },
 ];
+
+// Arabic glyphs are taller than Latin ones, so both locales are checked.
+const LOCALES = ['en', 'ar'];
 
 // Runs in the page. Returns layout defects for the current route/viewport.
 function auditLayout() {
@@ -175,6 +180,37 @@ function auditLayout() {
     }
   }
 
+  // 4. A text box smaller than its text: glyphs get cut in either direction.
+  // Scroll boxes (overflow auto/scroll) and ellipsis truncation are exempt;
+  // clipped text is not.
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('.contact-dock-root')) continue;
+    const ownsText = [...el.childNodes].some((node) => node.nodeType === 3 && node.textContent.trim());
+    if (!ownsText) continue;
+    if (el.getAttribute('aria-hidden') === 'true' || !isVisible(el)) continue;
+    const style = getComputedStyle(el);
+    if (style.display === 'none' || style.visibility === 'hidden') continue;
+    const cls = el.getAttribute('class') || '';
+    const clipsX = style.overflowX === 'hidden' || style.overflowX === 'clip';
+    const clipsY = style.overflowY === 'hidden' || style.overflowY === 'clip';
+    const ellipsis = /(^|\s)truncate(\s|$)|line-clamp|text-ellipsis/.test(cls)
+      || style.textOverflow === 'ellipsis';
+    // A deliberate line clamp hides whole lines behind an ellipsis; it is not
+    // a sized box cutting glyphs.
+    const clamped = Boolean(style.webkitLineClamp) && style.webkitLineClamp !== 'none';
+    const cutX = clipsX && !ellipsis && el.scrollWidth - el.clientWidth > TOLERANCE;
+    const cutY = clipsY && !clamped && el.scrollHeight - el.clientHeight > TOLERANCE;
+    if (!cutX && !cutY) continue;
+    const text = (el.textContent || '').trim().slice(0, 32);
+    const parts = [];
+    if (cutX) parts.push(`width ${el.clientWidth} < ${el.scrollWidth}`);
+    if (cutY) parts.push(`height ${el.clientHeight} < ${el.scrollHeight}`);
+    problems.push({
+      kind: 'text-clipped',
+      detail: `${nameOf(el)} "${text}" ${parts.join(', ')}`,
+    });
+  }
+
   return problems;
 }
 
@@ -213,15 +249,26 @@ try {
     console.error('Could not launch Chromium — install it with `npx playwright install chromium`.');
     throw error;
   }
-  const page = await browser.newPage();
-  page.setDefaultTimeout(20_000);
+  // Warm the preview server once so the parallel lanes do not race a cold start.
+  const warm = await browser.newPage();
+  await warm.goto(baseUrl, { waitUntil: 'load' });
+  await warm.close();
 
-  for (const viewport of VIEWPORTS) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
+  // One context per viewport/locale lane; lanes run together so the full matrix
+  // stays fast enough for CI.
+  const lanes = VIEWPORTS.flatMap((viewport) => LOCALES.map((lang) => ({ viewport, lang })));
+  await Promise.all(lanes.map(async ({ viewport, lang }) => {
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+    });
+    const page = await context.newPage();
+    page.setDefaultTimeout(20_000);
+    const laneFailures = [];
     for (const route of selectedRoutes) {
       checks += 1;
+      const url = `${baseUrl}${route}${route.includes('?') ? '&' : '?'}lang=${lang}`;
       try {
-        await page.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
+        await page.goto(url, { waitUntil: 'load' });
         await page.waitForSelector('.app-content', { state: 'attached' });
         await page.waitForLoadState('networkidle');
         await page.evaluate(() => (document.fonts ? document.fonts.ready.then(() => true) : true));
@@ -230,20 +277,23 @@ try {
         );
         const problems = await page.evaluate(auditLayout);
         for (const problem of problems) {
-          failures.push({ viewport, route, ...problem });
+          laneFailures.push({ viewport, route, lang, ...problem });
         }
       } catch (error) {
-        failures.push({
+        laneFailures.push({
           viewport,
           route,
+          lang,
           kind: 'page-error',
           detail: error instanceof Error ? error.message.split('\n')[0] : String(error),
         });
       }
     }
-    const prefix = `  ${viewport.name} ${viewport.width}×${viewport.height}`;
+    failures.push(...laneFailures);
+    const prefix = `  ${viewport.name} ${viewport.width}×${viewport.height} ${lang}`;
     console.log(`${prefix}: ${selectedRoutes.length} routes`);
-  }
+    await context.close();
+  }));
 } finally {
   if (browser) await browser.close();
   if (server) await new Promise((done) => server.httpServer.close(done));
@@ -252,10 +302,10 @@ try {
 if (failures.length) {
   console.error(`\nLayout smoke failed: ${failures.length} problem(s) across ${checks} route/viewport loads.\n`);
   for (const failure of failures) {
-    console.error(`  ✗ ${failure.viewport.name} ${failure.viewport.width}px  ${failure.route}`);
+    console.error(`  ✗ ${failure.viewport.name} ${failure.viewport.width}px ${failure.lang}  ${failure.route}`);
     console.error(`      ${failure.kind}: ${failure.detail}`);
   }
   process.exit(1);
 }
 
-console.log(`\n✓ Layout smoke passed — ${checks} route/viewport loads, no horizontal overflow, no clipped controls, no dock overlap.`);
+console.log(`\n✓ Layout smoke passed — ${checks} route/viewport loads, no horizontal overflow, no clipped controls, no dock overlap, no clipped text.`);

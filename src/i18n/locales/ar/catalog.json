@@ -178,6 +178,15 @@
         "بحث O(L)"
       ]
     },
+    "segment-tree": {
+      "title": "شجرة المقاطع",
+      "description": "ابنِ tree فوق array وتتبّع range query و point update و lazy range update.",
+      "tags": [
+        "Range query",
+        "Lazy propagation",
+        "Point & range updates"
+      ]
+    },
     "interval-tree": {
       "title": "شجرة الفواصل",
       "description": "خزّن النطاقات وتتبّع استعلامات التداخل باستخدام أقصى نهايات الفروع.",

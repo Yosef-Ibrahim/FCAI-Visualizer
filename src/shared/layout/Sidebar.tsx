@@ -1,5 +1,5 @@
 import { Link, NavLink } from 'react-router';
-import { BookOpen, Sparkles, Trophy } from 'lucide-react';
+import { BookOpen, Sparkles, Trophy, Video } from 'lucide-react';
 import {
   Sidebar as SidebarPrimitive,
   SidebarContent,
@@ -20,6 +20,7 @@ import { COURSES } from '../../data/courses';
 import { courseHomeRoute, navRoutes } from '../../app/routes';
 import { SIDEBAR_MEDIA_QUERY } from './layoutStore';
 import Logo from './Logo';
+import { YOUTUBE_CHANNEL_URL } from '../../../content/videos';
 
 const NAV = navRoutes();
 const WORKSPACE_LINKS = NAV.filter((route) => route.nav.group === 'workspace');
@@ -49,7 +50,9 @@ const ROW_CLASS = [
   'group-data-[collapsible=icon]:px-0',
 ].join(' ');
 
-const ROW_LABEL_CLASS = 'group-data-[collapsible=icon]:hidden';
+// Line height follows the active font's metrics so Arabic descenders never get
+// cut; long labels truncate with an ellipsis, and the row carries a title.
+const ROW_LABEL_CLASS = 'min-w-0 leading-[normal] group-data-[collapsible=icon]:hidden';
 
 // Board (course) rows sit above their topic list and keep a taller hit area.
 const HEADING_CLASS = `${ROW_CLASS} min-h-10`;
@@ -263,6 +266,16 @@ export default function Sidebar() {
         <span className="ms-auto grid size-7 shrink-0 place-items-center rounded-[8px] border border-border text-[9px] font-black tracking-[.05em] text-link group-data-[collapsible=icon]:hidden">
           CU
         </span>
+        <a
+          href={YOUTUBE_CHANNEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={t('videos:channelLink')}
+          aria-label={t('videos:channelLink')}
+          className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-border text-text-muted transition-colors hover:text-accent focus-visible:[outline:2px_solid_var(--accent)] focus-visible:[outline-offset:2px]"
+        >
+          <Video size={14} aria-hidden="true" />
+        </a>
       </SidebarFooter>
     </SidebarPrimitive>
   );
