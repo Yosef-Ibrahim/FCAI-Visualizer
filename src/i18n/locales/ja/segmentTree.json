@@ -112,6 +112,22 @@
     "run": "実行",
     "sample": "サンプル",
     "clear": "クリア",
+    "pageMode": "Segment tree mode",
+    "pageModes": { "interval": "Static over intervals", "array": "Array (general)" },
+    "interval": {
+      "presets": "Final presets", "inputIntervals": "Intervals [l,r[", "query": "Query [l,r[",
+      "build": "Build", "runQuery": "Run query", "tree": "Static interval segment tree",
+      "treeAria": "Static interval segment tree", "leaves": "Elementary intervals",
+      "paperLeaves": "Paper leaf set", "canonicalCount": "Canonical node count", "canonicalSet": "Canonical set",
+      "walkIdle": "Run or step through the canonical query.", "playback": "Interval playback",
+      "scrubber": "Playback position", "speed": { "label": "Playback speed", "slow": "Slow", "normal": "Normal", "fast": "Fast" },
+      "why": {
+        "whyDisjoint": "Skip node [{{lo}},{{hi}}[ because it is disjoint from query [{{queryLo}},{{queryHi}}[.",
+        "whyWhole": "Take node [{{lo}},{{hi}}[ whole because it is fully contained in the query.",
+        "whyPartial": "Walk stops at this node [{{lo}},{{hi}}[ only partially overlapping query [{{queryLo}},{{queryHi}}[; descend into overlapping children.",
+        "whyLeafStop": "Stop at leaf [{{lo}},{{hi}}[ because the query cannot be represented by a smaller stored node."
+      }
+    },
     "factsTitle": "この array",
     "factsCount": "n = {{count}} 個の値",
     "factsLeaves": "m = {{leaves}} 個の leaf",

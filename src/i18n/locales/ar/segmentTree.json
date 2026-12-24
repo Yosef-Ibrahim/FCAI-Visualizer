@@ -112,6 +112,39 @@
     "run": "تشغيل",
     "sample": "مثال",
     "clear": "مسح",
+    "pageMode": "نوع الـ segment tree",
+    "pageModes": {
+      "interval": "Static over intervals",
+      "array": "Array (general)"
+    },
+    "interval": {
+      "presets": "Final presets",
+      "inputIntervals": "Intervals [l,r[",
+      "query": "Query [l,r[",
+      "build": "Build",
+      "runQuery": "Run query",
+      "tree": "Static interval segment tree",
+      "treeAria": "Static interval segment tree",
+      "leaves": "Elementary intervals",
+      "paperLeaves": "مجموعة الـ leaves في الورقة",
+      "canonicalCount": "عدد الـ nodes في الـ canonical set",
+      "canonicalSet": "الـ canonical set",
+      "walkIdle": "شغّل أو خطوة خطوة الـ canonical query.",
+      "playback": "تشغيل الـ intervals",
+      "scrubber": "موضع التشغيل",
+      "speed": {
+        "label": "سرعة التشغيل",
+        "slow": "بطيء",
+        "normal": "عادي",
+        "fast": "سريع"
+      },
+      "why": {
+        "whyDisjoint": "تخطّي الـ node [{{lo}},{{hi}}[ لأنه disjoint عن الـ query [{{queryLo}},{{queryHi}}[.",
+        "whyWhole": "خذ الـ node [{{lo}},{{hi}}[ كاملًا لأنه fully contained داخل الـ query.",
+        "whyPartial": "الـ walk يتوقف عند الـ node [{{lo}},{{hi}}[ لوجود partial overlap مع الـ query [{{queryLo}},{{queryHi}}[؛ انزل إلى الـ children المتقاطعة.",
+        "whyLeafStop": "توقف عند الـ leaf [{{lo}},{{hi}}[ لأن الـ query لا يمكن تمثيله بـ stored node أصغر."
+      }
+    },
     "factsTitle": "هذا الـ array",
     "factsCount": "n = {{count}} قيمة",
     "factsLeaves": "m = {{leaves}} leaf",

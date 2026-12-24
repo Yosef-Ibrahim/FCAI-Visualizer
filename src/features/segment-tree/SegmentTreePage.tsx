@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useLocation } from 'react-router';
 import { useT } from '../../hooks/useT';
@@ -15,6 +15,7 @@ import type { SegmentTreeUrlState } from './segmentTreeUrl';
 import SegmentHeader from './components/SegmentHeader';
 import SegmentRail from './components/SegmentRail';
 import SegmentStage from './components/SegmentStage';
+import IntervalSegmentMode from './components/IntervalSegmentMode';
 import {
   STX_BODY_CLASS,
   STX_CODE_ORDER_CLASS,
@@ -28,6 +29,16 @@ export default function SegmentTreePage() {
   const location = useLocation();
   const reduceMotion = useReducedMotion();
   const t = useT();
+  const [pageMode, setPageMode] = useState<'interval' | 'array'>(() => {
+    const params = new URLSearchParams(location.search);
+    const explicit = params.get('pageMode');
+    if (explicit === 'array') return 'array';
+    if (explicit === 'interval') return 'interval';
+    if (params.has('tree') || params.has('operation') || params.has('mode')) {
+      return params.get('mode') === 'interval' ? 'interval' : 'array';
+    }
+    return 'interval';
+  });
 
   const arrayDraft = useSegmentTreeStore((state) => state.arrayDraft);
   const argsDraft = useSegmentTreeStore((state) => state.argsDraft);
@@ -50,17 +61,23 @@ export default function SegmentTreePage() {
   const urlStateInitialized = useRef(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    if (params.get('pageMode') === 'interval' || (params.get('pageMode') !== 'array' && params.has('intervals') && params.get('mode') === 'interval')) {
+      return;
+    }
     const store = useSegmentTreeStore.getState();
     const parsed = parseSegmentTreeUrlState(location.search);
     if (parsed.kind === 'state') {
       store.restoreUrlState(parsed.state);
-    } else {
+    } else if (params.get('pageMode') === 'array' || params.has('tree') || parsed.kind === 'invalid') {
       useSegmentTreeStore.setState(useSegmentTreeStore.getInitialState(), true);
     }
     urlStateInitialized.current = true;
   }, [location.search]);
 
   useEffect(() => {
+    const params = new URL(window.location.href).searchParams;
+    if (pageMode === 'interval' || params.get('pageMode') === 'interval') return;
     if (!urlStateInitialized.current || !urlStateActive) return;
     const state = useSegmentTreeStore.getState();
     const url = new URL(window.location.href);
@@ -85,6 +102,7 @@ export default function SegmentTreePage() {
       }
       : null;
     writeSegmentTreeUrlState(url.searchParams, link);
+    url.searchParams.set('pageMode', 'array');
     window.history.replaceState(
       window.history.state,
       '',
@@ -103,7 +121,14 @@ export default function SegmentTreePage() {
     updateType,
     mode,
     lazyOn,
+    pageMode,
   ]);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    url.searchParams.set('pageMode', pageMode);
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  }, [pageMode]);
 
   const step = stepIdx >= 0 && steps[stepIdx] ? steps[stepIdx] : null;
   const snapshot = step ? step.snapshot : tree;
@@ -114,8 +139,19 @@ export default function SegmentTreePage() {
   return (
     <div className={STX_PAGE_CLASS}>
       <SegmentHeader />
+      <div className="flex flex-wrap gap-2 rounded-md border border-border bg-surface p-2" role="group" aria-label={t('segmentTree:visualizer.pageMode')}>
+        <button type="button" aria-pressed={pageMode === 'interval'} onClick={() => setPageMode('interval')} className={pageMode === 'interval' ? 'rounded-sm bg-accent px-3 py-2 text-[12px] font-bold text-accent-ink' : 'rounded-sm px-3 py-2 text-[12px] font-bold text-text-muted'}>
+          {t('segmentTree:visualizer.pageModes.interval')}
+        </button>
+        <button type="button" aria-pressed={pageMode === 'array'} onClick={() => setPageMode('array')} className={pageMode === 'array' ? 'rounded-sm bg-accent px-3 py-2 text-[12px] font-bold text-accent-ink' : 'rounded-sm px-3 py-2 text-[12px] font-bold text-text-muted'}>
+          {t('segmentTree:visualizer.pageModes.array')}
+        </button>
+      </div>
 
-      <PlaybackDock
+      <IntervalSegmentMode hidden={pageMode !== 'interval'} onPageModeChange={setPageMode} />
+
+      <div hidden={pageMode !== 'array'} className="flex flex-col gap-4">
+        <PlaybackDock
         namespace="segmentTree:visualizer"
         stepIndex={stepIdx}
         totalSteps={steps.length}
@@ -127,11 +163,11 @@ export default function SegmentTreePage() {
         onSeek={(index) => useSegmentTreeStore.getState().seek(index)}
         onReset={() => useSegmentTreeStore.getState().resetPlayback()}
         onSpeedChange={(next) => useSegmentTreeStore.getState().setSpeed(next)}
-      />
+        />
 
-      <div className={STX_BODY_CLASS}>
-        <div className={STX_RAIL_ORDER_CLASS}>
-          <SegmentRail
+        <div className={STX_BODY_CLASS}>
+          <div className={STX_RAIL_ORDER_CLASS}>
+            <SegmentRail
             arrayDraft={arrayDraft}
             argsDraft={argsDraft}
             deltaDraft={deltaDraft}
@@ -151,11 +187,11 @@ export default function SegmentTreePage() {
             onRun={() => useSegmentTreeStore.getState().run()}
             onSample={() => useSegmentTreeStore.getState().runSample()}
             onClear={() => useSegmentTreeStore.getState().clearAll()}
-          />
-        </div>
+            />
+          </div>
 
-        <div className={STX_MAIN_ORDER_CLASS}>
-          <SegmentStage
+          <div className={STX_MAIN_ORDER_CLASS}>
+            <SegmentStage
             snapshot={snapshot}
             step={step}
             mode={mode}
@@ -163,16 +199,17 @@ export default function SegmentTreePage() {
             lazyOn={lazyOn}
             speed={speed}
             reduceMotion={Boolean(reduceMotion)}
-          />
-        </div>
+            />
+          </div>
 
-        <div className={STX_CODE_ORDER_CLASS}>
-          <AdvancedCodeWorkbench
+          <div className={STX_CODE_ORDER_CLASS}>
+            <AdvancedCodeWorkbench
             structure="segmentTree"
             activeStep={workbenchStep}
             executionSteps={steps}
             stepIndex={stepIdx}
-          />
+            />
+          </div>
         </div>
       </div>
     </div>
