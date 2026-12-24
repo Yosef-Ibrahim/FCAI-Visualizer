@@ -72,14 +72,14 @@ export const COMPONENTS: readonly ComponentNode[] = [
     ],
   },
   {
-    id: 'registers', lines: ['Registers'], shape: 'box', x: 400, y: 250, w: 152, h: 172,
+    id: 'registers', lines: ['Registers'], shape: 'box', x: 400, y: 250, w: 190, h: 172,
     pins: [
       { text: 'Read register 1', x: 406, y: 276, anchor: 'start' },
       { text: 'Read register 2', x: 406, y: 312, anchor: 'start' },
       { text: 'Write register', x: 406, y: 356, anchor: 'start' },
       { text: 'Write data', x: 406, y: 392, anchor: 'start' },
-      { text: 'Read data 1', x: 546, y: 276, anchor: 'end' },
-      { text: 'Read data 2', x: 546, y: 312, anchor: 'end' },
+      { text: 'Read data 1', x: 584, y: 276, anchor: 'end' },
+      { text: 'Read data 2', x: 584, y: 312, anchor: 'end' },
     ],
   },
   {
@@ -152,8 +152,8 @@ export const WIRES: readonly WirePath[] = [
   // Register operands into the ALU and the lower mux.
   { id: 'rsToRegs', d: 'M 280 312 H 400', labelX: 340, labelY: 304 },
   { id: 'rtToRegs', d: 'M 280 322 H 400', labelX: 340, labelY: 340 },
-  { id: 'regsToAlu', d: 'M 552 290 H 680', labelX: 612, labelY: 282 },
-  { id: 'rtToAluSrc', d: 'M 552 336 H 578 V 412 H 600', labelX: 592, labelY: 328 },
+  { id: 'regsToAlu', d: 'M 590 290 H 680', labelX: 612, labelY: 282 },
+  { id: 'rtToAluSrc', d: 'M 590 336 H 596 V 412 H 600', labelX: 592, labelY: 328 },
   { id: 'signExtendToAluSrc', d: 'M 442 497 H 560 V 412 H 600', labelX: 500, labelY: 489 },
   { id: 'aluSrcToAlu', d: 'M 640 412 H 660 V 386 H 680', labelX: 660, labelY: 404 },
 
@@ -161,7 +161,7 @@ export const WIRES: readonly WirePath[] = [
   { id: 'aluOut', d: 'M 784 330 H 860', labelX: 822, labelY: 322 },
   { id: 'aluToDmem', d: 'M 784 330 H 830 V 410 H 860', labelX: 846, labelY: 402 },
   { id: 'aluToMemToReg', d: 'M 784 356 H 1010 V 462 H 1040', labelX: 900, labelY: 348 },
-  { id: 'rtToDmem', d: 'M 552 372 H 590 V 492 H 860', labelX: 700, labelY: 484 },
+  { id: 'rtToDmem', d: 'M 590 372 H 620 V 492 H 860', labelX: 700, labelY: 484 },
   { id: 'dmemToMemToReg', d: 'M 990 392 H 1015 V 440 H 1040', labelX: 1002, labelY: 384 },
   { id: 'memToRegToRegs', d: 'M 1080 462 H 1120 V 660 H 370 V 396 H 400', labelX: 760, labelY: 672 },
 

@@ -67,7 +67,21 @@
     }
   },
   "compare": {
-    "note": "两列运行同样的四条指令。单周期的时钟由最慢的指令决定，所以流水线的收益要用经过时间来衡量，不能只看周期数。"
+    "note": "两列运行同样的四条指令。单周期时钟由最慢的指令决定，所以流水线的收益用经过时间衡量，而不只是周期数。",
+    "barTitle": "同样四条指令的经过时间",
+    "elapsedShort": "{{cycles}} 个周期 × {{period}} ps = {{elapsed}} ps",
+    "breakdownTitle": "每条指令的代价",
+    "columnSingle": "单周期，ps",
+    "columnIssue": "进入 IF",
+    "columnDone": "离开 WB",
+    "columnLatency": "延迟，周期",
+    "columnPipeline": "流水线，ps",
+    "hazardTitle": "冒险的代价",
+    "hazardCost": "冒险代价",
+    "hazardShare": "{{ps}} ps（{{percent}}%）",
+    "stallLine": "一次载入-使用停顿花费 {{ps}} ps。",
+    "flushLine": "一次跳转成立冲刷花费 {{ps}} ps。",
+    "totalRow": "合计"
   },
   "visualizer": {
     "playback": "播放控制",
@@ -291,7 +305,8 @@
     "note": "追踪从循环退出后的稳定状态开始：1 位预测器已翻转为不成立，而 2 位预测器仍处于弱成立。循环分支成立九次，然后不成立一次，与书中的例子相同。",
     "steps": {
       "row": "第 {{index}} 个结果：分支{{outcome}}。1 位预测器预测{{onePredicted}}：{{oneResult}}（{{oneBefore}} → {{oneAfter}}，{{oneHits}}/{{oneTotal}}）。2 位预测器预测{{twoPredicted}}：{{twoResult}}（{{twoBefore}} → {{twoAfter}}，{{twoHits}}/{{twoTotal}}）。"
-    }
+    },
+    "railRow": "结果 {{index}}：{{outcome}}"
   },
   "memoryHierarchy": {
     "figure": "图 5.1：从处理器到磁盘的存储层次",
@@ -391,5 +406,19 @@
       "disk": "磁盘最慢也最便宜：约 {{access}}，每 GiB {{cost}}。一次访问需要寻道、平均半圈旋转延迟和传输。"
     },
     "note": "这些数字来自书中表格的 2012 年典型值，所以图表使用对数刻度：每下一级都慢很多倍、便宜很多倍。闪存在层次中位于 DRAM 和磁盘之间，已在许多移动设备中取代磁盘。"
+  },
+  "datapath": {
+    "scrollHint": "横向滚动查看数据通路的其余部分"
+  },
+  "visualIntro": {
+    "logic": "组合逻辑立即给出结果，寄存器则保持数值直到时钟边沿。跟着一个寄存器走完一个时钟周期。",
+    "single-cycle": "每条指令都在一个时钟周期内完成。选择格式和指令，逐段跟踪它的数据与控制信号。",
+    "pipeline": "同一条数据通路分成五段。在占用表中看四条指令如何重叠。",
+    "pipelined-control": "控制信号随指令一起在流水线寄存器中传递，一段一段、一拍一拍。",
+    "hazards": "两条指令同时需要同一个值。看转发通路、它替代的停顿，以及跳转留下的气泡。",
+    "branch-prediction": "分支解析得晚就会丢弃已取出的工作。比较在 MEM 和 ID 中解析，再估算 1 位与 2 位预测器的代价。",
+    "compare": "同样的四条指令分别跑在两种设计上，按指令和按经过的皮秒计价。",
+    "memory-hierarchy": "局部性决定一次访问是命中上一层，还是为下一层付出代价。跟着一个字穿过整个层次。",
+    "memory-technologies": "比较 SRAM、DRAM、闪存与磁盘的访问时间、每 GiB 成本以及位的存储方式。"
   }
 }

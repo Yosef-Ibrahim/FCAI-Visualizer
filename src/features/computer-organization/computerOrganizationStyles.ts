@@ -31,9 +31,9 @@ export const CO_RAIL_ITEM_CLASS = [
 ].join(' ');
 
 export const CO_WIRE_ACTIVE_CLASS = 'stroke-accent';
-export const CO_WIRE_IDLE_CLASS = 'stroke-border';
+export const CO_WIRE_IDLE_CLASS = 'stroke-diagram-idle';
 export const CO_NODE_ACTIVE_CLASS = 'fill-surface stroke-accent';
-export const CO_NODE_IDLE_CLASS = 'fill-surface stroke-border';
+export const CO_NODE_IDLE_CLASS = 'fill-surface stroke-diagram-idle';
 export const CO_NODE_SELECTED_CLASS = 'fill-surface stroke-accent';
 export const CO_NODE_SELECTED_HALO_CLASS = 'fill-none stroke-accent';
 export const CO_COMPONENT_HIT_CLASS = 'cursor-pointer outline-none';
@@ -142,3 +142,37 @@ export const CO_TECH_TICK_CLASS = 'absolute top-0';
 export const CO_FORMULA_CLASS = 'font-mono text-[11px] text-foreground';
 export const CO_ROTATION_ROW_CLASS = 'grid grid-cols-1 gap-2 sm:grid-cols-3';
 export const CO_TRACE_ROW_CLASS = 'flex flex-wrap items-center gap-1.5';
+
+// ── Datapath frame ──────────────────────────────────────────────────────────
+// The drawing keeps its intrinsic size, so its labels never shrink below the
+// size they were set at; the frame scrolls instead and says so.
+export const CO_DATAPATH_SCROLL_CLASS =
+  'relative min-w-0 overflow-x-auto overscroll-x-contain [scrollbar-width:thin]';
+export const CO_DATAPATH_HINT_CLASS =
+  'flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-semibold text-text-subtle';
+export const CO_DATAPATH_FADE_CLASS =
+  'pointer-events-none absolute inset-y-0 w-10 from-surface to-transparent';
+
+// ── Tables that stack on a phone ────────────────────────────────────────────
+export const CO_STACK_LIST_CLASS = 'flex min-w-0 flex-col gap-1.5';
+export const CO_STACK_CARD_CLASS =
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-background/60 p-2';
+export const CO_STACK_CARD_MUTED_CLASS =
+  'flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-muted/60 p-2';
+export const CO_STACK_HEAD_CLASS = 'flex flex-wrap items-baseline justify-between gap-1.5';
+export const CO_STACK_TITLE_CLASS = 'font-mono text-[12px] font-semibold text-foreground';
+export const CO_CYCLE_LIST_CLASS = 'flex flex-wrap items-center gap-1';
+export const CO_CYCLE_CLASS =
+  'rounded border border-border px-1.5 py-0.5 font-mono text-[11px] text-text-subtle';
+export const CO_CYCLE_ON_CLASS =
+  'rounded border border-accent bg-accent/15 px-1.5 py-0.5 font-mono text-[11px] font-semibold text-foreground';
+
+// ── Side-by-side comparison ─────────────────────────────────────────────────
+export const CO_COMPARE_TRACK_CLASS = 'relative h-6 min-w-0 w-full rounded-md bg-muted';
+export const CO_COMPARE_BAR_SINGLE_CLASS = 'absolute inset-y-0 start-0 rounded-md bg-accent/35';
+export const CO_COMPARE_BAR_PIPE_CLASS = 'absolute inset-y-0 start-0 rounded-md bg-accent';
+export const CO_COMPARE_ROW_CLASS = 'grid min-w-0 grid-cols-[7rem_1fr] items-center gap-2';
+export const CO_COMPARE_LABEL_CLASS =
+  'text-[11px] font-bold uppercase tracking-[0.06em] text-text-subtle';
+export const CO_COMPARE_VALUE_CLASS =
+  'absolute inset-y-0 flex items-center px-2 font-mono text-[11px] font-semibold text-foreground';

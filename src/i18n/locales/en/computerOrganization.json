@@ -67,7 +67,21 @@
     }
   },
   "compare": {
-    "note": "Both columns run the same four instructions. The single-cycle clock is set by its slowest instruction, so a pipeline win is measured in elapsed time, never in cycle count alone."
+    "note": "Both columns run the same four instructions. The single-cycle clock is set by its slowest instruction, so a pipeline win is measured in elapsed time, never in cycle count alone.",
+    "barTitle": "Elapsed time for the same four instructions",
+    "elapsedShort": "{{cycles}} cycles × {{period}} ps = {{elapsed}} ps",
+    "breakdownTitle": "Cost per instruction",
+    "columnSingle": "Single-cycle, ps",
+    "columnIssue": "Enters IF",
+    "columnDone": "Leaves WB",
+    "columnLatency": "Latency, cycles",
+    "columnPipeline": "Pipeline, ps",
+    "hazardTitle": "What the hazards cost",
+    "hazardCost": "Hazard cost",
+    "hazardShare": "{{ps}} ps ({{percent}}%)",
+    "stallLine": "One load-use stall costs {{ps}} ps.",
+    "flushLine": "One taken-branch flush costs {{ps}} ps.",
+    "totalRow": "Total"
   },
   "visualizer": {
     "playback": "Playback controls",
@@ -291,7 +305,8 @@
     "note": "The trace starts from the steady state after a loop exit: the 1-bit predictor has flipped to not taken, while the 2-bit predictor is still weakly taken. The loop branch is taken nine times, then not taken once, as in the book’s example.",
     "steps": {
       "row": "Outcome {{index}}: branch is {{outcome}}. 1-bit predicts {{onePredicted}}: {{oneResult}} ({{oneBefore}} → {{oneAfter}}, {{oneHits}}/{{oneTotal}}). 2-bit predicts {{twoPredicted}}: {{twoResult}} ({{twoBefore}} → {{twoAfter}}, {{twoHits}}/{{twoTotal}})."
-    }
+    },
+    "railRow": "Outcome {{index}}: {{outcome}}"
   },
   "memoryHierarchy": {
     "figure": "Figure 5.1: the memory hierarchy from the processor down to disk",
@@ -391,5 +406,19 @@
       "disk": "Magnetic disk is the slowest and cheapest: about {{access}} and {{cost}} per GiB. One access costs a seek, half a rotation on average, and a transfer."
     },
     "note": "These are typical 2012 values from the book’s table, so the chart is on a log scale: each step is many times slower and cheaper. Flash sits between DRAM and disk in the hierarchy, and has replaced disks in many mobile devices."
+  },
+  "datapath": {
+    "scrollHint": "Scroll sideways for the rest of the datapath"
+  },
+  "visualIntro": {
+    "logic": "Combinational logic answers immediately; a register holds its value until the clock edge. Follow one register through a full clock cycle.",
+    "single-cycle": "Every instruction finishes in one clock period. Pick a format and an instruction, then follow its data and control signals stage by stage.",
+    "pipeline": "The same datapath, split into five stages. Watch four instructions overlap in the occupancy grid.",
+    "pipelined-control": "Control signals travel with the instruction inside the pipeline registers, stage by stage and cycle by cycle.",
+    "hazards": "Two instructions need the same value at the same time. See the forwarding path, the stall it replaces, and the bubble a taken branch leaves behind.",
+    "branch-prediction": "A branch resolved late throws away work already fetched. Compare resolving it in MEM or in ID, then price a 1-bit and a 2-bit predictor.",
+    "compare": "The same four instructions on both designs, priced instruction by instruction and in elapsed picoseconds.",
+    "memory-hierarchy": "Locality decides whether an access hits the level above or pays for the level below. Follow one word through the hierarchy.",
+    "memory-technologies": "SRAM, DRAM, flash and disk compared on access time, cost per gigabyte, and how each one stores a bit."
   }
 }
