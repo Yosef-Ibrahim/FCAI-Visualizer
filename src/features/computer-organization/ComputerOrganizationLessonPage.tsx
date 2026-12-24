@@ -216,7 +216,7 @@ function Lesson({ lesson }: { lesson: ComputerOrganizationLessonId }) {
       </p>
 
       <div className={VIZ_BODY_CLASS}>
-        <aside className="flex min-w-0 flex-col gap-3">
+        <aside className="order-2 flex min-w-0 flex-col gap-3 min-[1024px]:order-1">
           <LessonDetails
             stepId={currentId}
             stepNumber={currentIndex + 1}
@@ -246,7 +246,7 @@ function Lesson({ lesson }: { lesson: ComputerOrganizationLessonId }) {
           </section>
         </aside>
 
-        <section className={CO_STAGE_CLASS} aria-label={tl('sceneAria')}>
+        <section className={`${CO_STAGE_CLASS} order-1 min-[1024px]:order-2`} aria-label={tl('sceneAria')}>
           <div className={CO_STAGE_TOP_CLASS}>
             <span className={CO_SECTION_CLASS}>
               {t(`catalog:topic.${lesson}.title`)} · {definition.section}
