@@ -99,7 +99,7 @@ export const advancedDataStructureCourse = {
   description: 'Study hierarchical and prefix-based structures that keep data organized as collections grow.',
   icon: GitBranch,
   color: 'gold',
-  lessonCount: 13,
+  lessonCount: 14,
   topics: [
     {
       id: 'trees',
@@ -135,6 +135,13 @@ export const advancedDataStructureCourse = {
       description: 'Insert words and watch shared prefixes grow into a searchable character tree.',
       icon: GitBranch,
       tags: ['Prefix tree', 'Word insertion', 'O(L) lookup'],
+    },
+    {
+      id: 'segment-tree',
+      title: 'Segment Tree',
+      description: 'Build a tree over an array and trace range queries, point updates, and lazy range updates.',
+      icon: GitBranch,
+      tags: ['Range query', 'Lazy propagation', 'Point & range updates'],
     },
     {
       id: 'interval-tree',

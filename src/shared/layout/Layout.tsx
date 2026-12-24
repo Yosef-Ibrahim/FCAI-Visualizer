@@ -8,6 +8,7 @@ import { useT } from '../../hooks/useT';
 import { useTheme } from './useTheme';
 import { useSidebarMediaQuery } from './useSidebarMediaQuery';
 import { useLayoutStore } from './layoutStore';
+import TopicVideosOutlet from '../../features/videos/components/TopicVideosOutlet';
 
 // Overlay that dims the content while the pinned sidebar is open on narrow
 // viewports. The sidebar collapses under `1199px`, which is where this shows.
@@ -57,6 +58,7 @@ function LayoutFrame({ locale, isRTL, theme, toggleTheme, sidebarCollapsed }: La
             imperative visualizers and page state reinitialize in-context. */}
         <main className={CONTENT_CLASS} key={locale}>
           <Outlet />
+          <TopicVideosOutlet />
         </main>
       </div>
     </div>

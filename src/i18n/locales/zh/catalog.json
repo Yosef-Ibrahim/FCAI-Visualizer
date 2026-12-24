@@ -170,6 +170,15 @@
         "O(L) 查找"
       ]
     },
+    "segment-tree": {
+      "title": "线段树",
+      "description": "在 array 上构建 tree，追踪 range query、point update 和 lazy range update。",
+      "tags": [
+        "Range query",
+        "Lazy propagation",
+        "Point & range updates"
+      ]
+    },
     "interval-tree": {
       "title": "区间树",
       "description": "存储区间，并通过子树最大终点追踪重叠查询。",

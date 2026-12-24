@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useMemo } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Moon, Sun } from 'lucide-react';
 import { Button } from '../../components/ui/button';
@@ -6,6 +6,8 @@ import { SidebarTrigger } from '../../components/ui/sidebar';
 import { useT } from '../../hooks/useT';
 import { matchRoute, resolveRouteTitleKey } from '../../app/routes';
 import LanguageSwitcher from './LanguageSwitcher';
+import { allVideosNewestFirst, videosForTopic } from '../../../content/videos';
+import { useVideoMetadata } from '../../features/videos/hooks/useVideoMetadata';
 
 // Shared skin for the header's two icon-ish controls: a quiet outlined pill
 // that leans accent on hover, with one tint pair per theme.
@@ -22,13 +24,6 @@ const CONTROL_CLASS = [
   'max-[640px]:min-h-10',
 ].join(' ');
 
-/** Localized page title from the route table; falls back to the 404 title. */
-function resolveTitle(pathname: string, t: (key: string) => string): string {
-  const { route, params } = matchRoute(pathname);
-  const key = resolveRouteTitleKey(route, params);
-  return t(key ?? 'notFound.title');
-}
-
 export interface HeaderProps {
   theme: string;
   onToggleTheme: () => void;
@@ -37,12 +32,18 @@ export interface HeaderProps {
 export default function Header({ theme, onToggleTheme }: HeaderProps) {
   const location = useLocation();
   const t = useT();
-  const title = resolveTitle(location.pathname, t);
-
-  // Keep the browser tab aligned with the localized header title.
-  useEffect(() => {
-    document.title = `${title} · FCAI-Visualizer`;
-  }, [title]);
+  const { route, params } = matchRoute(location.pathname);
+  const title = t(resolveRouteTitleKey(route, params) ?? 'notFound.title');
+  const navCourse = route.nav?.course;
+  const navTopic = route.nav?.topic;
+  const isVideosPage = location.pathname === '/videos';
+  // Videos for the current route: the topic's own videos, or all videos on
+  // /videos. Kept in a memo so the metadata effect does not rerun each render.
+  const pageVideos = useMemo(
+    () => (isVideosPage ? allVideosNewestFirst() : videosForTopic(navCourse, navTopic)),
+    [isVideosPage, navCourse, navTopic],
+  );
+  useVideoMetadata(title, pageVideos, isVideosPage ? null : (pageVideos[0] ?? null));
 
   return (
     <header className="z-20 flex min-h-[var(--header-h)] items-center gap-4 border-b border-border bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-[30px] backdrop-blur-[10px] backdrop-saturate-120 max-[640px]:gap-2.5 max-[640px]:px-3.5 max-[1199px]:px-[22px] dark:bg-[color-mix(in_srgb,var(--surface)_94%,transparent)]">
@@ -53,7 +54,7 @@ export default function Header({ theme, onToggleTheme }: HeaderProps) {
       />
 
       <div className="min-w-0 flex-1">
-        <p className="mb-[3px] truncate text-[9px] font-extrabold uppercase leading-[1.3] tracking-[.14em] text-text-muted">
+        <p className="mb-[3px] truncate text-[9px] font-extrabold uppercase leading-[normal] tracking-[.14em] text-text-muted">
           {t('header.eyebrow')}
         </p>
         <div className="truncate font-display text-[16px] font-[750] tracking-[-.02em] text-foreground">{title}</div>

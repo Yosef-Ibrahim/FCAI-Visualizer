@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import PlaybackDock from '@/components/shared/PlaybackDock';
 import { useT } from '@/hooks/useT';
@@ -6,10 +6,10 @@ import {
   VIZ_DESCRIPTION_CLASS,
   VIZ_EYEBROW_CLASS,
   VIZ_HEADER_CLASS,
-  VIZ_PAGE_CLASS,
   VIZ_TITLE_CLASS,
 } from '@/shared/styles/vizShell';
 import {
+  CO_HERO_BODY_CLASS,
   CO_INFO_GRID_CLASS,
   CO_NARRATION_CLASS,
   CO_PAGE_CLASS,
@@ -85,6 +85,43 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
+  const visualStripRef = useRef<HTMLDivElement | null>(null);
+  const formatStripRef = useRef<HTMLDivElement | null>(null);
+  const kindStripRef = useRef<HTMLDivElement | null>(null);
+  const controlStripRef = useRef<HTMLDivElement | null>(null);
+  const localityStripRef = useRef<HTMLDivElement | null>(null);
+
+  /** Centre the pressed chip inside its scroller; a no-op while all chips fit. */
+  const revealActiveChip = (strip: HTMLDivElement | null) => {
+    if (!strip) return;
+    const active = strip.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!active || strip.scrollWidth <= strip.clientWidth + 1) return;
+    const centred = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+    strip.scrollLeft = Math.max(0, Math.min(centred, strip.scrollWidth - strip.clientWidth));
+  };
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => revealActiveChip(visualStripRef.current));
+    return () => window.cancelAnimationFrame(id);
+  }, [visual]);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      revealActiveChip(formatStripRef.current);
+      revealActiveChip(kindStripRef.current);
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [visual, format, kind]);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => revealActiveChip(controlStripRef.current));
+    return () => window.cancelAnimationFrame(id);
+  }, [visual, controlKind]);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => revealActiveChip(localityStripRef.current));
+    return () => window.cancelAnimationFrame(id);
+  }, [visual, locality]);
 
   const datapathSteps = useMemo(() => stepsFor(kind), [kind]);
   const logicSteps = useMemo(() => clockTrace(), []);
@@ -174,14 +211,14 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
   return (
     <div className={CO_PAGE_CLASS}>
       <header className={VIZ_HEADER_CLASS}>
-        <div className={VIZ_PAGE_CLASS}>
+        <div className={CO_HERO_BODY_CLASS}>
           <p className={VIZ_EYEBROW_CLASS}>{t('page.eyebrow')}</p>
           <h1 className={VIZ_TITLE_CLASS}>{t('page.title')}</h1>
           <p className={VIZ_DESCRIPTION_CLASS}>{t(`visualIntro.${visual}`)}</p>
         </div>
       </header>
 
-      <div className={CO_TABS_CLASS} role="group" aria-label={t('page.visuals')}>
+      <div className={CO_TABS_CLASS} role="group" aria-label={t('page.visuals')} ref={visualStripRef}>
         {VISUALS.map((entry) => (
           <button
             key={entry.id}
@@ -214,7 +251,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
 
         {visual === 'single-cycle' && (
           <>
-            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.formats')}>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.formats')} ref={formatStripRef}>
               {FORMATS.map((entry) => (
                 <button
                   key={entry}
@@ -231,7 +268,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
                 </button>
               ))}
             </div>
-            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.instructions')}>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.instructions')} ref={kindStripRef}>
               {KINDS_BY_FORMAT[format].map((entry) => (
                 <button
                   key={entry}
@@ -278,7 +315,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
 
         {visual === 'pipelined-control' && (
           <>
-            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.instructions')}>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('page.instructions')} ref={controlStripRef}>
               {CONTROL_TRACE_KINDS.map((entry) => (
                 <button
                   key={entry}
@@ -327,7 +364,7 @@ export default function ComputerOrganizationPage({ visual: initialVisual }: { vi
 
         {visual === 'memory-hierarchy' && (
           <>
-            <div className={CO_TABS_CLASS} role="group" aria-label={t('memoryHierarchy.locality.title')}>
+            <div className={CO_TABS_CLASS} role="group" aria-label={t('memoryHierarchy.locality.title')} ref={localityStripRef}>
               {LOCALITY_MODES.map((entry) => (
                 <button
                   key={entry}

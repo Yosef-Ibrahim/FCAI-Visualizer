@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "label": "Videos"
+  },
+  "channelLink": "Watch on YouTube",
+  "page": {
+    "eyebrow": "Video library",
+    "title": "Videos",
+    "description": "Short explanations and walkthroughs for the topics on the site. Pick a topic, or search by title or topic name.",
+    "searchLabel": "Search videos",
+    "searchPlaceholder": "Search by title or topic, for example interval or segment",
+    "courseLabel": "Course",
+    "allCourses": "All courses",
+    "results": "{{count}} video(s)",
+    "empty": "No videos match your search. Try another title, topic or course."
+  },
+  "topic": {
+    "heading": "Videos for this topic",
+    "allVideos": "All videos"
+  },
+  "kind": {
+    "explanation": "Explanation",
+    "walkthrough": "Walkthrough on the site"
+  },
+  "card": {
+    "play": "Play {{title}}",
+    "watchOnYoutube": "Watch on YouTube",
+    "openVideo": "Open on the videos page",
+    "duration": "Duration {{duration}}"
+  }
+}

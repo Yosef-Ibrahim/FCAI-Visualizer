@@ -306,7 +306,7 @@ export function schedMetricClass(index: number): string {
 }
 
 export const SCHED_METRIC_LABEL_CLASS =
-  'truncate text-[11px] font-semibold text-text-muted';
+  'truncate text-[11px] leading-[normal] font-semibold text-text-muted';
 
 export const SCHED_METRIC_VALUE_CLASS = `text-[14px] font-extrabold text-foreground ${MONO}`;
 

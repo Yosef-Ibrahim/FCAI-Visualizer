@@ -3,12 +3,26 @@
 
 export const CO_PAGE_CLASS = 'flex flex-col gap-4 p-4 max-[639px]:gap-3 max-[639px]:p-2.5';
 
-export const CO_TABS_CLASS = 'flex flex-wrap gap-2';
+// Below 1024px the chips stay on one line and scroll sideways with snap points,
+// so a nine-item strip costs one chip of height instead of three rows.
+export const CO_TABS_CLASS = [
+  'relative flex min-w-0 gap-2',
+  'max-[1023px]:flex-nowrap max-[1023px]:snap-x max-[1023px]:snap-mandatory',
+  'max-[1023px]:overflow-x-auto max-[1023px]:overscroll-x-contain max-[1023px]:pb-1',
+  'max-[1023px]:[scrollbar-width:none] max-[1023px]:[&::-webkit-scrollbar]:hidden',
+  'min-[1024px]:flex-wrap',
+].join(' ');
 
 export const CO_TAB_CLASS = [
   'rounded-lg border border-border bg-surface px-3 py-2 text-[13px] font-semibold text-text-subtle',
   'hover:border-accent hover:text-foreground',
   'aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-accent-ink',
+  'max-[1023px]:shrink-0 max-[1023px]:snap-start',
+].join(' ');
+
+export const CO_HERO_BODY_CLASS = [
+  'mx-auto flex w-full max-w-[1400px] flex-col gap-4 p-4',
+  'max-[639px]:gap-0 max-[639px]:p-0',
 ].join(' ');
 
 export const CO_STAGE_CLASS =

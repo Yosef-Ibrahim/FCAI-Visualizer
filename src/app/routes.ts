@@ -22,6 +22,8 @@ import { HASHING_ROUTES } from '../features/hashing/routes';
 import { TREE_ROUTES } from '../features/trees/routes';
 import { SUFFIX_ROUTES } from '../features/suffix/routes';
 import { ADVANCED_STRUCTURE_ROUTES } from '../features/advanced-structures/routes';
+import { SEGMENT_TREE_ROUTES } from '../features/segment-tree/routes';
+import { VIDEO_ROUTES } from '../features/videos/routes';
 import { ALGORITHM_DESIGN_ROUTES } from '../features/algorithm-design/routes';
 import { OS_PROCESS_ROUTES } from '../features/os-processes/routes';
 import { SCHEDULING_ROUTES } from '../features/scheduling/routes';
@@ -191,6 +193,8 @@ export const ROUTES: readonly RouteEntry[] = Object.freeze(([
   ...TREE_ROUTES,
   ...SUFFIX_ROUTES,
   ...ADVANCED_STRUCTURE_ROUTES,
+  ...SEGMENT_TREE_ROUTES,
+  ...VIDEO_ROUTES,
   ...ALGORITHM_DESIGN_ROUTES,
   ...SCHEDULING_ROUTES,
   ...OS_PROCESS_ROUTES,

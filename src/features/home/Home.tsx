@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Brain,
+  ExternalLink,
   GitCompareArrows,
   Sparkles,
 } from 'lucide-react';
@@ -10,6 +11,7 @@ import HomeHeroAnimation from './HomeHeroAnimation';
 import { COURSES } from '../../data/courses';
 import { courseRoute, toolRoute } from '../../app/routes';
 import { useT } from '../../hooks/useT';
+import { YOUTUBE_CHANNEL_URL } from '../../../content/videos';
 import {
   SECTION_EYEBROW_CLASS,
   SECTION_HEADING_CLASS,
@@ -187,6 +189,14 @@ export default function Home() {
         <span className="font-[900] tracking-[0.1em] text-link">FCAI-CU</span>
         <span>{t('home:footer.faculty')}</span>
         <Link className="text-link" to="/about">{t('home:footer.about')}</Link>
+        <a
+          className="inline-flex items-center gap-1 text-link hover:underline focus-visible:[outline:2px_solid_var(--accent)] focus-visible:[outline-offset:2px]"
+          href={YOUTUBE_CHANNEL_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('videos:channelLink')} <ExternalLink size={12} aria-hidden="true" />
+        </a>
       </footer>
     </div>
   );

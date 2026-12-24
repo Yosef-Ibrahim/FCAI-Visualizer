@@ -149,8 +149,8 @@ describe('course topic counts', () => {
   it('matches the card counts of Data Structure and Advanced Data Structure', () => {
     expect(dataStructureCourse.topics).toHaveLength(8);
     expect(dataStructureCourse.lessonCount).toBe(8);
-    expect(advancedDataStructureCourse.topics).toHaveLength(13);
-    expect(advancedDataStructureCourse.lessonCount).toBe(13);
+    expect(advancedDataStructureCourse.topics).toHaveLength(14);
+    expect(advancedDataStructureCourse.lessonCount).toBe(14);
   });
 
   it('lists the seven new lessons under Computer Organization', () => {

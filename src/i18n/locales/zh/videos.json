@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "label": "视频"
+  },
+  "channelLink": "在 YouTube 上观看",
+  "page": {
+    "eyebrow": "视频库",
+    "title": "视频",
+    "description": "用简短讲解和 walkthrough 学习网站上的主题。选择一个主题，或按标题、主题名搜索。",
+    "searchLabel": "搜索视频",
+    "searchPlaceholder": "按标题或主题搜索，例如 interval 或 segment",
+    "courseLabel": "课程",
+    "allCourses": "所有课程",
+    "results": "{{count}} 个视频",
+    "empty": "没有匹配的视频。请尝试其他标题、主题或课程。"
+  },
+  "topic": {
+    "heading": "本主题的视频",
+    "allVideos": "所有视频"
+  },
+  "kind": {
+    "explanation": "Explanation",
+    "walkthrough": "网站内 Walkthrough"
+  },
+  "card": {
+    "play": "播放 {{title}}",
+    "watchOnYoutube": "在 YouTube 上观看",
+    "openVideo": "在视频页打开",
+    "duration": "时长 {{duration}}"
+  }
+}

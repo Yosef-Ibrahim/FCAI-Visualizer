@@ -1,0 +1,31 @@
+{
+  "nav": {
+    "label": "動画"
+  },
+  "channelLink": "YouTube で見る",
+  "page": {
+    "eyebrow": "動画ライブラリ",
+    "title": "動画",
+    "description": "サイトのトピックを短い解説と walkthrough で学びます。トピックを選ぶか、タイトルやトピック名で検索してください。",
+    "searchLabel": "動画を検索",
+    "searchPlaceholder": "タイトルかトピックで検索（例: interval、segment）",
+    "courseLabel": "コース",
+    "allCourses": "すべてのコース",
+    "results": "{{count}} 本の動画",
+    "empty": "一致する動画がありません。別のタイトル、トピック、コースを試してください。"
+  },
+  "topic": {
+    "heading": "このトピックの動画",
+    "allVideos": "すべての動画"
+  },
+  "kind": {
+    "explanation": "Explanation",
+    "walkthrough": "サイト内 Walkthrough"
+  },
+  "card": {
+    "play": "{{title}} を再生",
+    "watchOnYoutube": "YouTube で見る",
+    "openVideo": "動画ページで開く",
+    "duration": "長さ {{duration}}"
+  }
+}

@@ -170,6 +170,15 @@
         "O(L) lookup"
       ]
     },
+    "segment-tree": {
+      "title": "Segment Tree",
+      "description": "Build a tree over an array and trace range queries, point updates, and lazy range updates.",
+      "tags": [
+        "Range query",
+        "Lazy propagation",
+        "Point & range updates"
+      ]
+    },
     "interval-tree": {
       "title": "Interval Tree",
       "description": "Store ranges and trace overlap queries through augmented max endpoints.",
