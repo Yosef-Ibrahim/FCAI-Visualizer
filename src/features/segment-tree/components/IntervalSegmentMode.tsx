@@ -162,7 +162,7 @@ export default function IntervalSegmentMode({ hidden, onPageModeChange: _onPageM
     : tt('visualizer.interval.walkIdle');
 
   return (
-    <div hidden={hidden} className="flex min-w-0 flex-col gap-4">
+    <div hidden={hidden} className="flex w-full min-w-0 max-w-full flex-col gap-4 overflow-hidden">
       <div className="flex flex-wrap gap-2" role="group" aria-label={tt('visualizer.interval.presets')}>
         {INTERVAL_PRESETS.map((preset) => (
           <button key={preset.id} type="button" onClick={() => loadPreset(preset)} className="rounded-sm border border-border bg-surface px-3 py-2 text-left text-[12px] font-semibold text-foreground">
@@ -171,7 +171,7 @@ export default function IntervalSegmentMode({ hidden, onPageModeChange: _onPageM
         ))}
       </div>
 
-      <section className="grid gap-3 rounded-md border border-border bg-surface p-3 max-[640px]:grid-cols-1 md:grid-cols-[1fr_1fr_auto]">
+      <section className="grid min-w-0 gap-3 rounded-md border border-border bg-surface p-3 max-[640px]:grid-cols-1 md:grid-cols-[1fr_1fr_auto]">
         <label className="flex min-w-0 flex-col gap-1 text-[11px] font-bold uppercase tracking-[0.08em] text-text-muted">
           {tt('visualizer.interval.inputIntervals')}
           <input value={intervalDraft} onChange={(event) => setIntervalDraft(event.target.value)} className="min-h-9 w-full rounded-sm border border-[var(--input-border)] bg-[var(--input-bg)] px-2 text-[13px] normal-case text-foreground" />
@@ -201,9 +201,9 @@ export default function IntervalSegmentMode({ hidden, onPageModeChange: _onPageM
         onSpeedChange={setSpeed}
       />
 
-      <section className="rounded-md border border-border bg-surface p-3">
+      <section className="min-w-0 max-w-full rounded-md border border-border bg-surface p-3">
         <h2 className="mb-2 text-[16px] font-bold text-foreground">{tt('visualizer.interval.tree')}</h2>
-        <div className="overflow-x-auto">
+        <div className="max-w-full overflow-x-auto">
           <svg viewBox={`0 0 ${width} ${(Math.max(...nodeDepth.values()) + 1) * 68 + 20}`} className="min-w-[620px] w-full" role="img" aria-label={tt('visualizer.interval.treeAria')}>
             {nodes.map((node) => node.left ? (
               <line key={`l-${node.id}`} x1={nodePositions.get(node.id)?.x} y1={nodePositions.get(node.id)?.y} x2={nodePositions.get(node.left.id)?.x} y2={nodePositions.get(node.left.id)?.y} stroke="var(--edgeCol)" strokeWidth="2" />
@@ -224,15 +224,17 @@ export default function IntervalSegmentMode({ hidden, onPageModeChange: _onPageM
             })}
           </svg>
         </div>
-        <div className="mt-2 grid gap-1" style={{ gridTemplateColumns: `repeat(${leafCount}, minmax(55px, 1fr))` }} aria-label={tt('visualizer.interval.leaves')}>
-          {built.leaves.map((leaf) => (
-            <div key={`${leaf.lo}-${leaf.hi}`} className="rounded-sm border border-border bg-surface-2 px-1 py-1 text-center font-mono text-[11px] text-foreground">{formatInterval(leaf)}</div>
-          ))}
+        <div className="mt-2 max-w-full overflow-x-auto" aria-label={tt('visualizer.interval.leaves')}>
+          <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${leafCount}, minmax(55px, 55px))`, width: `${Math.max(leafCount * 56 - 1, 0)}px` }}>
+            {built.leaves.map((leaf) => (
+              <div key={`${leaf.lo}-${leaf.hi}`} className="rounded-sm border border-border bg-surface-2 px-1 py-1 text-center font-mono text-[11px] text-foreground">{formatInterval(leaf)}</div>
+            ))}
+          </div>
         </div>
         <p className="mt-2 text-[11.5px] text-text-muted"><b>{tt('visualizer.interval.paperLeaves')}:</b> {paperLeaves}</p>
       </section>
 
-      <section className="grid gap-3 rounded-md border border-border bg-surface p-3 md:grid-cols-[1fr_auto]">
+      <section className="grid min-w-0 gap-3 rounded-md border border-border bg-surface p-3 md:grid-cols-[1fr_auto]">
         <div>
           <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-text-muted">{tt('visualizer.status')}</span>
           <p className="m-0 mt-1 text-[13px] text-foreground">{why}</p>
