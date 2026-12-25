@@ -37,11 +37,14 @@ export function lessonDetailRows(lesson: LessonId, stepId: string, t: TranslateF
     add('contract', 'labels.contractStep', step.contract);
     add('assoc', 'labels.associativity', t(`cacheWalk.labels.assoc${step.associativity}`));
     if (step.inspector) {
-      add('block', 'labels.block', String(step.inspector.block));
-      add('index', 'labels.index', String(step.inspector.index));
-      add('tag', 'labels.tag', String(step.inspector.tag));
-      add('offset', 'labels.offset', String(step.inspector.offset));
-      add('word', 'labels.word', `w${step.inspector.word}`);
+      const { reveal } = step.inspector;
+      if (reveal.block) add('block', 'labels.block', String(step.inspector.block));
+      if (reveal.index) add('index', 'labels.index', String(step.inspector.index));
+      if (reveal.tag) add('tag', 'labels.tag', String(step.inspector.tag));
+      if (reveal.offset) {
+        add('offset', 'cacheWalk.labels.blockOffset', String(step.inspector.offset));
+      }
+      if (reveal.word) add('word', 'labels.word', `w${step.inspector.word}`);
     }
     if (step.stats) {
       add('hits', 'labels.hits', String(step.stats.hits));

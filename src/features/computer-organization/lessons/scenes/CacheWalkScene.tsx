@@ -10,9 +10,13 @@ import {
 } from '../../computerOrganizationStyles';
 import {
   ASSOC_TARGETS,
+  BLOCK_SIZE_MODELS,
   CACHE_ASSOCS,
+  arithmeticFor,
+  decodeCacheAddress,
   hexAddress,
   type CacheAssoc,
+  type CacheInspector,
   type CachePanel,
   type CacheSetView,
   type CacheStats,
@@ -33,12 +37,6 @@ import {
   LESSON_CARD_CLASS,
   LESSON_CARD_TITLE_CLASS,
   LESSON_CONTROLS_CLASS,
-  LESSON_FIELD_CLASS,
-  LESSON_FIELD_INDEX_CLASS,
-  LESSON_FIELD_NAME_CLASS,
-  LESSON_FIELD_OFFSET_CLASS,
-  LESSON_FIELD_RANGE_CLASS,
-  LESSON_FIELD_TAG_CLASS,
   LESSON_FORMULA_CLASS,
   LESSON_GRID_THREE_CLASS,
   LESSON_GRID_TWO_CLASS,
@@ -59,6 +57,7 @@ import {
   LESSON_TOGGLE_ON_CLASS,
   LESSON_TRACE_CHIP_ACTIVE_CLASS,
   LESSON_TRACE_CHIP_CLASS,
+  LESSON_WORD_ACTIVE_CLASS,
   LESSON_WORD_CLASS,
 } from '../lessonStyles';
 
@@ -93,23 +92,34 @@ function CacheTable({
   const t = useT('coLessons');
   const ways = sets[0]?.ways.length ?? associativity;
   const head = 'border-b border-border/60 px-0.5 pb-1 text-center font-mono text-[9px] leading-tight break-words text-text-subtle';
+  const wayHead =
+    'border-b border-border/60 px-0.5 pb-1 text-center font-mono text-[10px] leading-tight font-bold text-foreground';
   const cell = 'border-b border-border/30 px-1 py-1 font-mono text-[11px]';
   return (
     <div className="min-w-0 overflow-x-auto">
       <table className="w-full table-fixed border-collapse [direction:ltr]">
         <colgroup>
-          <col style={{ width: '2.75rem' }} />
+          <col style={{ width: '2.25rem' }} />
           {Array.from({ length: ways }, (_, wayIndex) => (
             <Fragment key={wayIndex}>
-              <col style={{ width: '1.5rem' }} />
-              <col style={{ width: '3rem' }} />
+              <col style={{ width: '1.25rem' }} />
+              <col style={{ width: '2.25rem' }} />
               <col />
             </Fragment>
           ))}
         </colgroup>
         <thead>
           <tr>
-            <th className={`${head} text-start`}>{t('cacheWalk.labels.colSet')}</th>
+            <th rowSpan={2} className={`${head} align-bottom text-start`}>
+              {t('cacheWalk.labels.colSet')}
+            </th>
+            {Array.from({ length: ways }, (_, wayIndex) => (
+              <th key={wayIndex} colSpan={3} className={wayHead}>
+                {t('cacheWalk.labels.wayTitle', { index: wayIndex })}
+              </th>
+            ))}
+          </tr>
+          <tr>
             {Array.from({ length: ways }, (_, wayIndex) => (
               <Fragment key={wayIndex}>
                 <th className={head}>{t('cacheWalk.labels.valid')}</th>
@@ -158,10 +168,26 @@ function CacheTable({
                           ))}
                           {lru && (
                             <span className="rounded bg-destructive/15 px-1 text-[9px] font-bold text-destructive">
+                              <span aria-hidden="true">← </span>
                               {t('cacheWalk.labels.lruEvict')}
                             </span>
                           )}
                         </span>
+                        {lruVisible && (
+                          <span
+                            className={`mt-0.5 block rounded px-1 font-mono text-[9px] leading-tight break-words whitespace-normal ${
+                              way.valid
+                                ? lru
+                                  ? 'bg-destructive/15 font-bold text-destructive'
+                                  : 'bg-background/60 text-foreground'
+                                : 'text-text-subtle'
+                            }`}
+                          >
+                            {way.valid && way.lastUsed !== null
+                              ? t('cacheWalk.labels.lastUsedAccess', { use: way.lastUsed })
+                              : t('cacheWalk.labels.lastUsedNone')}
+                          </span>
+                        )}
                       </td>
                     </Fragment>
                   );
@@ -175,43 +201,274 @@ function CacheTable({
   );
 }
 
-function CacheComparator({ step }: { step: CacheWalkStep }) {
+/** One tag comparator per way, feeding an OR gate, as in the book. */
+function WayComparators({ step, inspector }: { step: CacheWalkStep; inspector: CacheInspector }) {
   const t = useT('coLessons');
-  const set = step.activeSet === null ? undefined : step.sets.find((entry) => entry.index === step.activeSet);
-  const way = set && step.activeWay !== null ? set.ways[step.activeWay] : undefined;
-  const stored = step.tagCompare ? step.tagCompare.stored : way && way.valid ? way.tag : null;
-  const incoming = step.tagCompare ? step.tagCompare.incoming : step.inspector ? step.inspector.tag : null;
-  const valid = way ? way.valid : null;
-  const box = 'rounded border border-border/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground';
+  if (step.activeSet === null) return null;
+  const set = step.sets.find((entry) => entry.index === step.activeSet);
+  if (!set) return null;
+  const incoming = step.tagCompare ? step.tagCompare.incoming : inspector.tag;
+  const box = 'flex min-w-0 flex-col gap-0.5 rounded-md border px-1.5 py-1 font-mono text-[9px] leading-tight';
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-1 [direction:ltr]">
-      <span className={box}>
-        {t('cacheWalk.labels.storedTag', { tag: stored ?? '—' })}
-      </span>
-      <span className="font-mono text-[11px] text-text-subtle">=</span>
-      <span className={box}>
-        {t('cacheWalk.labels.incomingTag', { tag: incoming ?? '—' })}
-      </span>
-      <span className="font-mono text-[11px] text-text-subtle">∧</span>
-      <span className={box}>
-        {t('cacheWalk.labels.valid')} {valid === null ? '—' : valid ? '1' : '0'}
-      </span>
-      <span className="font-mono text-[11px] text-text-subtle">→</span>
-      <VerdictBadge verdict={step.verdict} compare={false} />
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <span className={CO_SECTION_CLASS}>{t('cacheWalk.labels.comparatorTitle')}</span>
+      <div className="flex min-w-0 flex-wrap items-center gap-1 [direction:ltr]">
+        {set.ways.map((way, wayIndex) => {
+          // On a miss the active way has already been filled; the comparator
+          // must show what it held at lookup time so it agrees with the verdict.
+          const filled = step.verdict === 'miss' && step.activeWay === wayIndex;
+          const storedTag = filled
+            ? (step.tagCompare ? step.tagCompare.stored : null)
+            : way.tag;
+          const valid = filled
+            ? (step.tagCompare ? step.tagCompare.stored !== null : way.valid)
+            : way.valid;
+          const match = valid && storedTag !== null && storedTag === incoming;
+          return (
+            <div
+              key={wayIndex}
+              className={`${box} ${match ? 'border-accent bg-accent/10' : 'border-border bg-background/60'}`}
+            >
+              <span className="font-bold text-text-subtle">
+                {t('cacheWalk.labels.wayTitle', { index: wayIndex })}
+              </span>
+              <span className="text-foreground">
+                {t('cacheWalk.labels.comparatorStored', { tag: storedTag ?? '—' })}
+              </span>
+              <span className="text-foreground">
+                {t('cacheWalk.labels.comparatorIncoming', { tag: incoming })}
+              </span>
+              <span className="text-text-subtle">
+                {t('cacheWalk.labels.comparatorValid', { valid: valid ? 1 : 0 })}
+              </span>
+              <span className={match ? 'font-bold text-success' : 'text-text-subtle'}>
+                {t(match ? 'cacheWalk.labels.comparatorMatch' : 'cacheWalk.labels.comparatorNoMatch')}
+              </span>
+            </div>
+          );
+        })}
+        <span aria-hidden="true" className="font-mono text-[11px] text-text-subtle">
+          →
+        </span>
+        <span className="rounded-full border border-border bg-background/60 px-2 py-1 font-mono text-[10px] font-bold text-foreground">
+          {t('cacheWalk.labels.orGate')}
+        </span>
+        <span aria-hidden="true" className="font-mono text-[11px] text-text-subtle">
+          →
+        </span>
+        <VerdictBadge verdict={step.verdict} compare={step.verdict === null} />
+      </div>
     </div>
   );
 }
 
-function Inspector({ step }: { step: CacheWalkStep }) {
+/** The block offset drives a 4-to-1 mux that picks one word of the block. */
+function WordMux({ step, inspector }: { step: CacheWalkStep; inspector: CacheInspector }) {
   const t = useT('coLessons');
-  const inspector = step.inspector;
-  if (!inspector) return null;
-  const field = (show: boolean, tone: 'tag' | 'index' | 'offset') => {
-    if (!show) return LESSON_FIELD_CLASS;
-    if (tone === 'tag') return LESSON_FIELD_TAG_CLASS;
-    if (tone === 'index') return LESSON_FIELD_INDEX_CLASS;
-    return LESSON_FIELD_OFFSET_CLASS;
+  const set = step.activeSet === null ? undefined : step.sets.find((entry) => entry.index === step.activeSet);
+  const way =
+    set && step.activeWay !== null && set.ways[step.activeWay]
+      ? set.ways[step.activeWay]
+      : undefined;
+  const words = way ? way.words : Array.from({ length: 4 }, () => null);
+  const word = inspector.word;
+  return (
+    <div className={LESSON_CARD_CLASS}>
+      <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.muxTitle')}</span>
+      <div className="flex min-w-0 flex-wrap items-center gap-2 [direction:ltr]">
+        <div className="flex min-w-0 flex-col gap-1">
+          {words.map((wordValue, position) => (
+            <span
+              key={position}
+              className={`flex items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px] ${
+                position === word
+                  ? 'border-accent bg-accent/15 font-bold text-foreground'
+                  : 'border-border bg-background/60 text-text-subtle'
+              }`}
+            >
+              <span>{t('cacheWalk.labels.wordShort', { index: position })}</span>
+              <span>{wordValue ?? '—'}</span>
+              {position === word && <span aria-hidden="true">←</span>}
+            </span>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-col items-center gap-1">
+          <span className="rounded-md border border-accent/60 bg-accent/10 px-2 py-1 font-mono text-[10px] font-bold text-foreground">
+            {t('cacheWalk.labels.muxLabel')}
+          </span>
+          <span className="text-center font-mono text-[9px] text-text-subtle">
+            {t('cacheWalk.labels.muxSelect', { word })}
+          </span>
+        </div>
+        <span aria-hidden="true" className="font-mono text-[11px] text-text-subtle">
+          →
+        </span>
+        <span className="rounded-md border border-accent bg-accent/15 px-2 py-1 font-mono text-[10px] font-bold text-foreground">
+          {t('cacheWalk.labels.muxOut', { word })}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+const ADDRESS_CELL_BASE =
+  'flex h-6 min-w-0 flex-1 items-center justify-center rounded-[2px] border font-mono text-[8px] leading-none';
+const ADDRESS_CELL_IDLE = 'border-border bg-background/60 text-text-subtle';
+const ADDRESS_CELL_TAG = 'border-warning bg-warning/20 font-bold text-foreground';
+const ADDRESS_CELL_INDEX = 'border-accent bg-accent/20 font-bold text-foreground';
+const ADDRESS_CELL_OFFSET = 'border-accent-4 bg-accent-4/20 font-bold text-foreground';
+
+/** One bar of 32 bit cells, split strictly in proportion to the field widths. */
+function AddressBar({ inspector }: { inspector: CacheInspector }) {
+  const t = useT('coLessons');
+  const { tagBits, indexBits, offsetBits, show } = inspector;
+  const offsetStart = 32 - offsetBits;
+  const indexStart = offsetStart - indexBits;
+  const indexCenter = ((indexStart + offsetStart) / 2 / 32) * 100;
+  const offsetCenter = ((offsetStart + 32) / 2 / 32) * 100;
+  const cellClass = (position: number): string => {
+    if (position >= offsetStart) return show.offset ? ADDRESS_CELL_OFFSET : ADDRESS_CELL_IDLE;
+    if (position >= indexStart) return show.index ? ADDRESS_CELL_INDEX : ADDRESS_CELL_IDLE;
+    return show.tag ? ADDRESS_CELL_TAG : ADDRESS_CELL_IDLE;
   };
+  const labelTone = (active: boolean, tone: string): string =>
+    `absolute font-mono text-[10px] leading-none font-bold whitespace-nowrap ${active ? tone : 'text-text-subtle'}`;
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 [direction:ltr]">
+      <span className="font-mono text-[10px] text-text-subtle">{t('cacheWalk.labels.addressBar')}</span>
+      {(show.tag || show.index || show.offset) && (
+        <div className="relative h-11 w-full">
+          {show.tag && (
+            <span className={labelTone(true, 'text-warning')} style={{ left: 0, top: 0 }}>
+              {t('cacheWalk.labels.fieldTag', { bits: tagBits })}
+            </span>
+          )}
+          {show.index && (
+            <span
+              className={labelTone(true, 'text-accent')}
+              style={{ right: `${100 - indexCenter}%`, top: 0 }}
+            >
+              {t('cacheWalk.labels.fieldIndex', { bits: indexBits })}
+              <span
+                aria-hidden="true"
+                className="absolute right-0 bottom-0 h-8 w-px bg-border"
+                style={{ right: 0, top: '0.9rem' }}
+              />
+            </span>
+          )}
+          {show.offset && (
+            <span
+              className={labelTone(true, 'text-accent-4')}
+              style={{ right: `${100 - offsetCenter}%`, top: show.index ? '1.5rem' : 0 }}
+            >
+              {t('cacheWalk.labels.fieldOffset')}
+              <span
+                aria-hidden="true"
+                className={`absolute top-[0.9rem] right-0 w-px bg-border ${show.index ? 'h-2' : 'h-8'}`}
+              />
+            </span>
+          )}
+        </div>
+      )}
+      <div className="flex w-full min-w-0 items-stretch gap-[1px]">
+        {inspector.bits.split('').map((bit, position) => (
+          <span key={position} className={`${ADDRESS_CELL_BASE} ${cellClass(position)}`}>
+            {bit}
+          </span>
+        ))}
+      </div>
+      <div className="flex items-center justify-between font-mono text-[9px] text-text-subtle">
+        <span>31</span>
+        <span>0</span>
+      </div>
+    </div>
+  );
+}
+
+/** The low 4 bits drop out as the block offset and split into word + byte. */
+function OffsetDrop({ inspector }: { inspector: CacheInspector }) {
+  const t = useT('coLessons');
+  if (!inspector.show.offset) return null;
+  const offsetBits = inspector.bits.slice(32 - inspector.offsetBits);
+  const wordBits = offsetBits.slice(0, 2);
+  const byteBits = offsetBits.slice(2);
+  const cell =
+    'flex h-6 w-5 items-center justify-center rounded-[2px] border border-accent-4 bg-accent-4/25 font-mono text-[10px] font-bold text-foreground';
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-md border border-dashed border-accent-4/70 bg-accent-4/5 p-2 [direction:ltr]">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="font-mono text-[10px] font-bold text-accent-4">
+          {t('cacheWalk.labels.fieldOffset')}
+        </span>
+        {inspector.reveal.offset && (
+          <span className={LESSON_WORD_ACTIVE_CLASS}>
+            {t('cacheWalk.labels.valueOffset', { value: inspector.offset })}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-end gap-2">
+        <div className="flex flex-col items-center gap-0.5">
+          <div className="flex gap-1">
+            {wordBits.split('').map((bit, position) => (
+              <span key={position} className={cell}>
+                {bit}
+              </span>
+            ))}
+          </div>
+          <span className="font-mono text-[9px] leading-tight text-text-subtle">
+            {t('cacheWalk.labels.splitWord')}
+          </span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <div className="flex gap-1">
+            {byteBits.split('').map((bit, position) => (
+              <span key={position} className={cell}>
+                {bit}
+              </span>
+            ))}
+          </div>
+          <span className="font-mono text-[9px] leading-tight text-text-subtle">
+            {t('cacheWalk.labels.splitByte')}
+          </span>
+        </div>
+        <span className="rounded border border-accent-4/60 bg-accent-4/10 px-1.5 py-0.5 font-mono text-[10px] leading-tight font-bold text-foreground">
+          {t('cacheWalk.labels.splitCaption')}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function InspectorPanel({
+  step,
+  inspector,
+  typed,
+  onTypedChange,
+  onSelectAddress,
+}: {
+  step: CacheWalkStep;
+  inspector: CacheInspector;
+  typed: string;
+  onTypedChange: (value: string) => void;
+  onSelectAddress: (value: number) => void;
+}) {
+  const t = useT('coLessons');
+  const chips: Array<{ key: string; text: string }> = [];
+  if (inspector.reveal.block) {
+    chips.push({ key: 'block', text: t('cacheWalk.labels.derivedBlock', { value: inspector.block }) });
+  }
+  if (inspector.reveal.index) {
+    chips.push({ key: 'index', text: t('cacheWalk.labels.derivedIndex', { value: inspector.index }) });
+  }
+  if (inspector.reveal.tag) {
+    chips.push({ key: 'tag', text: t('cacheWalk.labels.derivedTag', { value: inspector.tag }) });
+  }
+  if (inspector.reveal.offset) {
+    chips.push({ key: 'offset', text: t('cacheWalk.labels.derivedOffset', { value: inspector.offset }) });
+  }
+  if (inspector.reveal.word) {
+    chips.push({ key: 'word', text: t('cacheWalk.labels.derivedWord', { value: inspector.word }) });
+  }
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <div className={CO_STAGE_TOP_CLASS}>
@@ -220,48 +477,55 @@ function Inspector({ step }: { step: CacheWalkStep }) {
           {t('cacheWalk.labels.hexValue', { hex: inspector.hex })}
         </span>
       </div>
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <span className="font-mono text-[10px] text-text-subtle">{t('cacheWalk.labels.addressBar')}</span>
-        <div className="flex min-w-0 items-stretch gap-1 [direction:ltr]">
-          <div className={field(inspector.show.tag, 'tag')} style={{ flexGrow: inspector.tagBits, flexBasis: 0, minWidth: 0 }}>
-            <span className={LESSON_FIELD_NAME_CLASS}>{t('cacheWalk.labels.fieldTag', { bits: inspector.tagBits })}</span>
-            <span className={LESSON_FIELD_RANGE_CLASS}>
-              {inspector.show.tag ? t('cacheWalk.labels.valueTag', { value: inspector.tag }) : '—'}
-            </span>
-          </div>
-          <div className={field(inspector.show.index, 'index')} style={{ flexGrow: inspector.indexBits, flexBasis: 0, minWidth: '4.75rem' }}>
-            <span className={LESSON_FIELD_NAME_CLASS}>
-              {t('cacheWalk.labels.fieldIndex', { bits: inspector.indexBits })}
-            </span>
-            <span className={LESSON_FIELD_RANGE_CLASS}>
-              {inspector.show.index ? t('cacheWalk.labels.valueIndex', { value: inspector.index }) : '—'}
-            </span>
-          </div>
-          <div className={field(inspector.show.offset, 'offset')} style={{ flexGrow: inspector.offsetBits, flexBasis: 0, minWidth: '4.75rem' }}>
-            <span className={LESSON_FIELD_NAME_CLASS}>{t('cacheWalk.labels.fieldOffset')}</span>
-            <span className={LESSON_FIELD_RANGE_CLASS}>
-              {inspector.show.offset ? t('cacheWalk.labels.valueOffset', { value: inspector.offset }) : '—'}
-            </span>
+      {step.variant === 'toggleWord' && (
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="text-[10px] text-text-subtle">{t('cacheWalk.labels.toggleAddressLabel')}</span>
+          <div
+            className="flex flex-wrap gap-1 [direction:ltr]"
+            role="group"
+            aria-label={t('cacheWalk.labels.toggleAddressLabel')}
+          >
+            {[0x0080, 0x0084].map((value) => (
+              <button
+                key={value}
+                type="button"
+                className={inspector.address === value ? LESSON_TOGGLE_ON_CLASS : LESSON_TOGGLE_CLASS}
+                aria-pressed={inspector.address === value}
+                onClick={() => onSelectAddress(value)}
+              >
+                {hexAddress(value)}
+              </button>
+            ))}
           </div>
         </div>
-        <div className="flex items-center font-mono text-[9px] text-text-subtle [direction:ltr]">
-          <span style={{ flexGrow: inspector.tagBits, flexBasis: 0 }}>31</span>
-          <span style={{ flexGrow: inspector.indexBits, flexBasis: 0, minWidth: '4.75rem' }}>{32 - inspector.tagBits}</span>
-          <span style={{ flexGrow: inspector.offsetBits, flexBasis: 0, minWidth: '4.75rem' }}>
-            {32 - inspector.tagBits - inspector.indexBits}
+      )}
+      {step.variant === 'typedAddress' && (
+        <label className="flex min-w-0 flex-col gap-1">
+          <span className="text-[10px] text-text-subtle">
+            {t('cacheWalk.labels.typedAddressLabel')}
           </span>
-          <span>0</span>
+          <input
+            type="text"
+            value={typed}
+            onChange={(event) => onTypedChange(event.target.value)}
+            spellCheck={false}
+            autoComplete="off"
+            className="w-full max-w-40 rounded-md border border-input bg-input-background px-2 py-1 font-mono text-[12px] text-foreground focus-visible:ring-2 focus-visible:ring-ring [direction:ltr]"
+          />
+        </label>
+      )}
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <AddressBar inspector={inspector} />
+        <OffsetDrop inspector={inspector} />
+      </div>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-foreground [direction:ltr]">
+          {chips.map((chip) => (
+            <span key={chip.key} className={LESSON_WORD_CLASS}>
+              {chip.text}
+            </span>
+          ))}
         </div>
-      </div>
-      <div className="flex flex-wrap gap-1.5 font-mono text-[11px] text-foreground [direction:ltr]">
-        <span className={LESSON_WORD_CLASS}>{t('cacheWalk.labels.derivedBlock', { value: inspector.block })}</span>
-        <span className={LESSON_WORD_CLASS}>{t('cacheWalk.labels.derivedIndex', { value: inspector.index })}</span>
-        <span className={LESSON_WORD_CLASS}>{t('cacheWalk.labels.derivedTag', { value: inspector.tag })}</span>
-        <span className={LESSON_WORD_CLASS}>{t('cacheWalk.labels.derivedOffset', { value: inspector.offset })}</span>
-        <span className={LESSON_WORD_CLASS}>{t('cacheWalk.labels.derivedWord', { value: inspector.word })}</span>
-      </div>
-      {inspector.toggleWord && (
-        <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.toggleLine')}</p>
       )}
       {inspector.arithmetic.length > 0 && (
         <div className={LESSON_CARD_CLASS}>
@@ -275,6 +539,101 @@ function Inspector({ step }: { step: CacheWalkStep }) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function EmptyInspector() {
+  const t = useT('coLessons');
+  return (
+    <div className="flex min-w-0 flex-col gap-2">
+      <div className={CO_STAGE_TOP_CLASS}>
+        <span className={CO_SECTION_CLASS}>{t('cacheWalk.labels.inspectorTitle')}</span>
+      </div>
+      <div className="flex min-w-0 flex-col gap-1.5">
+        <span className="font-mono text-[10px] text-text-subtle">{t('cacheWalk.labels.addressBar')}</span>
+        <div className="flex w-full min-w-0 items-stretch gap-[1px] [direction:ltr]" aria-hidden="true">
+          {Array.from({ length: 32 }, (_, position) => (
+            <span
+              key={position}
+              className="h-6 min-w-0 flex-1 rounded-[2px] border border-dashed border-border bg-background/40"
+            />
+          ))}
+        </div>
+        <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.inspectorEmpty')}</p>
+      </div>
+    </div>
+  );
+}
+
+function BlockSizePanel() {
+  const t = useT('coLessons');
+  const [selected, setSelected] = useState(0);
+  const model = BLOCK_SIZE_MODELS[Math.min(selected, BLOCK_SIZE_MODELS.length - 1)];
+  const maxPenalty = Math.max(...BLOCK_SIZE_MODELS.map((entry) => entry.missPenalty));
+  const maxAmat = Math.max(...BLOCK_SIZE_MODELS.map((entry) => entry.amat));
+  const rows = [
+    {
+      key: 'missRate',
+      label: t('cacheWalk.labels.blockSizeMissRate'),
+      width: model.missRate * 100,
+      display: t('labels.percentValue', { percent: Math.round(model.missRate * 1000) / 10 }),
+    },
+    {
+      key: 'penalty',
+      label: t('cacheWalk.labels.blockSizePenalty'),
+      width: (model.missPenalty / maxPenalty) * 100,
+      display: t('cacheWalk.labels.blockSizeCycles', { value: model.missPenalty }),
+    },
+    {
+      key: 'amat',
+      label: t('cacheWalk.labels.blockSizeAmat'),
+      width: (model.amat / maxAmat) * 100,
+      display: t('cacheWalk.labels.blockSizeCycles', { value: model.amat.toFixed(2) }),
+    },
+  ];
+  return (
+    <div className={LESSON_CARD_CLASS}>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.blockSizeTitle')}</span>
+        <span className="font-mono text-[10px] text-text-subtle">
+          {t('cacheWalk.labels.blockSizeDesign')}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <span className="text-[10px] text-text-subtle">{t('cacheWalk.labels.blockSizeSelect')}</span>
+        <div className="flex flex-wrap gap-1" role="group" aria-label={t('cacheWalk.labels.blockSizeSelect')}>
+          {BLOCK_SIZE_MODELS.map((entry, position) => (
+            <button
+              key={entry.blockBytes}
+              type="button"
+              className={position === selected ? LESSON_TOGGLE_ON_CLASS : LESSON_TOGGLE_CLASS}
+              aria-pressed={position === selected}
+              onClick={() => setSelected(position)}
+            >
+              {`${entry.blockBytes} B`}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-col gap-2">
+        {rows.map((row) => (
+          <div key={row.key} className="flex min-w-0 items-center gap-2">
+            <span className="w-24 shrink-0 text-[11px] text-text-subtle">{row.label}</span>
+            <div className={LESSON_BAR_TRACK_CLASS}>
+              <div
+                className={`h-full bg-accent transition-[width] duration-500 ease-out motion-reduce:transition-none`}
+                style={{ width: `${row.width}%` }}
+              />
+            </div>
+            <span className="w-24 shrink-0 text-end font-mono text-[11px] font-semibold text-foreground [direction:ltr]">
+              {row.display}
+            </span>
+          </div>
+        ))}
+      </div>
+      <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.blockSizeNote')}</p>
+      <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.blockSizePenaltyNote')}</p>
     </div>
   );
 }
@@ -624,9 +983,31 @@ export default function CacheWalkScene({
 }) {
   const t = useT('coLessons');
   const [lruOverride, setLruOverride] = useState<boolean | null>(null);
+  const baseInspector = step.inspector;
+  const [address, setAddress] = useState<number>(baseInspector ? baseInspector.address : 0);
+  const [typed, setTyped] = useState<string>(baseInspector ? baseInspector.hex : '');
   const showLru = lruOverride ?? step.lruView;
   const showTool = step.sets.length > 0;
   const showMainGrid = showTool && step.variant !== 'replay13';
+  const liveStepAddress = step.variant === 'toggleWord' || step.variant === 'typedAddress';
+  const inspector: CacheInspector | null = baseInspector
+    ? liveStepAddress
+      ? {
+          ...baseInspector,
+          ...decodeCacheAddress(step.associativity, address),
+          arithmetic:
+            step.variant === 'typedAddress'
+              ? arithmeticFor(step.associativity, address)
+              : baseInspector.arithmetic,
+        }
+      : baseInspector
+    : null;
+
+  const handleTypedChange = (value: string): void => {
+    setTyped(value);
+    const cleaned = value.trim().replace(/^0x/i, '');
+    if (/^[0-9a-f]{1,8}$/i.test(cleaned)) setAddress(Number.parseInt(cleaned, 16));
+  };
 
   return (
     <div className={LESSON_SCENE_CLASS} data-contract={step.contract}>
@@ -682,6 +1063,8 @@ export default function CacheWalkScene({
         </div>
       )}
 
+      {step.variant === 'blockSize' && <BlockSizePanel />}
+
       {showTool && (
         <div className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]">
           {showMainGrid && (
@@ -712,6 +1095,11 @@ export default function CacheWalkScene({
               {step.variant === 'conflictMiss' && (
                 <span className={LESSON_BADGE_MISS_CLASS}>{t('cacheWalk.labels.conflictMiss')}</span>
               )}
+              {step.variant === 'cause' && (
+                <p className="m-0 rounded-md border border-destructive/60 bg-destructive/10 px-2 py-1.5 text-[12px] leading-[1.5] font-bold text-foreground">
+                  {t('cacheWalk.labels.causeCaption')}
+                </p>
+              )}
               <CacheTable
                 sets={step.sets}
                 associativity={step.associativity}
@@ -719,32 +1107,43 @@ export default function CacheWalkScene({
                 activeWay={step.activeWay}
                 lruVisible={showLru}
               />
-              {step.inspector && <CacheComparator step={step} />}
+              {inspector && inspector.show.offset && <WordMux step={step} inspector={inspector} />}
+              {inspector && step.activeSet !== null && (
+                <WayComparators step={step} inspector={inspector} />
+              )}
               {showLru && <p className={LESSON_SCENE_NOTE_CLASS}>{t('cacheWalk.labels.lruNote')}</p>}
             </div>
           )}
 
-          {(step.inspector || step.variant === 'tagCompare') && (
-            <div className="flex min-w-0 flex-col gap-2">
-              <Inspector step={step} />
-              {step.tagCompare && step.variant === 'tagCompare' && (
-                <div className={LESSON_CARD_CLASS}>
-                  <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.tagCompareTitle')}</span>
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
-                    <span className={LESSON_WORD_CLASS}>
-                      {t('cacheWalk.labels.storedTag', { tag: step.tagCompare.stored ?? '—' })}
-                    </span>
-                    <span className={LESSON_WORD_CLASS}>
-                      {t('cacheWalk.labels.incomingTag', { tag: step.tagCompare.incoming })}
-                    </span>
-                    {step.tagCompare.mismatch && (
-                      <span className={LESSON_BADGE_MISS_CLASS}>{t('cacheWalk.labels.tagMismatch')}</span>
-                    )}
-                  </div>
+          <div className="flex min-w-0 flex-col gap-2">
+            {inspector ? (
+              <InspectorPanel
+                step={step}
+                inspector={inspector}
+                typed={typed}
+                onTypedChange={handleTypedChange}
+                onSelectAddress={setAddress}
+              />
+            ) : (
+              <EmptyInspector />
+            )}
+            {step.tagCompare && step.variant === 'tagCompare' && (
+              <div className={LESSON_CARD_CLASS}>
+                <span className={LESSON_CARD_TITLE_CLASS}>{t('cacheWalk.labels.tagCompareTitle')}</span>
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px]">
+                  <span className={LESSON_WORD_CLASS}>
+                    {t('cacheWalk.labels.storedTag', { tag: step.tagCompare.stored ?? '—' })}
+                  </span>
+                  <span className={LESSON_WORD_CLASS}>
+                    {t('cacheWalk.labels.incomingTag', { tag: step.tagCompare.incoming })}
+                  </span>
+                  {step.tagCompare.mismatch && (
+                    <span className={LESSON_BADGE_MISS_CLASS}>{t('cacheWalk.labels.tagMismatch')}</span>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       )}
 
