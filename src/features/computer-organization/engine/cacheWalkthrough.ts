@@ -173,6 +173,72 @@ export function amatFor(associativity: CacheAssoc): { missRate: number; amat: nu
   return { missRate, amat: HIT_TIME_CYCLES + missRate * MISS_PENALTY_CYCLES };
 }
 
+/**
+ * S84 block-size model, computed from the same 14-address trace and the same
+ * LRU rule, in the 4-way design of the associative lesson. A bigger block puts
+ * more bytes on the bus, so the 100-cycle penalty of a 16-byte block grows in
+ * proportion to the bytes moved; hit time stays 1 cycle.
+ */
+export interface BlockSizeModel {
+  blockBytes: number;
+  ways: number;
+  sets: number;
+  hits: number;
+  misses: number;
+  missRate: number;
+  missPenalty: number;
+  amat: number;
+}
+
+export const BLOCK_SIZE_OPTIONS = [16, 32, 64] as const;
+
+function simulateBlockBytes(blockBytes: number): { hits: number; misses: number; ways: number; sets: number } {
+  const blocks = CACHE_BYTES / blockBytes;
+  const ways = Math.min(4, blocks);
+  const sets = blocks / ways;
+  const lines: SimLine[][] = Array.from({ length: sets }, () =>
+    Array.from({ length: ways }, () => ({ block: null, lastUsed: 0 })),
+  );
+  let hits = 0;
+  let misses = 0;
+  TRACE_ADDRESSES.forEach((address, position) => {
+    const access = position + 1;
+    const block = Math.floor(address / blockBytes);
+    const set = lines[block % sets];
+    const hitWay = set.findIndex((line) => line.block === block);
+    if (hitWay >= 0) {
+      hits += 1;
+      set[hitWay].lastUsed = access;
+      return;
+    }
+    misses += 1;
+    const emptyWay = set.findIndex((line) => line.block === null);
+    const way = emptyWay >= 0 ? emptyWay : (lruWayOf(set) ?? 0);
+    set[way] = { block, lastUsed: access };
+  });
+  return { hits, misses, ways, sets };
+}
+
+function buildBlockSizeModels(): BlockSizeModel[] {
+  return BLOCK_SIZE_OPTIONS.map((blockBytes) => {
+    const { hits, misses, ways, sets } = simulateBlockBytes(blockBytes);
+    const missRate = misses / (hits + misses);
+    const missPenalty = MISS_PENALTY_CYCLES * (blockBytes / BLOCK_BYTES);
+    return {
+      blockBytes,
+      ways,
+      sets,
+      hits,
+      misses,
+      missRate,
+      missPenalty,
+      amat: HIT_TIME_CYCLES + missRate * missPenalty,
+    };
+  });
+}
+
+export const BLOCK_SIZE_MODELS: readonly BlockSizeModel[] = buildBlockSizeModels();
+
 export type CacheWalkPhase =
   | 'intro'
   | 'fields'
@@ -267,6 +333,8 @@ export interface CacheInspector {
   indexBits: number;
   offsetBits: number;
   show: { tag: boolean; index: boolean; offset: boolean };
+  /** Derived numbers stay hidden until the step that introduces them. */
+  reveal: { block: boolean; index: boolean; tag: boolean; offset: boolean; word: boolean };
   arithmetic: string[];
   typed: boolean;
   toggleWord: boolean;
@@ -375,7 +443,7 @@ function emptyLines(associativity: CacheAssoc): SimLine[][] {
   );
 }
 
-function arithmeticFor(associativity: CacheAssoc, address: number): string[] {
+export function arithmeticFor(associativity: CacheAssoc, address: number): string[] {
   const setsCount = setsCountFor(associativity);
   const block = Math.floor(address / BLOCK_BYTES);
   const offset = address % BLOCK_BYTES;
@@ -391,18 +459,25 @@ function arithmeticFor(associativity: CacheAssoc, address: number): string[] {
   ];
 }
 
-function makeInspector(
+export interface CacheAddressDecode {
+  address: number;
+  hex: string;
+  bits: string;
+  block: number;
+  index: number;
+  tag: number;
+  offset: number;
+  word: number;
+  tagBits: number;
+  indexBits: number;
+  offsetBits: number;
+}
+
+/** Decode one address for a design. Shared by the inspector and its controls. */
+export function decodeCacheAddress(
   associativity: CacheAssoc,
   address: number,
-  options: {
-    showTag?: boolean;
-    showIndex?: boolean;
-    showOffset?: boolean;
-    typed?: boolean;
-    toggleWord?: boolean;
-    arithmetic?: string[];
-  } = {},
-): CacheInspector {
+): CacheAddressDecode {
   const setsCount = setsCountFor(associativity);
   const block = Math.floor(address / BLOCK_BYTES);
   const offset = address % BLOCK_BYTES;
@@ -419,10 +494,36 @@ function makeInspector(
     tagBits: tagBitsFor(associativity),
     indexBits: indexBitsFor(associativity),
     offsetBits: OFFSET_BITS,
+  };
+}
+
+function makeInspector(
+  associativity: CacheAssoc,
+  address: number,
+  options: {
+    showTag?: boolean;
+    showIndex?: boolean;
+    showOffset?: boolean;
+    reveal?: Partial<CacheInspector['reveal']>;
+    typed?: boolean;
+    toggleWord?: boolean;
+    arithmetic?: string[];
+  } = {},
+): CacheInspector {
+  const decoded = decodeCacheAddress(associativity, address);
+  return {
+    ...decoded,
     show: {
       tag: options.showTag ?? true,
       index: options.showIndex ?? true,
       offset: options.showOffset ?? true,
+    },
+    reveal: {
+      block: options.reveal?.block ?? true,
+      index: options.reveal?.index ?? true,
+      tag: options.reveal?.tag ?? true,
+      offset: options.reveal?.offset ?? true,
+      word: options.reveal?.word ?? true,
     },
     arithmetic: options.arithmetic ?? [],
     typed: options.typed ?? false,
@@ -610,6 +711,9 @@ function buildWalk(): CacheWalkStep[] {
     assoc: 1,
     msgKey: 'cacheWalk.s12',
     ...emptyDefaults(1),
+    sets: setsView(blockRow, 1, 0, 0, null),
+    activeSet: 0,
+    activeWay: 0,
     panel: { kind: 'terms' },
   });
   add({
@@ -630,7 +734,12 @@ function buildWalk(): CacheWalkStep[] {
     assoc: 1,
     msgKey: 'cacheWalk.s14',
     ...emptyDefaults(1),
-    inspector: makeInspector(1, 0x0084, { showTag: false, showIndex: false, showOffset: false }),
+    inspector: makeInspector(1, 0x0084, {
+      showTag: false,
+      showIndex: false,
+      showOffset: false,
+      reveal: { block: false, index: false, tag: false, offset: false, word: false },
+    }),
   });
   add({
     s: 15,
@@ -643,6 +752,7 @@ function buildWalk(): CacheWalkStep[] {
       showTag: false,
       showIndex: false,
       showOffset: true,
+      reveal: { block: false, index: false, tag: false, offset: true, word: true },
       arithmetic: ['0x0084 mod 16 = 4 → offset 4', '4 / 4 = 1 → w1'],
     }),
   });
@@ -657,6 +767,7 @@ function buildWalk(): CacheWalkStep[] {
       showTag: false,
       showIndex: false,
       showOffset: true,
+      reveal: { block: false, index: false, tag: false, offset: true, word: true },
       toggleWord: true,
       arithmetic: ['0x0080 mod 16 = 0 → offset 0 → w0', '0x0084 mod 16 = 4 → offset 4 → w1'],
     }),
@@ -672,6 +783,7 @@ function buildWalk(): CacheWalkStep[] {
       showTag: false,
       showIndex: true,
       showOffset: true,
+      reveal: { block: true, index: true, tag: false, offset: true, word: true },
       arithmetic: ['0x0084 / 16 = 8 → block 8', '8 mod 8 = 0 → index 0'],
     }),
   });
@@ -720,7 +832,7 @@ function buildWalk(): CacheWalkStep[] {
     panel: {
       kind: 'formulas',
       titleKey: 'cacheWalk.labels.lookupTitle',
-      lines: ['index = 0 → row 0', 'valid = 0', 'tag = 1 vs —', 'MISS'],
+      lines: ['index = 0 → row 0', 'tag = 1 vs —', 'valid = 0', 'MISS'],
     },
   });
   add({
@@ -793,6 +905,7 @@ function buildWalk(): CacheWalkStep[] {
     access: number,
     lruView = false,
     lruAvailable = false,
+    msgKeyOverride?: string,
   ): void => {
     const snapshot = traceSnapshot(associativity, access, 'after', lruView);
     add({
@@ -800,7 +913,7 @@ function buildWalk(): CacheWalkStep[] {
       phase,
       variant,
       assoc: associativity,
-      msgKey: traceKey(associativity, access),
+      msgKey: msgKeyOverride ?? traceKey(associativity, access),
       ...emptyDefaults(associativity),
       ...snapshot,
       lruAvailable,
@@ -834,7 +947,12 @@ function buildWalk(): CacheWalkStep[] {
     ...traceSnapshot(1, 8, 'after', false),
   });
   for (let access = 9; access <= 14; access += 1) {
-    addTraceStep(27 + access, 'trace', 'traceAccess', 1, access);
+    // S36..S41: a direct-mapped cache has rows, not ways, so the wording says row.
+    const record = SIMULATIONS[1][access - 1];
+    const rowKey = record.hit
+      ? 'cacheWalk.traceHitRow'
+      : record.evicted === null ? 'cacheWalk.traceMissEmptyRow' : 'cacheWalk.traceMissEvictRow';
+    addTraceStep(27 + access, 'trace', 'traceAccess', 1, access, false, false, rowKey);
   }
   // S42: split the misses (5 compulsory + 3 conflict).
   add({
@@ -1111,9 +1229,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 73,
     phase: 'numbers',
     variant: 'amatFormula',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s73',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'formulas',
@@ -1125,9 +1243,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 74,
     phase: 'numbers',
     variant: 'bookExample',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s74',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'formulas',
@@ -1147,9 +1265,9 @@ function buildWalk(): CacheWalkStep[] {
       s: 75,
       phase: 'numbers',
       variant: 'threeDesigns',
-      assoc: 1,
+      assoc: 4,
       msgKey: 'cacheWalk.s75',
-      ...emptyDefaults(1),
+      ...emptyDefaults(4),
       sets: [],
       panel: {
         kind: 'cards',
@@ -1166,9 +1284,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 76,
     phase: 'numbers',
     variant: 'comparators',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s76',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'cards',
@@ -1183,9 +1301,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 77,
     phase: 'numbers',
     variant: 'cpi',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s77',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'formulas',
@@ -1197,9 +1315,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 78,
     phase: 'numbers',
     variant: 'cpiTotal',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s78',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'formulas',
@@ -1211,9 +1329,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 79,
     phase: 'numbers',
     variant: 'stallShare',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s79',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'bars',
@@ -1229,9 +1347,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 80,
     phase: 'numbers',
     variant: 'bookMissRates',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s80',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'bars',
@@ -1249,9 +1367,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 81,
     phase: 'numbers',
     variant: 'diminishing',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s81',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'bars',
@@ -1272,9 +1390,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 82,
     phase: 'threeCs',
     variant: 'threeCs',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s82',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'cards',
@@ -1290,9 +1408,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 83,
     phase: 'threeCs',
     variant: 'capacityExample',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s83',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'stats',
@@ -1309,25 +1427,19 @@ function buildWalk(): CacheWalkStep[] {
     s: 84,
     phase: 'threeCs',
     variant: 'blockSize',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s84',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
-    panel: {
-      kind: 'chips',
-      titleKey: 'cacheWalk.labels.blockSizeTitle',
-      items: ['16 B', '32 B', '64 B'],
-      highlight: [0, 1, 2],
-      noteKey: 'cacheWalk.labels.blockSizeNote',
-    },
+    panel: null,
   });
   add({
     s: 85,
     phase: 'threeCs',
     variant: 'levelStack',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s85',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'levels',
@@ -1346,9 +1458,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 86,
     phase: 'recap',
     variant: 'recap',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s86',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'cards',
@@ -1360,9 +1472,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 87,
     phase: 'recap',
     variant: 'recap',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s87',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'cards',
@@ -1374,9 +1486,9 @@ function buildWalk(): CacheWalkStep[] {
     s: 88,
     phase: 'recap',
     variant: 'recap',
-    assoc: 1,
+    assoc: 4,
     msgKey: 'cacheWalk.s88',
-    ...emptyDefaults(1),
+    ...emptyDefaults(4),
     sets: [],
     panel: {
       kind: 'cards',
