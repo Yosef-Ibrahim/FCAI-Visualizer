@@ -661,15 +661,15 @@ const SEQUENCE_TRACK_CLASS = 'mt-3 flex gap-[5px] max-sm:mt-2.5 max-sm:gap-1';
 
 const SEGMENT_CLASS = 'relative block h-[3px] flex-1 overflow-hidden rounded-full bg-border';
 
-const SEGMENT_FILL_CLASS = [
-  'absolute inset-0 block origin-left scale-x-0 rounded-[inherit] bg-accent',
-  'animate-[sceneProgress_6.6s_linear_both] motion-reduce:animate-none motion-reduce:scale-x-100',
-].join(' ');
+const SEGMENT_FILL_CLASS =
+  'absolute inset-0 block origin-left rounded-[inherit] bg-accent will-change-transform';
 
 export default function HomeHeroAnimation() {
   const t = useT();
   const visualRef = useRef(null);
   const [sceneIndex, setSceneIndex] = useState(0);
+  const [sceneProgress, setSceneProgress] = useState(0);
+  const elapsedRef = useRef(0);
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const [isInView, setIsInView] = useState(true);
   const [isPageVisible, setIsPageVisible] = useState(
@@ -704,10 +704,27 @@ export default function HomeHeroAnimation() {
 
   useEffect(() => {
     if (!shouldAnimate) return undefined;
-    const timer = window.setTimeout(() => {
-      setSceneIndex((current) => (current + 1) % SCENES.length);
-    }, SCENE_DURATION);
-    return () => window.clearTimeout(timer);
+    let frameId = 0;
+    let lastTime = performance.now();
+
+    const tick = (now: number) => {
+      const delta = Math.min(100, Math.max(0, now - lastTime));
+      lastTime = now;
+      elapsedRef.current += delta;
+
+      if (elapsedRef.current >= SCENE_DURATION) {
+        elapsedRef.current = 0;
+        setSceneProgress(0);
+        setSceneIndex((current) => (current + 1) % SCENES.length);
+        return;
+      }
+
+      setSceneProgress(elapsedRef.current / SCENE_DURATION);
+      frameId = requestAnimationFrame(tick);
+    };
+
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
   }, [sceneIndex, shouldAnimate]);
 
   return (
@@ -747,15 +764,12 @@ export default function HomeHeroAnimation() {
           {SCENES.map((scene, index) => {
             const isComplete = index < sceneIndex;
             const isActive = index === sceneIndex;
+            const scale = isComplete ? 1 : isActive ? (reducedMotion ? 1 : sceneProgress) : 0;
             return (
               <span key={scene.id} className={SEGMENT_CLASS}>
                 <i
-                  key={`${scene.id}-${isActive ? 'active' : 'idle'}`}
-                  className={isActive ? SEGMENT_FILL_CLASS : 'absolute inset-0 block origin-left rounded-[inherit] bg-accent'}
-                  style={{
-                    animationDuration: isActive ? `${SCENE_DURATION}ms` : undefined,
-                    transform: isActive ? undefined : `scaleX(${isComplete ? 1 : 0})`,
-                  }}
+                  className={SEGMENT_FILL_CLASS}
+                  style={{ transform: `scaleX(${scale})` }}
                 />
               </span>
             );
